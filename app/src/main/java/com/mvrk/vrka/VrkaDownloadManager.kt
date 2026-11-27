@@ -1192,7 +1192,9 @@ class VrkaDownloadManager internal constructor(
             runCatching { stagingCleanupStore.markPending(jobId) }
             return
         }
+        if (!PathGuards.isSafeSingleSegmentId(jobId)) return
         val child = File(stagingRoot, jobId)
+        if (!PathGuards.isInsideDirectory(stagingRoot, child)) return
         if (!child.exists()) {
             runCatching { stagingCleanupStore.clear(jobId) }
             return
@@ -2251,7 +2253,8 @@ class VrkaDownloadManager internal constructor(
             }
 
             // Failure classification and browser-fallback eligibility
-            if (DownloadRequestFactory.shouldAttemptBrowserFallback(
+            if (failure !is SecurityException &&
+                DownloadRequestFactory.shouldAttemptBrowserFallback(
                     request = job.request,
                     hasFailure = failure != null,
                     cancelled = isCancelled(jobId),
@@ -2640,32 +2643,14 @@ class VrkaDownloadManager internal constructor(
             resetTransferScope = true,
             persist = false,
         )
+        var outputs = resolveVerifiedStagingOutputs(
+            stagingDirectory = directory,
+            stdout = response?.out.orEmpty(),
+            customCommandMode = job.request.commandTemplateId != null,
+            overriddenOutputs = overriddenOutputs,
+        )
         markPublishStarted(job.id)
         markFinalize("publish-marker-persisted")
-        var outputs = when {
-            overriddenOutputs != null -> overriddenOutputs.filter(File::isFile)
-            job.request.commandTemplateId != null -> {
-                directory.walkTopDown()
-                    .filter { it.isFile && it.extension.lowercase() in PUBLISHABLE_EXTENSIONS && isInsideDirectory(directory, it) }
-                    .sortedBy(File::lastModified)
-                    .toList()
-            }
-            else -> {
-                DownloadRequestFactory.outputPaths(response?.out.orEmpty())
-                    .map(::File)
-                    .filter(File::isFile)
-            }
-        }
-        if (outputs.isEmpty()) {
-            outputs = directory.walkTopDown()
-                .filter {
-                    it.isFile && !it.name.endsWith(".part") &&
-                        it.extension.lowercase() in PUBLISHABLE_EXTENSIONS && isInsideDirectory(directory, it)
-                }
-                .sortedBy(File::lastModified)
-                .toList()
-        }
-        check(outputs.isNotEmpty()) { "yt-dlp completed but produced no output file." }
         markFinalize("outputs-discovered")
 
         if (job.request.mode == MediaMode.VIDEO && job.request.h264CompatibilityMode) {
@@ -2743,7 +2728,7 @@ class VrkaDownloadManager internal constructor(
         directory: File,
     ) {
         if (isCancelled(job.id)) return
-        directory.mkdirs()
+        PathGuards.requireInside(stagingRoot, directory, createDirectory = true)
 
         val headers = buildMap {
             putAll(job.request.customHeaders)
@@ -3023,10 +3008,52 @@ class VrkaDownloadManager internal constructor(
         )
     }
 
-    private fun isInsideDirectory(directory: File, file: File): Boolean = runCatching {
-        val root = directory.canonicalFile.toPath()
-        file.canonicalFile.toPath().startsWith(root)
-    }.getOrDefault(false)
+    internal fun resolveVerifiedStagingOutputs(
+        stagingDirectory: File,
+        stdout: String,
+        customCommandMode: Boolean,
+        overriddenOutputs: List<File>? = null,
+    ): List<File> {
+        var outputs = when {
+            overriddenOutputs != null -> {
+                for (file in overriddenOutputs) {
+                    if (!isInsideDirectory(stagingDirectory, file)) {
+                        throw SecurityException("Output path escapes staging directory: ${file.name}")
+                    }
+                }
+                overriddenOutputs.filter { it.isFile && isInsideDirectory(stagingDirectory, it) }
+            }
+            customCommandMode -> {
+                stagingDirectory.walkTopDown()
+                    .filter { it.isFile && it.extension.lowercase() in PUBLISHABLE_EXTENSIONS && isInsideDirectory(stagingDirectory, it) }
+                    .sortedBy(File::lastModified)
+                    .toList()
+            }
+            else -> {
+                val reportedFiles = DownloadRequestFactory.outputPaths(stdout).map(::File)
+                for (file in reportedFiles) {
+                    if (!isInsideDirectory(stagingDirectory, file)) {
+                        throw SecurityException("yt-dlp reported output path outside staging directory: ${file.name}")
+                    }
+                }
+                reportedFiles.filter { it.isFile && isInsideDirectory(stagingDirectory, it) }
+            }
+        }
+        if (outputs.isEmpty()) {
+            outputs = stagingDirectory.walkTopDown()
+                .filter {
+                    it.isFile && !it.name.endsWith(".part") &&
+                        it.extension.lowercase() in PUBLISHABLE_EXTENSIONS && isInsideDirectory(stagingDirectory, it)
+                }
+                .sortedBy(File::lastModified)
+                .toList()
+        }
+        check(outputs.isNotEmpty()) { "yt-dlp completed but produced no output file." }
+        return outputs
+    }
+
+    private fun isInsideDirectory(directory: File, file: File): Boolean =
+        PathGuards.isInsideDirectory(directory, file)
 
     private suspend fun transcodeVideosToH264(
         job: DownloadJob,
@@ -3248,15 +3275,15 @@ class VrkaDownloadManager internal constructor(
     }
 
     private fun stagingDirectory(jobId: String): File {
-        stagingRoot.mkdirs()
-        return File(stagingRoot, jobId).apply { mkdirs() }
+        val safeId = PathGuards.requireUuid(jobId, "jobId")
+        return PathGuards.requireInside(stagingRoot, File(stagingRoot, safeId), createDirectory = true)
     }
 
     private fun cleanupStaging(jobId: String, reason: String = "general_cleanup"): Boolean {
+        if (!PathGuards.isSafeSingleSegmentId(jobId)) return true
         val child = File(stagingRoot, jobId)
-        val rootPath = stagingRoot.absoluteFile.toPath().normalize()
-        val childPath = child.absoluteFile.toPath().normalize()
-        if (!childPath.startsWith(rootPath) || childPath == rootPath) return true
+        if (!PathGuards.isInsideDirectory(stagingRoot, child)) return true
+        if (child.canonicalFile.parentFile != stagingRoot.canonicalFile) return true
         val job = current(jobId)
         val backend = if (job?.request?.resolvedMediaUrl != null) "MEDIA_ENGINE" else "YTDLP"
         val attempt = job?.attempt ?: 1

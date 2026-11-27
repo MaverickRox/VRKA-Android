@@ -269,13 +269,16 @@ class SecureComponentUpdater(
             logI(TAG, "Expected SHA-256 for $ASSET_BINARY: $expectedHash")
 
             // Step 3: Download binary to temporary staging file
-            val ytDir = customTargetDir ?: getYoutubeDLDir(context ?: throw IllegalStateException("Context required when customTargetDir is null"))
-            if (!ytDir.exists()) ytDir.mkdirs()
+            val ytDir = customTargetDir ?: run {
+                val appContext = context ?: throw IllegalStateException("Context required when customTargetDir is null")
+                PathGuards.requireInside(appContext.noBackupFilesDir, getYoutubeDLDir(appContext), createDirectory = true)
+            }
+            if (customTargetDir != null && !ytDir.exists()) ytDir.mkdirs()
 
-            val downloadTmp = File(ytDir, "$ASSET_BINARY.download.tmp")
-            val stagedTmp = File(ytDir, "$ASSET_BINARY.staged.tmp")
-            val backupTmp = File(ytDir, "$ASSET_BINARY.backup.tmp")
-            val targetFile = File(ytDir, ASSET_BINARY)
+            val downloadTmp = PathGuards.requireInside(ytDir, File(ytDir, "$ASSET_BINARY.download.tmp"))
+            val stagedTmp = PathGuards.requireInside(ytDir, File(ytDir, "$ASSET_BINARY.staged.tmp"))
+            val backupTmp = PathGuards.requireInside(ytDir, File(ytDir, "$ASSET_BINARY.backup.tmp"))
+            val targetFile = PathGuards.requireInside(ytDir, File(ytDir, ASSET_BINARY))
 
             if (fileOperations.exists(downloadTmp)) fileOperations.delete(downloadTmp)
             if (fileOperations.exists(stagedTmp)) fileOperations.delete(stagedTmp)
@@ -501,12 +504,15 @@ class SecureComponentUpdater(
                 else -> throw IllegalArgumentException("Unknown extension component: $componentId")
             }
 
-            val xpiDir = customTargetDir ?: File(context?.filesDir, "extensions/xpis")
-            if (!xpiDir.exists()) xpiDir.mkdirs()
+            val xpiDir = customTargetDir ?: run {
+                val appContext = context ?: throw IllegalStateException("Context required when customTargetDir is null")
+                PathGuards.requireInside(appContext.filesDir, File(appContext.filesDir, "extensions/xpis"), createDirectory = true)
+            }
+            if (customTargetDir != null && !xpiDir.exists()) xpiDir.mkdirs()
 
-            val targetXpi = File(xpiDir, "$componentId.xpi")
-            val downloadTmp = File(xpiDir, "$componentId.download.tmp")
-            val backupTmp = File(xpiDir, "$componentId.backup.tmp")
+            val targetXpi = PathGuards.requireInside(xpiDir, File(xpiDir, "$componentId.xpi"))
+            val downloadTmp = PathGuards.requireInside(xpiDir, File(xpiDir, "$componentId.download.tmp"))
+            val backupTmp = PathGuards.requireInside(xpiDir, File(xpiDir, "$componentId.backup.tmp"))
 
             if (fileOperations.exists(downloadTmp)) fileOperations.delete(downloadTmp)
             if (fileOperations.exists(backupTmp)) fileOperations.delete(backupTmp)

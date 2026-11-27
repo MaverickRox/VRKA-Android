@@ -447,9 +447,12 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
     }
 
     private fun seedBundledExtensionIfMissing(assetName: String) {
-        val xpiDir = java.io.File(context.filesDir, "extensions/xpis")
-        if (!xpiDir.exists()) xpiDir.mkdirs()
-        val targetXpi = java.io.File(xpiDir, assetName)
+        val xpiDir = PathGuards.requireInside(
+            context.filesDir,
+            java.io.File(context.filesDir, "extensions/xpis"),
+            createDirectory = true,
+        )
+        val targetXpi = PathGuards.requireInside(xpiDir, java.io.File(xpiDir, assetName))
         if (targetXpi.exists() && targetXpi.length() > 0L) {
             val valid = runCatching {
                 verifyApprovedUblockXpi(targetXpi)

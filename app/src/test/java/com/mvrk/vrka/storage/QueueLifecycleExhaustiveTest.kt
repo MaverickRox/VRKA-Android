@@ -418,14 +418,15 @@ class QueueLifecycleExhaustiveTest {
         assertFalse("Interrupted job must not become DONE", coldActive.state == JobState.DONE.name)
 
         // Q14 & Q19: Simulate system-scheduled resumption after restart / DB reopen
+        val resumeId = java.util.UUID.randomUUID().toString()
         val jResumeA = DownloadJob(
-            id = "resume-q",
+            id = resumeId,
             request = DownloadRequest(url = "https://example.com/watch?v=resume-q"),
             state = JobState.QUEUED,
             createdAt = 500L,
             updatedAt = 500L,
         )
-        val saveRes = repository.saveJobs(listOf(jResumeA), setOf("resume-q"))
+        val saveRes = repository.saveJobs(listOf(jResumeA), setOf(resumeId))
         assertTrue("saveJobs failed: ${saveRes.error}", saveRes.success)
         scope.coroutineContext[Job]?.cancelAndJoin()
         database.close()
@@ -436,8 +437,8 @@ class QueueLifecycleExhaustiveTest {
         buildManager(autoRecoverOnInit = true) { job, dir ->
             listOf(writeMediaFile(dir, "${job.id}_resumed.mp4"))
         }
-        awaitAllTerminal(listOf("resume-q"))
-        assertEquals(JobState.DONE.name, database.jobDao().byId("resume-q")?.state)
+        awaitAllTerminal(listOf(resumeId))
+        assertEquals(JobState.DONE.name, database.jobDao().byId(resumeId)?.state)
         assertNotNull(database.jobDao().byId(jQueued))
     }
 
