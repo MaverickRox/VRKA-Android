@@ -384,4 +384,5 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="diagnostics_export_title">Diagnose exportieren</string>
     <string name="diagnostics_export_warning">Dieser Export kann Quelllinks und Anzeige- oder Downloadaktivitäten offenlegen. Sensible Anmeldedaten bleiben redigiert.</string>
     <string name="diagnostics_export_include_source">Vollständige ursprüngliche Quell-URL einschließen</string>
+    <string name="label_template_needs_review">Überprüfung erforderlich (wird bis zur Aktualisierung nicht ausgeführt): %1$s</string>
 </resources>

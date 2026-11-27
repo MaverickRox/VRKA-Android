@@ -63,6 +63,79 @@ class CustomCommandTemplatesTest {
         assertNotNull(CustomCommandPolicy.validateTemplate("Unsafe", listOf("--add-header", "Cookie:session=abc")))
         assertNotNull(CustomCommandPolicy.validateTemplate("Unsafe", listOf("--add-header=Cookie:session=abc")))
         assertNull(CustomCommandPolicy.validateTemplate("Safe", listOf("--add-header", "X-Requested-With:VRKA")))
+        assertNull(CustomCommandPolicy.starterTemplate().validationError())
+    }
+
+    @Test
+    fun optparsePrefixAbbreviationsAndUnlistedFlagsAreRejected() {
+        val bypassAttempts = listOf(
+            listOf("--no-check-c"),
+            listOf("--prefer-i"),
+            listOf("--pat=/somewhere"),
+            listOf("--postprocessor=ffmpeg:-version"),
+            listOf("--update"),
+            listOf("--update-to=owner/repo@tag"),
+            listOf("-a/path/to/file"),
+            listOf("--plugin-dirs=/tmp/plug"),
+            listOf("--plugin-d=/tmp/plug"),
+            listOf("--write-t"),
+            listOf("--write-s"),
+            listOf("--no-u"),
+            listOf("--outp=/tmp/out"),
+            listOf("-P/tmp"),
+            listOf("-fbest"),
+            listOf("--Limit-Rate", "2M"),
+            listOf("--no-playlist=true"),
+            listOf("--concurrent-fragments", "999"),
+            listOf("--audio-format", "exe"),
+            listOf("--referer", "javascript:alert(1)"),
+        )
+        bypassAttempts.forEach { args ->
+            assertNotNull("Expected rejection for $args", CustomCommandPolicy.validateTemplate("Bypass", args))
+            assertTrue("Expected empty filter result for $args", CustomCommandPolicy.filterCustomArguments(args).isEmpty())
+        }
+    }
+
+    @Test
+    fun programmaticPrefixesOfDangerousOptionsAreAlwaysRejected() {
+        val dangerousOptions = listOf(
+            "--no-check-certificates",
+            "--prefer-insecure",
+            "--paths",
+            "--output",
+            "--postprocessor-args",
+            "--exec",
+            "--exec-before-download",
+            "--external-downloader",
+            "--downloader",
+            "--config-locations",
+            "--plugin-dirs",
+            "--load-info-json",
+            "--batch-file",
+            "--cookies",
+            "--cookies-from-browser",
+            "--netrc",
+            "--netrc-cmd",
+            "--cache-dir",
+            "--proxy",
+            "--update",
+            "--update-to",
+            "--write-pages",
+            "--enable-file-urls",
+        )
+        dangerousOptions.forEach { fullFlag ->
+            for (len in 3..fullFlag.length) {
+                val prefix = fullFlag.substring(0, len)
+                assertNotNull(
+                    "Prefix $prefix of $fullFlag must be rejected",
+                    CustomCommandPolicy.validateTemplate("Prefix", listOf(prefix)),
+                )
+                assertTrue(
+                    "Prefix $prefix of $fullFlag must be filtered",
+                    CustomCommandPolicy.filterCustomArguments(listOf(prefix, "val")).isEmpty(),
+                )
+            }
+        }
     }
 
     @Test

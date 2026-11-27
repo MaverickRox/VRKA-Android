@@ -384,4 +384,5 @@
     <string name="diagnostics_export_title">导出诊断</string>
     <string name="diagnostics_export_warning">此导出可能泄露来源链接以及观看或下载活动。敏感凭据仍会被遮挡。</string>
     <string name="diagnostics_export_include_source">包含完整的原始来源 URL</string>
+    <string name="label_template_needs_review">需要检查（更新前不会运行）：%1$s</string>
 </resources>

@@ -1348,11 +1348,18 @@ class VrkaDownloadManager internal constructor(
         }
         val settings = settingsRepository.settings.value
         val selectedTemplate = if (settings.customCommandMode) {
-            settings.customCommandTemplates.firstOrNull { it.id == settings.selectedCustomCommandTemplateId }
+            val candidate = settings.customCommandTemplates.firstOrNull { it.id == settings.selectedCustomCommandTemplateId }
                 ?: return EnqueueResult.Rejected(
                     "template_missing",
                     "Select a valid yt-dlp command template in Settings.",
                 )
+            candidate.validationError()?.let { reason ->
+                return EnqueueResult.Rejected(
+                    "template_invalid",
+                    "Selected yt-dlp template needs review in Settings: $reason",
+                )
+            }
+            candidate
         } else null
         val activeJobs = _jobs.value.count { !it.state.isTerminal }
         if (activeJobs >= MAX_ADMITTED_JOBS) {
@@ -1408,11 +1415,18 @@ class VrkaDownloadManager internal constructor(
         }
         val settings = settingsRepository.settings.value
         val selectedTemplate = if (settings.customCommandMode) {
-            settings.customCommandTemplates.firstOrNull { it.id == settings.selectedCustomCommandTemplateId }
+            val candidate = settings.customCommandTemplates.firstOrNull { it.id == settings.selectedCustomCommandTemplateId }
                 ?: return BatchEnqueueResult.Rejected(
                     "template_missing",
                     "Select a valid yt-dlp command template in Settings.",
                 )
+            candidate.validationError()?.let { reason ->
+                return BatchEnqueueResult.Rejected(
+                    "template_invalid",
+                    "Selected yt-dlp template needs review in Settings: $reason",
+                )
+            }
+            candidate
         } else null
 
         val activeJobs = _jobs.value.count { !it.state.isTerminal }

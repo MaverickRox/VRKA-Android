@@ -359,6 +359,7 @@ internal fun SettingsScreen(
             )
 
             settings.customCommandTemplates.forEach { template ->
+                val reviewReason = template.validationError()
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -377,6 +378,13 @@ internal fun SettingsScreen(
                             style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
                             color = VrkaTokens.TextTertiary,
                         )
+                        if (reviewReason != null) {
+                            Text(
+                                stringResource(R.string.label_template_needs_review, reviewReason),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
                     }
                 }
             }
@@ -413,7 +421,7 @@ internal fun SettingsScreen(
                             templateArgumentText = template.arguments.joinToString(" ") { argument ->
                                 if (argument.any { it.isWhitespace() }) "\"${argument.replace("\\", "\\\\").replace("\"", "\\\"")}\"" else argument
                             }
-                            templateError = ""
+                            templateError = template.validationError().orEmpty()
                             showTemplateEditor = true
                         }
                     },

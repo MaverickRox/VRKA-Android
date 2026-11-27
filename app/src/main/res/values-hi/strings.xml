@@ -384,4 +384,5 @@
     <string name="diagnostics_export_title">डायग्नोस्टिक्स निर्यात करें</string>
     <string name="diagnostics_export_warning">यह निर्यात स्रोत लिंक और देखने या डाउनलोड गतिविधि प्रकट कर सकता है। संवेदनशील क्रेडेंशियल्स छिपे रहते हैं।</string>
     <string name="diagnostics_export_include_source">पूरा मूल स्रोत URL शामिल करें</string>
+    <string name="label_template_needs_review">समीक्षा आवश्यक (अपडेट होने तक नहीं चलेगा): %1$s</string>
 </resources>

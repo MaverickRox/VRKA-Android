@@ -384,4 +384,5 @@
     <string name="diagnostics_export_title">ડાયગ્નોસ્ટિક્સ નિકાસ કરો</string>
     <string name="diagnostics_export_warning">આ નિકાસ સ્રોત લિંક્સ અને જોવા અથવા ડાઉનલોડ પ્રવૃત્તિ જાહેર કરી શકે છે. સંવેદનશીલ ઓળખપત્રો લાલ કરેલા રહે છે.</string>
     <string name="diagnostics_export_include_source">સંપૂર્ણ મૂળ સ્રોત URL શામેલ કરો</string>
+    <string name="label_template_needs_review">સમીક્ષા જરૂરી (અપડેટ ન થાય ત્યાં સુધી ચાલશે નહીં): %1$s</string>
 </resources>

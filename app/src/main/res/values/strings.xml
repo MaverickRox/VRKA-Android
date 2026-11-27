@@ -384,4 +384,5 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="diagnostics_export_title">Export diagnostics</string>
     <string name="diagnostics_export_warning">This export may reveal source links and viewing or download activity. Sensitive credentials remain redacted.</string>
     <string name="diagnostics_export_include_source">Include full original source URL</string>
+    <string name="label_template_needs_review">Needs review (won\'t run until updated): %1$s</string>
 </resources>

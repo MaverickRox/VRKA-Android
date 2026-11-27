@@ -384,4 +384,5 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="diagnostics_export_title">Exporter les diagnostics</string>
     <string name="diagnostics_export_warning">Cet export peut révéler des liens sources et une activité de visionnage ou de téléchargement. Les identifiants sensibles restent masqués.</string>
     <string name="diagnostics_export_include_source">Inclure l’URL source originale complète</string>
+    <string name="label_template_needs_review">Vérification requise (ne s’exécutera pas avant mise à jour) : %1$s</string>
 </resources>

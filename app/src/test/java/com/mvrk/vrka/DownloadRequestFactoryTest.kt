@@ -331,10 +331,43 @@ class DownloadRequestFactoryTest {
         val argv = request.buildCommand()
         assertTrue(argv.contains(url))
         assertEquals(1, argv.count { it == url })
+        assertTrue(argv.contains("--ignore-config"))
+        assertTrue(argv.contains("--no-update"))
+        assertTrue(argv.contains("--no-playlist"))
         assertTrue(argv.contains("--limit-rate"))
         assertTrue(argv.contains("2M"))
         assertTrue(argv.contains("--progress"))
+        val outputIndex = argv.lastIndexOf("-o")
+        assertTrue(outputIndex > argv.indexOf("--limit-rate"))
+        assertEquals(argv.size - 3, outputIndex)
         assertTrue(argv.any { it.startsWith("-o") || it == "-o" })
+    }
+
+    @Test
+    fun customCommandRejectsOptparsePrefixBypassInAssembledValidation() {
+        val error = org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            DownloadRequestFactory.customCommand(
+                DownloadJob(
+                    id = "bad-custom",
+                    request = DownloadRequest(
+                        url = URL,
+                        commandTemplateId = "template-bad",
+                        commandTemplateName = "Abbrev",
+                        commandTemplateArguments = listOf("--no-check-c"),
+                    ),
+                ),
+                staging,
+            )
+        }
+        assertTrue(error.message.orEmpty().contains("allowlist"))
+
+        val assembledError = CustomCommandPolicy.validateAssembledCommand(
+            argv = listOf("--ignore-config", "--no-update", "--pat=/sdcard/escape", "-o", File(staging, "out.mp4").absolutePath, URL),
+            expectedUrls = listOf(URL),
+            expectedStagingDirectory = staging,
+            requireOutputLast = true,
+        )
+        assertTrue(assembledError.orEmpty().contains("unapproved option"))
     }
 
     @Test

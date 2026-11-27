@@ -130,4 +130,58 @@ class QueueAdmissionTest {
         assertTrue("A rejected job must not remain in the cache", manager.jobs.value.isEmpty())
         assertFalse(storeFile.exists())
     }
+
+    @Test
+    fun invalidSavedLegacyTemplateIsPreservedForReviewAndRejectedOnEnqueue() = kotlinx.coroutines.runBlocking {
+        val repo = SettingsRepository(context, scope)
+        val datastoreClass = repo
+        val field = SettingsRepository::class.java.getDeclaredField("context").apply { isAccessible = true }
+        val appContext = field.get(datastoreClass) as Context
+        // Inject a legacy invalid template via reflection on SettingsRepository's private test/Flow isn't needed:
+        // verify through an explicit SettingsRepository Flow backed by legacy JSON or StateFlow.
+        val legacyJson = org.json.JSONArray()
+            .put(
+                org.json.JSONObject()
+                    .put("id", "legacy-unsafe")
+                    .put("name", "Legacy Bypass")
+                    .put("arguments", org.json.JSONArray(listOf("--no-check-c"))),
+            )
+            .toString()
+        val decodeMethod = SettingsRepository::class.java.getDeclaredMethod("decodeTemplates", String::class.java).apply {
+            isAccessible = true
+        }
+        @Suppress("UNCHECKED_CAST")
+        val decoded = decodeMethod.invoke(repo, legacyJson) as List<YtDlpCommandTemplate>
+        assertEquals(1, decoded.size)
+        assertEquals("legacy-unsafe", decoded.single().id)
+        assertFalse(decoded.single().isValid)
+
+        val stateRepo = SettingsRepository(
+            appContext,
+            kotlinx.coroutines.flow.MutableStateFlow(
+                AppSettings(
+                    customCommandMode = true,
+                    customCommandTemplates = decoded,
+                    selectedCustomCommandTemplateId = "legacy-unsafe",
+                ),
+            ),
+        )
+        val mgr = VrkaDownloadManager(
+            context = appContext,
+            settingsRepository = stateRepo,
+            scope = scope,
+            customStore = JobStore(File(tempFolder.root, "jobs-legacy-template.json")),
+            customPublisher = OutputPublisher(
+                context = appContext,
+                settingsRepository = stateRepo,
+                journal = PublicationJournal(File(tempFolder.root, "journal-legacy-${System.nanoTime()}.json")),
+            ),
+            customStagingRoot = stagingRoot,
+            customStagingCleanupStore = StagingCleanupStore(File(tempFolder.root, "cleanup-legacy.json")),
+            autoRecoverOnInit = false,
+        )
+        val result = mgr.enqueue(request())
+        assertTrue(result is EnqueueResult.Rejected)
+        assertEquals("template_invalid", (result as EnqueueResult.Rejected).reason)
+    }
 }

@@ -384,4 +384,5 @@
     <string name="diagnostics_export_title">ডায়াগনস্টিক রপ্তানি</string>
     <string name="diagnostics_export_warning">এই রপ্তানি উৎস লিংক এবং দেখার বা ডাউনলোডের কার্যকলাপ প্রকাশ করতে পারে। সংবেদনশীল শংসাপত্র লালিত থাকে।</string>
     <string name="diagnostics_export_include_source">সম্পূর্ণ মূল উৎস URL অন্তর্ভুক্ত করুন</string>
+    <string name="label_template_needs_review">পর্যালোচনা প্রয়োজন (আপডেট না হওয়া পর্যন্ত চলবে না): %1$s</string>
 </resources>

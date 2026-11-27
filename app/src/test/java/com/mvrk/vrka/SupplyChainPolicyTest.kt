@@ -218,8 +218,12 @@ class SupplyChainPolicyTest {
     @Test
     fun customCommandAndRuntimeHardeningInvariants() {
         val requestFactory = text("app/src/main/java/com/mvrk/vrka/DownloadRequestFactory.kt")
-        assertTrue(requestFactory.contains("CustomCommandPolicy.isBlockedOption"))
-        assertTrue(requestFactory.contains("CustomCommandPolicy.containsUnsafeTemplateHeader"))
+        assertTrue(requestFactory.contains("CustomCommandPolicy.filterCustomArguments"))
+        assertTrue(requestFactory.contains("CustomCommandPolicy.validateTemplate"))
+        assertTrue(requestFactory.contains("CustomCommandPolicy.validateAssembledCommand"))
+
+        val commandPolicy = text("app/src/main/java/com/mvrk/vrka/CustomCommandTemplates.kt")
+        assertTrue(commandPolicy.contains("containsUnsafeTemplateHeader"))
 
         val runtimeManager = text("app/src/main/java/com/mvrk/vrka/runtime/YtDlpRuntimeManager.kt")
         assertTrue(runtimeManager.contains("recordedRuntimeMatches(runtime, binary)"))

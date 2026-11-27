@@ -384,4 +384,5 @@
     <string name="diagnostics_export_title">تصدير التشخيصات</string>
     <string name="diagnostics_export_warning">قد يكشف هذا التصدير روابط المصدر ونشاط المشاهدة أو التنزيل. تبقى بيانات الاعتماد الحساسة محجوبة.</string>
     <string name="diagnostics_export_include_source">تضمين رابط المصدر الأصلي الكامل</string>
+    <string name="label_template_needs_review">يتطلب مراجعة (لن يعمل حتى يتم تحديثه): %1$s</string>
 </resources>

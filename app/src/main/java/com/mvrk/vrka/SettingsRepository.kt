@@ -88,16 +88,18 @@ open class SettingsRepository internal constructor(
 
     init {
         if (scope != null) {
-            // Remove templates saved by older builds if they contain blocked credential,
-            // shell, or path options. Validation also runs again when a job is enqueued.
+            // Preserve legacy saved templates so invalid ones are flagged for review in Settings
+            // instead of being silently dropped or silently executed.
             scope.launch {
                 context.vrkaDataStore.edit { preferences ->
                     // This legacy preference no longer controls anything: uBlock is activated only
                     // inside the Browser Fallback runtime. Remove the obsolete stored toggle.
                     preferences.remove(Keys.adBlocking)
                     val current = preferences[Keys.customCommandTemplates]
-                    val safe = encodeTemplates(decodeTemplates(current))
-                    if (current != safe) preferences[Keys.customCommandTemplates] = safe
+                    val normalized = encodeTemplates(decodeTemplates(current))
+                    if (current != null && current != normalized) {
+                        preferences[Keys.customCommandTemplates] = normalized
+                    }
                 }
             }
         }
@@ -296,7 +298,7 @@ open class SettingsRepository internal constructor(
                     name = item.optString("name"),
                     arguments = buildList { for (argIndex in 0 until minOf(args.length(), CustomCommandPolicy.MAX_ARGUMENTS)) add(args.optString(argIndex)) },
                 )
-                if (CustomCommandPolicy.validateTemplate(template.name, template.arguments) == null) add(template)
+                add(template)
             }
         }
     }.getOrDefault(emptyList())

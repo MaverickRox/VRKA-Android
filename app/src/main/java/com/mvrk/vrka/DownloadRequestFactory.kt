@@ -72,11 +72,20 @@ internal object DownloadRequestFactory {
 
     fun info(request: DownloadRequest): YoutubeDLRequest =
         YoutubeDLRequest(request.resolvedMediaUrl ?: request.url).apply {
+            addOption("--ignore-config")
+            addOption("--no-update")
             addOption("--no-warnings")
             addOption("--legacy-server-connect")
             if (!request.isPlaylist) addOption("--no-playlist")
             applyCacheDir(this)
             addSessionContext(request)
+        }.also { builtRequest ->
+            val validation = CustomCommandPolicy.validateAssembledCommand(
+                argv = builtRequest.buildCommand(),
+                expectedUrls = listOf(request.resolvedMediaUrl ?: request.url),
+                trustedSessionHeaders = trustedSessionHeaderPairs(request),
+            )
+            require(validation == null) { validation.orEmpty() }
         }
 
     /**
@@ -91,6 +100,8 @@ internal object DownloadRequestFactory {
      */
     fun sizeEstimate(request: DownloadRequest): YoutubeDLRequest =
         YoutubeDLRequest(request.resolvedMediaUrl ?: request.url).apply {
+            addOption("--ignore-config")
+            addOption("--no-update")
             addOption("--no-warnings")
             addOption("--simulate")
             addOption("--dump-single-json")
@@ -120,8 +131,15 @@ internal object DownloadRequestFactory {
                 }
             }
             if (request.customArguments.isNotEmpty()) {
-                addCommands(safeCustomArguments(request).take(40))
+                addCommands(safeCustomArguments(request))
             }
+        }.also { builtRequest ->
+            val validation = CustomCommandPolicy.validateAssembledCommand(
+                argv = builtRequest.buildCommand(),
+                expectedUrls = listOf(request.resolvedMediaUrl ?: request.url),
+                trustedSessionHeaders = trustedSessionHeaderPairs(request),
+            )
+            require(validation == null) { validation.orEmpty() }
         }
 
     /**
@@ -176,6 +194,8 @@ internal object DownloadRequestFactory {
             return customCommand(job, stagingDirectory)
         }
         return YoutubeDLRequest(source).apply {
+            addOption("--ignore-config")
+            addOption("--no-update")
             addOption("--newline")
             addOption("--progress")
             addOption("--no-mtime")
@@ -274,8 +294,17 @@ internal object DownloadRequestFactory {
             }
             addSessionContext(options)
             if (options.customArguments.isNotEmpty()) {
-                addCommands(safeCustomArguments(options).take(40))
+                addCommands(safeCustomArguments(options))
             }
+        }.also { builtRequest ->
+            val validation = CustomCommandPolicy.validateAssembledCommand(
+                argv = builtRequest.buildCommand(),
+                expectedUrls = listOf(source),
+                expectedStagingDirectory = stagingDirectory,
+                requireNoPlaylist = !options.isPlaylist,
+                trustedSessionHeaders = trustedSessionHeaderPairs(options),
+            )
+            require(validation == null) { validation.orEmpty() }
         }
     }
 
@@ -288,17 +317,34 @@ internal object DownloadRequestFactory {
         )
         require(validation == null) { validation.orEmpty() }
 
+        val forceNoPlaylist = CustomCommandPolicy.shouldForceNoPlaylist(options)
         val outputTemplate = "%(playlist_index|0)03d-%(title).96B.%(ext)s"
         return YoutubeDLRequest(listOf(options.url)).apply {
             addOption("--ignore-config")
+            addOption("--no-update")
             addOption("--no-mtime")
             addOption("--no-overwrites")
-            addOption("-o", File(stagingDirectory, outputTemplate).absolutePath)
+            if (forceNoPlaylist) addOption("--no-playlist")
             addOption("--print", "before_dl:__VRKA_TITLE__%(title)s")
             addCommands(options.commandTemplateArguments)
-            // VRKA-owned output/progress settings are appended after user arguments.
-            addOption("--newline")
-            addOption("--progress")
+            // VRKA-owned progress and staging output are appended last before the target URL.
+            addCommands(
+                listOf(
+                    "--newline",
+                    "--progress",
+                    "-o",
+                    File(stagingDirectory, outputTemplate).absolutePath,
+                ),
+            )
+        }.also { builtRequest ->
+            val assembledError = CustomCommandPolicy.validateAssembledCommand(
+                argv = builtRequest.buildCommand(),
+                expectedUrls = listOf(options.url),
+                expectedStagingDirectory = stagingDirectory,
+                requireNoPlaylist = forceNoPlaylist,
+                requireOutputLast = true,
+            )
+            require(assembledError == null) { assembledError.orEmpty() }
         }
     }
 
@@ -318,71 +364,14 @@ internal object DownloadRequestFactory {
         }
     }
 
-    internal fun safeCustomArguments(request: DownloadRequest): List<String> {
-        val optionsWithValues = setOf(
-            "-f",
-            "--format",
-            "--audio-format",
-            "--audio-quality",
-            "--merge-output-format",
-            "--remux-video",
-            "--recode-video",
-            "--impersonate",
-        )
-        val flags = setOf("-x", "--extract-audio")
-        val args = request.customArguments
-        val result = mutableListOf<String>()
-        var index = 0
-        while (index < args.size) {
-            val argument = args[index]
-            if (argument.isEmpty() || argument.any { it == '\u0000' || it == '\r' || it == '\n' }) {
-                index++
-                continue
-            }
-            val hasEquals = '=' in argument
-            val optionLower = argument.substringBefore('=').lowercase(Locale.ROOT)
-            val isAttachedShortHeader = optionLower.startsWith("-h") && optionLower.length > 2
-            when {
-                isAttachedShortHeader -> index++
-                CustomCommandPolicy.isBlockedOption(optionLower) || optionLower.contains("impersonate") -> {
-                    if (!hasEquals && (CustomCommandPolicy.isBlockedValueOption(optionLower) || optionLower == "--impersonate")) {
-                        index += 2
-                    } else {
-                        index++
-                    }
-                }
-                optionLower in optionsWithValues -> {
-                    index += if (hasEquals) 1 else 2
-                }
-                optionLower in flags -> index++
-                CustomCommandPolicy.isHeaderOption(optionLower) -> {
-                    if (hasEquals) {
-                        if (!CustomCommandPolicy.containsUnsafeTemplateHeader(argument.substringAfter('='))) {
-                            result += argument
-                        }
-                        index++
-                    } else {
-                        val next = args.getOrNull(index + 1)
-                        if (next != null &&
-                            next.none { it == '\u0000' || it == '\r' || it == '\n' } &&
-                            !CustomCommandPolicy.containsUnsafeTemplateHeader(next)
-                        ) {
-                            result += argument
-                            result += next
-                            index += 2
-                        } else {
-                            index += if (next != null && !next.startsWith('-')) 2 else 1
-                        }
-                    }
-                }
-                else -> {
-                    result += argument
-                    index++
-                }
-            }
-        }
-        return result
-    }
+    private fun trustedSessionHeaderPairs(request: DownloadRequest): Set<String> =
+        HeaderValidation.resolveEffectiveHeaders(request)
+            .entries
+            .map { (name, value) -> "$name:$value" }
+            .toSet()
+
+    internal fun safeCustomArguments(request: DownloadRequest): List<String> =
+        CustomCommandPolicy.filterCustomArguments(request.customArguments, maxTokens = 40)
 
     private fun trimSection(request: DownloadRequest): String? {
         val start = request.trimStart.trim()

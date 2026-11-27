@@ -384,4 +384,5 @@
     <string name="diagnostics_export_title">డయాగ్నస్టిక్స్ ఎగుమతి</string>
     <string name="diagnostics_export_warning">ఈ ఎగుమతి మూల లింక్‌లు మరియు వీక్షణ లేదా డౌన్‌లోడ్ కార్యకలాపాన్ని వెల్లడించవచ్చు. సున్నితమైన ఆధారాలు దాచబడతాయి.</string>
     <string name="diagnostics_export_include_source">పూర్తి అసలు మూల URL చేర్చు</string>
+    <string name="label_template_needs_review">సమీక్ష అవసరం (అప్‌డేట్ చేసే వరకు నడవదు): %1$s</string>
 </resources>

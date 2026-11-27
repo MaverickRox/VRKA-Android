@@ -384,4 +384,5 @@
     <string name="diagnostics_export_title">டயக்னாஸ்டிக்ஸை ஏற்றுமதி செய்</string>
     <string name="diagnostics_export_warning">இந்த ஏற்றுமதி மூல இணைப்புகள் மற்றும் பார்வை அல்லது பதிவிறக்க செயல்பாட்டை வெளிப்படுத்தலாம். உணர்வுபூர்வமான சான்றுகள் மறைக்கப்படும்.</string>
     <string name="diagnostics_export_include_source">முழு அசல் மூல URL ஐச் சேர்</string>
+    <string name="label_template_needs_review">மதிப்பாய்வு தேவை (புதுப்பிக்கும் வரை இயங்காது): %1$s</string>
 </resources>

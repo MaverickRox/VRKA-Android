@@ -384,4 +384,5 @@
     <string name="diagnostics_export_title">Exportar diagnósticos</string>
     <string name="diagnostics_export_warning">Esta exportación puede revelar enlaces de origen y actividad de visualización o descarga. Las credenciales sensibles siguen ocultas.</string>
     <string name="diagnostics_export_include_source">Incluir la URL de origen original completa</string>
+    <string name="label_template_needs_review">Requiere revisión (no se ejecutará hasta actualizarse): %1$s</string>
 </resources>
