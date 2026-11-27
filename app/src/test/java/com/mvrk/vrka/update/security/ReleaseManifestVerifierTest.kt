@@ -870,4 +870,140 @@ class ReleaseManifestVerifierTest {
         }
         assertTrue(rollbackErr.message!!.contains("rollback detected"))
     }
+
+    @Test
+    fun testVerifyDetachedSignatureHonorsInjectedClock() {
+        val baseTimeMs = 1_793_491_200_000L // 2026-11-01T00:00:00Z
+        val decoder = org.bouncycastle.openpgp.PGPUtil.getDecoderStream(testKey.secretKeyRing.inputStream())
+        val collection = org.bouncycastle.openpgp.PGPSecretKeyRingCollection(
+            decoder,
+            org.bouncycastle.openpgp.operator.jcajce.JcaKeyFingerprintCalculator().setProvider("BC"),
+        )
+        val secretKey = collection.asSequence().flatMap { it.secretKeys.asSequence() }.first { it.isSigningKey }
+        val privateKey = secretKey.extractPrivateKey(
+            org.bouncycastle.openpgp.operator.jcajce.JcePBESecretKeyDecryptorBuilder().setProvider("BC").build("".toCharArray()),
+        )
+        val generator = PGPSignatureGenerator(
+            JcaPGPContentSignerBuilder(secretKey.publicKey.algorithm, HashAlgorithmTags.SHA256).setProvider("BC"),
+        )
+        generator.init(PGPSignature.BINARY_DOCUMENT, privateKey)
+        val subpackets = org.bouncycastle.openpgp.PGPSignatureSubpacketGenerator().apply {
+            setIssuerFingerprint(false, secretKey.publicKey)
+            setSignatureCreationTime(false, Date(baseTimeMs))
+            setSignatureExpirationTime(false, 60L)
+        }
+        generator.setHashedSubpackets(subpackets.generate())
+        val payload = testManifestJson.toByteArray()
+        generator.update(payload)
+        val sigBytes = ByteArrayOutputStream().use { raw ->
+            ArmoredOutputStream(raw).use { armor -> generator.generate().encode(armor) }
+            raw.toByteArray()
+        }
+
+        // Within signature validity window according to injected clock
+        verifier.verifyDetachedSignature(
+            dataBytes = payload,
+            signatureBytes = sigBytes,
+            publicKey = testKey.publicKey,
+            currentTimeMillis = baseTimeMs + 30_000L,
+        )
+
+        // Past signature validity window according to injected clock
+        val err = assertThrows(ManifestValidationException::class.java) {
+            verifier.verifyAndParseManifest(
+                manifestBytes = payload,
+                signatureBytes = sigBytes,
+                currentInstalledPackage = "com.mvrk.vrka",
+                currentInstalledVersionCode = 50002L,
+                currentStoredRevision = 1L,
+                expectedReleaseTag = "v5.1.0",
+                currentTimeMillis = baseTimeMs + 120_000L,
+                publicKey = testKey.publicKey,
+            )
+        }
+        assertTrue(err.message!!.contains("expired", ignoreCase = true))
+    }
+
+    @Test
+    fun testVerifyDetachedSignatureRejectsMultipleSignaturesAndNonBinaryType() {
+        val payload = testManifestJson.toByteArray()
+        val sigOne = TestPgpKeys.sign(payload, testKey)
+        val extraKey = TestPgpKeys.generate()
+        val sigTwo = TestPgpKeys.sign(payload, extraKey)
+
+        // Decode both signatures and concatenate raw PGP signature packets into one stream
+        fun rawSigPacket(sigBytes: ByteArray): ByteArray {
+            val fact = org.bouncycastle.openpgp.PGPObjectFactory(
+                org.bouncycastle.openpgp.PGPUtil.getDecoderStream(sigBytes.inputStream()),
+                org.bouncycastle.openpgp.operator.jcajce.JcaKeyFingerprintCalculator().setProvider("BC"),
+            )
+            val list = fact.nextObject() as org.bouncycastle.openpgp.PGPSignatureList
+            return ByteArrayOutputStream().use { out ->
+                list.get(0).encode(out)
+                out.toByteArray()
+            }
+        }
+        val combinedRaw = rawSigPacket(sigOne) + rawSigPacket(sigTwo)
+        val multiErr = assertThrows(ManifestValidationException::class.java) {
+            verifier.verifyDetachedSignature(payload, combinedRaw, testKey.publicKey)
+        }
+        assertTrue(multiErr.message!!.contains("exactly one") || multiErr.message!!.contains("trailing"))
+
+        // Non-binary document signature (CANONICAL_TEXT_DOCUMENT = 0x01) must be rejected
+        val decoder = org.bouncycastle.openpgp.PGPUtil.getDecoderStream(testKey.secretKeyRing.inputStream())
+        val collection = org.bouncycastle.openpgp.PGPSecretKeyRingCollection(
+            decoder,
+            org.bouncycastle.openpgp.operator.jcajce.JcaKeyFingerprintCalculator().setProvider("BC"),
+        )
+        val secretKey = collection.asSequence().flatMap { it.secretKeys.asSequence() }.first { it.isSigningKey }
+        val privateKey = secretKey.extractPrivateKey(
+            org.bouncycastle.openpgp.operator.jcajce.JcePBESecretKeyDecryptorBuilder().setProvider("BC").build("".toCharArray()),
+        )
+        val textGen = PGPSignatureGenerator(
+            JcaPGPContentSignerBuilder(secretKey.publicKey.algorithm, HashAlgorithmTags.SHA256).setProvider("BC"),
+        )
+        textGen.init(PGPSignature.CANONICAL_TEXT_DOCUMENT, privateKey)
+        val subpackets = org.bouncycastle.openpgp.PGPSignatureSubpacketGenerator().apply {
+            setIssuerFingerprint(false, secretKey.publicKey)
+        }
+        textGen.setHashedSubpackets(subpackets.generate())
+        textGen.update(payload)
+        val textSigBytes = ByteArrayOutputStream().use { out ->
+            textGen.generate().encode(out)
+            out.toByteArray()
+        }
+        val typeErr = assertThrows(ManifestValidationException::class.java) {
+            verifier.verifyDetachedSignature(payload, textSigBytes, testKey.publicKey)
+        }
+        assertTrue(typeErr.message!!.contains("binary document", ignoreCase = true))
+    }
+
+    @Test
+    fun testValidateManifestDataEnforcesMinUpdaterVersion() {
+        val manifest = ReleaseManifest.fromJson(
+            testManifestJson.replace("\"min_updater_version\": \"5.0.0\"", "\"min_updater_version\": \"5.2.0\""),
+        )
+        val err = assertThrows(ManifestValidationException::class.java) {
+            verifier.validateManifestData(
+                manifest = manifest,
+                currentInstalledPackage = "com.mvrk.vrka",
+                currentInstalledVersionCode = 50002L,
+                currentStoredRevision = 1L,
+                expectedReleaseTag = "v5.1.0",
+                currentTimeMillis = 1_793_494_800_000L,
+                currentInstalledVersionName = "5.1.5",
+            )
+        }
+        assertTrue(err.message!!.contains("min_updater_version"))
+
+        verifier.validateManifestData(
+            manifest = manifest,
+            currentInstalledPackage = "com.mvrk.vrka",
+            currentInstalledVersionCode = 50002L,
+            currentStoredRevision = 1L,
+            expectedReleaseTag = "v5.1.0",
+            currentTimeMillis = 1_793_494_800_000L,
+            currentInstalledVersionName = "5.2.0",
+        )
+    }
 }

@@ -3,7 +3,7 @@ package com.mvrk.vrka.storage
 import androidx.room.withTransaction
 import com.mvrk.vrka.PendingStagingCleanup
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import java.util.UUID
 import kotlin.math.min
 import kotlin.math.pow
@@ -12,9 +12,9 @@ internal class RoomCleanupStore(
     private val database: VrkaDatabase,
     private val clock: () -> Long,
 ) : CleanupStore {
-    override fun pending(): List<PendingStagingCleanup> {
-        val tasks = runBlocking(Dispatchers.IO) { database.cleanupTaskDao().all() }
-        return tasks.filter { it.resourceType == RESOURCE_TYPE && it.jobId != null && !it.deadLetter }.map { task ->
+    override suspend fun pending(): List<PendingStagingCleanup> = withContext(Dispatchers.IO) {
+        val tasks = database.cleanupTaskDao().all()
+        tasks.filter { it.resourceType == RESOURCE_TYPE && it.jobId != null && !it.deadLetter }.map { task ->
             PendingStagingCleanup(
                 jobId = task.jobId!!,
                 attempts = task.retryCount,
@@ -25,9 +25,9 @@ internal class RoomCleanupStore(
         }
     }
 
-    override fun markPending(jobId: String) {
+    override suspend fun markPending(jobId: String) {
         if (jobId.isBlank()) return
-        runBlocking(Dispatchers.IO) {
+        withContext(Dispatchers.IO) {
             database.withTransaction {
                 val existing = database.cleanupTaskDao().byResource(RESOURCE_TYPE, jobId)
                 val retries = (existing?.retryCount ?: 0) + 1
@@ -54,16 +54,16 @@ internal class RoomCleanupStore(
         }
     }
 
-    override fun clear(jobId: String) {
-        runBlocking(Dispatchers.IO) {
+    override suspend fun clear(jobId: String) {
+        withContext(Dispatchers.IO) {
             database.withTransaction {
                 database.cleanupTaskDao().deleteByResource(RESOURCE_TYPE, jobId)
             }
         }
     }
 
-    override fun deadLetters(): List<CleanupTaskSummary> =
-        runBlocking(Dispatchers.IO) {
+    override suspend fun deadLetters(): List<CleanupTaskSummary> =
+        withContext(Dispatchers.IO) {
             database.cleanupTaskDao().deadLetters().map { task ->
                 CleanupTaskSummary(
                     taskId = task.id,
@@ -82,7 +82,7 @@ internal class RoomCleanupStore(
             }
         }
 
-    override fun resetDeadLetter(taskId: String): Boolean = runBlocking(Dispatchers.IO) {
+    override suspend fun resetDeadLetter(taskId: String): Boolean = withContext(Dispatchers.IO) {
         database.withTransaction {
             val task = database.cleanupTaskDao().byId(taskId) ?: return@withTransaction false
             if (!task.deadLetter) return@withTransaction true
@@ -99,13 +99,13 @@ internal class RoomCleanupStore(
         }
     }
 
-    override fun isProviderCleanupDeadLetter(transactionId: String): Boolean =
-        runBlocking(Dispatchers.IO) {
+    override suspend fun isProviderCleanupDeadLetter(transactionId: String): Boolean =
+        withContext(Dispatchers.IO) {
             database.cleanupTaskDao().byResource(PROVIDER_RESOURCE_TYPE, transactionId)?.deadLetter == true
         }
 
-    override fun pendingHistoryDeletions(): List<CleanupTaskSummary> =
-        runBlocking(Dispatchers.IO) {
+    override suspend fun pendingHistoryDeletions(): List<CleanupTaskSummary> =
+        withContext(Dispatchers.IO) {
             database.cleanupTaskDao().all()
                 .filter { it.resourceType == HISTORY_DELETE_RESOURCE_TYPE && !it.deadLetter }
                 .map { task ->
@@ -126,7 +126,7 @@ internal class RoomCleanupStore(
                 }
         }
 
-    override fun markHistoryDeletionPending(
+    override suspend fun markHistoryDeletionPending(
         jobId: String,
         uriText: String,
         error: String,
@@ -134,7 +134,7 @@ internal class RoomCleanupStore(
     ) {
         if (jobId.isBlank() || uriText.isBlank()) return
         val identity = historyDeleteIdentity(jobId, uriText)
-        runBlocking(Dispatchers.IO) {
+        withContext(Dispatchers.IO) {
             database.withTransaction {
                 val existing = database.cleanupTaskDao().byResource(HISTORY_DELETE_RESOURCE_TYPE, identity)
                 val now = clock()
@@ -170,19 +170,19 @@ internal class RoomCleanupStore(
         }
     }
 
-    override fun clearHistoryDeletion(jobId: String, uriText: String) {
+    override suspend fun clearHistoryDeletion(jobId: String, uriText: String) {
         if (jobId.isBlank() || uriText.isBlank()) return
         val identity = historyDeleteIdentity(jobId, uriText)
-        runBlocking(Dispatchers.IO) {
+        withContext(Dispatchers.IO) {
             database.withTransaction {
                 database.cleanupTaskDao().deleteByResource(HISTORY_DELETE_RESOURCE_TYPE, identity)
             }
         }
     }
 
-    override fun clearHistoryDeletionsForJob(jobId: String) {
+    override suspend fun clearHistoryDeletionsForJob(jobId: String) {
         if (jobId.isBlank()) return
-        runBlocking(Dispatchers.IO) {
+        withContext(Dispatchers.IO) {
             database.withTransaction {
                 database.cleanupTaskDao().forJob(jobId)
                     .filter { it.resourceType == HISTORY_DELETE_RESOURCE_TYPE }

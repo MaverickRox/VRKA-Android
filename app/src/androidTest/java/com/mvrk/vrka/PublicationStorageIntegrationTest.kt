@@ -136,7 +136,7 @@ class PublicationStorageIntegrationTest {
     }
 
     @Test
-    fun realMediaStorePendingRowIsRecoveredIntoDurableHistory() {
+    fun realMediaStorePendingRowIsRecoveredIntoDurableHistory(): Unit = runBlocking {
         val finalName = "vrka-recovered-${System.currentTimeMillis()}.mp4"
         val jobId = "integration-recovery-${System.nanoTime()}"
         val transactionId = "tx-recovery-${System.nanoTime()}"

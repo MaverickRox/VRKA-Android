@@ -92,28 +92,28 @@ internal data class CleanupTaskSummary(
 )
 
 internal interface CleanupStore {
-    fun pending(): List<PendingStagingCleanup>
+    suspend fun pending(): List<PendingStagingCleanup>
 
-    fun markPending(jobId: String)
+    suspend fun markPending(jobId: String)
 
-    fun clear(jobId: String)
+    suspend fun clear(jobId: String)
 
-    fun deadLetters(): List<CleanupTaskSummary> = emptyList()
+    suspend fun deadLetters(): List<CleanupTaskSummary> = emptyList()
 
-    fun resetDeadLetter(taskId: String): Boolean = false
+    suspend fun resetDeadLetter(taskId: String): Boolean = false
 
-    fun isProviderCleanupDeadLetter(transactionId: String): Boolean = false
+    suspend fun isProviderCleanupDeadLetter(transactionId: String): Boolean = false
 
-    fun pendingHistoryDeletions(): List<CleanupTaskSummary> = emptyList()
+    suspend fun pendingHistoryDeletions(): List<CleanupTaskSummary> = emptyList()
 
-    fun markHistoryDeletionPending(
+    suspend fun markHistoryDeletionPending(
         jobId: String,
         uriText: String,
         error: String,
         recordFailure: Boolean = true,
     ) {}
 
-    fun clearHistoryDeletion(jobId: String, uriText: String) {}
+    suspend fun clearHistoryDeletion(jobId: String, uriText: String) {}
 
-    fun clearHistoryDeletionsForJob(jobId: String) {}
+    suspend fun clearHistoryDeletionsForJob(jobId: String) {}
 }

@@ -482,8 +482,10 @@ internal class RoomPublicationStore(
             ?: throw IllegalArgumentException("Unknown persisted $field")
     }
 
-    private inline fun <T> blocking(crossinline block: suspend () -> T): T =
-        runBlocking(Dispatchers.IO) { block() }
+    private inline fun <T> blocking(crossinline block: suspend () -> T): T {
+        RoomBlockingIoGuard.assertNotMainThread("RoomPublicationStore")
+        return runBlocking(Dispatchers.IO) { block() }
+    }
 
     private companion object {
         const val PROVIDER_OBJECT_RESOURCE = "PROVIDER_OBJECT"

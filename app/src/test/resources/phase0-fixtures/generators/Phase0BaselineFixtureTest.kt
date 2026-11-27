@@ -103,9 +103,11 @@ class Phase0BaselineFixtureTest {
 
         // StagingCleanupStore schema 1.
         val cleanupStoreFile = File(work, "cleanup-store.work.json")
-        StagingCleanupStore(cleanupStoreFile).apply {
-            markPending("job-a")
-            markPending("job-b")
+        kotlinx.coroutines.runBlocking {
+            StagingCleanupStore(cleanupStoreFile).apply {
+                markPending("job-a")
+                markPending("job-b")
+            }
         }
         record("baseline-staging-cleanup-store", cleanupStoreFile, "Current baseline StagingCleanupStore schema 1 with two jobs.", "direct current API sequence")
 

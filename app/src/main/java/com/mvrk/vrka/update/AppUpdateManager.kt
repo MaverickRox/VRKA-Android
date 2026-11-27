@@ -43,6 +43,7 @@ class AppUpdateManager(
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     private val apiEndpoint: String = DEFAULT_API_ENDPOINT,
     private val manifestVerifier: ReleaseManifestVerifier = ReleaseManifestVerifier(context),
+    private val remoteBytesFetcher: ((url: String, maxBytes: Int) -> ByteArray)? = null,
 ) {
     private val _checkState = MutableStateFlow<AppUpdateCheckState>(AppUpdateCheckState.Idle)
     val checkState: StateFlow<AppUpdateCheckState> = _checkState.asStateFlow()
@@ -59,6 +60,17 @@ class AppUpdateManager(
 
     init {
         restoreStateAndObserveWorker()
+    }
+
+    fun hasRestorableUpdate(): Boolean {
+        val prefs = context.getSharedPreferences(AppUpdateDownloadWorker.PREFS_NAME, Context.MODE_PRIVATE)
+        val state = prefs.getString(AppUpdateDownloadWorker.KEY_STATE, null)
+        if (state != AppUpdateDownloadWorker.STATE_READY_TO_INSTALL && state != AppUpdateDownloadWorker.STATE_DOWNLOADING) {
+            return false
+        }
+        val savedVersion = SemanticVersion.parseOrNull(prefs.getString(AppUpdateDownloadWorker.KEY_VERSION, null))
+            ?: return false
+        return savedVersion.isNewerThan(currentVersion)
     }
 
     fun restoreReadyUpdateFlow() {
@@ -265,7 +277,6 @@ class AppUpdateManager(
             .remove(AppUpdateDownloadWorker.KEY_EXPECTED_SIZE)
             .remove(AppUpdateDownloadWorker.KEY_EXPECTED_SHA256)
             .remove(AppUpdateDownloadWorker.KEY_EXPECTED_CERT_SHA256)
-            .remove(AppUpdateDownloadWorker.KEY_METADATA_REVISION)
             .remove(AppUpdateDownloadWorker.KEY_ERROR)
             .commit()
     }
@@ -451,7 +462,7 @@ class AppUpdateManager(
         }
     }
 
-    private suspend fun fetchLatestRelease(): AppReleaseInfo? = withContext(Dispatchers.IO) {
+    internal suspend fun fetchLatestRelease(): AppReleaseInfo? = withContext(Dispatchers.IO) {
         val jsonStr = httpGet(apiEndpoint)
         val parsedRelease = parseReleaseJson(jsonStr) ?: return@withContext null
 
@@ -460,11 +471,12 @@ class AppUpdateManager(
                 val manifestBytes = httpGetBytes(parsedRelease.manifestDownloadUrl, maxBytes = ReleaseManifest.MAX_MANIFEST_SIZE_BYTES)
                 val signatureBytes = httpGetBytes(parsedRelease.signatureDownloadUrl, maxBytes = 16 * 1024)
 
-                val storedRevision = context.getSharedPreferences(AppUpdateDownloadWorker.PREFS_NAME, Context.MODE_PRIVATE)
-                    .getLong(AppUpdateDownloadWorker.KEY_METADATA_REVISION, 0L)
+                val prefs = context.getSharedPreferences(AppUpdateDownloadWorker.PREFS_NAME, Context.MODE_PRIVATE)
+                val storedRevision = prefs.getLong(AppUpdateDownloadWorker.KEY_METADATA_REVISION, 0L)
 
                 val currentInstalledInfo = context.packageManager.getPackageInfo(context.packageName, 0)
                 val currentCode = packageVersionCode(currentInstalledInfo)
+                val currentVersionName = currentInstalledInfo.versionName ?: BuildConfig.VERSION_NAME
 
                 val manifest = manifestVerifier.verifyAndParseManifest(
                     manifestBytes = manifestBytes,
@@ -474,7 +486,14 @@ class AppUpdateManager(
                     currentStoredRevision = storedRevision,
                     expectedReleaseTag = parsedRelease.tagName,
                     allowOlderVersionCode = true,
+                    currentInstalledVersionName = currentVersionName,
                 )
+
+                if (manifest.metadataRevision > storedRevision) {
+                    prefs.edit()
+                        .putLong(AppUpdateDownloadWorker.KEY_METADATA_REVISION, manifest.metadataRevision)
+                        .commit()
+                }
 
                 // Bind cryptographically authenticated manifest to release info
                 return@withContext parsedRelease.copy(
@@ -501,6 +520,10 @@ class AppUpdateManager(
     }
 
     private fun httpGetBytes(urlString: String, maxBytes: Int): ByteArray {
+        remoteBytesFetcher?.let { fetcher ->
+            validateHttpsUrl(urlString)
+            return fetcher(urlString, maxBytes)
+        }
         var currentUrl = urlString
         var redirects = 0
 

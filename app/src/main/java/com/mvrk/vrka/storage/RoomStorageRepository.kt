@@ -561,13 +561,23 @@ private class RoomJobPersistence(
 
     override fun cachedJobs(): List<DownloadJob> = repository.cachedJobs()
 
-    override fun save(jobs: List<DownloadJob>, pinnedJobIds: Set<String>): JobStoreSaveResult =
-        runBlocking(Dispatchers.IO) { repository.saveJobs(jobs, pinnedJobIds) }
+    override fun save(jobs: List<DownloadJob>, pinnedJobIds: Set<String>): JobStoreSaveResult {
+        RoomBlockingIoGuard.assertNotMainThread("RoomJobPersistence.save")
+        return runBlocking(Dispatchers.IO) { repository.saveJobs(jobs, pinnedJobIds) }
+    }
 
-    override fun deleteJobs(jobIds: Collection<String>): Boolean =
-        runBlocking(Dispatchers.IO) { repository.deleteJobs(jobIds) }
+    override fun deleteJobs(jobIds: Collection<String>): Boolean {
+        RoomBlockingIoGuard.assertNotMainThread("RoomJobPersistence.deleteJobs")
+        return runBlocking(Dispatchers.IO) { repository.deleteJobs(jobIds) }
+    }
 
-    override fun clearTerminal(): Boolean = runBlocking(Dispatchers.IO) { repository.clearTerminal() }
+    override fun clearTerminal(): Boolean {
+        RoomBlockingIoGuard.assertNotMainThread("RoomJobPersistence.clearTerminal")
+        return runBlocking(Dispatchers.IO) { repository.clearTerminal() }
+    }
 
-    override fun clearAll(): Boolean = runBlocking(Dispatchers.IO) { repository.clearAll() }
+    override fun clearAll(): Boolean {
+        RoomBlockingIoGuard.assertNotMainThread("RoomJobPersistence.clearAll")
+        return runBlocking(Dispatchers.IO) { repository.clearAll() }
+    }
 }

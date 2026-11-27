@@ -1084,7 +1084,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun terminalPersistenceBeforeJournalReconciliation_freshRuntimeRetiresExactTransactions() {
+    fun terminalPersistenceBeforeJournalReconciliation_freshRuntimeRetiresExactTransactions(): Unit = runBlocking {
         val dir = tempFolder.newFolder("persisted-before-reconcile")
         val ops = TestPublicationStorageOps(dir)
         val harness = createHarness(dir, ops, initialJobs = listOf(sampleJob("job-persisted", state = JobState.FAILED)))
@@ -1126,7 +1126,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun partialReconciliationAndPreviousAttempt_neverDemotesDoneOrDeletesNewOutput() {
+    fun partialReconciliationAndPreviousAttempt_neverDemotesDoneOrDeletesNewOutput(): Unit = runBlocking {
         val dir = tempFolder.newFolder("multi-attempt")
         val ops = TestPublicationStorageOps(dir)
         val initial = createHarness(dir, ops, initialJobs = listOf(sampleJob("job-multi", state = JobState.FAILED)))
@@ -1227,7 +1227,7 @@ class PublicationJournalRecoveryTest {
     // ---------------------------------------------------------------------------------------
 
     @Test
-    fun completedProviderCopyBeforeJournalUpdate_isVerifiedAndRecovered() {
+    fun completedProviderCopyBeforeJournalUpdate_isVerifiedAndRecovered(): Unit = runBlocking {
         val dir = tempFolder.newFolder("completed-copy")
         val ops = TestPublicationStorageOps(dir)
         val harness = createHarness(dir, ops, initialJobs = listOf(sampleJob("job-complete-copy")))
@@ -1251,7 +1251,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun mediaStorePendingRowDuringRecovery_isFinalizedAndVerified() {
+    fun mediaStorePendingRowDuringRecovery_isFinalizedAndVerified(): Unit = runBlocking {
         val dir = tempFolder.newFolder("pending-row")
         val ops = TestPublicationStorageOps(dir)
         val harness = createHarness(dir, ops, initialJobs = listOf(sampleJob("job-pending")))
@@ -1276,7 +1276,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun mediaStoreMissingPendingColumnOnApi29_isNotAcceptedAsFinalized() {
+    fun mediaStoreMissingPendingColumnOnApi29_isNotAcceptedAsFinalized(): Unit = runBlocking {
         val dir = tempFolder.newFolder("missing-pending-column")
         val ops = TestPublicationStorageOps(dir).apply { omitPendingColumn = true }
         val harness = createHarness(dir, ops, initialJobs = listOf(sampleJob("job-column")))
@@ -1302,7 +1302,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun mediaStoreQueryException_retainsRecoveryStateUntilProviderReturns() {
+    fun mediaStoreQueryException_retainsRecoveryStateUntilProviderReturns(): Unit = runBlocking {
         val dir = tempFolder.newFolder("query-exception")
         val ops = TestPublicationStorageOps(dir)
         val harness = createHarness(dir, ops, initialJobs = listOf(sampleJob("job-query")))
@@ -1331,7 +1331,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun mediaStoreZeroRowUpdate_isRetriedAndEventuallyFinalized() {
+    fun mediaStoreZeroRowUpdate_isRetriedAndEventuallyFinalized(): Unit = runBlocking {
         val dir = tempFolder.newFolder("zero-row")
         val ops = TestPublicationStorageOps(dir)
         val harness = createHarness(dir, ops, initialJobs = listOf(sampleJob("job-zero")))
@@ -1360,7 +1360,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun mediaStoreIncorrectDisplayName_isRetainedAndNeverDeleted() {
+    fun mediaStoreIncorrectDisplayName_isRetainedAndNeverDeleted(): Unit = runBlocking {
         val dir = tempFolder.newFolder("wrong-name")
         val ops = TestPublicationStorageOps(dir)
         val harness = createHarness(dir, ops, initialJobs = listOf(sampleJob("job-name")))
@@ -1384,7 +1384,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun api26To28FinalizationUsesLegacyNameSemantics() {
+    fun api26To28FinalizationUsesLegacyNameSemantics(): Unit = runBlocking {
         val dir = tempFolder.newFolder("api28")
         val ops = TestPublicationStorageOps(dir, sdkInt = 28)
         val harness = createHarness(dir, ops, initialJobs = listOf(sampleJob("job-api28")), sdkInt = 28)
@@ -1411,7 +1411,7 @@ class PublicationJournalRecoveryTest {
     // ---------------------------------------------------------------------------------------
 
     @Test
-    fun failedDeletion_keepsCleanupPending_andRetriesInFreshRuntime() {
+    fun failedDeletion_keepsCleanupPending_andRetriesInFreshRuntime(): Unit = runBlocking {
         val dir = tempFolder.newFolder("delete-retry")
         val ops = TestPublicationStorageOps(dir)
         val harness = createHarness(dir, ops, initialJobs = listOf(sampleJob("job-delete")))
@@ -1445,7 +1445,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun deletionException_isTreatedAsRetryRequired() {
+    fun deletionException_isTreatedAsRetryRequired(): Unit = runBlocking {
         val dir = tempFolder.newFolder("delete-throws")
         val ops = TestPublicationStorageOps(dir)
         val harness = createHarness(dir, ops, initialJobs = listOf(sampleJob("job-throw")))
@@ -1475,7 +1475,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun safPermissionRevoked_retainsJournalAndPendingObject() {
+    fun safPermissionRevoked_retainsJournalAndPendingObject(): Unit = runBlocking {
         val dir = tempFolder.newFolder("saf-revoked")
         val ops = TestPublicationStorageOps(dir)
         val harness = createHarness(dir, ops, initialJobs = listOf(sampleJob("job-saf")))
@@ -1499,7 +1499,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun pendingLookupFailure_retainsJournalWithoutDestructiveAction() {
+    fun pendingLookupFailure_retainsJournalWithoutDestructiveAction(): Unit = runBlocking {
         val dir = tempFolder.newFolder("lookup-unknown")
         val ops = TestPublicationStorageOps(dir)
         val harness = createHarness(dir, ops, initialJobs = listOf(sampleJob("job-lookup")))
@@ -1524,7 +1524,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun genuinelyAbsentPendingObject_isReconciledWithoutDeletion() {
+    fun genuinelyAbsentPendingObject_isReconciledWithoutDeletion(): Unit = runBlocking {
         val dir = tempFolder.newFolder("absent")
         val ops = TestPublicationStorageOps(dir)
         val harness = createHarness(dir, ops, initialJobs = listOf(sampleJob("job-absent")))
@@ -1550,7 +1550,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun uriPointingAtAnotherRowIsNeverDeletedAndRetainsTheJournal() {
+    fun uriPointingAtAnotherRowIsNeverDeletedAndRetainsTheJournal(): Unit = runBlocking {
         val dir = tempFolder.newFolder("other-row")
         val ops = TestPublicationStorageOps(dir)
         val harness = createHarness(dir, ops, initialJobs = listOf(sampleJob("job-other")))
@@ -1581,7 +1581,7 @@ class PublicationJournalRecoveryTest {
     // ---------------------------------------------------------------------------------------
 
     @Test
-    fun unknownJournalSchema_isPreservedAndRecoveryRefused() {
+    fun unknownJournalSchema_isPreservedAndRecoveryRefused(): Unit = runBlocking {
         val dir = tempFolder.newFolder("unknown-schema")
         val ops = TestPublicationStorageOps(dir)
         val journalFile = File(dir, "publication_journal.json")
@@ -1665,7 +1665,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun mixedValidAndInvalidJobs_isolateTheValidJobOnly() {
+    fun mixedValidAndInvalidJobs_isolateTheValidJobOnly(): Unit = runBlocking {
         val dir = tempFolder.newFolder("isolation")
         val ops = TestPublicationStorageOps(dir)
         val harness = createHarness(dir, ops, initialJobs = listOf(sampleJob("job-good"), sampleJob("job-bad")))
@@ -1716,7 +1716,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun repeatedQuarantinePreservesBoundedCopiesAndRecoversAfterCleanJournal() {
+    fun repeatedQuarantinePreservesBoundedCopiesAndRecoversAfterCleanJournal(): Unit = runBlocking {
         val dir = tempFolder.newFolder("quarantine-repeat")
         val journalFile = File(dir, "publication_journal.json")
         repeat(5) {
@@ -2081,7 +2081,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun publishFailureWithUndeletableObject_marksCleanupPendingAndFreshRecoveryRetries() {
+    fun publishFailureWithUndeletableObject_marksCleanupPendingAndFreshRecoveryRetries(): Unit = runBlocking {
         val dir = tempFolder.newFolder("publish-cleanup")
         val ops = TestPublicationStorageOps(dir)
         val harness = createHarness(dir, ops)
@@ -2117,7 +2117,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun verifiedBytesNeverDeletedOnFinalizationFailure_retainedInCopiedAndRecoveredOnStartup() {
+    fun verifiedBytesNeverDeletedOnFinalizationFailure_retainedInCopiedAndRecoveredOnStartup(): Unit = runBlocking {
         val dir = tempFolder.newFolder("finalize-fail-preserve")
         val ops = TestPublicationStorageOps(dir)
         val job = sampleJob("job-finalize-preserve")
@@ -2159,7 +2159,7 @@ class PublicationJournalRecoveryTest {
     }
 
     @Test
-    fun finalizedJournalEntryWithMissingProviderRow_isRejectedAndDemotesDone() {
+    fun finalizedJournalEntryWithMissingProviderRow_isRejectedAndDemotesDone(): Unit = runBlocking {
         val dir = tempFolder.newFolder("missing-row")
         val ops = TestPublicationStorageOps(dir)
         val uri = "content://media/external/downloads/424242"

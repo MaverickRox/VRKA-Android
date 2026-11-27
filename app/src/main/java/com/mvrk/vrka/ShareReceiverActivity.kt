@@ -23,7 +23,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 
 /**
@@ -133,7 +135,11 @@ class ShareReceiverActivity : ComponentActivity() {
                                 playlistGroupId = playlistGroupId,
                             ) to item.estimate
                         }
-                        when (val result = manager.enqueueBatch(batchItems, playlistGroupId)) {
+                        when (
+                            val result = withContext(Dispatchers.IO) {
+                                manager.enqueueBatch(batchItems, playlistGroupId)
+                            }
+                        ) {
                             is BatchEnqueueResult.Rejected -> Toast.makeText(this@ShareReceiverActivity, result.message, Toast.LENGTH_LONG).show()
                             is BatchEnqueueResult.Accepted -> {}
                         }
@@ -143,7 +149,7 @@ class ShareReceiverActivity : ComponentActivity() {
                         return@launch
                     }
                 }
-                val result = manager.enqueue(targetReq, est)
+                val result = withContext(Dispatchers.IO) { manager.enqueue(targetReq, est) }
                 if (result is EnqueueResult.Rejected) {
                     Toast.makeText(this@ShareReceiverActivity, result.message, Toast.LENGTH_LONG).show()
                 }

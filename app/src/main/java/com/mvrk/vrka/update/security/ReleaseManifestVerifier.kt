@@ -2,6 +2,7 @@ package com.mvrk.vrka.update.security
 
 import android.content.Context
 import com.mvrk.vrka.R
+import com.mvrk.vrka.update.SemanticVersion
 import org.bouncycastle.bcpg.HashAlgorithmTags
 import org.bouncycastle.bcpg.PublicKeyAlgorithmTags
 import org.bouncycastle.jce.provider.BouncyCastleProvider
@@ -47,6 +48,7 @@ class ReleaseManifestVerifier(
         currentTimeMillis: Long = System.currentTimeMillis(),
         publicKey: PGPPublicKey = loadPinnedPublicKey(),
         allowOlderVersionCode: Boolean = false,
+        currentInstalledVersionName: String? = null,
     ): ReleaseManifest {
         if (manifestBytes.isEmpty()) {
             throw ManifestValidationException("Release manifest payload is empty")
@@ -59,7 +61,12 @@ class ReleaseManifestVerifier(
         }
 
         // Cryptographic signature check over raw manifest bytes
-        verifyDetachedSignature(manifestBytes, signatureBytes, publicKey)
+        verifyDetachedSignature(
+            dataBytes = manifestBytes,
+            signatureBytes = signatureBytes,
+            publicKey = publicKey,
+            currentTimeMillis = currentTimeMillis,
+        )
 
         // Parse JSON manifest
         val jsonStr = try {
@@ -83,6 +90,7 @@ class ReleaseManifestVerifier(
             expectedReleaseTag = expectedReleaseTag,
             currentTimeMillis = currentTimeMillis,
             allowOlderVersionCode = allowOlderVersionCode,
+            currentInstalledVersionName = currentInstalledVersionName,
         )
 
         return manifest
@@ -92,6 +100,7 @@ class ReleaseManifestVerifier(
         dataBytes: ByteArray,
         signatureBytes: ByteArray,
         publicKey: PGPPublicKey,
+        currentTimeMillis: Long = System.currentTimeMillis(),
     ) {
         val provider = ensureBouncyCastleProvider()
         val pgpFact = try {
@@ -121,84 +130,104 @@ class ReleaseManifestVerifier(
                 } catch (e: Exception) {
                     throw ManifestValidationException("Failed to read compressed OpenPGP signature", e)
                 }
-                compObj as? PGPSignatureList
+                val list = compObj as? PGPSignatureList
                     ?: throw ManifestValidationException("Compressed packet does not contain signature list")
+                if (try { compFact.nextObject() } catch (_: Exception) { null } != null) {
+                    throw ManifestValidationException("Unexpected trailing OpenPGP packet inside compressed signature")
+                }
+                list
             }
             else -> throw ManifestValidationException("Unsupported OpenPGP object type: ${obj.javaClass.name}")
+        }
+
+        if (try { pgpFact.nextObject() } catch (_: Exception) { null } != null) {
+            throw ManifestValidationException("Unexpected trailing OpenPGP object after detached signature")
         }
 
         if (sigList.isEmpty) {
             throw ManifestValidationException("Signature list contains no signatures")
         }
-
-        val signature = sigList.get(0)
-
-        // Key ID verification
-        if (signature.keyID != publicKey.keyID) {
-            val sigKeyId = java.lang.Long.toHexString(signature.keyID).uppercase()
-            val trustedKeyId = java.lang.Long.toHexString(publicKey.keyID).uppercase()
-            throw ManifestValidationException("Signature key ID 0x$sigKeyId does not match trusted key ID 0x$trustedKeyId")
+        if (sigList.size() != 1) {
+            throw ManifestValidationException("Detached signature must contain exactly one OpenPGP signature (found ${sigList.size()})")
         }
 
-        // Algorithm policy enforcement: strict SHA-256/SHA-384/SHA-512 allowlist.
-        val hashAlgo = signature.hashAlgorithm
-        val isAllowedHash = hashAlgo == HashAlgorithmTags.SHA256 ||
-            hashAlgo == HashAlgorithmTags.SHA384 ||
-            hashAlgo == HashAlgorithmTags.SHA512
-        if (!isAllowedHash) {
-            throw ManifestValidationException("Insecure hash algorithm rejected for release signature (tag: $hashAlgo)")
-        }
-
-        val keyAlgo = signature.keyAlgorithm
-        if (keyAlgo != PublicKeyAlgorithmTags.RSA_GENERAL && keyAlgo != PublicKeyAlgorithmTags.RSA_SIGN) {
-            throw ManifestValidationException("Non-RSA signature key algorithm rejected: $keyAlgo")
-        }
-
-        // Issuer fingerprint must be authenticated by the hashed subpacket section. An
-        // unhashed fingerprint can be rewritten by an attacker and is never trusted.
-        val issuerFpSubpacket = signature.hashedSubPackets?.issuerFingerprint
-            ?: throw ManifestValidationException(
-                "Mandatory issuer fingerprint subpacket missing from the hashed signature subpackets",
-            )
-        val subpacketFp = Hex.toHexString(issuerFpSubpacket.fingerprint).uppercase()
         val trustedFp = Hex.toHexString(publicKey.fingerprint).uppercase()
-        if (subpacketFp != trustedFp) {
-            throw ManifestValidationException(
-                "Signature issuer fingerprint ($subpacketFp) does not match trusted key fingerprint ($trustedFp)"
-            )
-        }
-
-        // Signature expiration check
-        val sigCreationTime = signature.creationTime?.time ?: 0L
-        val sigExpirationSec = signature.hashedSubPackets?.signatureExpirationTime ?: 0L
-        if (sigExpirationSec > 0) {
-            val expirationMillis = sigCreationTime + (sigExpirationSec * 1000L)
-            if (System.currentTimeMillis() > expirationMillis) {
-                throw ManifestValidationException("OpenPGP release signature has expired")
-            }
-        }
-
-        // Key expiration check
-        val validSeconds = publicKey.validSeconds
-        if (validSeconds > 0) {
-            val keyCreationTime = publicKey.creationTime.time
-            val keyExpirationMillis = keyCreationTime + (validSeconds * 1000L)
-            if (System.currentTimeMillis() > keyExpirationMillis) {
-                throw ManifestValidationException("OpenPGP release signing key has expired")
-            }
-        }
-
-        // Cryptographic verification
         val verifierProvider = JcaPGPContentVerifierBuilderProvider().setProvider(provider)
-        try {
-            signature.init(verifierProvider, publicKey)
-            signature.update(dataBytes)
-            if (!signature.verify()) {
-                throw ManifestValidationException("OpenPGP detached signature verification failed (invalid signature)")
+
+        for (index in 0 until sigList.size()) {
+            val signature = sigList.get(index)
+
+            if (signature.signatureType != PGPSignature.BINARY_DOCUMENT) {
+                throw ManifestValidationException(
+                    "Detached signature must have binary document type (0x00), found 0x${signature.signatureType.toString(16)}",
+                )
             }
-        } catch (e: Exception) {
-            if (e is ManifestValidationException) throw e
-            throw ManifestValidationException("Cryptographic verification failed: ${e.message}", e)
+
+            // Key ID verification
+            if (signature.keyID != publicKey.keyID) {
+                val sigKeyId = java.lang.Long.toHexString(signature.keyID).uppercase()
+                val trustedKeyId = java.lang.Long.toHexString(publicKey.keyID).uppercase()
+                throw ManifestValidationException("Signature key ID 0x$sigKeyId does not match trusted key ID 0x$trustedKeyId")
+            }
+
+            // Algorithm policy enforcement: strict SHA-256/SHA-384/SHA-512 allowlist.
+            val hashAlgo = signature.hashAlgorithm
+            val isAllowedHash = hashAlgo == HashAlgorithmTags.SHA256 ||
+                hashAlgo == HashAlgorithmTags.SHA384 ||
+                hashAlgo == HashAlgorithmTags.SHA512
+            if (!isAllowedHash) {
+                throw ManifestValidationException("Insecure hash algorithm rejected for release signature (tag: $hashAlgo)")
+            }
+
+            val keyAlgo = signature.keyAlgorithm
+            if (keyAlgo != PublicKeyAlgorithmTags.RSA_GENERAL && keyAlgo != PublicKeyAlgorithmTags.RSA_SIGN) {
+                throw ManifestValidationException("Non-RSA signature key algorithm rejected: $keyAlgo")
+            }
+
+            // Issuer fingerprint must be authenticated by the hashed subpacket section. An
+            // unhashed fingerprint can be rewritten by an attacker and is never trusted.
+            val issuerFpSubpacket = signature.hashedSubPackets?.issuerFingerprint
+                ?: throw ManifestValidationException(
+                    "Mandatory issuer fingerprint subpacket missing from the hashed signature subpackets",
+                )
+            val subpacketFp = Hex.toHexString(issuerFpSubpacket.fingerprint).uppercase()
+            if (subpacketFp != trustedFp) {
+                throw ManifestValidationException(
+                    "Signature issuer fingerprint ($subpacketFp) does not match trusted key fingerprint ($trustedFp)",
+                )
+            }
+
+            // Signature expiration check
+            val sigCreationTime = signature.creationTime?.time ?: 0L
+            val sigExpirationSec = signature.hashedSubPackets?.signatureExpirationTime ?: 0L
+            if (sigExpirationSec > 0) {
+                val expirationMillis = sigCreationTime + (sigExpirationSec * 1000L)
+                if (currentTimeMillis > expirationMillis) {
+                    throw ManifestValidationException("OpenPGP release signature has expired")
+                }
+            }
+
+            // Key expiration check
+            val validSeconds = publicKey.validSeconds
+            if (validSeconds > 0) {
+                val keyCreationTime = publicKey.creationTime.time
+                val keyExpirationMillis = keyCreationTime + (validSeconds * 1000L)
+                if (currentTimeMillis > keyExpirationMillis) {
+                    throw ManifestValidationException("OpenPGP release signing key has expired")
+                }
+            }
+
+            // Cryptographic verification
+            try {
+                signature.init(verifierProvider, publicKey)
+                signature.update(dataBytes)
+                if (!signature.verify()) {
+                    throw ManifestValidationException("OpenPGP detached signature verification failed (invalid signature)")
+                }
+            } catch (e: Exception) {
+                if (e is ManifestValidationException) throw e
+                throw ManifestValidationException("Cryptographic verification failed: ${e.message}", e)
+            }
         }
     }
 
@@ -210,6 +239,7 @@ class ReleaseManifestVerifier(
         expectedReleaseTag: String,
         currentTimeMillis: Long = System.currentTimeMillis(),
         allowOlderVersionCode: Boolean = false,
+        currentInstalledVersionName: String? = null,
     ) {
         if (manifest.schema != ReleaseManifest.CURRENT_SCHEMA) {
             throw ManifestValidationException("Unsupported manifest schema: ${manifest.schema}")
@@ -239,6 +269,21 @@ class ReleaseManifestVerifier(
         // Anti-downgrade: versionCode must be greater than or equal to current (and for updates, strictly greater than installed)
         if (!allowOlderVersionCode && manifest.versionCode < currentInstalledVersionCode) {
             throw ManifestValidationException("Version code downgrade rejected: ${manifest.versionCode} < installed $currentInstalledVersionCode")
+        }
+
+        val minUpdaterStr = manifest.minUpdaterVersion?.trim()?.takeIf { it.isNotEmpty() }
+        if (minUpdaterStr != null) {
+            val minUpdater = SemanticVersion.parseOrNull(minUpdaterStr)
+                ?: throw ManifestValidationException("Invalid manifest 'min_updater_version': $minUpdaterStr")
+            if (!currentInstalledVersionName.isNullOrBlank()) {
+                val installedVersion = SemanticVersion.parseOrNull(currentInstalledVersionName)
+                    ?: throw ManifestValidationException("Invalid installed updater version: $currentInstalledVersionName")
+                if (minUpdater.isNewerThan(installedVersion)) {
+                    throw ManifestValidationException(
+                        "Installed updater version $installedVersion is below manifest min_updater_version $minUpdater",
+                    )
+                }
+            }
         }
 
         // Expected APK naming convention

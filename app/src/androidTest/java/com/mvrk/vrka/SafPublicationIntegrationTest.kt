@@ -237,7 +237,7 @@ class SafPublicationIntegrationTest {
     }
 
     @Test
-    fun duplicateFinalNameCandidatesArePreservedForRecovery() {
+    fun duplicateFinalNameCandidatesArePreservedForRecovery(): Unit = runBlocking {
         TestDocumentsProvider.renameMode = TestSafRenameMode.DUPLICATE
         val jobId = "saf-duplicate-${System.nanoTime()}"
         val bytes = ByteArray(1024)
@@ -306,7 +306,7 @@ class SafPublicationIntegrationTest {
     }
 
     @Test
-    fun failedDeletionLeavesDurableCleanupThatASubsequentStartupCompletes() {
+    fun failedDeletionLeavesDurableCleanupThatASubsequentStartupCompletes(): Unit = runBlocking {
         TestDocumentsProvider.failReadback = true
         TestDocumentsProvider.failDelete = true
         val jobId = "saf-cleanup-${System.nanoTime()}"
@@ -339,7 +339,7 @@ class SafPublicationIntegrationTest {
     }
 
     @Test
-    fun renameReplacementUriIsRediscoveredAfterInterruptionBeforeUriPersistence() {
+    fun renameReplacementUriIsRediscoveredAfterInterruptionBeforeUriPersistence(): Unit = runBlocking {
         TestDocumentsProvider.renameMode = TestSafRenameMode.NEW_ID
         val jobId = "saf-new-id-${System.nanoTime()}"
         val bytes = ByteArray(4096) { (it % 127).toByte() }
@@ -403,7 +403,7 @@ class SafPublicationIntegrationTest {
     }
 
     @Test
-    fun revokedPermissionPreservesTheTransactionUntilAccessReturns() {
+    fun revokedPermissionPreservesTheTransactionUntilAccessReturns(): Unit = runBlocking {
         val jobId = "saf-permission-${System.nanoTime()}"
         val bytes = ByteArray(3072)
         val staging = stage(jobId, "permission.mp4", bytes)

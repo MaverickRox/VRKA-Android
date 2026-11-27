@@ -68,8 +68,10 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.mvrk.vrka.ui.AppUpdateDialog
 import com.mvrk.vrka.update.AppUpdateCheckState
 import com.mvrk.vrka.update.AppReleaseInfo
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun VrkaRoot(
@@ -148,7 +150,7 @@ fun VrkaRoot(
                         playlistGroupId = playlistGroupId,
                     ) to item.estimate
                 }
-                when (val result = manager.enqueueBatch(batchItems, playlistGroupId)) {
+                when (val result = withContext(Dispatchers.IO) { manager.enqueueBatch(batchItems, playlistGroupId) }) {
                     is BatchEnqueueResult.Rejected -> snackbar.showSnackbar(result.message)
                     is BatchEnqueueResult.Accepted -> {}
                 }
@@ -158,7 +160,7 @@ fun VrkaRoot(
                 return
             }
         }
-        val result = manager.enqueue(targetReq, estimate)
+        val result = withContext(Dispatchers.IO) { manager.enqueue(targetReq, estimate) }
         if (result is EnqueueResult.Rejected) {
             snackbar.showSnackbar(result.message)
         }
@@ -329,7 +331,7 @@ fun VrkaRoot(
                                         .fillMaxSize()
                                         .statusBarsPadding(),
                                     onCancel = manager::cancel,
-                                    onRetry = manager::retry,
+                                    onRetry = { id -> scope.launch { manager.retry(id) } },
                                     onOpen = manager::openOutput,
                                     onShare = manager::shareOutput,
                                     onDelete = manager::deleteJob,
@@ -348,7 +350,7 @@ fun VrkaRoot(
                                     totalJobCount = historyTotal,
                                     onLoadAllIds = { manager.allTerminalJobIds() },
                                     onCancel = manager::cancel,
-                                    onRetry = manager::retry,
+                                    onRetry = { id -> scope.launch { manager.retry(id) } },
                                     onOpen = manager::openOutput,
                                     onShare = manager::shareOutput,
                                     onDelete = manager::deleteJob,

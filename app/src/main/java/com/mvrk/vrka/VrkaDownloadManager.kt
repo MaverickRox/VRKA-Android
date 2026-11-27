@@ -45,7 +45,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -321,11 +320,18 @@ class VrkaDownloadManager internal constructor(
         _activeFallback.value = _activeFallback.value?.copy(isVisible = false)
     }
 
+    internal fun openFallbackViewIfActive(jobId: String): Boolean {
+        if (!PathGuards.isUuid(jobId)) return false
+        val current = _activeFallback.value ?: return false
+        if (current.jobId != jobId) return false
+        val job = _jobs.value.firstOrNull { it.id == jobId }
+        if (job == null || job.state != JobState.BROWSER_FALLBACK) return false
+        _activeFallback.value = current.copy(isVisible = true)
+        return true
+    }
+
     fun showFallbackView(jobId: String) {
-        val current = _activeFallback.value
-        if (current != null && current.jobId == jobId) {
-            _activeFallback.value = current.copy(isVisible = true)
-        }
+        openFallbackViewIfActive(jobId)
     }
 
     init {
@@ -437,14 +443,14 @@ class VrkaDownloadManager internal constructor(
      * 8. ONLY if persistence succeeds are journal entries marked RECONCILED and staging cleaned up.
      * 9. Safe fallback for legacy in-flight jobs without journal records.
      */
-    internal fun reconcilePublicationJournalOnStartup() {
+    internal suspend fun reconcilePublicationJournalOnStartup(): Unit = withContext(Dispatchers.IO) {
         val repo = repository ?: run {
             reportStoreIssue(
                 stage = "Publication journal recovery",
                 summary = "Room storage is required for publication recovery",
                 detail = "Publication evidence was retained because this runtime cannot validate ownership and commit completion atomically.",
             )
-            return
+            return@withContext
         }
         val loadResult = runCatching { publisher.activeJournal.loadWithStatus() }.getOrElse { error ->
             PublicationJournalLoadResult(
@@ -461,7 +467,7 @@ class VrkaDownloadManager internal constructor(
                     summary = "Publication journal cannot be interpreted safely",
                     detail = loadResult.detail,
                 )
-                return
+                return@withContext
             }
             PublicationJournalLoadState.CORRUPT -> {
                 if (!loadResult.isolated || loadResult.entries.isEmpty()) {
@@ -470,7 +476,7 @@ class VrkaDownloadManager internal constructor(
                         summary = "Publication journal is corrupted and cannot be isolated",
                         detail = loadResult.detail,
                     )
-                    return
+                    return@withContext
                 }
                 reportStoreIssue(
                     stage = "Publication journal recovery",
@@ -483,7 +489,7 @@ class VrkaDownloadManager internal constructor(
                 handleLegacyInFlightJobs()
                 retryPendingStagingCleanup()
                 retryPendingHistoryFileDeletions()
-                return
+                return@withContext
             }
             PublicationJournalLoadState.OK -> Unit
         }
@@ -493,7 +499,7 @@ class VrkaDownloadManager internal constructor(
             handleLegacyInFlightJobs()
             retryPendingStagingCleanup()
             retryPendingHistoryFileDeletions()
-            return
+            return@withContext
         }
 
         val byJob = unreconciled.groupBy { it.jobId }
@@ -515,16 +521,14 @@ class VrkaDownloadManager internal constructor(
             val updated = plan.updatedJob ?: continue
             val previous = _jobs.value.firstOrNull { it.id == jobId }
             if (updated.state == JobState.FAILED && previous?.state == JobState.DONE) {
-                val committed = runBlocking(Dispatchers.IO) {
-                    repo.commitRecoveredPublicationFailure(
-                        jobId = jobId,
-                        attemptNumber = plan.attemptNumber,
-                        batchId = plan.batchId,
-                        missingProviderOutputIds = plan.missingProviderOutputIds,
-                        reconciledTransactionIds = plan.reconciledTransactions,
-                        failedJob = updated,
-                    )
-                }
+                val committed = repo.commitRecoveredPublicationFailure(
+                    jobId = jobId,
+                    attemptNumber = plan.attemptNumber,
+                    batchId = plan.batchId,
+                    missingProviderOutputIds = plan.missingProviderOutputIds,
+                    reconciledTransactionIds = plan.reconciledTransactions,
+                    failedJob = updated,
+                )
                 jobsToUpdate.remove(jobId)
                 if (committed) {
                     committedAny = true
@@ -555,20 +559,18 @@ class VrkaDownloadManager internal constructor(
                 )
                 continue
             }
-            val committed = runBlocking(Dispatchers.IO) {
-                repo.commitTerminalPublishedJob(
-                    jobId = jobId,
-                    attemptNumber = plan.attemptNumber,
-                    batchId = batchId,
-                    outputUris = updated.outputUris,
-                    detail = updated.detail,
-                    downloadedBytes = updated.downloadedBytes,
-                    reportedTotalBytes = updated.reportedTotalBytes,
-                    reportedTotalIsExact = updated.reportedTotalIsExact,
-                    actualFinalFileBytes = updated.actualFinalFileBytes,
-                    subtitleStatus = updated.subtitleStatus,
-                )
-            }
+            val committed = repo.commitTerminalPublishedJob(
+                jobId = jobId,
+                attemptNumber = plan.attemptNumber,
+                batchId = batchId,
+                outputUris = updated.outputUris,
+                detail = updated.detail,
+                downloadedBytes = updated.downloadedBytes,
+                reportedTotalBytes = updated.reportedTotalBytes,
+                reportedTotalIsExact = updated.reportedTotalIsExact,
+                actualFinalFileBytes = updated.actualFinalFileBytes,
+                subtitleStatus = updated.subtitleStatus,
+            )
             if (committed) {
                 committedAny = true
                 jobsToUpdate.remove(jobId)
@@ -583,7 +585,7 @@ class VrkaDownloadManager internal constructor(
             }
         }
         if (committedAny) {
-            runBlocking(Dispatchers.IO) { repo.loadCache() }
+            repo.loadCache()
             synchronized(_jobs) {
                 _jobs.value = repo.cachedJobs().sortedByDescending(DownloadJob::createdAt)
             }
@@ -609,7 +611,7 @@ class VrkaDownloadManager internal constructor(
                 detail = "Storage save or durable verification failed during startup reconciliation",
             )
             handleLegacyInFlightJobs()
-            return
+            return@withContext
         }
 
         for ((jobId, plan) in plans) {
@@ -650,7 +652,7 @@ class VrkaDownloadManager internal constructor(
      * Recovery selects one complete, explicitly identified attempt and batch. It does not
      * infer ownership by choosing the newest transaction for each output index.
      */
-    private fun planJobRecovery(
+    private suspend fun planJobRecovery(
         jobId: String,
         existingJob: DownloadJob?,
         entries: List<PublicationEntry>,
@@ -1169,24 +1171,27 @@ class VrkaDownloadManager internal constructor(
             }
         }
 
-    private fun journalAllowsStagingCleanup(jobId: String): Boolean = runCatching {
-        val load = publisher.activeJournal.loadWithStatus()
-        if (load.state != PublicationJournalLoadState.OK &&
-            load.state != PublicationJournalLoadState.MISSING &&
-            load.state != PublicationJournalLoadState.EMPTY
-        ) {
-            // A journal that cannot be interpreted must not authorize deleting recovery data.
-            return false
-        }
-        load.entries.filter { it.jobId == jobId }.all {
-            it.status == PublicationTransactionStatus.RECONCILED
-        }    }.getOrDefault(false)
+    private suspend fun journalAllowsStagingCleanup(jobId: String): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            val load = publisher.activeJournal.loadWithStatus()
+            if (load.state != PublicationJournalLoadState.OK &&
+                load.state != PublicationJournalLoadState.MISSING &&
+                load.state != PublicationJournalLoadState.EMPTY
+            ) {
+                // A journal that cannot be interpreted must not authorize deleting recovery data.
+                return@withContext false
+            }
+            load.entries.filter { it.jobId == jobId }.all {
+                it.status == PublicationTransactionStatus.RECONCILED
+            }
+        }.getOrDefault(false)
+    }
 
     /**
      * Deletes staging only when no unresolved transaction still requires its job's data.
      * Otherwise the cleanup is durably queued for a later startup.
      */
-    private fun cleanupStagingWhenSafe(jobId: String, reason: String = "safe_cleanup") {
+    private suspend fun cleanupStagingWhenSafe(jobId: String, reason: String = "safe_cleanup") {
         if (!stagingRoot.exists()) {
             // An unavailable staging volume is not proof that the files are absent.
             runCatching { stagingCleanupStore.markPending(jobId) }
@@ -1206,7 +1211,7 @@ class VrkaDownloadManager internal constructor(
         }
     }
 
-    private fun handleLegacyInFlightJobs() {
+    private suspend fun handleLegacyInFlightJobs() = withContext(Dispatchers.IO) {
         var changed = false
         mutate(persist = false) { currentList ->
             currentList.map { job ->
@@ -1488,10 +1493,10 @@ class VrkaDownloadManager internal constructor(
         return BatchEnqueueResult.Accepted(newJobs.map { it.id }, playlistGroupId)
     }
 
-    fun retry(jobId: String): String? {
-        val previous = _jobs.value.firstOrNull { it.id == jobId } ?: return null
-        if (!previous.state.isTerminal) return null
-        if (previous.state == JobState.DONE) return null
+    suspend fun retry(jobId: String): String? = withContext(Dispatchers.IO) {
+        val previous = _jobs.value.firstOrNull { it.id == jobId } ?: return@withContext null
+        if (!previous.state.isTerminal) return@withContext null
+        if (previous.state == JobState.DONE) return@withContext null
         cancelled.remove(jobId)
         runCatching { cleanupStaging(jobId) }
         activeFallbackEngines.remove(jobId)?.let { engine ->
@@ -1544,10 +1549,10 @@ class VrkaDownloadManager internal constructor(
                 summary = "Could not persist retried download state",
                 detail = "Job $jobId was not queued because its incremented attempt could not be durably saved.",
             )
-            return null
+            return@withContext null
         }
         admitToQueue(jobId)
-        return jobId
+        jobId
     }
 
     fun cancel(jobId: String) {
@@ -3279,11 +3284,11 @@ class VrkaDownloadManager internal constructor(
         return PathGuards.requireInside(stagingRoot, File(stagingRoot, safeId), createDirectory = true)
     }
 
-    private fun cleanupStaging(jobId: String, reason: String = "general_cleanup"): Boolean {
-        if (!PathGuards.isSafeSingleSegmentId(jobId)) return true
+    private suspend fun cleanupStaging(jobId: String, reason: String = "general_cleanup"): Boolean = withContext(Dispatchers.IO) {
+        if (!PathGuards.isSafeSingleSegmentId(jobId)) return@withContext true
         val child = File(stagingRoot, jobId)
-        if (!PathGuards.isInsideDirectory(stagingRoot, child)) return true
-        if (child.canonicalFile.parentFile != stagingRoot.canonicalFile) return true
+        if (!PathGuards.isInsideDirectory(stagingRoot, child)) return@withContext true
+        if (child.canonicalFile.parentFile != stagingRoot.canonicalFile) return@withContext true
         val job = current(jobId)
         val backend = if (job?.request?.resolvedMediaUrl != null) "MEDIA_ENGINE" else "YTDLP"
         val attempt = job?.attempt ?: 1
@@ -3297,16 +3302,16 @@ class VrkaDownloadManager internal constructor(
         )
         if (!stagingRoot.exists()) {
             runCatching { stagingCleanupStore.markPending(jobId) }
-            return false
+            return@withContext false
         }
         if (!child.exists()) {
             runCatching { stagingCleanupStore.clear(jobId) }
-            return true
+            return@withContext true
         }
         val deleted = runCatching { stagingDelete(child) }.getOrDefault(false)
         if (deleted && !child.exists()) {
             runCatching { stagingCleanupStore.clear(jobId) }
-            return true
+            return@withContext true
         }
         runCatching { stagingCleanupStore.markPending(jobId) }
         reportStoreIssue(
@@ -3314,14 +3319,14 @@ class VrkaDownloadManager internal constructor(
             summary = "Could not delete download staging data",
             detail = "Staging directory for job $jobId will be retried on the next startup.",
         )
-        return false
+        false
     }
 
     /**
      * Retries staging deletion only when no unresolved publication transaction still refers
      * to the job. Staging must never be removed while it can still serve recovery.
      */
-    internal fun retryPendingStagingCleanup() {
+    internal suspend fun retryPendingStagingCleanup() = withContext(Dispatchers.IO) {
         val pending = runCatching { stagingCleanupStore.pending() }.getOrDefault(emptyList())
         for (entry in pending) {
             val job = _jobs.value.firstOrNull { it.id == entry.jobId }
@@ -3332,15 +3337,15 @@ class VrkaDownloadManager internal constructor(
         }
     }
 
-    internal fun retryPendingHistoryFileDeletions() {
+    internal suspend fun retryPendingHistoryFileDeletions() = withContext(Dispatchers.IO) {
         val pending = runCatching { stagingCleanupStore.pendingHistoryDeletions() }.getOrDefault(emptyList())
-        if (pending.isEmpty()) return
+        if (pending.isEmpty()) return@withContext
         val grouped = pending.groupBy { it.jobId.orEmpty() }
         for ((jobId, tasks) in grouped) {
             if (jobId.isBlank()) continue
             val inMemoryJob = resolveTerminalJobs(listOf(jobId)).firstOrNull()
             val persistedJob = inMemoryJob ?: runCatching {
-                runBlocking(Dispatchers.IO) { repository?.jobById(jobId) }
+                repository?.jobById(jobId)
             }.getOrNull()
             if (persistedJob == null) {
                 if (repository != null &&
@@ -3352,9 +3357,7 @@ class VrkaDownloadManager internal constructor(
                 continue
             }
             if (!persistedJob.state.isTerminal) continue
-            val result = runBlocking(Dispatchers.IO) {
-                deleteJobsInternal(listOf(persistedJob), deleteFiles = true)
-            }
+            val result = deleteJobsInternal(listOf(persistedJob), deleteFiles = true)
             if (result.failedFilesCount > 0) {
                 tasks.forEach { task ->
                     val uriText = task.resourceIdentity.substringAfter('|', "")
@@ -3452,10 +3455,10 @@ class VrkaDownloadManager internal constructor(
             return false
         }
         repo.loadCache()
-        mergeSinglePersistedJobIntoLive(jobId, repo.cachedJobs())
         runCatching { diagnosticStore.clearUrlsForJob(jobId) }
-        runCatching { current(jobId)?.let { DownloadNotifications.notifyCompleted(context, it) } }
         cleanupStaging(jobId, reason = "terminal_commit_complete")
+        mergeSinglePersistedJobIntoLive(jobId, repo.cachedJobs())
+        runCatching { current(jobId)?.let { DownloadNotifications.notifyCompleted(context, it) } }
         return true
     }
 

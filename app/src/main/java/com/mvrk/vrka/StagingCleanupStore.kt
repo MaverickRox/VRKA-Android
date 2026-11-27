@@ -1,6 +1,8 @@
 package com.mvrk.vrka
 
 import com.mvrk.vrka.storage.CleanupStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -25,31 +27,37 @@ internal class StagingCleanupStore(
 ) : CleanupStore {
     private val lock = Any()
 
-    override fun pending(): List<PendingStagingCleanup> = synchronized(lock) { read() }
+    override suspend fun pending(): List<PendingStagingCleanup> = withContext(Dispatchers.IO) {
+        synchronized(lock) { read() }
+    }
 
-    override fun markPending(jobId: String) {
+    override suspend fun markPending(jobId: String) {
         if (jobId.isBlank()) return
-        synchronized(lock) {
-            val now = clock()
-            val entries = read().toMutableList()
-            val index = entries.indexOfFirst { it.jobId == jobId }
-            if (index >= 0) {
-                entries[index] = entries[index].copy(
-                    attempts = entries[index].attempts + 1,
-                    updatedAt = now,
-                )
-            } else {
-                entries += PendingStagingCleanup(jobId, attempts = 1, firstSeenAt = now, updatedAt = now)
+        withContext(Dispatchers.IO) {
+            synchronized(lock) {
+                val now = clock()
+                val entries = read().toMutableList()
+                val index = entries.indexOfFirst { it.jobId == jobId }
+                if (index >= 0) {
+                    entries[index] = entries[index].copy(
+                        attempts = entries[index].attempts + 1,
+                        updatedAt = now,
+                    )
+                } else {
+                    entries += PendingStagingCleanup(jobId, attempts = 1, firstSeenAt = now, updatedAt = now)
+                }
+                write(entries)
             }
-            write(entries)
         }
     }
 
-    override fun clear(jobId: String) {
-        synchronized(lock) {
-            val entries = read()
-            val remaining = entries.filterNot { it.jobId == jobId }
-            if (remaining.size != entries.size) write(remaining)
+    override suspend fun clear(jobId: String) {
+        withContext(Dispatchers.IO) {
+            synchronized(lock) {
+                val entries = read()
+                val remaining = entries.filterNot { it.jobId == jobId }
+                if (remaining.size != entries.size) write(remaining)
+            }
         }
     }
 
