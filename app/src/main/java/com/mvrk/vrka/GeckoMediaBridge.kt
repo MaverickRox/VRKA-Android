@@ -22,6 +22,14 @@ class GeckoMediaBridge : WebExtension.MessageDelegate, WebExtension.PortDelegate
         message: Any,
         sender: WebExtension.MessageSender
     ): GeckoResult<Any>? {
+        val senderExtension: WebExtension? = sender.webExtension
+        if (nativeApp != EXPECTED_NATIVE_APP || !isTrustedSender(sender)) {
+            Log.w(
+                TAG,
+                "Rejected native message from untrusted sender: app=$nativeApp ext=${senderExtension?.id} env=${sender.environmentType}",
+            )
+            return GeckoResult.fromValue(JSONObject().put("status", "rejected"))
+        }
         Log.d(TAG, "onMessage received from $nativeApp")
         handlePayload(message)
         val response = JSONObject().put("status", "ok")
@@ -29,13 +37,35 @@ class GeckoMediaBridge : WebExtension.MessageDelegate, WebExtension.PortDelegate
     }
 
     override fun onConnect(port: WebExtension.Port) {
+        val portSenderExt: WebExtension? = port.sender.webExtension
+        if (port.name != EXPECTED_NATIVE_APP || !isTrustedSender(port.sender)) {
+            Log.w(
+                TAG,
+                "Rejected native port from untrusted sender: port=${port.name} ext=${portSenderExt?.id} env=${port.sender.environmentType}",
+            )
+            runCatching { port.disconnect() }
+            return
+        }
         Log.d(TAG, "Media detector extension port connected")
         activePort = port
         port.setDelegate(this)
     }
 
     override fun onPortMessage(message: Any, port: WebExtension.Port) {
+        val portSenderExt: WebExtension? = port.sender.webExtension
+        if (port.name != EXPECTED_NATIVE_APP || !isTrustedSender(port.sender)) {
+            Log.w(TAG, "Rejected port message from untrusted sender: port=${port.name} ext=${portSenderExt?.id}")
+            runCatching { port.disconnect() }
+            return
+        }
         handlePayload(message)
+    }
+
+    internal fun isTrustedSender(sender: WebExtension.MessageSender?): Boolean {
+        val ext: WebExtension? = sender?.webExtension
+        return sender != null &&
+            ext?.id == GeckoRuntimeManager.MEDIA_DETECTOR_ID &&
+            sender.environmentType == WebExtension.MessageSender.ENV_TYPE_EXTENSION
     }
 
     override fun onDisconnect(port: WebExtension.Port) {
@@ -185,6 +215,7 @@ class GeckoMediaBridge : WebExtension.MessageDelegate, WebExtension.PortDelegate
 
     companion object {
         private const val TAG = "VRKA-MediaBridge"
+        internal const val EXPECTED_NATIVE_APP = "browser"
     }
 }
 

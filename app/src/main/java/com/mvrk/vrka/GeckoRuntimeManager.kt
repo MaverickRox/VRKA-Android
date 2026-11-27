@@ -3,6 +3,7 @@ package com.mvrk.vrka
 import android.content.Context
 import android.util.Log
 import java.io.File
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -136,42 +137,62 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
     }
 
     private fun setupPromptDelegate(runtimeInstance: GeckoRuntime) {
-        runtimeInstance.webExtensionController.promptDelegate = object : WebExtensionController.PromptDelegate {
+        runtimeInstance.webExtensionController.promptDelegate = createPromptDelegate()
+    }
+
+    private fun createPromptDelegate(): WebExtensionController.PromptDelegate =
+        object : WebExtensionController.PromptDelegate {
             override fun onInstallPromptRequest(
                 extension: WebExtension,
                 permissions: Array<String>,
                 origins: Array<String>,
-                dataCollectionPermissions: Array<String>
+                dataCollectionPermissions: Array<String>,
             ): GeckoResult<WebExtension.PermissionPromptResponse>? {
-                Log.i(TAG, "onInstallPromptRequest for built-in extension: ${extension.id}")
-                return GeckoResult.fromValue(
-                    WebExtension.PermissionPromptResponse(
-                        /* isPermissionsGranted = */ true,
-                        /* isPrivateModeGranted = */ true,
-                        /* isTechnicalAndInteractionDataGranted = */ true
-                    )
+                val decision = ExtensionPermissionPolicy.evaluateInstallPrompt(
+                    extensionId = extension.id,
+                    permissions = permissions,
+                    origins = origins,
+                    dataCollectionPermissions = dataCollectionPermissions,
                 )
+                Log.i(
+                    TAG,
+                    "onInstallPromptRequest ext=${extension.id} granted=${decision.isPermissionsGranted} private=${decision.isPrivateModeGranted}",
+                )
+                return GeckoResult.fromValue(decision)
             }
 
             override fun onUpdatePrompt(
                 extension: WebExtension,
                 permissions: Array<String>,
                 origins: Array<String>,
-                dataCollectionPermissions: Array<String>
+                dataCollectionPermissions: Array<String>,
             ): GeckoResult<AllowOrDeny>? {
-                return GeckoResult.fromValue(AllowOrDeny.ALLOW)
+                val decision = ExtensionPermissionPolicy.evaluateUpdatePrompt(
+                    extensionId = extension.id,
+                    permissions = permissions,
+                    origins = origins,
+                    dataCollectionPermissions = dataCollectionPermissions,
+                )
+                Log.i(TAG, "onUpdatePrompt ext=${extension.id} decision=$decision")
+                return GeckoResult.fromValue(decision)
             }
 
             override fun onOptionalPrompt(
                 extension: WebExtension,
                 permissions: Array<String>,
                 origins: Array<String>,
-                dataCollectionPermissions: Array<String>
+                dataCollectionPermissions: Array<String>,
             ): GeckoResult<AllowOrDeny>? {
-                return GeckoResult.fromValue(AllowOrDeny.ALLOW)
+                val decision = ExtensionPermissionPolicy.evaluateOptionalPrompt(
+                    extensionId = extension.id,
+                    permissions = permissions,
+                    origins = origins,
+                    dataCollectionPermissions = dataCollectionPermissions,
+                )
+                Log.i(TAG, "onOptionalPrompt ext=${extension.id} decision=$decision")
+                return GeckoResult.fromValue(decision)
             }
         }
-    }
 
     /**
      * Deterministic readiness gate for fallback extensions (uBlock Origin & Media Detector).
@@ -210,6 +231,9 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
                                     MEDIA_DETECTOR_ID
                                 ).awaitResult()
                             }.getOrNull() ?: throw IllegalStateException("Media Detector returned null")
+                            if (!ExtensionPermissionPolicy.verifyInstalledMetaData(detector.id, detector.metaData)) {
+                                throw SecurityException("Media Detector requested unapproved permissions or origins.")
+                            }
 
                             val privateDetector = controller.setAllowedInPrivateBrowsing(detector, true).awaitResult()
                             val effectiveDetector = privateDetector ?: detector
@@ -226,6 +250,9 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
                             ensurePromptDelegate(controller)
                             val ublock = installExtensionInternal(controller, "file://${ublockXpi.absolutePath}", UBLOCK_ID)
                                 ?: throw IllegalStateException("uBlock Origin returned null")
+                            if (!ExtensionPermissionPolicy.verifyInstalledMetaData(ublock.id, ublock.metaData)) {
+                                throw SecurityException("uBlock Origin requested unapproved permissions or origins.")
+                            }
 
                             val privateUblock = controller.setAllowedInPrivateBrowsing(ublock, true).awaitResult()
                             Log.i(TAG, "uBlock Origin active and allowed in private browsing: ${privateUblock?.id ?: ublock.id}")
@@ -267,34 +294,7 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
 
     private fun ensurePromptDelegate(controller: WebExtensionController) {
         if (controller.promptDelegate == null) {
-            controller.promptDelegate = object : WebExtensionController.PromptDelegate {
-                override fun onInstallPromptRequest(
-                    extension: WebExtension,
-                    permissions: Array<out String>,
-                    origins: Array<out String>,
-                    installReason: Array<out String>
-                ): GeckoResult<WebExtension.PermissionPromptResponse>? {
-                    return GeckoResult.fromValue(WebExtension.PermissionPromptResponse(true, true, true))
-                }
-
-                override fun onUpdatePrompt(
-                    extension: WebExtension,
-                    permissions: Array<out String>,
-                    origins: Array<out String>,
-                    installReason: Array<out String>
-                ): GeckoResult<AllowOrDeny>? {
-                    return GeckoResult.fromValue(AllowOrDeny.ALLOW)
-                }
-
-                override fun onOptionalPrompt(
-                    extension: WebExtension,
-                    permissions: Array<out String>,
-                    origins: Array<out String>,
-                    installReason: Array<out String>
-                ): GeckoResult<AllowOrDeny>? {
-                    return GeckoResult.fromValue(AllowOrDeny.ALLOW)
-                }
-            }
+            controller.promptDelegate = createPromptDelegate()
         }
     }
 
@@ -532,6 +532,143 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
             }
         }
     }
+}
+
+/**
+ * Explicit per-extension permission, origin, private-browsing, and update-expansion policy for
+ * GeckoView WebExtensions. Both allowlisted extensions operate exclusively inside Browser
+ * Fallback's `usePrivateMode(true)` sessions and never receive technical/interaction data access.
+ */
+internal object ExtensionPermissionPolicy {
+    private data class ExtensionSpec(
+        val allowedPermissions: Set<String>,
+        val allowedOrigins: Set<String>,
+        val allowPrivateBrowsing: Boolean,
+    )
+
+    private data class ApprovedSnapshot(
+        val permissions: Set<String>,
+        val origins: Set<String>,
+    )
+
+    private val allowlist: Map<String, ExtensionSpec> = mapOf(
+        GeckoRuntimeManager.UBLOCK_ID to ExtensionSpec(
+            allowedPermissions = setOf(
+                "alarms",
+                "dns",
+                "menus",
+                "privacy",
+                "storage",
+                "tabs",
+                "unlimitedStorage",
+                "webNavigation",
+                "webRequest",
+                "webRequestBlocking",
+                "<all_urls>",
+            ),
+            allowedOrigins = setOf("<all_urls>"),
+            allowPrivateBrowsing = true,
+        ),
+        GeckoRuntimeManager.MEDIA_DETECTOR_ID to ExtensionSpec(
+            allowedPermissions = setOf(
+                "webRequest",
+                "tabs",
+                "nativeMessaging",
+                "geckoViewAddons",
+                "<all_urls>",
+            ),
+            allowedOrigins = setOf("<all_urls>"),
+            allowPrivateBrowsing = true,
+        ),
+    )
+
+    private val approvedGrants = ConcurrentHashMap<String, ApprovedSnapshot>()
+
+    internal fun resetForTesting() {
+        approvedGrants.clear()
+    }
+
+    fun evaluateInstallPrompt(
+        extensionId: String,
+        permissions: Array<out String>,
+        origins: Array<out String>,
+        dataCollectionPermissions: Array<out String>,
+    ): WebExtension.PermissionPromptResponse {
+        val spec = allowlist[extensionId]
+        if (spec == null || !matchesSpec(spec, permissions, origins, dataCollectionPermissions)) {
+            approvedGrants.remove(extensionId)
+            return WebExtension.PermissionPromptResponse(false, false, false)
+        }
+        approvedGrants[extensionId] = ApprovedSnapshot(
+            permissions = permissions.toSet(),
+            origins = origins.toSet(),
+        )
+        return WebExtension.PermissionPromptResponse(
+            /* isPermissionsGranted = */ true,
+            /* isPrivateModeGranted = */ spec.allowPrivateBrowsing,
+            /* isTechnicalAndInteractionDataGranted = */ false,
+        )
+    }
+
+    fun evaluateUpdatePrompt(
+        extensionId: String,
+        permissions: Array<out String>,
+        origins: Array<out String>,
+        dataCollectionPermissions: Array<out String>,
+    ): AllowOrDeny {
+        val spec = allowlist[extensionId] ?: return AllowOrDeny.DENY
+        if (!matchesSpec(spec, permissions, origins, dataCollectionPermissions)) {
+            approvedGrants.remove(extensionId)
+            return AllowOrDeny.DENY
+        }
+        val previous = approvedGrants[extensionId]
+        if (previous != null) {
+            val expandedPermissions = permissions.any { it !in previous.permissions }
+            val expandedOrigins = origins.any { it !in previous.origins }
+            if (expandedPermissions || expandedOrigins) {
+                // Force explicit re-approval if an update widens permissions beyond what was granted.
+                approvedGrants.remove(extensionId)
+                return AllowOrDeny.DENY
+            }
+        }
+        return AllowOrDeny.ALLOW
+    }
+
+    fun evaluateOptionalPrompt(
+        @Suppress("UNUSED_PARAMETER") extensionId: String,
+        @Suppress("UNUSED_PARAMETER") permissions: Array<out String>,
+        @Suppress("UNUSED_PARAMETER") origins: Array<out String>,
+        @Suppress("UNUSED_PARAMETER") dataCollectionPermissions: Array<out String>,
+    ): AllowOrDeny = AllowOrDeny.DENY
+
+    fun verifyInstalledMetaData(extensionId: String, metaData: WebExtension.MetaData?): Boolean {
+        val spec = allowlist[extensionId] ?: return false
+        if (metaData == null) return true
+        val requiredPermissions = metaData.requiredPermissions.orEmpty()
+        val requiredOrigins = metaData.requiredOrigins.orEmpty()
+        val requiredDataCollection = metaData.requiredDataCollectionPermissions.orEmpty()
+        if (!matchesSpec(spec, requiredPermissions, requiredOrigins, requiredDataCollection)) {
+            return false
+        }
+        approvedGrants.putIfAbsent(
+            extensionId,
+            ApprovedSnapshot(
+                permissions = requiredPermissions.toSet(),
+                origins = requiredOrigins.toSet(),
+            ),
+        )
+        return true
+    }
+
+    private fun matchesSpec(
+        spec: ExtensionSpec,
+        permissions: Array<out String>,
+        origins: Array<out String>,
+        dataCollectionPermissions: Array<out String>,
+    ): Boolean =
+        dataCollectionPermissions.isEmpty() &&
+            permissions.all { it in spec.allowedPermissions } &&
+            origins.all { it in spec.allowedOrigins }
 }
 
 internal suspend fun <T> GeckoResult<T>.awaitResult(): T? =
