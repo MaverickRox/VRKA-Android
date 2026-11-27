@@ -84,8 +84,14 @@ class SupplyChainPolicyTest {
         val workflow = text(".github/workflows/ci.yml")
         assertTrue(workflow.contains("lintRelease"))
         assertTrue(workflow.contains("dependency-review"))
+        assertTrue(workflow.contains("gradle/actions/wrapper-validation@"))
         assertTrue(workflow.contains("app/build/outputs/mapping/devRelease/mapping.txt"))
         assertTrue(workflow.contains("app/build/outputs/mapping/devRelease/mapping.sha256"))
+        val wrapperProps = text("gradle/wrapper/gradle-wrapper.properties")
+        assertTrue(
+            "Gradle wrapper must pin distributionSha256Sum",
+            Regex("""(?m)^distributionSha256Sum=[0-9a-f]{64}$""").containsMatchIn(wrapperProps),
+        )
         val dependabot = File(root(), ".github/dependabot.yml")
         assertFalse(
             "Dependabot version-update configuration must be removed/disabled to preserve a single main development branch",
