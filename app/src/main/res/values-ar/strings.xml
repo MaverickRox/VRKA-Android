@@ -385,4 +385,10 @@
     <string name="diagnostics_export_warning">قد يكشف هذا التصدير روابط المصدر ونشاط المشاهدة أو التنزيل. تبقى بيانات الاعتماد الحساسة محجوبة.</string>
     <string name="diagnostics_export_include_source">تضمين رابط المصدر الأصلي الكامل</string>
     <string name="label_template_needs_review">يتطلب مراجعة (لن يعمل حتى يتم تحديثه): %1$s</string>
+    <string name="pref_developer_custom_runtimes">المطور: السماح ببيئات التشغيل المخصصة</string>
+    <string name="desc_developer_custom_runtimes">معطل افتراضياً. يسمح بتثبيت تفرعات yt-dlp مخصصة مع التحقق الصريح من SHA-256.</string>
+    <string name="runtime_expected_sha256_hint">تجزئة SHA-256 المتوقعة (64 محرفاً)</string>
+    <string name="runtime_sha256_required">أدخل المجموع الاختباري الصحيح SHA-256 المكوّن من 64 محرفاً.</string>
+    <string name="runtime_owner_label">مالك المستودع: %1$s</string>
+    <string name="runtime_update_title">تحديث تفرع yt-dlp المخصص</string>
 </resources>

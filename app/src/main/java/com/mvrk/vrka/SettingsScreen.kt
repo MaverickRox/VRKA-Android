@@ -784,7 +784,9 @@ internal fun SettingsScreen(
         SettingsHeading(stringResource(R.string.settings_heading_runtime))
         val runtimeState by runtimeManager.state.collectAsStateWithLifecycle()
         var showAddRuntimeDialog by remember { mutableStateOf(false) }
+        var updatingRuntime by remember { mutableStateOf<com.mvrk.vrka.runtime.CustomRuntime?>(null) }
         var runtimeRepoInput by remember { mutableStateOf("") }
+        var runtimeExpectedSha256Input by remember { mutableStateOf("") }
         var runtimeDialogError by remember { mutableStateOf("") }
         var pendingRuntimeConfirmation by remember { mutableStateOf<RuntimeConfirmation?>(null) }
         VrkaSectionContainer {
@@ -861,152 +863,184 @@ internal fun SettingsScreen(
                 }
             }
 
-            runtimeState.snapshot.runtimes.forEach { runtime ->
-                VrkaDivider()
-                val isActive = runtimeManager.isCustomActive() &&
-                    runtimeState.snapshot.activeId == runtime.id
-                val updateTag = runtimeState.updateTags[runtime.id]
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 12.dp),
-                    ) {
-                        Text(
-                            text = runtime.repo,
-                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = VrkaMonoFamily),
-                            fontWeight = FontWeight.SemiBold,
-                            color = VrkaTokens.TextPrimary,
-                        )
-                        Text(
-                            text = stringResource(R.string.runtime_version, runtime.version.ifBlank { runtime.tag }),
-                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
-                            color = VrkaTokens.TextSecondary,
-                            modifier = Modifier.padding(top = 2.dp),
-                        )
-                        Text(
-                            text = "SHA-256: ${runtime.sha256}",
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = VrkaMonoFamily),
-                            color = VrkaTokens.TextTertiary,
-                            modifier = Modifier.padding(top = 2.dp),
-                        )
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.padding(top = 6.dp),
-                        ) {
-                            if (runtime.verifiedAt > 0L) {
-                                VrkaStatusBadge(
-                                    stringResource(R.string.runtime_badge_verified),
-                                    VrkaTokens.Success,
-                                    isMonospace = true,
-                                )
-                            }
-                            if (isActive) {
-                                VrkaStatusBadge(
-                                    stringResource(R.string.status_active),
-                                    VrkaTokens.AccentLight,
-                                    isMonospace = true,
-                                )
-                            }
-                            if (updateTag != null) {
-                                VrkaStatusBadge(
-                                    stringResource(R.string.runtime_badge_update),
-                                    VrkaTokens.Warning,
-                                    isMonospace = true,
-                                )
+            VrkaDivider()
+
+            VrkaSettingRow(
+                title = stringResource(R.string.pref_developer_custom_runtimes),
+                subtitle = stringResource(R.string.desc_developer_custom_runtimes),
+            ) {
+                VrkaSwitch(
+                    checked = settings.customRuntimesEnabled,
+                    onCheckedChange = { enabled ->
+                        scope.launch {
+                            repository.setCustomRuntimesEnabled(enabled)
+                            if (!enabled && runtimeManager.isCustomActive()) {
+                                runtimeManager.activateStock()
                             }
                         }
-                    }
+                    },
+                )
+            }
+
+            if (settings.customRuntimesEnabled) {
+                runtimeState.snapshot.runtimes.forEach { runtime ->
+                    VrkaDivider()
+                    val isActive = runtimeManager.isCustomActive() &&
+                        runtimeState.snapshot.activeId == runtime.id
+                    val updateTag = runtimeState.updateTags[runtime.id]
+                    val owner = com.mvrk.vrka.runtime.CustomRuntimeSource.ownerOf(runtime.repo) ?: runtime.repo
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (!isActive) {
-                            VrkaOutlinedButton(
-                                text = stringResource(R.string.runtime_use),
-                                onClick = {
-                                    pendingRuntimeConfirmation = RuntimeConfirmation.Activate(
-                                        id = runtime.id,
-                                        label = "${runtime.repo} ${runtime.tag}",
-                                        sha256 = runtime.sha256,
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(end = 12.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.runtime_owner_label, owner),
+                                style = MaterialTheme.typography.labelMedium.copy(fontFamily = VrkaMonoFamily),
+                                fontWeight = FontWeight.Bold,
+                                color = VrkaTokens.AccentLight,
+                            )
+                            Text(
+                                text = runtime.repo,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = VrkaMonoFamily),
+                                fontWeight = FontWeight.SemiBold,
+                                color = VrkaTokens.TextPrimary,
+                            )
+                            Text(
+                                text = stringResource(R.string.runtime_version, runtime.version.ifBlank { runtime.tag }),
+                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
+                                color = VrkaTokens.TextSecondary,
+                                modifier = Modifier.padding(top = 2.dp),
+                            )
+                            Text(
+                                text = "SHA-256: ${runtime.sha256}",
+                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = VrkaMonoFamily),
+                                color = VrkaTokens.TextTertiary,
+                                modifier = Modifier.padding(top = 2.dp),
+                            )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier.padding(top = 6.dp),
+                            ) {
+                                if (runtime.verifiedAt > 0L) {
+                                    VrkaStatusBadge(
+                                        stringResource(R.string.runtime_badge_verified),
+                                        VrkaTokens.Success,
+                                        isMonospace = true,
                                     )
+                                }
+                                if (isActive) {
+                                    VrkaStatusBadge(
+                                        stringResource(R.string.status_active),
+                                        VrkaTokens.AccentLight,
+                                        isMonospace = true,
+                                    )
+                                }
+                                if (updateTag != null) {
+                                    VrkaStatusBadge(
+                                        stringResource(R.string.runtime_badge_update),
+                                        VrkaTokens.Warning,
+                                        isMonospace = true,
+                                    )
+                                }
+                            }
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (!isActive) {
+                                VrkaOutlinedButton(
+                                    text = stringResource(R.string.runtime_use),
+                                    onClick = {
+                                        pendingRuntimeConfirmation = RuntimeConfirmation.Activate(
+                                            id = runtime.id,
+                                            repo = runtime.repo,
+                                            owner = owner,
+                                            label = "${runtime.repo} ${runtime.tag}",
+                                            sha256 = runtime.sha256,
+                                        )
+                                    },
+                                    enabled = !runtimeState.working,
+                                    height = 32.dp,
+                                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                )
+                            }
+                            VrkaOutlinedButton(
+                                text = stringResource(R.string.runtime_update),
+                                onClick = {
+                                    updatingRuntime = runtime
+                                    runtimeExpectedSha256Input = ""
+                                    runtimeDialogError = ""
                                 },
                                 enabled = !runtimeState.working,
                                 height = 32.dp,
                                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                             )
+                            VrkaOutlinedButton(
+                                text = stringResource(R.string.runtime_remove),
+                                onClick = {
+                                    scope.launch {
+                                        runtimeManager.remove(runtime.id)
+                                            .onFailure { Toast.makeText(context, it.message, Toast.LENGTH_LONG).show() }
+                                    }
+                                },
+                                enabled = !runtimeState.working && !isActive,
+                                height = 32.dp,
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                            )
                         }
-                        VrkaOutlinedButton(
-                            text = stringResource(R.string.runtime_update),
-                            onClick = {
-                                scope.launch {
-                                    runtimeManager.update(runtime.id)
-                                        .onFailure { Toast.makeText(context, it.message, Toast.LENGTH_LONG).show() }
-                                }
-                            },
-                            enabled = !runtimeState.working,
-                            height = 32.dp,
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                        )
-                        VrkaOutlinedButton(
-                            text = stringResource(R.string.runtime_remove),
-                            onClick = {
-                                scope.launch {
-                                    runtimeManager.remove(runtime.id)
-                                        .onFailure { Toast.makeText(context, it.message, Toast.LENGTH_LONG).show() }
-                                }
-                            },
-                            enabled = !runtimeState.working && !isActive,
-                            height = 32.dp,
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                        )
                     }
                 }
-            }
 
-            VrkaDivider()
+                VrkaDivider()
 
-            VrkaOutlinedButton(
-                text = stringResource(R.string.runtime_add),
-                onClick = {
-                    runtimeRepoInput = ""
-                    runtimeDialogError = ""
-                    showAddRuntimeDialog = true
-                },
-                enabled = !runtimeState.working,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 10.dp),
-                height = 40.dp,
-            )
+                VrkaOutlinedButton(
+                    text = stringResource(R.string.runtime_add),
+                    onClick = {
+                        runtimeRepoInput = ""
+                        runtimeExpectedSha256Input = ""
+                        runtimeDialogError = ""
+                        showAddRuntimeDialog = true
+                    },
+                    enabled = !runtimeState.working,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp),
+                    height = 40.dp,
+                )
 
-            if (runtimeState.working) {
+                if (runtimeState.working) {
+                    Text(
+                        text = runtimeState.message.ifBlank { stringResource(R.string.runtime_busy) },
+                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
+                        color = VrkaTokens.AccentLight,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+
                 Text(
-                    text = runtimeState.message.ifBlank { stringResource(R.string.runtime_busy) },
-                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
-                    color = VrkaTokens.AccentLight,
-                    modifier = Modifier.padding(top = 8.dp),
+                    text = stringResource(R.string.runtime_custom_warning),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = VrkaTokens.TextTertiary,
+                    modifier = Modifier.padding(top = 10.dp),
                 )
             }
-
-            Text(
-                text = stringResource(R.string.runtime_custom_warning),
-                style = MaterialTheme.typography.bodySmall,
-                color = VrkaTokens.TextTertiary,
-                modifier = Modifier.padding(top = 10.dp),
-            )
         }
 
         if (showAddRuntimeDialog) {
             // Resolved here so the dialog callback reads a composition-scoped string rather
             // than querying resources from LocalContext outside composition.
             val repoRequiredMessage = stringResource(R.string.runtime_repo_required)
+            val shaRequiredMessage = stringResource(R.string.runtime_sha256_required)
+            val parsedOwner = com.mvrk.vrka.runtime.CustomRuntimeSource.ownerOf(runtimeRepoInput)
             AlertDialog(
                 onDismissRequest = { if (!runtimeState.working) showAddRuntimeDialog = false },
                 title = {
@@ -1036,6 +1070,27 @@ internal fun SettingsScreen(
                             label = { Text(stringResource(R.string.runtime_repo_hint)) },
                             modifier = Modifier.fillMaxWidth(),
                         )
+                        if (parsedOwner != null) {
+                            Text(
+                                text = stringResource(R.string.runtime_owner_label, parsedOwner),
+                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
+                                fontWeight = FontWeight.SemiBold,
+                                color = VrkaTokens.AccentLight,
+                                modifier = Modifier.padding(top = 6.dp),
+                            )
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedTextField(
+                            value = runtimeExpectedSha256Input,
+                            onValueChange = {
+                                runtimeExpectedSha256Input = it
+                                runtimeDialogError = ""
+                            },
+                            singleLine = true,
+                            enabled = !runtimeState.working,
+                            label = { Text(stringResource(R.string.runtime_expected_sha256_hint)) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                         if (runtimeDialogError.isNotBlank()) {
                             Text(
                                 text = runtimeDialogError,
@@ -1057,13 +1112,23 @@ internal fun SettingsScreen(
                 confirmButton = {
                     TextButton(
                         onClick = {
-                            val repo = runtimeRepoInput.trim()
-                            if (repo.isBlank()) {
+                            val normalizedRepo = com.mvrk.vrka.runtime.CustomRuntimeSource.normalizeRepo(runtimeRepoInput)
+                            if (normalizedRepo == null) {
                                 runtimeDialogError = repoRequiredMessage
                                 return@TextButton
                             }
+                            val normalizedSha = com.mvrk.vrka.runtime.CustomRuntimeSource.normalizeSha256(runtimeExpectedSha256Input)
+                            if (normalizedSha == null) {
+                                runtimeDialogError = shaRequiredMessage
+                                return@TextButton
+                            }
+                            val owner = com.mvrk.vrka.runtime.CustomRuntimeSource.ownerOf(normalizedRepo) ?: normalizedRepo
                             showAddRuntimeDialog = false
-                            pendingRuntimeConfirmation = RuntimeConfirmation.Install(repo)
+                            pendingRuntimeConfirmation = RuntimeConfirmation.Install(
+                                repo = normalizedRepo,
+                                owner = owner,
+                                expectedSha256 = normalizedSha,
+                            )
                         },
                         enabled = !runtimeState.working,
                     ) {
@@ -1073,6 +1138,88 @@ internal fun SettingsScreen(
                 dismissButton = {
                     TextButton(
                         onClick = { showAddRuntimeDialog = false },
+                        enabled = !runtimeState.working,
+                    ) {
+                        Text(stringResource(R.string.fallback_cancel), color = VrkaTokens.TextSecondary)
+                    }
+                },
+                containerColor = VrkaTokens.SurfaceCard,
+            )
+        }
+
+        updatingRuntime?.let { runtimeTarget ->
+            val shaRequiredMessage = stringResource(R.string.runtime_sha256_required)
+            val owner = com.mvrk.vrka.runtime.CustomRuntimeSource.ownerOf(runtimeTarget.repo) ?: runtimeTarget.repo
+            AlertDialog(
+                onDismissRequest = { if (!runtimeState.working) updatingRuntime = null },
+                title = {
+                    Text(
+                        stringResource(R.string.runtime_update_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = VrkaTokens.TextPrimary,
+                    )
+                },
+                text = {
+                    Column {
+                        Text(
+                            text = stringResource(R.string.runtime_owner_label, owner),
+                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
+                            fontWeight = FontWeight.Bold,
+                            color = VrkaTokens.AccentLight,
+                        )
+                        Text(
+                            text = runtimeTarget.repo,
+                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
+                            color = VrkaTokens.TextSecondary,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                        Spacer(Modifier.height(10.dp))
+                        OutlinedTextField(
+                            value = runtimeExpectedSha256Input,
+                            onValueChange = {
+                                runtimeExpectedSha256Input = it
+                                runtimeDialogError = ""
+                            },
+                            singleLine = true,
+                            enabled = !runtimeState.working,
+                            label = { Text(stringResource(R.string.runtime_expected_sha256_hint)) },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        if (runtimeDialogError.isNotBlank()) {
+                            Text(
+                                text = runtimeDialogError,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = VrkaTokens.Error,
+                                modifier = Modifier.padding(top = 8.dp),
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            val normalizedSha = com.mvrk.vrka.runtime.CustomRuntimeSource.normalizeSha256(runtimeExpectedSha256Input)
+                            if (normalizedSha == null) {
+                                runtimeDialogError = shaRequiredMessage
+                                return@TextButton
+                            }
+                            updatingRuntime = null
+                            pendingRuntimeConfirmation = RuntimeConfirmation.Update(
+                                id = runtimeTarget.id,
+                                repo = runtimeTarget.repo,
+                                owner = owner,
+                                expectedSha256 = normalizedSha,
+                            )
+                        },
+                        enabled = !runtimeState.working,
+                    ) {
+                        Text(stringResource(R.string.runtime_update), color = VrkaTokens.Accent)
+                    }
+                },
+                dismissButton = {
+                    TextButton(
+                        onClick = { updatingRuntime = null },
                         enabled = !runtimeState.working,
                     ) {
                         Text(stringResource(R.string.fallback_cancel), color = VrkaTokens.TextSecondary)
@@ -1101,10 +1248,23 @@ internal fun SettingsScreen(
                             color = VrkaTokens.TextSecondary,
                         )
                         Spacer(Modifier.height(8.dp))
+                        val confirmationOwner = when (confirmation) {
+                            is RuntimeConfirmation.Activate -> confirmation.owner
+                            is RuntimeConfirmation.Install -> confirmation.owner
+                            is RuntimeConfirmation.Update -> confirmation.owner
+                        }
+                        Text(
+                            text = stringResource(R.string.runtime_owner_label, confirmationOwner),
+                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
+                            fontWeight = FontWeight.Bold,
+                            color = VrkaTokens.Warning,
+                        )
+                        Spacer(Modifier.height(4.dp))
                         Text(
                             text = when (confirmation) {
                                 is RuntimeConfirmation.Activate -> "${confirmation.label}\nSHA-256: ${confirmation.sha256}"
-                                is RuntimeConfirmation.Install -> confirmation.repo
+                                is RuntimeConfirmation.Install -> "${confirmation.repo}\nSHA-256: ${confirmation.expectedSha256}"
+                                is RuntimeConfirmation.Update -> "${confirmation.repo}\nSHA-256: ${confirmation.expectedSha256}"
                             },
                             style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
                             color = VrkaTokens.Warning,
@@ -1120,11 +1280,15 @@ internal fun SettingsScreen(
                                 val result = when (action) {
                                     is RuntimeConfirmation.Activate -> runtimeManager.activateCustom(action.id)
                                         .map { "Custom runtime activated." }
-                                    is RuntimeConfirmation.Install -> runtimeManager.install(action.repo)
+                                    is RuntimeConfirmation.Install -> runtimeManager.install(action.repo, action.expectedSha256)
+                                    is RuntimeConfirmation.Update -> runtimeManager.update(action.id, action.expectedSha256)
                                 }
                                 result.onSuccess { message ->
                                     if (action is RuntimeConfirmation.Install) {
                                         runtimeRepoInput = ""
+                                        runtimeExpectedSha256Input = ""
+                                    } else if (action is RuntimeConfirmation.Update) {
+                                        runtimeExpectedSha256Input = ""
                                     }
                                     Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                                 }.onFailure { error ->
@@ -1807,8 +1971,9 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 
 
 private sealed interface RuntimeConfirmation {
-    data class Activate(val id: String, val label: String, val sha256: String) : RuntimeConfirmation
-    data class Install(val repo: String) : RuntimeConfirmation
+    data class Activate(val id: String, val repo: String, val owner: String, val label: String, val sha256: String) : RuntimeConfirmation
+    data class Install(val repo: String, val owner: String, val expectedSha256: String) : RuntimeConfirmation
+    data class Update(val id: String, val repo: String, val owner: String, val expectedSha256: String) : RuntimeConfirmation
 }
 
 private fun installFailedMessageFallback(context: android.content.Context): String =

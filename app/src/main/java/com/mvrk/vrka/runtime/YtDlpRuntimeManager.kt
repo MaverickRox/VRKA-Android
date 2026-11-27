@@ -179,10 +179,14 @@ class YtDlpRuntimeManager internal constructor(
         }
     }
 
-    suspend fun install(repoInput: String): Result<String> = withContext(Dispatchers.IO) {
+    suspend fun install(repoInput: String, expectedSha256Input: String): Result<String> = withContext(Dispatchers.IO) {
         if (busyPredicate()) {
             return@withContext Result.failure(IllegalStateException("Finish or cancel active downloads before changing the runtime."))
         }
+        val expectedSha256 = CustomRuntimeSource.normalizeSha256(expectedSha256Input)
+            ?: return@withContext Result.failure(
+                IllegalArgumentException("Enter a valid 64-character SHA-256 checksum before installing."),
+            )
         if (!beginOperation()) {
             return@withContext Result.failure(IllegalStateException("Another runtime operation is already running."))
         }
@@ -204,6 +208,7 @@ class YtDlpRuntimeManager internal constructor(
             val existing = snapshot.runtimes.firstOrNull { it.repo == repo }
             if (existing != null &&
                 existing.tag == candidate.tag &&
+                existing.sha256.equals(expectedSha256, ignoreCase = true) &&
                 binaryFor(existing.id).isFile &&
                 recordedRuntimeMatches(existing, binaryFor(existing.id))
             ) {
@@ -212,7 +217,7 @@ class YtDlpRuntimeManager internal constructor(
             }
             val id = existing?.id ?: UUID.randomUUID().toString()
             publishWorking(true, "Downloading ${candidate.tag}")
-            val record = downloadAndVerify(id, repo, candidate, existing)
+            val record = downloadAndVerify(id, repo, candidate, existing, expectedSha256)
             val updated = snapshot.copy(
                 runtimes = snapshot.runtimes.filterNot { it.id == id } + record,
                 activeKind = RuntimeKind.CUSTOM,
@@ -246,10 +251,14 @@ class YtDlpRuntimeManager internal constructor(
         }
     }
 
-    suspend fun update(id: String): Result<String> = withContext(Dispatchers.IO) {
+    suspend fun update(id: String, expectedSha256Input: String): Result<String> = withContext(Dispatchers.IO) {
         if (busyPredicate()) {
             return@withContext Result.failure(IllegalStateException("Finish or cancel active downloads before changing the runtime."))
         }
+        val expectedSha256 = CustomRuntimeSource.normalizeSha256(expectedSha256Input)
+            ?: return@withContext Result.failure(
+                IllegalArgumentException("Enter a valid 64-character SHA-256 checksum before updating."),
+            )
         if (!beginOperation()) {
             return@withContext Result.failure(IllegalStateException("Another runtime operation is already running."))
         }
@@ -264,6 +273,7 @@ class YtDlpRuntimeManager internal constructor(
             val candidate = fetchCandidate(existing.repo)
             val existingBinary = binaryFor(id)
             if (candidate.tag == existing.tag &&
+                existing.sha256.equals(expectedSha256, ignoreCase = true) &&
                 existingBinary.isFile &&
                 recordedRuntimeMatches(existing, existingBinary)
             ) {
@@ -271,7 +281,7 @@ class YtDlpRuntimeManager internal constructor(
                 return@withContext Result.success("${existing.repo} is up to date (${existing.tag}).")
             }
             publishWorking(true, "Downloading ${candidate.tag}")
-            val record = downloadAndVerify(id, existing.repo, candidate, existing)
+            val record = downloadAndVerify(id, existing.repo, candidate, existing, expectedSha256)
             val updated = snapshot.copy(
                 runtimes = snapshot.runtimes.filterNot { it.id == id } + record,
             )
@@ -412,6 +422,7 @@ class YtDlpRuntimeManager internal constructor(
         repo: String,
         candidate: ReleaseCandidate,
         existing: CustomRuntime?,
+        expectedSha256: String,
     ): CustomRuntime {
         val safeId = com.mvrk.vrka.PathGuards.requireUuid(id, "runtimeId")
         val dir = com.mvrk.vrka.PathGuards.requireInside(customRoot, File(customRoot, safeId), createDirectory = true)
@@ -424,6 +435,9 @@ class YtDlpRuntimeManager internal constructor(
             if (length > CustomRuntimeSource.MAX_RUNTIME_BYTES) error("Downloaded runtime is unexpectedly large.")
             if (candidate.asset.size > 0L && length != candidate.asset.size) {
                 error("Downloaded runtime size does not match the published asset.")
+            }
+            if (!hash.equals(expectedSha256, ignoreCase = true)) {
+                error("Downloaded runtime SHA-256 ($hash) does not match expected SHA-256 ($expectedSha256).")
             }
             if (existing != null && existing.sha256.isNotBlank() && existing.tag == candidate.tag &&
                 !existing.sha256.equals(hash, ignoreCase = true)

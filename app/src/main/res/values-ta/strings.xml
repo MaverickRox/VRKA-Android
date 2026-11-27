@@ -385,4 +385,10 @@
     <string name="diagnostics_export_warning">இந்த ஏற்றுமதி மூல இணைப்புகள் மற்றும் பார்வை அல்லது பதிவிறக்க செயல்பாட்டை வெளிப்படுத்தலாம். உணர்வுபூர்வமான சான்றுகள் மறைக்கப்படும்.</string>
     <string name="diagnostics_export_include_source">முழு அசல் மூல URL ஐச் சேர்</string>
     <string name="label_template_needs_review">மதிப்பாய்வு தேவை (புதுப்பிக்கும் வரை இயங்காது): %1$s</string>
+    <string name="pref_developer_custom_runtimes">டெவலப்பர்: தனிப்பயன் இயக்க நேரங்களை அனுமதி</string>
+    <string name="desc_developer_custom_runtimes">இயல்புநிலையாக முடக்கப்பட்டது. வெளிப்படையான SHA-256 சரிபார்ப்புடன் தனிப்பயன் yt-dlp ஃபோர்க்குகளை நிறுவ அனுமதிக்கிறது.</string>
+    <string name="runtime_expected_sha256_hint">எதிர்பார்க்கப்படும் SHA-256 (64 ஹெக்ஸ் எழுத்துகள்)</string>
+    <string name="runtime_sha256_required">செல்லுபடியாகும் 64-எழுத்து SHA-256 சரிபார்ப்புத்தொகையை உள்ளிடவும்.</string>
+    <string name="runtime_owner_label">களஞ்சிய உரிமையாளர்: %1$s</string>
+    <string name="runtime_update_title">தனிப்பயன் yt-dlp ஃபோர்க்கைப் புதுப்பி</string>
 </resources>

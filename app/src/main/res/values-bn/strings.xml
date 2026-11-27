@@ -385,4 +385,10 @@
     <string name="diagnostics_export_warning">এই রপ্তানি উৎস লিংক এবং দেখার বা ডাউনলোডের কার্যকলাপ প্রকাশ করতে পারে। সংবেদনশীল শংসাপত্র লালিত থাকে।</string>
     <string name="diagnostics_export_include_source">সম্পূর্ণ মূল উৎস URL অন্তর্ভুক্ত করুন</string>
     <string name="label_template_needs_review">পর্যালোচনা প্রয়োজন (আপডেট না হওয়া পর্যন্ত চলবে না): %1$s</string>
+    <string name="pref_developer_custom_runtimes">ডেভেলপার: কাস্টম রানটাইম অনুমতি দিন</string>
+    <string name="desc_developer_custom_runtimes">ডিফল্টভাবে নিষ্ক্রিয়। সুস্পষ্ট SHA-256 যাচাইকরণসহ কাস্টম yt-dlp ফর্ক ইনস্টল করার অনুমতি দেয়।</string>
+    <string name="runtime_expected_sha256_hint">প্রত্যাশিত SHA-256 (64 হেক্স অক্ষর)</string>
+    <string name="runtime_sha256_required">একটি বৈধ 64-অক্ষরের SHA-256 চেকসাম লিখুন।</string>
+    <string name="runtime_owner_label">রিপোজিটরির মালিক: %1$s</string>
+    <string name="runtime_update_title">কাস্টম yt-dlp ফর্ক আপডেট করুন</string>
 </resources>

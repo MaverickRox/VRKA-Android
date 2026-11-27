@@ -385,4 +385,10 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="diagnostics_export_warning">Cet export peut révéler des liens sources et une activité de visionnage ou de téléchargement. Les identifiants sensibles restent masqués.</string>
     <string name="diagnostics_export_include_source">Inclure l’URL source originale complète</string>
     <string name="label_template_needs_review">Vérification requise (ne s’exécutera pas avant mise à jour) : %1$s</string>
+    <string name="pref_developer_custom_runtimes">Développeur : Autoriser les runtimes personnalisés</string>
+    <string name="desc_developer_custom_runtimes">Désactivé par défaut. Permet d’installer des forks yt-dlp personnalisés avec vérification SHA-256 explicite.</string>
+    <string name="runtime_expected_sha256_hint">SHA-256 attendu (64 caractères hexa)</string>
+    <string name="runtime_sha256_required">Saisissez une somme SHA-256 valide de 64 caractères.</string>
+    <string name="runtime_owner_label">Propriétaire du dépôt : %1$s</string>
+    <string name="runtime_update_title">Mettre à jour le fork yt-dlp personnalisé</string>
 </resources>

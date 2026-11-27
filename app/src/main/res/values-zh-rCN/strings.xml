@@ -385,4 +385,10 @@
     <string name="diagnostics_export_warning">此导出可能泄露来源链接以及观看或下载活动。敏感凭据仍会被遮挡。</string>
     <string name="diagnostics_export_include_source">包含完整的原始来源 URL</string>
     <string name="label_template_needs_review">需要检查（更新前不会运行）：%1$s</string>
+    <string name="pref_developer_custom_runtimes">开发者：允许自定义运行时</string>
+    <string name="desc_developer_custom_runtimes">默认禁用。允许通过显式 SHA-256 校验安装自定义 yt-dlp 分支。</string>
+    <string name="runtime_expected_sha256_hint">预期 SHA-256（64 个十六进制字符）</string>
+    <string name="runtime_sha256_required">请输入有效的 64 位 SHA-256 校验和。</string>
+    <string name="runtime_owner_label">仓库所有者：%1$s</string>
+    <string name="runtime_update_title">更新自定义 yt-dlp 分支</string>
 </resources>

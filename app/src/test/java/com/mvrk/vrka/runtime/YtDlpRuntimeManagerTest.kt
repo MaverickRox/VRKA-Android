@@ -100,7 +100,7 @@ class YtDlpRuntimeManagerTest {
             },
         )
 
-        val result = manager.install("fork/yt-dlp")
+        val result = manager.install("fork/yt-dlp", sha256(payload))
         assertTrue(result.isSuccess)
 
         val runtime = manager.state.value.snapshot.runtimes.single()
@@ -129,7 +129,7 @@ class YtDlpRuntimeManagerTest {
             versionProbe = { null },
             binaryApplier = { Result.success(Unit) },
         )
-        val probeFailure = probeFailManager.install("fork/yt-dlp")
+        val probeFailure = probeFailManager.install("fork/yt-dlp", sha256(payload))
         assertTrue(probeFailure.isFailure)
         assertTrue(probeFailure.exceptionOrNull()?.message.orEmpty().contains("did not execute successfully"))
         assertFalse(probeFailManager.isCustomActive())
@@ -146,11 +146,22 @@ class YtDlpRuntimeManagerTest {
             versionProbe = { "2026.11.11" },
             binaryApplier = { Result.success(Unit) },
         )
-        val sizeFailure = sizeFailManager.install("fork/yt-dlp")
+        val sizeFailure = sizeFailManager.install("fork/yt-dlp", sha256(payload))
         assertTrue(sizeFailure.isFailure)
         assertTrue(sizeFailure.exceptionOrNull()?.message.orEmpty().contains("size does not match"))
         assertFalse(sizeFailManager.isCustomActive())
         assertTrue(sizeFailManager.state.value.snapshot.runtimes.isEmpty())
+
+        val missingDigest = probeFailManager.install("fork/yt-dlp", "not-a-sha256")
+        assertTrue(missingDigest.isFailure)
+        assertTrue(missingDigest.exceptionOrNull()?.message.orEmpty().contains("64-character SHA-256"))
+
+        val wrongDigest = sizeFailManager.install(
+            "fork/yt-dlp",
+            "0".repeat(64),
+        )
+        assertTrue(wrongDigest.isFailure)
+        assertFalse(sizeFailManager.isCustomActive())
     }
 
     @Test
@@ -171,7 +182,7 @@ class YtDlpRuntimeManagerTest {
                 Result.success(Unit)
             },
         )
-        assertTrue(manager.install("fork/yt-dlp").isSuccess)
+        assertTrue(manager.install("fork/yt-dlp", sha256(payload)).isSuccess)
         val runtime = manager.state.value.snapshot.runtimes.single()
         val binary = manager.customRuntimePathFor(runtime.id)
         assertEquals(binary, manager.activeBinary())
@@ -245,7 +256,7 @@ class YtDlpRuntimeManagerTest {
             versionProbe = { "2026.11.11" },
             binaryApplier = { Result.success(Unit) },
         )
-        assertTrue(manager.install("fork/valid").isSuccess)
+        assertTrue(manager.install("fork/valid", sha256(validPayload)).isSuccess)
         val id = manager.state.value.snapshot.runtimes.first { it.repo == "fork/valid" }.id
         assertTrue(manager.activateStock().isSuccess)
         manager.customRuntimePathFor(id).writeBytes("modified-after-stock".toByteArray())
@@ -269,7 +280,7 @@ class YtDlpRuntimeManagerTest {
             versionProbe = { "2026.11.11" },
             binaryApplier = { Result.success(Unit) },
         )
-        assertTrue(manager.install("fork/yt-dlp").isSuccess)
+        assertTrue(manager.install("fork/yt-dlp", sha256(payload)).isSuccess)
         val id = manager.state.value.snapshot.runtimes.single().id
 
         val blockedRemove = manager.remove(id)
@@ -303,14 +314,14 @@ class YtDlpRuntimeManagerTest {
             versionProbe = { probeResult },
             binaryApplier = { Result.success(Unit) },
         )
-        assertTrue(manager.install("fork/yt-dlp").isSuccess)
+        assertTrue(manager.install("fork/yt-dlp", sha256(v1Bytes)).isSuccess)
         val id = manager.state.value.snapshot.runtimes.single().id
         val binaryFile = manager.customRuntimePathFor(id)
 
         // Removing local binary forces update check for same tag, which rejects altered bytes for the same tag.
         assertTrue(binaryFile.delete())
         currentBytes = v1Altered
-        val changedSameTag = manager.update(id)
+        val changedSameTag = manager.update(id, sha256(v1Altered))
         assertTrue(changedSameTag.isFailure)
         assertTrue(changedSameTag.exceptionOrNull()?.message.orEmpty().contains("changed since it was installed"))
 
@@ -319,15 +330,20 @@ class YtDlpRuntimeManagerTest {
         currentTag = "2026.11.12"
         currentBytes = v2Bytes
         probeResult = null
-        val failedUpdate = manager.update(id)
+        val failedUpdate = manager.update(id, sha256(v2Bytes))
         assertTrue(failedUpdate.isFailure)
         assertEquals("2026.11.11", manager.state.value.snapshot.runtimes.single().tag)
         assertEquals(sha256(v1Bytes), manager.state.value.snapshot.runtimes.single().sha256)
         assertArrayEquals(v1Bytes, binaryFile.readBytes())
 
-        // Once v2 passes probe, update succeeds and replaces hash + tag.
+        // Also reject update when supplied expected SHA-256 doesn't match downloaded asset.
+        val mismatchedUpdate = manager.update(id, "f".repeat(64))
+        assertTrue(mismatchedUpdate.isFailure)
+        assertTrue(mismatchedUpdate.exceptionOrNull()?.message.orEmpty().contains("does not match expected SHA-256"))
+
+        // Once v2 passes probe with matching expected SHA-256, update succeeds and replaces hash + tag.
         probeResult = "2026.11.12"
-        val succeededUpdate = manager.update(id)
+        val succeededUpdate = manager.update(id, sha256(v2Bytes))
         assertTrue(succeededUpdate.isSuccess)
         assertEquals("2026.11.12", manager.state.value.snapshot.runtimes.single().tag)
         assertEquals(sha256(v2Bytes), manager.state.value.snapshot.runtimes.single().sha256)
@@ -352,13 +368,13 @@ class YtDlpRuntimeManagerTest {
                 if (failApplier) Result.failure(IllegalStateException("boom")) else Result.success(Unit)
             },
         )
-        assertTrue(manager.install("fork/yt-dlp").isSuccess)
+        assertTrue(manager.install("fork/yt-dlp", sha256(originalBytes)).isSuccess)
         val runtime = manager.state.value.snapshot.runtimes.single()
         val binary = manager.customRuntimePathFor(runtime.id)
 
         // Corrupt on disk, then reinstall the same verified upstream tag to repair it.
         binary.writeBytes("corrupted".toByteArray())
-        val repair = manager.install("fork/yt-dlp")
+        val repair = manager.install("fork/yt-dlp", sha256(originalBytes))
         assertTrue(repair.isSuccess)
         assertArrayEquals(originalBytes, binary.readBytes())
         assertFalse(manager.state.value.working)
@@ -366,9 +382,13 @@ class YtDlpRuntimeManagerTest {
         // Failing activation resets working state back to false.
         assertTrue(binary.delete())
         failApplier = true
-        val failedInstall = manager.install("fork/yt-dlp")
+        val failedInstall = manager.install("fork/yt-dlp", sha256(originalBytes))
         assertTrue(failedInstall.isFailure)
         assertFalse(manager.state.value.working)
+
+        assertFalse(com.mvrk.vrka.AppSettings().customRuntimesEnabled)
+        assertEquals("fork", CustomRuntimeSource.ownerOf("https://github.com/fork/yt-dlp.git"))
+        assertEquals("a".repeat(64), CustomRuntimeSource.normalizeSha256("sha256:" + "A".repeat(64)))
     }
 
     private companion object {

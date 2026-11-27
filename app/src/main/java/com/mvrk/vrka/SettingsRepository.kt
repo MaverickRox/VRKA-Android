@@ -40,6 +40,7 @@ data class AppSettings(
     val customCommandMode: Boolean = false,
     val customCommandTemplates: List<YtDlpCommandTemplate> = listOf(CustomCommandPolicy.starterTemplate()),
     val selectedCustomCommandTemplateId: String = "vrka-safe-starter",
+    val customRuntimesEnabled: Boolean = false,
     val showDownloadSizeConfirmation: Boolean = true,
     val shareSheetPreferences: ShareSheetPreferences? = null,
 )
@@ -75,6 +76,7 @@ open class SettingsRepository internal constructor(
         val customCommandMode = booleanPreferencesKey("custom_command_mode")
         val customCommandTemplates = stringPreferencesKey("custom_command_templates")
         val selectedCustomCommandTemplateId = stringPreferencesKey("selected_custom_command_template_id")
+        val customRuntimesEnabled = booleanPreferencesKey("custom_runtimes_enabled")
         val showDownloadSizeConfirmation = booleanPreferencesKey("show_download_size_confirmation")
         val shareSheetPreferences = stringPreferencesKey("share_sheet_preferences")
     }
@@ -164,6 +166,8 @@ open class SettingsRepository internal constructor(
     suspend fun setH264CompatibilityMode(value: Boolean) = update(Keys.h264CompatibilityMode, value)
 
     suspend fun setCustomCommandMode(value: Boolean) = update(Keys.customCommandMode, value)
+
+    suspend fun setCustomRuntimesEnabled(value: Boolean) = update(Keys.customRuntimesEnabled, value)
 
     suspend fun setShowDownloadSizeConfirmation(value: Boolean) =
         update(Keys.showDownloadSizeConfirmation, value)
@@ -280,6 +284,7 @@ open class SettingsRepository internal constructor(
             customCommandMode = preferences[Keys.customCommandMode] ?: false,
             customCommandTemplates = templates,
             selectedCustomCommandTemplateId = selectedTemplate,
+            customRuntimesEnabled = preferences[Keys.customRuntimesEnabled] ?: false,
             showDownloadSizeConfirmation =
                 SizeConfirmationPreference.resolve(preferences[Keys.showDownloadSizeConfirmation]),
             shareSheetPreferences =

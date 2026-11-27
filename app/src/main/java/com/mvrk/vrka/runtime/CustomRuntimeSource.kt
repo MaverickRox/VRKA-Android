@@ -45,6 +45,23 @@ object CustomRuntimeSource {
 
     private val REPO_PART = Regex("""^[A-Za-z0-9_.-]{1,100}$""")
     private val TAG = Regex("""^[A-Za-z0-9._-]{1,64}$""")
+    private val SHA256_HEX = Regex("""^[0-9a-f]{64}$""", RegexOption.IGNORE_CASE)
+
+    /** Returns the normalized lowercase 64-char SHA-256 hex digest, or null if invalid. */
+    fun normalizeSha256(input: String?): String? {
+        val trimmed = input
+            ?.trim()
+            ?.removePrefix("sha256:")
+            ?.removePrefix("SHA256:")
+            ?.trim()
+            ?.lowercase(java.util.Locale.ROOT)
+            ?: return null
+        return trimmed.takeIf(SHA256_HEX::matches)
+    }
+
+    /** Extracts the repository owner from a valid GitHub `owner/repo` string. */
+    fun ownerOf(input: String?): String? =
+        normalizeRepo(input.orEmpty())?.substringBefore('/')
 
     /**
      * Accepts `owner/repo`, `https://github.com/owner/repo`, or a trailing `.git`

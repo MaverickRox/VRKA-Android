@@ -385,4 +385,10 @@
     <string name="diagnostics_export_warning">ఈ ఎగుమతి మూల లింక్‌లు మరియు వీక్షణ లేదా డౌన్‌లోడ్ కార్యకలాపాన్ని వెల్లడించవచ్చు. సున్నితమైన ఆధారాలు దాచబడతాయి.</string>
     <string name="diagnostics_export_include_source">పూర్తి అసలు మూల URL చేర్చు</string>
     <string name="label_template_needs_review">సమీక్ష అవసరం (అప్‌డేట్ చేసే వరకు నడవదు): %1$s</string>
+    <string name="pref_developer_custom_runtimes">డెవలపర్: కస్టమ్ రన్‌టైమ్‌లను అనుమతించండి</string>
+    <string name="desc_developer_custom_runtimes">డిఫాల్ట్‌గా నిలిపివేయబడింది. స్పష్టమైన SHA-256 ధృవీకరణతో కస్టమ్ yt-dlp ఫోర్క్‌లను ఇన్‌స్టాల్ చేయడానికి అనుమతిస్తుంది.</string>
+    <string name="runtime_expected_sha256_hint">అంచనా చేసిన SHA-256 (64 హెక్స్ అక్షరాలు)</string>
+    <string name="runtime_sha256_required">చెల్లుబాటు అయ్యే 64-అక్షరాల SHA-256 చెక్‌సమ్‌ను నమోదు చేయండి.</string>
+    <string name="runtime_owner_label">రిపోజిటరీ యజమాని: %1$s</string>
+    <string name="runtime_update_title">కస్టమ్ yt-dlp ఫోర్క్‌ను అప్‌డేట్ చేయండి</string>
 </resources>

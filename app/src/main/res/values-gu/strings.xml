@@ -385,4 +385,10 @@
     <string name="diagnostics_export_warning">આ નિકાસ સ્રોત લિંક્સ અને જોવા અથવા ડાઉનલોડ પ્રવૃત્તિ જાહેર કરી શકે છે. સંવેદનશીલ ઓળખપત્રો લાલ કરેલા રહે છે.</string>
     <string name="diagnostics_export_include_source">સંપૂર્ણ મૂળ સ્રોત URL શામેલ કરો</string>
     <string name="label_template_needs_review">સમીક્ષા જરૂરી (અપડેટ ન થાય ત્યાં સુધી ચાલશે નહીં): %1$s</string>
+    <string name="pref_developer_custom_runtimes">ડેવલપર: કસ્ટમ રનટાઇમ્સને મંજૂરી આપો</string>
+    <string name="desc_developer_custom_runtimes">મૂળભૂત રીતે અક્ષમ. સ્પષ્ટ SHA-256 ચકાસણી સાથે કસ્ટમ yt-dlp ફોર્ક ઇન્સ્ટોલ કરવાની મંજૂરી આપે છે.</string>
+    <string name="runtime_expected_sha256_hint">અપેક્ષિત SHA-256 (64 હેક્સ અક્ષરો)</string>
+    <string name="runtime_sha256_required">માન્ય 64-અક્ષરનો SHA-256 ચેકસમ દાખલ કરો.</string>
+    <string name="runtime_owner_label">રિપોઝિટરી માલિક: %1$s</string>
+    <string name="runtime_update_title">કસ્ટમ yt-dlp ફોર્ક અપડેટ કરો</string>
 </resources>

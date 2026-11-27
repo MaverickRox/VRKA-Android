@@ -385,4 +385,10 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="diagnostics_export_warning">Dieser Export kann Quelllinks und Anzeige- oder Downloadaktivitäten offenlegen. Sensible Anmeldedaten bleiben redigiert.</string>
     <string name="diagnostics_export_include_source">Vollständige ursprüngliche Quell-URL einschließen</string>
     <string name="label_template_needs_review">Überprüfung erforderlich (wird bis zur Aktualisierung nicht ausgeführt): %1$s</string>
+    <string name="pref_developer_custom_runtimes">Entwickler: Benutzerdefinierte Runtimes erlauben</string>
+    <string name="desc_developer_custom_runtimes">Standardmäßig deaktiviert. Ermöglicht die Installation benutzerdefinierter yt-dlp-Forks mit expliziter SHA-256-Prüfung.</string>
+    <string name="runtime_expected_sha256_hint">Erwartete SHA-256 (64 Hex-Zeichen)</string>
+    <string name="runtime_sha256_required">Gültige 64-stellige SHA-256-Prüfsumme eingeben.</string>
+    <string name="runtime_owner_label">Repository-Eigentümer: %1$s</string>
+    <string name="runtime_update_title">Benutzerdefinierten yt-dlp-Fork aktualisieren</string>
 </resources>

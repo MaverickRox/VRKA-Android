@@ -227,8 +227,13 @@ class SupplyChainPolicyTest {
 
         val runtimeManager = text("app/src/main/java/com/mvrk/vrka/runtime/YtDlpRuntimeManager.kt")
         assertTrue(runtimeManager.contains("recordedRuntimeMatches(runtime, binary)"))
+        assertTrue(runtimeManager.contains("CustomRuntimeSource.normalizeSha256(expectedSha256Input)"))
+        assertTrue(runtimeManager.contains("!hash.equals(expectedSha256, ignoreCase = true)"))
 
         val settingsScreen = text("app/src/main/java/com/mvrk/vrka/SettingsScreen.kt")
         assertTrue(settingsScreen.contains("SHA-256: \${confirmation.sha256}"))
+        assertTrue(settingsScreen.contains("settings.customRuntimesEnabled"))
+        assertTrue(settingsScreen.contains("runtime_owner_label"))
+        assertFalse(AppSettings().customRuntimesEnabled)
     }
 }

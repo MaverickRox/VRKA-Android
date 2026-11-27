@@ -385,4 +385,10 @@
     <string name="diagnostics_export_warning">ಈ ರಫ್ತು ಮೂಲ ಲಿಂಕ್‌ಗಳು ಮತ್ತು ವೀಕ್ಷಣೆ ಅಥವಾ ಡೌನ್‌ಲೋಡ್ ಚಟುವಟಿಕೆಯನ್ನು ಬಹಿರಂಗಪಡಿಸಬಹುದು. ಸಂವೇದನಾಶೀಲ ಐಡೆಂಟಿಟಿಗಳು ಮರೆಮಾಡಲಾಗಿರುತ್ತವೆ.</string>
     <string name="diagnostics_export_include_source">ಸಂಪೂರ್ಣ ಮೂಲ URL ಸೇರಿಸಿ</string>
     <string name="label_template_needs_review">ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ (ನವೀಕರಿಸುವವರೆಗೆ ರನ್ ಆಗುವುದಿಲ್ಲ): %1$s</string>
+    <string name="pref_developer_custom_runtimes">ಡೆವಲಪರ್: ಕಸ್ಟಮ್ ರನ್‌ಟೈಮ್‌ಗಳನ್ನು ಅನುಮತಿಸಿ</string>
+    <string name="desc_developer_custom_runtimes">ಡೀಫಾಲ್ಟ್ ಆಗಿ ನಿಷ್ಕ್ರಿಯಗೊಂಡಿದೆ. ಸ್ಪಷ್ಟ SHA-256 ಪರಿಶೀಲನೆಯೊಂದಿಗೆ ಕಸ್ಟಮ್ yt-dlp ಫೋರ್ಕ್‌ಗಳನ್ನು ಸ್ಥಾಪಿಸಲು ಅನುಮತಿಸುತ್ತದೆ.</string>
+    <string name="runtime_expected_sha256_hint">ನಿರೀಕ್ಷಿತ SHA-256 (64 ಹೆಕ್ಸ್ ಅಕ್ಷರಗಳು)</string>
+    <string name="runtime_sha256_required">ಮಾನ್ಯವಾದ 64-ಅಕ್ಷರಗಳ SHA-256 ಚೆಕ್‌ಸಮ್ ನಮೂದಿಸಿ.</string>
+    <string name="runtime_owner_label">ರೆಪೊಸಿಟರಿ ಮಾಲೀಕರು: %1$s</string>
+    <string name="runtime_update_title">ಕಸ್ಟಮ್ yt-dlp ಫೋರ್ಕ್ ನವೀಕರಿಸಿ</string>
 </resources>

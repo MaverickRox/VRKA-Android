@@ -385,4 +385,10 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="diagnostics_export_warning">This export may reveal source links and viewing or download activity. Sensitive credentials remain redacted.</string>
     <string name="diagnostics_export_include_source">Include full original source URL</string>
     <string name="label_template_needs_review">Needs review (won\'t run until updated): %1$s</string>
+    <string name="pref_developer_custom_runtimes">Developer: Allow custom runtimes</string>
+    <string name="desc_developer_custom_runtimes">Disabled by default. Allows installing custom yt-dlp forks with explicit SHA-256 verification.</string>
+    <string name="runtime_expected_sha256_hint">Expected SHA-256 (64 hex chars)</string>
+    <string name="runtime_sha256_required">Enter a valid 64-character SHA-256 checksum.</string>
+    <string name="runtime_owner_label">Repository owner: %1$s</string>
+    <string name="runtime_update_title">Update custom yt-dlp fork</string>
 </resources>
