@@ -85,7 +85,7 @@ VRKA Android (distributed under GNU General Public License v3.0, see `LICENSE`) 
 - **Source**: https://developer.android.com/jetpack/androidx
 
 ### 9. OkHttp & Okio
-- **Artifacts**: `com.squareup.okhttp3:okhttp:4.12.0`, `com.squareup.okio:okio:3.9.1`, `com.squareup.okio:okio-jvm:3.9.1`
+- **Artifacts**: `com.squareup.okhttp3:okhttp:5.5.1` (`okhttp-android:5.5.1`), `com.squareup.okio:okio:3.18.1`, `com.squareup.okio:okio-jvm:3.18.1`
 - **License**: Apache License 2.0 (Apache-2.0)
 - **Source**: https://square.github.io/okhttp/
 
@@ -99,7 +99,7 @@ VRKA Android (distributed under GNU General Public License v3.0, see `LICENSE`) 
 - **License**: Apache License 2.0 (Apache-2.0; inherited from parent POMs `org.apache:apache:13` and `com.google.guava:guava-parent:26.0-android`)
 
 ### 12. Kotlin & JetBrains Libraries
-- **Artifacts**: `org.jetbrains.kotlin:kotlin-stdlib:2.4.20` (`kotlin-stdlib-jdk7:1.9.0`, `kotlin-stdlib-jdk8:1.8.21`), `org.jetbrains.kotlinx:kotlinx-coroutines-{android,core,core-jvm}:1.10.2`, `org.jetbrains.kotlinx:kotlinx-serialization-{core,core-jvm,json,json-jvm}:1.7.3`, `org.jetbrains:annotations:23.0.0`, `org.jspecify:jspecify:1.0.0`
+- **Artifacts**: `org.jetbrains.kotlin:kotlin-stdlib:2.4.21` (`kotlin-stdlib-jdk7:1.9.0`, `kotlin-stdlib-jdk8:1.8.21`), `org.jetbrains.kotlinx:kotlinx-coroutines-{android,core,core-jvm}:1.11.0`, `org.jetbrains.kotlinx:kotlinx-serialization-{core,core-jvm,json,json-jvm}:1.7.3`, `org.jetbrains:annotations:23.0.0`, `org.jspecify:jspecify:1.0.0`
 - **License**: Apache License 2.0 (Apache-2.0)
 
 ### 13. SnakeYAML & Google Play Services (transitive via GeckoView)
