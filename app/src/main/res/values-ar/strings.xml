@@ -402,4 +402,16 @@
     <string name="label_multi_connection_count">عدد الاتصالات لكل تنزيل</string>
     <string name="desc_multi_connection_count">%1$d اتصالات نطاق بايت متوازية (الحد الأقصى 16)</string>
     <string name="desc_multi_connection_helper">ينطبق فقط على روابط الملفات المباشرة والتقاطات المتصفح التدريجية. يعود تلقائياً إلى yt-dlp إذا لم تكن طلبات النطاق مدعومة.</string>
+    <string name="settings_heading_live_alerts">تنبيهات Android 16 المباشرة</string>
+    <string name="pref_live_alerts">تنبيهات التنزيل المباشرة</string>
+    <string name="desc_live_alerts_enabled_granted">تم تفعيل شريط التقدم المرقّى للتنزيلات النشطة</string>
+    <string name="desc_live_alerts_enabled_permission_needed">مفعّل في التطبيق؛ اسمح بالتحديثات المباشرة من إعدادات إشعارات Android لتثبيت الشريط</string>
+    <string name="desc_live_alerts_disabled">معطّل (يستخدم شريط تقدم الإشعارات القياسي)</string>
+    <string name="desc_live_alerts_unavailable">يتطلب Android 16 (API 36) أو أحدث؛ يستخدم إشعارات التقدم القياسية</string>
+    <string name="btn_live_alert_os_settings">فتح إعدادات ترقية Android</string>
+    <string name="desc_live_alerts_helper">يعرض نسبة التنزيل مباشرة في شريحة حالة Android 16 وشاشة القفل.</string>
+    <string name="live_alert_short_prep">تحضير</string>
+    <string name="live_alert_short_saving">حفظ</string>
+    <string name="live_alert_short_web">ويب</string>
+    <string name="live_alert_short_wait">انتظار</string>
 </resources>

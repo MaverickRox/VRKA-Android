@@ -9,10 +9,14 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
+import android.os.Bundle
 import android.provider.OpenableColumns
+import android.provider.Settings
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -23,8 +27,10 @@ import com.mvrk.vrka.R
  * the user-initiated transfer worker render the same notification ID and content, so a
  * handoff after the six-hour FGS window does not produce a duplicate notification.
  *
- * Only the standard platform progress notification is used. A promoted/live-update rendering
- * cannot be verified on the supported hardware, so the app does not request one.
+ * On Android 16 (API 36+) when enabled in Settings, active progress builds with
+ * `Notification.ProgressStyle`, `shortCriticalText`, and `EXTRA_REQUEST_PROMOTED_ONGOING`
+ * (using the wolf icon `R.drawable.ic_notification`), falling back cleanly to standard
+ * `NotificationCompat` progress notifications on API < 36 or when disabled.
  */
 internal object DownloadNotifications {
     const val CHANNEL_ID = "vrka_downloads"
@@ -198,7 +204,34 @@ internal object DownloadNotifications {
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 
-    fun build(context: Context, job: DownloadJob?): Notification {
+    fun supportsLiveAlerts(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
+
+    fun canPostPromotedNotifications(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) return false
+        return runCatching {
+            context.getSystemService(NotificationManager::class.java)?.canPostPromotedNotifications() ?: false
+        }.getOrDefault(false)
+    }
+
+    fun openPromotionSettingsIntent(context: Context): Intent {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            val promoIntent = Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            if (promoIntent.resolveActivity(context.packageManager) != null) {
+                return promoIntent
+            }
+        }
+        return Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+
+    fun build(
+        context: Context,
+        job: DownloadJob?,
+        liveAlertsEnabled: Boolean = true,
+    ): Notification {
         val openIntent = openQueueIntent(context)
         val title = job?.title?.ifBlank { context.getString(R.string.active_download_title) }
             ?: context.getString(R.string.app_name)
@@ -208,7 +241,83 @@ internal object DownloadNotifications {
             if (progress == it.detail) "$status • ${requestSummary(context, it.request)}"
             else "$status • $progress"
         } ?: context.getString(R.string.notification_preparing_download)
+        if (liveAlertsEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            return buildPromotedLiveProgressNotification(context, job, title, status, summary, openIntent)
+        }
         return buildProgressNotification(context, job, title, status, summary, openIntent)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.BAKLAVA)
+    internal fun buildPromotedLiveProgressNotification(
+        context: Context,
+        job: DownloadJob?,
+        title: String,
+        status: String,
+        summary: String,
+        openIntent: PendingIntent,
+    ): Notification {
+        val brandColor = ContextCompat.getColor(context, R.color.vrka_purple)
+        val percent = job?.let { determinateProgressPercent(it.state, it.progress) }
+        val progressStyle = Notification.ProgressStyle()
+            .setStyledByProgress(true)
+            .addProgressSegment(Notification.ProgressStyle.Segment(100).setColor(brandColor))
+        if (percent != null) {
+            progressStyle.setProgress(percent).setProgressIndeterminate(false)
+        } else {
+            progressStyle.setProgressIndeterminate(true)
+        }
+
+        val shortText = when {
+            percent != null -> "${percent}%"
+            job?.state == JobState.POSTPROCESSING -> context.getString(R.string.live_alert_short_saving)
+            job?.state == JobState.BROWSER_FALLBACK -> context.getString(R.string.live_alert_short_web)
+            job?.state == JobState.WAITING_FOR_USER -> context.getString(R.string.live_alert_short_wait)
+            else -> context.getString(R.string.live_alert_short_prep)
+        }.take(7)
+
+        val extras = Bundle().apply {
+            putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true)
+        }
+
+        val builder = Notification.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(brandColor)
+            .setContentTitle(title)
+            .setContentText(summary)
+            .setSubText(status)
+            .setStyle(progressStyle)
+            .setShortCriticalText(shortText)
+            .addExtras(extras)
+            .setContentIntent(openIntent)
+            .setOnlyAlertOnce(true)
+            .setOngoing(true)
+            .setCategory(Notification.CATEGORY_PROGRESS)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+
+        if (job != null) {
+            if (job.state != JobState.POSTPROCESSING &&
+                job.state != JobState.PAUSED &&
+                job.state != JobState.WAITING_FOR_USER &&
+                !job.publishStarted
+            ) {
+                builder.addAction(
+                    Notification.Action.Builder(
+                        Icon.createWithResource(context, R.drawable.ic_pause),
+                        context.getString(R.string.btn_pause),
+                        pauseIntent(context, job),
+                    ).build(),
+                )
+            }
+            builder.addAction(
+                Notification.Action.Builder(
+                    Icon.createWithResource(context, R.drawable.ic_close),
+                    context.getString(R.string.btn_cancel),
+                    cancelIntent(context, job),
+                ).build(),
+            )
+        }
+        return builder.build()
     }
 
     /**

@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,8 @@ class DownloadService : Service() {
     private val postedJobNotifications = mutableSetOf<Int>()
     private val postedPausedJobIds = mutableSetOf<String>()
     private var foregroundNotificationId: Int? = null
+    private var lastActiveSignature: List<Pair<String, JobState>> = emptyList()
+    private var lastProgressNotificationAt: Long = 0L
     private var foregroundTimedOut = false
     private var handingOffToTransferJob = false
 
@@ -126,14 +129,26 @@ class DownloadService : Service() {
         if (active.isEmpty()) {
             stopForeground(STOP_FOREGROUND_REMOVE)
             clearJobNotifications()
+            lastActiveSignature = emptyList()
+            lastProgressNotificationAt = 0L
             stopSelf()
             return
         }
-        showForeground(active.first())
+        val activeSignature = active.map { it.id to it.state }
+        val now = SystemClock.elapsedRealtime()
+        val stateChanged = activeSignature != lastActiveSignature
+        if (!stateChanged && now - lastProgressNotificationAt < NOTIFICATION_THROTTLE_MS) {
+            return
+        }
+        lastActiveSignature = activeSignature
+        lastProgressNotificationAt = now
+
+        val liveAlertsEnabled = manager.settingsRepository.settings.value.android16LiveAlertsEnabled
+        showForeground(active.first(), liveAlertsEnabled)
         active.drop(1).forEach { job ->
             notificationManager.notify(
                 notificationIdFor(job.id),
-                DownloadNotifications.build(this, job),
+                DownloadNotifications.build(this, job, liveAlertsEnabled = liveAlertsEnabled),
             )
         }
         val activeIds = active.mapTo(mutableSetOf()) { notificationIdFor(it.id) }
@@ -170,12 +185,15 @@ class DownloadService : Service() {
         stopSelf()
     }
 
-    private fun showForeground(job: DownloadJob?) {
+    private fun showForeground(
+        job: DownloadJob?,
+        liveAlertsEnabled: Boolean = manager.settingsRepository.settings.value.android16LiveAlertsEnabled,
+    ) {
         val id = job?.let { notificationIdFor(it.id) } ?: PENDING_NOTIFICATION_ID
         if (foregroundNotificationId != null && foregroundNotificationId != id) {
             stopForeground(STOP_FOREGROUND_REMOVE)
         }
-        val notification = DownloadNotifications.build(this, job)
+        val notification = DownloadNotifications.build(this, job, liveAlertsEnabled = liveAlertsEnabled)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
@@ -186,6 +204,7 @@ class DownloadService : Service() {
     }
 
     companion object {
+        private const val NOTIFICATION_THROTTLE_MS = 500L
         const val ACTION_PAUSE = "com.mvrk.vrka.PAUSE"
         const val ACTION_RESUME = "com.mvrk.vrka.RESUME"
         const val ACTION_CANCEL = "com.mvrk.vrka.CANCEL"

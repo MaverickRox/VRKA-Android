@@ -402,4 +402,16 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="label_multi_connection_count">Connexions par téléchargement</string>
     <string name="desc_multi_connection_count">%1$d connexions parallèles par plages d\'octets (max. 16)</string>
     <string name="desc_multi_connection_helper">S\'applique uniquement aux liens de fichiers directs et captures progressives du navigateur. Bascule automatiquement vers yt-dlp si les plages ne sont pas prises en charge.</string>
+    <string name="settings_heading_live_alerts">Alertes en direct Android 16</string>
+    <string name="pref_live_alerts">Alertes de téléchargement en direct</string>
+    <string name="desc_live_alerts_enabled_granted">Puce de progression mise en avant activée pour les téléchargements actifs</string>
+    <string name="desc_live_alerts_enabled_permission_needed">Activé dans l\'application ; autorisez les mises à jour en direct dans les paramètres Android</string>
+    <string name="desc_live_alerts_disabled">Désactivé (utilise la notification de progression standard)</string>
+    <string name="desc_live_alerts_unavailable">Nécessite Android 16 (API 36) ou ultérieur ; utilise les notifications standard</string>
+    <string name="btn_live_alert_os_settings">Ouvrir les paramètres de promotion Android</string>
+    <string name="desc_live_alerts_helper">Affiche le pourcentage directement dans la puce d\'état Android 16 et sur l\'écran de verrouillage.</string>
+    <string name="live_alert_short_prep">Prép.</string>
+    <string name="live_alert_short_saving">Enreg.</string>
+    <string name="live_alert_short_web">Web</string>
+    <string name="live_alert_short_wait">Att.</string>
 </resources>

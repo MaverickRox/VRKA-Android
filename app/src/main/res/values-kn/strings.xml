@@ -402,4 +402,16 @@
     <string name="label_multi_connection_count">ಪ್ರತಿ ಡೌನ್‌ಲೋಡ್‌ಗೆ ಸಂಪರ್ಕಗಳು</string>
     <string name="desc_multi_connection_count">%1$d ಸಮಾನಾಂತರ ಬೈಟ್-ರೇಂಜ್ ಸಂಪರ್ಕಗಳು (ಗರಿಷ್ಠ 16)</string>
     <string name="desc_multi_connection_helper">ನೇರ ಫೈಲ್ ಲಿಂಕ್‌ಗಳು ಮತ್ತು ಬ್ರೌಸರ್ ಪ್ರಗತಿಶೀಲ ಸೆರೆಹಿಡಿಯುವಿಕೆಗೆ ಮಾತ್ರ ಅನ್ವಯಿಸುತ್ತದೆ. ರೇಂಜ್ ವಿನಂತಿ ಬೆಂಬಲಿಸದಿದ್ದರೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ yt-dlp ಗೆ ಹಿಂತಿರುಗುತ್ತದೆ.</string>
+    <string name="settings_heading_live_alerts">Android 16 ಲೈವ್ ಎಚ್ಚರಿಕೆಗಳು</string>
+    <string name="pref_live_alerts">ಲೈವ್ ಡೌನ್‌ಲೋಡ್ ಎಚ್ಚರಿಕೆಗಳು</string>
+    <string name="desc_live_alerts_enabled_granted">ಸಕ್ರಿಯ ಡೌನ್‌ಲೋಡ್‌ಗಳಿಗಾಗಿ ಪ್ರಚಾರಿತ ಪ್ರಗತಿ ಚಿಪ್ ಸಕ್ರಿಯಗೊಂಡಿದೆ</string>
+    <string name="desc_live_alerts_enabled_permission_needed">ಆ್ಯಪ್‌ನಲ್ಲಿ ಸಕ್ರಿಯವಾಗಿದೆ; ಚಿಪ್ ಪಿನ್ ಮಾಡಲು Android ಅಧಿಸೂಚನೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಲೈವ್ ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಅನುಮತಿಸಿ</string>
+    <string name="desc_live_alerts_disabled">ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ (ಪ್ರಮಾಣಿತ ಅಧಿಸೂಚನೆ ಪ್ರಗತಿ ಪಟ್ಟಿಯನ್ನು ಬಳಸುತ್ತದೆ)</string>
+    <string name="desc_live_alerts_unavailable">Android 16 (API 36) ಅಥವಾ ಹೊಸದು ಅಗತ್ಯವಿದೆ; ಪ್ರಮಾಣಿತ ಅಧಿಸೂಚನೆಗಳನ್ನು ಬಳಸುತ್ತಿದೆ</string>
+    <string name="btn_live_alert_os_settings">Android ಪ್ರಚಾರ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ</string>
+    <string name="desc_live_alerts_helper">Android 16 ಸ್ಥಿತಿ ಚಿಪ್ ಮತ್ತು ಲಾಕ್ ಪರದೆಯಲ್ಲಿ ನೇರವಾಗಿ ಡೌನ್‌ಲೋಡ್ ಶೇಕಡಾವನ್ನು ತೋರಿಸುತ್ತದೆ.</string>
+    <string name="live_alert_short_prep">ಸಿದ್ಧ</string>
+    <string name="live_alert_short_saving">ಉಳಿಸಿ</string>
+    <string name="live_alert_short_web">ವೆಬ್</string>
+    <string name="live_alert_short_wait">ಕಾಯಿರಿ</string>
 </resources>

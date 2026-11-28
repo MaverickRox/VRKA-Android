@@ -402,4 +402,16 @@
     <string name="label_multi_connection_count">প্রতি ডাউনলোডে কানেকশন</string>
     <string name="desc_multi_connection_count">%1$dটি সমান্তরাল বাইট-রেঞ্জ কানেকশন (সর্বোচ্চ ১৬)</string>
     <string name="desc_multi_connection_helper">শুধুমাত্র সরাসরি ফাইল লিঙ্ক এবং ব্রাউজার প্রগ্রেসিভ ক্যাপচারের জন্য প্রযোজ্য। রেঞ্জ অনুরোধ সমর্থিত না হলে স্বয়ংক্রিয়ভাবে yt-dlp ব্যবহার করবে।</string>
+    <string name="settings_heading_live_alerts">Android 16 লাইভ সতর্কতা</string>
+    <string name="pref_live_alerts">লাইভ ডাউনলোড সতর্কতা</string>
+    <string name="desc_live_alerts_enabled_granted">সক্রিয় ডাউনলোডের জন্য প্রোমোটেড অগ্রগতি চিপ চালু আছে</string>
+    <string name="desc_live_alerts_enabled_permission_needed">অ্যাপে চালু আছে; স্ট্যাটাস চিপ পিন করতে Android বিজ্ঞপ্তি সেটিংস থেকে লাইভ আপডেট অনুমোদন করুন</string>
+    <string name="desc_live_alerts_disabled">নিষ্ক্রিয় (মানসম্মত বিজ্ঞপ্তি অগ্রগতি বার ব্যবহার করে)</string>
+    <string name="desc_live_alerts_unavailable">Android 16 (API 36) বা নতুন সংস্করণ প্রয়োজন; মানসম্মত বিজ্ঞপ্তি ব্যবহার করছে</string>
+    <string name="btn_live_alert_os_settings">Android প্রোমোশন সেটিংস খুলুন</string>
+    <string name="desc_live_alerts_helper">Android 16 স্ট্যাটাস চিপ এবং লক স্ক্রিনে সরাসরি ডাউনলোডের শতাংশ দেখায়।</string>
+    <string name="live_alert_short_prep">প্রস্তুত</string>
+    <string name="live_alert_short_saving">সংরক্ষণ</string>
+    <string name="live_alert_short_web">ওয়েব</string>
+    <string name="live_alert_short_wait">অপেক্ষা</string>
 </resources>

@@ -402,4 +402,16 @@
     <string name="label_multi_connection_count">ఒక డౌన్‌లోడ్‌కు కనెక్షన్లు</string>
     <string name="desc_multi_connection_count">%1$d సమాంతర బైట్-రేంజ్ కనెక్షన్లు (గరిష్టంగా 16)</string>
     <string name="desc_multi_connection_helper">డైరెక్ట్ ఫైల్ లింక్‌లు మరియు బ్రౌజర్ ప్రోగ్రెసివ్ క్యాప్చర్‌లకు మాత్రమే వర్తిస్తుంది. రేంజ్ అభ్యర్థనలకు మద్దతు లేకపోతే ఆటోమేటిక్‌గా yt-dlp కి మారుతుంది.</string>
+    <string name="settings_heading_live_alerts">Android 16 లైవ్ అలర్ట్‌లు</string>
+    <string name="pref_live_alerts">లైవ్ డౌన్‌లోడ్ అలర్ట్‌లు</string>
+    <string name="desc_live_alerts_enabled_granted">చురుకైన డౌన్‌లోడ్‌లకు ప్రమోటెడ్ ప్రోగ్రెస్ చిప్ ప్రారంభించబడింది</string>
+    <string name="desc_live_alerts_enabled_permission_needed">యాప్‌లో సక్రియం చేయబడింది; చిప్‌ను పిన్ చేయడానికి Android నోటిఫికేషన్ సెట్టింగ్‌లలో లైవ్ అప్‌డేట్‌లను అనుమతించండి</string>
+    <string name="desc_live_alerts_disabled">నిలిపివేయబడింది (ప్రామాణిక నోటిఫికేషన్ ప్రోగ్రెస్ బార్‌ను ఉపయోగిస్తుంది)</string>
+    <string name="desc_live_alerts_unavailable">Android 16 (API 36) లేదా కొత్తది అవసరం; ప్రామాణిక నోటిఫికేషన్‌లను ఉపయోగిస్తోంది</string>
+    <string name="btn_live_alert_os_settings">Android ప్రమోషన్ సెట్టింగ్‌లను తెరవండి</string>
+    <string name="desc_live_alerts_helper">Android 16 స్థితి చిప్ మరియు లాక్ స్క్రీన్‌లో డౌన్‌లోడ్ శాతాన్ని నేరుగా చూపిస్తుంది.</string>
+    <string name="live_alert_short_prep">సిద్ధం</string>
+    <string name="live_alert_short_saving">సేవ్</string>
+    <string name="live_alert_short_web">వెబ్</string>
+    <string name="live_alert_short_wait">వేచి</string>
 </resources>

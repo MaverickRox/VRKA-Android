@@ -402,4 +402,16 @@
     <string name="label_multi_connection_count">Conexiones por descarga</string>
     <string name="desc_multi_connection_count">%1$d conexiones paralelas de rango de bytes (máx. 16)</string>
     <string name="desc_multi_connection_helper">Se aplica solo a enlaces directos de archivos y capturas progresivas del navegador. Vuelve automáticamente a yt-dlp si no se admiten rangos.</string>
+    <string name="settings_heading_live_alerts">Alertas en vivo de Android 16</string>
+    <string name="pref_live_alerts">Alertas de descarga en vivo</string>
+    <string name="desc_live_alerts_enabled_granted">Chip de progreso destacado activado para descargas activas</string>
+    <string name="desc_live_alerts_enabled_permission_needed">Activado en la app; permite actualizaciones en vivo en los ajustes de Android para fijar el chip</string>
+    <string name="desc_live_alerts_disabled">Desactivado (usa la barra de progreso estándar en notificaciones)</string>
+    <string name="desc_live_alerts_unavailable">Requiere Android 16 (API 36) o superior; usa notificaciones estándar</string>
+    <string name="btn_live_alert_os_settings">Abrir ajustes de promoción de Android</string>
+    <string name="desc_live_alerts_helper">Muestra el porcentaje de descarga directamente en el chip de estado de Android 16 y en la pantalla de bloqueo.</string>
+    <string name="live_alert_short_prep">Prep.</string>
+    <string name="live_alert_short_saving">Guard.</string>
+    <string name="live_alert_short_web">Web</string>
+    <string name="live_alert_short_wait">Espera</string>
 </resources>

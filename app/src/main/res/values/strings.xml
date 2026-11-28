@@ -402,4 +402,16 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="label_multi_connection_count">Connections per download</string>
     <string name="desc_multi_connection_count">%1$d parallel byte-range connections (max 16)</string>
     <string name="desc_multi_connection_helper">Applies only to direct file links and browser progressive captures. Falls back to yt-dlp automatically if range requests are unsupported.</string>
+    <string name="settings_heading_live_alerts">Android 16 Live Alerts</string>
+    <string name="pref_live_alerts">Live download alerts</string>
+    <string name="desc_live_alerts_enabled_granted">Promoted ongoing progress chip enabled for active downloads</string>
+    <string name="desc_live_alerts_enabled_permission_needed">Enabled in app; allow Live updates in Android notification settings to pin status chip</string>
+    <string name="desc_live_alerts_disabled">Disabled (uses standard notification drawer progress bar)</string>
+    <string name="desc_live_alerts_unavailable">Requires Android 16 (API 36) or newer; uses standard progress notifications</string>
+    <string name="btn_live_alert_os_settings">Open Android promotion settings</string>
+    <string name="desc_live_alerts_helper">Shows download percentage directly in the Android 16 status chip and lock screen.</string>
+    <string name="live_alert_short_prep">Prep</string>
+    <string name="live_alert_short_saving">Save</string>
+    <string name="live_alert_short_web">Web</string>
+    <string name="live_alert_short_wait">Wait</string>
 </resources>

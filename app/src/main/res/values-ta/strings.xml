@@ -402,4 +402,16 @@
     <string name="label_multi_connection_count">பதிவிறக்கத்திற்கு இணைப்புகள்</string>
     <string name="desc_multi_connection_count">%1$d இணையான பைட்-வரம்பு இணைப்புகள் (அதிகபட்சம் 16)</string>
     <string name="desc_multi_connection_helper">நேரடி கோப்பு இணைப்புகள் மற்றும் உலாவி முற்போக்கு பிடிப்புகளுக்கு மட்டுமே பொருந்தும். வரம்பு கோரிக்கைகள் ஆதரிக்கப்படாவிட்டால் தானாகவே yt-dlp க்கு மாறும்.</string>
+    <string name="settings_heading_live_alerts">Android 16 நேரடி விழிப்பூட்டல்கள்</string>
+    <string name="pref_live_alerts">நேரடி பதிவிறக்க விழிப்பூட்டல்கள்</string>
+    <string name="desc_live_alerts_enabled_granted">செயலில் உள்ள பதிவிறக்கங்களுக்கு உயர்த்தப்பட்ட முன்னேற்ற சிப் இயக்கப்பட்டது</string>
+    <string name="desc_live_alerts_enabled_permission_needed">செயலியில் இயக்கப்பட்டது; சிப்பைப் பொருத்த Android அறிவிப்பு அமைப்புகளில் நேரடி புதுப்பிப்புகளை அனுமதிக்கவும்</string>
+    <string name="desc_live_alerts_disabled">முடக்கப்பட்டது (நிலையான அறிவிப்பு முன்னேற்றப் பட்டியைப் பயன்படுத்துகிறது)</string>
+    <string name="desc_live_alerts_unavailable">Android 16 (API 36) அல்லது புதியது தேவை; நிலையான அறிவிப்புகளைப் பயன்படுத்துகிறது</string>
+    <string name="btn_live_alert_os_settings">Android விளம்பர அமைப்புகளைத் திற</string>
+    <string name="desc_live_alerts_helper">Android 16 நிலை சிப் மற்றும் பூட்டுத் திரையில் பதிவிறக்க சதவீதத்தை நேரடியாகக் காட்டுகிறது.</string>
+    <string name="live_alert_short_prep">தயார்</string>
+    <string name="live_alert_short_saving">சேமி</string>
+    <string name="live_alert_short_web">வலை</string>
+    <string name="live_alert_short_wait">காத்து</string>
 </resources>

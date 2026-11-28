@@ -53,7 +53,11 @@ class DownloadTransferJobService : JobService() {
             setNotification(
                 params,
                 PENDING_NOTIFICATION_ID,
-                DownloadNotifications.build(this, null),
+                DownloadNotifications.build(
+                    this,
+                    null,
+                    liveAlertsEnabled = manager.settingsRepository.settings.value.android16LiveAlertsEnabled,
+                ),
                 JOB_END_NOTIFICATION_POLICY_REMOVE,
             )
         }
@@ -122,12 +126,13 @@ class DownloadTransferJobService : JobService() {
         val activeSetChanged = activeIds != activeNotificationIds
         if (!force && !activeSetChanged && now - lastPostedAt < REFRESH_INTERVAL_MS) return
 
+        val liveAlertsEnabled = applicationContext.vrkaApplication.downloads.settingsRepository.settings.value.android16LiveAlertsEnabled
         val primary = active.first()
         runCatching {
             setNotification(
                 params,
                 notificationIdFor(primary.id),
-                DownloadNotifications.build(this, primary),
+                DownloadNotifications.build(this, primary, liveAlertsEnabled = liveAlertsEnabled),
                 JOB_END_NOTIFICATION_POLICY_REMOVE,
             )
         }
@@ -136,7 +141,7 @@ class DownloadTransferJobService : JobService() {
             runCatching {
                 notificationManager?.notify(
                     notificationIdFor(job.id),
-                    DownloadNotifications.build(this, job),
+                    DownloadNotifications.build(this, job, liveAlertsEnabled = liveAlertsEnabled),
                 )
             }
         }
@@ -188,6 +193,6 @@ class DownloadTransferJobService : JobService() {
 
     private companion object {
         const val WAKE_LOCK_TAG = "VRKA:downloadTransfer"
-        const val REFRESH_INTERVAL_MS = 2_000L
+        const val REFRESH_INTERVAL_MS = 500L
     }
 }

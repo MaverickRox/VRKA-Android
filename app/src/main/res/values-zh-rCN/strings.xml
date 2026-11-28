@@ -402,4 +402,16 @@
     <string name="label_multi_connection_count">单次下载连接数</string>
     <string name="desc_multi_connection_count">%1$d 个并行字节范围连接（最多 16 个）</string>
     <string name="desc_multi_connection_helper">仅适用于直接文件链接和浏览器渐进式捕获。若服务器不支持分段请求，将自动回退到 yt-dlp。</string>
+    <string name="settings_heading_live_alerts">Android 16 实况提醒</string>
+    <string name="pref_live_alerts">实况下载提醒</string>
+    <string name="desc_live_alerts_enabled_granted">已为正在进行的下载启用置顶进度胶囊</string>
+    <string name="desc_live_alerts_enabled_permission_needed">应用内已开启；请在 Android 通知设置中允许实时更新以固定状态胶囊</string>
+    <string name="desc_live_alerts_disabled">已禁用（使用标准通知栏进度条）</string>
+    <string name="desc_live_alerts_unavailable">需要 Android 16 (API 36) 或更高版本；当前使用标准进度通知</string>
+    <string name="btn_live_alert_os_settings">打开 Android 置顶通知设置</string>
+    <string name="desc_live_alerts_helper">在 Android 16 状态栏胶囊和锁屏界面直接显示下载百分比。</string>
+    <string name="live_alert_short_prep">准备</string>
+    <string name="live_alert_short_saving">保存</string>
+    <string name="live_alert_short_web">网页</string>
+    <string name="live_alert_short_wait">等待</string>
 </resources>

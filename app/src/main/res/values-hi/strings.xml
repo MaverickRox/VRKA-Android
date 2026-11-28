@@ -402,4 +402,16 @@
     <string name="label_multi_connection_count">प्रति डाउनलोड कनेक्शन</string>
     <string name="desc_multi_connection_count">%1$d समानांतर बाइट-रेंज कनेक्शन (अधिकतम 16)</string>
     <string name="desc_multi_connection_helper">केवल डायरेक्ट फ़ाइल लिंक और ब्राउज़र प्रोग्रेसिव कैप्चर पर लागू होता है। रेंज अनुरोध समर्थित न होने पर स्वचालित रूप से yt-dlp पर वापस चला जाता है।</string>
+    <string name="settings_heading_live_alerts">Android 16 लाइव अलर्ट</string>
+    <string name="pref_live_alerts">लाइव डाउनलोड अलर्ट</string>
+    <string name="desc_live_alerts_enabled_granted">सक्रिय डाउनलोड के लिए प्रमोटेड प्रगति चिप सक्षम है</string>
+    <string name="desc_live_alerts_enabled_permission_needed">ऐप में सक्षम; चिप पिन करने के लिए Android सूचना सेटिंग्स में लाइव अपडेट की अनुमति दें</string>
+    <string name="desc_live_alerts_disabled">अक्षम (मानक सूचना प्रगति बार का उपयोग करता है)</string>
+    <string name="desc_live_alerts_unavailable">Android 16 (API 36) या नया आवश्यक है; मानक प्रगति सूचनाएं उपयोग करता है</string>
+    <string name="btn_live_alert_os_settings">Android प्रमोशन सेटिंग्स खोलें</string>
+    <string name="desc_live_alerts_helper">Android 16 स्टेटस चिप और लॉक स्क्रीन पर सीधे डाउनलोड प्रतिशत दिखाता है।</string>
+    <string name="live_alert_short_prep">तैयारी</string>
+    <string name="live_alert_short_saving">सहेजें</string>
+    <string name="live_alert_short_web">वेब</string>
+    <string name="live_alert_short_wait">प्रतीक्षा</string>
 </resources>

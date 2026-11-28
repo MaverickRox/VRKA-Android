@@ -402,4 +402,16 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="label_multi_connection_count">Verbindungen pro Download</string>
     <string name="desc_multi_connection_count">%1$d parallele Byte-Range-Verbindungen (max. 16)</string>
     <string name="desc_multi_connection_helper">Gilt nur für direkte Dateilinks und progressive Browser-Funde. Wechselt automatisch zu yt-dlp, falls Range-Anfragen nicht unterstützt werden.</string>
+    <string name="settings_heading_live_alerts">Android 16 Live-Hinweise</string>
+    <string name="pref_live_alerts">Live-Download-Hinweise</string>
+    <string name="desc_live_alerts_enabled_granted">Hervorgehobener Fortschritts-Chip für aktive Downloads aktiviert</string>
+    <string name="desc_live_alerts_enabled_permission_needed">In der App aktiviert; Live-Updates in den Android-Benachrichtigungseinstellungen erlauben</string>
+    <string name="desc_live_alerts_disabled">Deaktiviert (verwendet Standard-Fortschrittsbenachrichtigung)</string>
+    <string name="desc_live_alerts_unavailable">Erfordert Android 16 (API 36) oder neuer; nutzt Standard-Fortschrittsbenachrichtigung</string>
+    <string name="btn_live_alert_os_settings">Android-Promotion-Einstellungen öffnen</string>
+    <string name="desc_live_alerts_helper">Zeigt den Download-Prozentsatz direkt im Android-16-Status-Chip und auf dem Sperrbildschirm.</string>
+    <string name="live_alert_short_prep">Vorb.</string>
+    <string name="live_alert_short_saving">Speich.</string>
+    <string name="live_alert_short_web">Web</string>
+    <string name="live_alert_short_wait">Warten</string>
 </resources>
