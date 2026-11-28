@@ -76,12 +76,12 @@ VRKA Android (distributed under GNU General Public License v3.0, see `LICENSE`) 
 - **Direct Artifacts**:
   - `androidx.room:room-runtime:2.8.5`, `room-ktx:2.8.5`, `room-paging:2.8.5` (and `androidx.sqlite:*:2.6.2`)
   - `androidx.paging:paging-runtime:3.5.3`, `paging-compose:3.5.3`
-  - `androidx.work:work-runtime-ktx:2.10.0` (and `work-runtime:2.10.0`)
+  - `androidx.work:work-runtime-ktx:2.12.0` (and `work-runtime:2.12.0`)
   - `androidx.media3:media3-{common,exoplayer,exoplayer-hls,exoplayer-dash,datasource,extractor,decoder,container,database}:1.11.1`
-  - `androidx.datastore:datastore-preferences:1.2.1` (and `datastore-core-android:1.2.1`, `datastore-preferences-core:1.2.1`, `datastore-preferences-proto:1.2.1`)
-  - `androidx.compose:compose-bom:2026.06.00` (`ui`, `ui-tooling-preview`, `foundation`, `animation`, `runtime` `1.11.3`; `material3:1.4.0`)
-  - `androidx.core:core-ktx:1.19.1`, `androidx.activity:activity-compose:1.13.0`, `androidx.lifecycle:*:2.11.0`, `androidx.appcompat:appcompat:1.4.2`, `androidx.documentfile:documentfile:1.0.0`, `androidx.exifinterface:exifinterface:1.3.6`, `androidx.graphics:graphics-path:1.0.1`, `androidx.profileinstaller:profileinstaller:1.4.0`
-- **License**: Apache License 2.0 (Apache-2.0), except transitive `androidx.datastore:datastore-preferences-external-protobuf:1.2.1` which is **BSD-3-Clause** per Maven POM metadata
+  - `androidx.datastore:datastore-preferences:1.3.0` (and `datastore-core-android:1.3.0`, `datastore-preferences-core:1.3.0`, `datastore-preferences-proto:1.3.0`)
+  - `androidx.compose:compose-bom:2026.11.01` (`ui`, `ui-tooling-preview`, `foundation`, `animation`, `runtime`, `material3`)
+  - `androidx.core:core-ktx:1.19.1`, `androidx.activity:activity-compose:1.13.0`, `androidx.lifecycle:*:2.11.0`, `androidx.appcompat:appcompat:1.4.2`, `androidx.documentfile:documentfile:1.0.0`, `androidx.exifinterface:exifinterface:1.3.6`, `androidx.graphics:graphics-path:1.1.0`, `androidx.profileinstaller:profileinstaller:1.4.0`
+- **License**: Apache License 2.0 (Apache-2.0), except transitive `androidx.datastore:datastore-preferences-external-protobuf:1.3.0` which is **BSD-3-Clause** per Maven POM metadata
 - **Source**: https://developer.android.com/jetpack/androidx
 
 ### 9. OkHttp & Okio

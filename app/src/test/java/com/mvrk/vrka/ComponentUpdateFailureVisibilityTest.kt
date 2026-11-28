@@ -13,6 +13,7 @@ import androidx.work.workDataOf
 import com.google.common.util.concurrent.ListenableFuture
 import com.mvrk.vrka.worker.ComponentFailureFormatter
 import com.mvrk.vrka.worker.ComponentUpdateWorker
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -85,6 +86,7 @@ class ComponentUpdateFailureVisibilityTest {
         val taskExecutor = object : TaskExecutor {
             override fun getMainThreadExecutor(): Executor = immediateExecutor
             override fun getSerialTaskExecutor(): SerialExecutor = serialExecutor
+            override fun getCoroutineScope(): CoroutineScope = CoroutineScope(Dispatchers.IO)
         }
         val params = WorkerParameters(
             UUID.randomUUID(),

@@ -79,9 +79,9 @@
       "name": "AndroidX Graphics Path",
       "kind": "prebuilt Android AAR",
       "dependencyScope": "transitive",
-      "maven": "androidx.graphics:graphics-path:1.0.1",
-      "artifact": "graphics-path-1.0.1.aar",
-      "sha256": "8ca4032b6d79b351f0b59ad4b580eddbb9423e1652f7c958830687f1eee2ec03",
+      "maven": "androidx.graphics:graphics-path:1.1.0",
+      "artifact": "graphics-path-1.1.0.aar",
+      "sha256": "d031370d45ba4129a175fe9de913328a512b01a3c267e0eaf6b9b759f35842ae",
       "nativeLibraries": [
         "libandroidx.graphics.path.so"
       ],
@@ -96,9 +96,9 @@
       "name": "AndroidX DataStore Core",
       "kind": "prebuilt Android AAR",
       "dependencyScope": "transitive",
-      "maven": "androidx.datastore:datastore-core-android:1.2.1",
+      "maven": "androidx.datastore:datastore-core-android:1.3.0",
       "artifact": "datastore-core.aar",
-      "sha256": "435edad7bcb1fbb1a2a46de7be4d6daf299479b3328ebf757ebdfe02810cbdd8",
+      "sha256": "b518fe03fbc8cdd1bfaddc1c0ab8a28ba7570c42462ac0a8c6caed7a389cc875",
       "nativeLibraries": [
         "libdatastore_shared_counter.so"
       ],
