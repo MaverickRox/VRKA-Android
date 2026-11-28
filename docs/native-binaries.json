@@ -11,6 +11,8 @@
       "artifact": "geckoview-arm64-v8a-161.0.20261118180411.aar",
       "sha256": "9c75e385ba4e266db6fab48384a205a17d01d90a0a060e24cd5b89a0949a2bab",
       "nativeLibraries": [
+        "libEGL_angle.so",
+        "libGLESv2_angle.so",
         "libclearkey.so",
         "libcrashhelper.so",
         "libcrashtools.so",
@@ -25,6 +27,7 @@
         "libsoftokn3.so",
         "libxul.so"
       ],
+      "pageAlignment16Kb": "15/15 top-level arm64-v8a ELF .so files verified 0x4000 aligned",
       "bundledAssets": [
         "assets/omni.ja"
       ],
@@ -47,6 +50,7 @@
         "libpython.zip.so",
         "libqjs.so"
       ],
+      "pageAlignment16Kb": "2/2 top-level ELFs and 140/140 extracted ELFs inside libpython.zip.so verified 0x4000 aligned",
       "upstream": "https://github.com/yausername/youtubedl-android",
       "sourceUrl": "https://github.com/yausername/youtubedl-android",
       "license": "GPL-3.0 (wrapper); CPython (PSF-2.0); QuickJS (MIT); yt-dlp (Unlicense)",
@@ -67,6 +71,7 @@
         "libffmpeg.zip.so",
         "libffprobe.so"
       ],
+      "pageAlignment16Kb": "2/2 top-level ELFs (libffmpeg.so, libffprobe.so) and 107/112 ELFs in libffmpeg.zip.so verified 0x4000 aligned; 5 WebP ELFs (libsharpyuv.so, libwebp.so, libwebpdecoder.so, libwebpdemux.so, libwebpmux.so) remain 0x1000 (4 KB) aligned (slated for v5.3 rebuild)",
       "upstream": "https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz",
       "sourceUrl": "https://github.com/yausername/youtubedl-android",
       "recipeUrl": "https://github.com/termux/termux-packages/tree/master/packages/ffmpeg",

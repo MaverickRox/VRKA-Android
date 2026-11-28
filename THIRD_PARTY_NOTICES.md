@@ -51,8 +51,8 @@ VRKA Android (distributed under GNU General Public License v3.0, see `LICENSE`) 
   - **FFmpeg 7.1.1 Upstream Source**: Official release tarball available at https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz and Git repository at https://git.ffmpeg.org/ffmpeg.git (tag `n7.1.1`, commit `93e0b731d77cbcf8b1a82f3ef8421d604e38e55c`).
   - **Packaging & Build Recipes**: The cross-compilation harness, build scripts, configure flags, patches, and Docker environment used to produce these exact binaries are maintained by `termux-packages` at https://github.com/termux/termux-packages (package recipe `packages/ffmpeg/build.sh`) and documented by `youtubedl-android` at https://github.com/yausername/youtubedl-android (`BUILD_FFMPEG.md`) and fork https://github.com/junkfood02/youtubedl-android (release tag `v0.18.1`).
 - **Written Offer for Corresponding Source (GNU GPL-3.0 Section 6)**:
-  - In accordance with Section 6(b) and Section 6(d) of the GNU General Public License v3.0, the VRKA Android maintainers offer to provide to any recipient of the VRKA Android v5.1.5 binary distribution (`app-release.apk`) the complete machine-readable Corresponding Source code for all software covered by the GNU General Public License v3.0 (including the bundled FFmpeg 7.1.1, youtubedl-android wrapper, and all associated GPL/LGPL third-party libraries, patchsets, configure scripts, and build harness instructions).
-  - **Offer Validity**: This offer is valid for at least **three (3) years** from the release date of VRKA Android v5.1.5 (November 13, 2026), and for as long as customer support or release distributions are offered for this version.
+  - In accordance with Section 6(b) and Section 6(d) of the GNU General Public License v3.0, the VRKA Android maintainers offer to provide to any recipient of the VRKA Android v5.2.0 binary distribution (`VRKA-Android-v5.2.0.apk`, as well as prior `v5.1.x` releases) the complete machine-readable Corresponding Source code for all software covered by the GNU General Public License v3.0 (including the bundled FFmpeg 7.1.1, youtubedl-android wrapper, and all associated GPL/LGPL third-party libraries, patchsets, configure scripts, and build harness instructions). Note: host-side desktop `ffmpeg` / `ffprobe` fixture verification during v5.2.0 development is never packaged into the Android APK.
+  - **Offer Validity**: This offer is valid for at least **three (3) years** from the release date of VRKA Android v5.2.0 (November 28, 2026), and for as long as customer support or release distributions are offered for this version.
   - **Online Access**: Machine-readable Corresponding Source code and build scripts are publicly available free of charge at the designated network servers:
     - VRKA Android Repository: https://github.com/MaverickRox/VRKA-Android
     - youtubedl-android Repository: https://github.com/yausername/youtubedl-android and https://github.com/junkfood02/youtubedl-android
@@ -80,7 +80,7 @@ VRKA Android (distributed under GNU General Public License v3.0, see `LICENSE`) 
   - `androidx.media3:media3-{common,exoplayer,exoplayer-hls,exoplayer-dash,datasource,extractor,decoder,container,database}:1.11.1`
   - `androidx.datastore:datastore-preferences:1.3.0` (and `datastore-core-android:1.3.0`, `datastore-preferences-core:1.3.0`, `datastore-preferences-proto:1.3.0`)
   - `androidx.compose:compose-bom:2026.11.01` (`ui`, `ui-tooling-preview`, `foundation`, `animation`, `runtime`, `material3`)
-  - `androidx.core:core-ktx:1.19.1`, `androidx.activity:activity-compose:1.13.0`, `androidx.lifecycle:*:2.11.0`, `androidx.appcompat:appcompat:1.4.2`, `androidx.documentfile:documentfile:1.0.0`, `androidx.exifinterface:exifinterface:1.3.6`, `androidx.graphics:graphics-path:1.1.0`, `androidx.profileinstaller:profileinstaller:1.4.0`
+  - `androidx.core:core-ktx:1.19.1`, `androidx.activity:activity-compose:1.13.0`, `androidx.lifecycle:*:2.11.0` (including `lifecycle-viewmodel-compose:2.11.0`), `androidx.navigationevent:navigationevent-compose:1.1.0`, `androidx.savedstate:savedstate-compose:1.5.0`, `androidx.window:window:1.5.0`, `androidx.tracing:tracing-ktx:2.0.1`, `androidx.appcompat:appcompat:1.4.2`, `androidx.documentfile:documentfile:1.0.0`, `androidx.exifinterface:exifinterface:1.3.6`, `androidx.graphics:graphics-path:1.1.0`, `androidx.profileinstaller:profileinstaller:1.4.0`
 - **License**: Apache License 2.0 (Apache-2.0), except transitive `androidx.datastore:datastore-preferences-external-protobuf:1.3.0` which is **BSD-3-Clause** per Maven POM metadata
 - **Source**: https://developer.android.com/jetpack/androidx
 
@@ -99,7 +99,7 @@ VRKA Android (distributed under GNU General Public License v3.0, see `LICENSE`) 
 - **License**: Apache License 2.0 (Apache-2.0; inherited from parent POMs `org.apache:apache:13` and `com.google.guava:guava-parent:26.0-android`)
 
 ### 12. Kotlin & JetBrains Libraries
-- **Artifacts**: `org.jetbrains.kotlin:kotlin-stdlib:2.4.21` (`kotlin-stdlib-jdk7:1.9.0`, `kotlin-stdlib-jdk8:1.8.21`), `org.jetbrains.kotlinx:kotlinx-coroutines-{android,core,core-jvm}:1.11.0`, `org.jetbrains.kotlinx:kotlinx-serialization-{core,core-jvm,json,json-jvm}:1.7.3`, `org.jetbrains:annotations:23.0.0`, `org.jspecify:jspecify:1.0.0`
+- **Artifacts**: `org.jetbrains.kotlin:kotlin-stdlib:2.4.21` (`kotlin-stdlib-jdk7:1.9.0`, `kotlin-stdlib-jdk8:1.8.0`), `org.jetbrains.kotlinx:kotlinx-coroutines-{android,core,core-jvm}:1.11.0`, `org.jetbrains.kotlinx:kotlinx-serialization-{core,core-jvm}:1.7.3`, `org.jetbrains.kotlinx:atomicfu:0.28.0`, `org.jetbrains:annotations:23.0.0`, `org.jspecify:jspecify:1.0.0`
 - **License**: Apache License 2.0 (Apache-2.0)
 
 ### 13. SnakeYAML & Google Play Services (transitive via GeckoView)
@@ -126,5 +126,5 @@ VRKA Android (distributed under GNU General Public License v3.0, see `LICENSE`) 
 - **Use**: spring, lift and squash motion parameters of the selection pill in `VrkaNavPillMotion.kt`; no rendering code is used
 
 ### 17. Test Dependencies (Unit & Instrumented Tests Only; Not Distributed in Release APK)
-- JUnit 4 (`junit:junit:4.13.2`, EPL-1.0), `org.jetbrains.kotlin:kotlin-test-junit` (Apache-2.0), `org.json:json` (JSON License, host unit-test stubbing only), AndroidX Test (`runner`, `ext:junit`, `espresso-core`, `ui-test-junit4`, `work-testing`, `room-testing`), Apache-2.0.
+- JUnit 4 (`junit:junit:4.13.2`, EPL-1.0), `org.jetbrains.kotlin:kotlin-test-junit` (Apache-2.0), `org.robolectric:robolectric:4.18.1` (MIT), `org.json:json:20251224` (JSON License, host unit-test stubbing only), `xpp3:xpp3:1.1.4c` (Indiana University Extreme! Lab Software License), `xmlpull:xmlpull:1.1.3.1` (Public Domain), `androidx.test:core:1.7.0` and AndroidX Test (`runner:1.7.0`, `ext:junit:1.3.0`, `espresso-core`, `ui-test-junit4`, `work-testing`, `room-testing`), Apache-2.0.
 
