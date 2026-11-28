@@ -30,7 +30,7 @@ class DownloadTransferJobService : JobService() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var activeNotificationIds: List<Int> = emptyList()
     private var postedNotificationIds = mutableSetOf<Int>()
-    private var lastPostedAt = 0L
+    private val notificationThrottle = NotificationUpdateThrottle(REFRESH_INTERVAL_MS)
 
     override fun onCreate() {
         super.onCreate()
@@ -122,36 +122,48 @@ class DownloadTransferJobService : JobService() {
         val active = jobs.filter { it.state.isForegroundWork }
         if (active.isEmpty()) return
         val now = SystemClock.elapsedRealtime()
-        val activeIds = active.map { notificationIdFor(it.id) }
-        val activeSetChanged = activeIds != activeNotificationIds
-        if (!force && !activeSetChanged && now - lastPostedAt < REFRESH_INTERVAL_MS) return
+        if (!notificationThrottle.shouldPost(active, now, force = force)) return
 
         val liveAlertsEnabled = applicationContext.vrkaApplication.downloads.settingsRepository.settings.value.android16LiveAlertsEnabled
-        val primary = active.first()
+        val useQueueSummary = DownloadNotifications.shouldUsePromotedQueueSummary(
+            activeCount = active.size,
+            liveAlertsEnabled = liveAlertsEnabled,
+        )
+        val primaryId = if (useQueueSummary) PENDING_NOTIFICATION_ID else notificationIdFor(active.first().id)
+        val primaryNotification = if (useQueueSummary && Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            DownloadNotifications.buildQueueSummary(this, active)
+        } else {
+            DownloadNotifications.build(this, active.first(), liveAlertsEnabled = liveAlertsEnabled)
+        }
         runCatching {
             setNotification(
                 params,
-                notificationIdFor(primary.id),
-                DownloadNotifications.build(this, primary, liveAlertsEnabled = liveAlertsEnabled),
+                primaryId,
+                primaryNotification,
                 JOB_END_NOTIFICATION_POLICY_REMOVE,
             )
         }
         val notificationManager = getSystemService(NotificationManager::class.java)
-        active.drop(1).forEach { job ->
+        val underlyingJobs = if (useQueueSummary) active else active.drop(1)
+        underlyingJobs.forEach { job ->
             runCatching {
                 notificationManager?.notify(
                     notificationIdFor(job.id),
-                    DownloadNotifications.build(this, job, liveAlertsEnabled = liveAlertsEnabled),
+                    DownloadNotifications.build(this, job, liveAlertsEnabled = false),
                 )
             }
         }
+        val activeIds = buildList {
+            if (useQueueSummary) add(PENDING_NOTIFICATION_ID)
+            active.forEach { add(notificationIdFor(it.id)) }
+        }
+        val activeSetChanged = activeIds != activeNotificationIds
         if (activeSetChanged) {
             (postedNotificationIds - activeIds.toSet()).forEach { notificationManager?.cancel(it) }
         }
         postedNotificationIds.clear()
         postedNotificationIds.addAll(activeIds)
         activeNotificationIds = activeIds
-        lastPostedAt = now
     }
 
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
@@ -166,6 +178,7 @@ class DownloadTransferJobService : JobService() {
         }
         postedNotificationIds.clear()
         activeNotificationIds = emptyList()
+        notificationThrottle.reset()
         jobFinished(params, false)
         jobScope?.cancel()
         jobScope = null
@@ -193,6 +206,6 @@ class DownloadTransferJobService : JobService() {
 
     private companion object {
         const val WAKE_LOCK_TAG = "VRKA:downloadTransfer"
-        const val REFRESH_INTERVAL_MS = 500L
+        const val REFRESH_INTERVAL_MS = NotificationUpdateThrottle.DEFAULT_INTERVAL_MS
     }
 }

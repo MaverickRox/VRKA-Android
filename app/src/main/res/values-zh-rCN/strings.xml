@@ -451,4 +451,10 @@
     <string name="summary_diagnostic_logs">查看、复制、导出或清除本地错误日志</string>
     <string name="pref_about_vrka">关于 VRKA</string>
     <string name="summary_about_vrka">版本详情、发行信息及 GitHub 项目</string>
+    <string name="live_alert_short_paused">已暂停</string>
+    <string name="status_processing">处理中</string>
+    <string name="status_waiting">等待中</string>
+    <string name="notification_active_downloads_summary">%1$d 个下载 · %2$d%%</string>
+    <string name="notification_active_downloads_preparing">%1$d 个下载 · 准备中</string>
+    <string name="notification_tap_to_view_queue">打开队列</string>
 </resources>

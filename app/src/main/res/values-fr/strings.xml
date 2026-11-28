@@ -451,4 +451,10 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="summary_diagnostic_logs">Consulter, copier, exporter ou effacer les journaux locaux</string>
     <string name="pref_about_vrka">À propos de VRKA</string>
     <string name="summary_about_vrka">Détails de version, informations et projet GitHub</string>
+    <string name="live_alert_short_paused">Pause</string>
+    <string name="status_processing">Traitement</string>
+    <string name="status_waiting">En attente</string>
+    <string name="notification_active_downloads_summary">%1$d téléchargements · %2$d%%</string>
+    <string name="notification_active_downloads_preparing">%1$d téléchargements · Préparation</string>
+    <string name="notification_tap_to_view_queue">Ouvrir la file</string>
 </resources>

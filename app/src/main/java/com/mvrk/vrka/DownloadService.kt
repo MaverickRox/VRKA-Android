@@ -41,17 +41,20 @@ class DownloadService : Service() {
     private val postedJobNotifications = mutableSetOf<Int>()
     private val postedPausedJobIds = mutableSetOf<String>()
     private var foregroundNotificationId: Int? = null
-    private var lastActiveSignature: List<Pair<String, JobState>> = emptyList()
-    private var lastProgressNotificationAt: Long = 0L
+    private val notificationThrottle = NotificationUpdateThrottle(NOTIFICATION_THROTTLE_MS)
     private var foregroundTimedOut = false
     private var handingOffToTransferJob = false
 
     override fun onCreate() {
         super.onCreate()
         DownloadNotifications.ensureChannel(this)
-        showForeground(manager.jobs.value.firstOrNull { it.state.isForegroundWork })
+        val initialActive = manager.jobs.value.filter { it.state.isForegroundWork }
+        showForegroundForActive(
+            initialActive,
+            manager.settingsRepository.settings.value.android16LiveAlertsEnabled,
+        )
         serviceScope.launch {
-            manager.jobs.collectLatest(::syncNotifications)
+            manager.jobs.collectLatest { syncNotifications(it) }
         }
     }
 
@@ -59,7 +62,7 @@ class DownloadService : Service() {
         when (intent?.action) {
             ACTION_PAUSE -> {
                 intent.getStringExtra(EXTRA_JOB_ID)?.let(manager::pause)
-                syncNotifications(manager.jobs.value)
+                syncNotifications(manager.jobs.value, force = true)
             }
             ACTION_RESUME -> {
                 val jobId = intent.getStringExtra(EXTRA_JOB_ID)
@@ -67,7 +70,7 @@ class DownloadService : Service() {
                     DownloadNotifications.cancelPaused(this, jobId)
                     manager.resume(jobId)
                 }
-                syncNotifications(manager.jobs.value)
+                syncNotifications(manager.jobs.value, force = true)
             }
             ACTION_CANCEL -> {
                 val jobId = intent.getStringExtra(EXTRA_JOB_ID)
@@ -75,7 +78,7 @@ class DownloadService : Service() {
                     DownloadNotifications.cancelPaused(this, jobId)
                     manager.cancel(jobId)
                 }
-                syncNotifications(manager.jobs.value)
+                syncNotifications(manager.jobs.value, force = true)
             }
             ACTION_STOP_IF_IDLE -> {
                 if (manager.storageStatus.value.readiness != com.mvrk.vrka.storage.StorageReadiness.READY) {
@@ -86,11 +89,14 @@ class DownloadService : Service() {
                     clearJobNotifications()
                     stopSelf()
                 } else {
-                    syncNotifications(manager.jobs.value)
+                    syncNotifications(manager.jobs.value, force = true)
                 }
                 return START_NOT_STICKY
             }
-            else -> showForeground(manager.jobs.value.firstOrNull { it.state.isForegroundWork })
+            else -> showForegroundForActive(
+                manager.jobs.value.filter { it.state.isForegroundWork },
+                manager.settingsRepository.settings.value.android16LiveAlertsEnabled,
+            )
         }
         return START_NOT_STICKY
     }
@@ -114,7 +120,7 @@ class DownloadService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun syncNotifications(jobs: List<DownloadJob>) {
+    private fun syncNotifications(jobs: List<DownloadJob>, force: Boolean = false) {
         val paused = jobs.filter { it.state == JobState.PAUSED }
         val currentPausedIds = paused.mapTo(mutableSetOf()) { it.id }
         postedPausedJobIds.filterNot(currentPausedIds::contains).forEach { id ->
@@ -129,29 +135,32 @@ class DownloadService : Service() {
         if (active.isEmpty()) {
             stopForeground(STOP_FOREGROUND_REMOVE)
             clearJobNotifications()
-            lastActiveSignature = emptyList()
-            lastProgressNotificationAt = 0L
+            notificationThrottle.reset()
             stopSelf()
             return
         }
-        val activeSignature = active.map { it.id to it.state }
         val now = SystemClock.elapsedRealtime()
-        val stateChanged = activeSignature != lastActiveSignature
-        if (!stateChanged && now - lastProgressNotificationAt < NOTIFICATION_THROTTLE_MS) {
+        if (!notificationThrottle.shouldPost(active, now, force = force)) {
             return
         }
-        lastActiveSignature = activeSignature
-        lastProgressNotificationAt = now
 
         val liveAlertsEnabled = manager.settingsRepository.settings.value.android16LiveAlertsEnabled
-        showForeground(active.first(), liveAlertsEnabled)
-        active.drop(1).forEach { job ->
+        showForegroundForActive(active, liveAlertsEnabled)
+        val useQueueSummary = DownloadNotifications.shouldUsePromotedQueueSummary(
+            activeCount = active.size,
+            liveAlertsEnabled = liveAlertsEnabled,
+        )
+        val underlyingJobs = if (useQueueSummary) active else active.drop(1)
+        underlyingJobs.forEach { job ->
             notificationManager.notify(
                 notificationIdFor(job.id),
-                DownloadNotifications.build(this, job, liveAlertsEnabled = liveAlertsEnabled),
+                DownloadNotifications.build(this, job, liveAlertsEnabled = false),
             )
         }
-        val activeIds = active.mapTo(mutableSetOf()) { notificationIdFor(it.id) }
+        val activeIds = buildSet {
+            if (useQueueSummary) add(PENDING_NOTIFICATION_ID)
+            active.forEach { add(notificationIdFor(it.id)) }
+        }
         postedJobNotifications.filterNot(activeIds::contains).forEach(notificationManager::cancel)
         postedJobNotifications.clear()
         postedJobNotifications.addAll(activeIds)
@@ -185,15 +194,27 @@ class DownloadService : Service() {
         stopSelf()
     }
 
-    private fun showForeground(
-        job: DownloadJob?,
-        liveAlertsEnabled: Boolean = manager.settingsRepository.settings.value.android16LiveAlertsEnabled,
+    private fun showForegroundForActive(
+        active: List<DownloadJob>,
+        liveAlertsEnabled: Boolean,
     ) {
-        val id = job?.let { notificationIdFor(it.id) } ?: PENDING_NOTIFICATION_ID
+        val useQueueSummary = DownloadNotifications.shouldUsePromotedQueueSummary(
+            activeCount = active.size,
+            liveAlertsEnabled = liveAlertsEnabled,
+        )
+        val id = when {
+            useQueueSummary -> PENDING_NOTIFICATION_ID
+            active.isNotEmpty() -> notificationIdFor(active.first().id)
+            else -> PENDING_NOTIFICATION_ID
+        }
         if (foregroundNotificationId != null && foregroundNotificationId != id) {
             stopForeground(STOP_FOREGROUND_REMOVE)
         }
-        val notification = DownloadNotifications.build(this, job, liveAlertsEnabled = liveAlertsEnabled)
+        val notification = if (useQueueSummary && Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            DownloadNotifications.buildQueueSummary(this, active)
+        } else {
+            DownloadNotifications.build(this, active.firstOrNull(), liveAlertsEnabled = liveAlertsEnabled)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             startForeground(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
@@ -204,7 +225,7 @@ class DownloadService : Service() {
     }
 
     companion object {
-        private const val NOTIFICATION_THROTTLE_MS = 500L
+        private const val NOTIFICATION_THROTTLE_MS = NotificationUpdateThrottle.DEFAULT_INTERVAL_MS
         const val ACTION_PAUSE = "com.mvrk.vrka.PAUSE"
         const val ACTION_RESUME = "com.mvrk.vrka.RESUME"
         const val ACTION_CANCEL = "com.mvrk.vrka.CANCEL"

@@ -451,4 +451,10 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="summary_diagnostic_logs">Lokale Fehlerprotokolle ansehen, kopieren, exportieren oder löschen</string>
     <string name="pref_about_vrka">Über VRKA</string>
     <string name="summary_about_vrka">Versionsdetails, Release-Infos und GitHub-Projekt</string>
+    <string name="live_alert_short_paused">Pause</string>
+    <string name="status_processing">Wird verarbeitet</string>
+    <string name="status_waiting">Wartet</string>
+    <string name="notification_active_downloads_summary">%1$d Downloads · %2$d%%</string>
+    <string name="notification_active_downloads_preparing">%1$d Downloads · Vorbereitung</string>
+    <string name="notification_tap_to_view_queue">Warteschlange öffnen</string>
 </resources>

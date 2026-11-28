@@ -451,4 +451,10 @@
     <string name="summary_diagnostic_logs">Ver, copiar, exportar o borrar registros de errores locales</string>
     <string name="pref_about_vrka">Acerca de VRKA</string>
     <string name="summary_about_vrka">Detalles de versión, notas de lanzamiento y proyecto en GitHub</string>
+    <string name="live_alert_short_paused">Pausa</string>
+    <string name="status_processing">Procesando</string>
+    <string name="status_waiting">Esperando</string>
+    <string name="notification_active_downloads_summary">%1$d descargas · %2$d%%</string>
+    <string name="notification_active_downloads_preparing">%1$d descargas · Preparando</string>
+    <string name="notification_tap_to_view_queue">Abrir cola</string>
 </resources>

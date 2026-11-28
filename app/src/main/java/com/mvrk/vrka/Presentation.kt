@@ -121,11 +121,19 @@ internal fun localizedJobStateLabel(context: Context, state: JobState): String =
     JobState.CANCELLED -> context.getString(R.string.status_cancelled)
 }
 
+private val speedUnitSpacingPattern = Regex("""(\d)([A-Za-z]+/s)\b""")
+
+internal fun normalizeDownloadSpeedText(rawSpeed: String): String {
+    val trimmed = rawSpeed.trim()
+    if (trimmed.isEmpty()) return ""
+    return speedUnitSpacingPattern.replace(trimmed, "$1 $2")
+}
+
 internal fun jobProgressSummary(job: DownloadJob): String = buildList {
     if (job.state == JobState.DOWNLOADING || job.state == JobState.POSTPROCESSING) {
         add("${job.progress.toInt()}%")
     }
-    job.speed.takeIf(String::isNotBlank)?.let(::add)
+    normalizeDownloadSpeedText(job.speed).takeIf(String::isNotBlank)?.let(::add)
     job.etaSeconds?.let { add(formatEtaCompact(it)) }
 }.joinToString(" • ").ifBlank { job.detail }
 
@@ -133,7 +141,7 @@ internal fun jobProgressSummary(context: Context, job: DownloadJob): String = bu
     if (job.state == JobState.DOWNLOADING || job.state == JobState.POSTPROCESSING) {
         add("${job.progress.toInt()}%")
     }
-    job.speed.takeIf(String::isNotBlank)?.let(::add)
+    normalizeDownloadSpeedText(job.speed).takeIf(String::isNotBlank)?.let(::add)
     job.etaSeconds?.let { add(formatEtaCompact(context, it)) }
 }.joinToString(" • ").ifBlank { job.detail }
 

@@ -451,4 +451,10 @@
     <string name="summary_diagnostic_logs">સ્થાનિક ભૂલ લોગ તપાસો, કોપી કરો, એક્સપોર્ટ કરો અથવા સાફ કરો</string>
     <string name="pref_about_vrka">VRKA વિશે</string>
     <string name="summary_about_vrka">વર્ઝન વિગતો, રિલીઝ માહિતી અને GitHub પ્રોજેક્ટ</string>
+    <string name="live_alert_short_paused">થોભ્યું</string>
+    <string name="status_processing">પ્રક્રિયા</string>
+    <string name="status_waiting">રાહ જુઓ</string>
+    <string name="notification_active_downloads_summary">%1$d ડાઉનલોડ · %2$d%%</string>
+    <string name="notification_active_downloads_preparing">%1$d ડાઉનલોડ · તૈયાર થાય છે</string>
+    <string name="notification_tap_to_view_queue">કતાર ખોલો</string>
 </resources>

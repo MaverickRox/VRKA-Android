@@ -451,4 +451,10 @@
     <string name="summary_diagnostic_logs">স্থানীয় ত্রুটি লগ পরীক্ষা, কপি, এক্সপোর্ট বা পরিষ্কার করুন</string>
     <string name="pref_about_vrka">VRKA সম্পর্কে</string>
     <string name="summary_about_vrka">সংস্করণ বিবরণ, রিলিজ তথ্য এবং GitHub প্রকল্প</string>
+    <string name="live_alert_short_paused">বিরতি</string>
+    <string name="status_processing">প্রক্রিয়াকরণ</string>
+    <string name="status_waiting">অপেক্ষমাণ</string>
+    <string name="notification_active_downloads_summary">%1$dটি ডাউনলোড · %2$d%%</string>
+    <string name="notification_active_downloads_preparing">%1$dটি ডাউনলোড · প্রস্তুত হচ্ছে</string>
+    <string name="notification_tap_to_view_queue">সারি খুলুন</string>
 </resources>

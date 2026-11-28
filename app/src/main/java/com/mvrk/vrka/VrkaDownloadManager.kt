@@ -2933,7 +2933,7 @@ class VrkaDownloadManager internal constructor(
                             activeStreamKind ?: ActiveStream.MEDIA
                         },
                         resetTransferScope = detail == "Post-processing",
-                        speed = speedPattern.find(line)?.groupValues?.getOrNull(1).orEmpty(),
+                        speed = normalizeDownloadSpeedText(speedPattern.find(line)?.groupValues?.getOrNull(1).orEmpty()),
                         etaSeconds = eta.takeIf { it >= 0 },
                         detail = detail,
                         expectedAttempt = job.attempt,

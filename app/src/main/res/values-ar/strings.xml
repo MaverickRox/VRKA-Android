@@ -451,4 +451,10 @@
     <string name="summary_diagnostic_logs">فحص سجلات الأخطاء المحلية أو نسخها أو تصديرها أو مسحها</string>
     <string name="pref_about_vrka">حول VRKA</string>
     <string name="summary_about_vrka">تفاصيل الإصدار ومعلومات الإصدار ومشروع GitHub</string>
+    <string name="live_alert_short_paused">متوقف</string>
+    <string name="status_processing">جارٍ المعالجة</string>
+    <string name="status_waiting">في الانتظار</string>
+    <string name="notification_active_downloads_summary">%1$d تنزيلات · %2$d%%</string>
+    <string name="notification_active_downloads_preparing">%1$d تنزيلات · جارٍ التحضير</string>
+    <string name="notification_tap_to_view_queue">فتح قائمة الانتظار</string>
 </resources>

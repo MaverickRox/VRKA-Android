@@ -451,4 +451,10 @@
     <string name="summary_diagnostic_logs">உள்ளூர் பிழைப் பதிவுகளைப் பார்க்கவும், நகலெடுக்கவும், ஏற்றுமதி செய்யவும் அல்லது அழிக்கவும்</string>
     <string name="pref_about_vrka">VRKA பற்றி</string>
     <string name="summary_about_vrka">பதிப்பு விவரங்கள், வெளியீட்டுத் தகவல் மற்றும் GitHub திட்டம்</string>
+    <string name="live_alert_short_paused">இடைநிறு</string>
+    <string name="status_processing">செயலாக்கம்</string>
+    <string name="status_waiting">காத்திருப்பு</string>
+    <string name="notification_active_downloads_summary">%1$d பதிவிறக்கங்கள் · %2$d%%</string>
+    <string name="notification_active_downloads_preparing">%1$d பதிவிறக்கங்கள் · தயாராகிறது</string>
+    <string name="notification_tap_to_view_queue">வரிசையைத் திற</string>
 </resources>

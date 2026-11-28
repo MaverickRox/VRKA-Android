@@ -451,4 +451,10 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="summary_diagnostic_logs">Inspecionar, copiar, exportar ou limpar registos de erros locais</string>
     <string name="pref_about_vrka">Acerca do VRKA</string>
     <string name="summary_about_vrka">Detalhes da versão, notas de lançamento e projeto no GitHub</string>
+    <string name="live_alert_short_paused">Pausa</string>
+    <string name="status_processing">A processar</string>
+    <string name="status_waiting">A aguardar</string>
+    <string name="notification_active_downloads_summary">%1$d transferências · %2$d%%</string>
+    <string name="notification_active_downloads_preparing">%1$d transferências · A preparar</string>
+    <string name="notification_tap_to_view_queue">Abrir fila</string>
 </resources>

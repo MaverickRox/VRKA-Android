@@ -199,8 +199,10 @@ abstract class VerifyReleaseSigningTask : DefaultTask() {
 }
 
 val hasReleaseSigning = signingProperties != null
+val unsignedReleaseForApksigner =
+    gradle.startParameter.projectProperties["vrkaUnsignedRelease"]?.toBoolean() == true
 val verifyReleaseSigning = tasks.register<VerifyReleaseSigningTask>("verifyReleaseSigning") {
-    hasCredentials.set(hasReleaseSigning)
+    hasCredentials.set(hasReleaseSigning || unsignedReleaseForApksigner)
 }
 
 tasks.matching { it.name in listOf("validateSigningRelease", "packageRelease") }.configureEach {

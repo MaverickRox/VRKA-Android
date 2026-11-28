@@ -144,5 +144,27 @@ class MainActivityIntentSecurityTest {
         val shadowUpdatePi = Shadows.shadowOf(posted.contentIntent)
         assertTrue((shadowUpdatePi.flags and PendingIntent.FLAG_IMMUTABLE) != 0)
         assertEquals(MainActivity::class.java.name, shadowUpdatePi.savedIntent.component?.className)
+
+        val downloadingJob = DownloadJob(
+            id = UUID.randomUUID().toString(),
+            request = DownloadRequest(url = "https://example.com/v2", mode = MediaMode.VIDEO),
+            title = "Active Video",
+            state = JobState.DOWNLOADING,
+            progress = 42f,
+        )
+        val liveAlert = DownloadNotifications.build(context, downloadingJob, liveAlertsEnabled = true)
+        val livePi = Shadows.shadowOf(liveAlert.contentIntent)
+        assertTrue((livePi.flags and PendingIntent.FLAG_IMMUTABLE) != 0)
+        assertEquals(MainActivity::class.java.name, livePi.savedIntent.component?.className)
+        assertTrue(livePi.savedIntent.getBooleanExtra(MainActivity.EXTRA_OPEN_QUEUE, false))
+
+        val queueSummary = DownloadNotifications.buildQueueSummary(
+            context,
+            listOf(downloadingJob, downloadingJob.copy(id = UUID.randomUUID().toString())),
+        )
+        val summaryPi = Shadows.shadowOf(queueSummary.contentIntent)
+        assertTrue((summaryPi.flags and PendingIntent.FLAG_IMMUTABLE) != 0)
+        assertEquals(MainActivity::class.java.name, summaryPi.savedIntent.component?.className)
+        assertTrue(summaryPi.savedIntent.getBooleanExtra(MainActivity.EXTRA_OPEN_QUEUE, false))
     }
 }

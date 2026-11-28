@@ -451,4 +451,10 @@
     <string name="summary_diagnostic_logs">ಸ್ಥಳೀಯ ದೋಷ ಲಾಗ್‌ಗಳನ್ನು ವೀಕ್ಷಿಸಿ, ನಕಲಿಸಿ, ರಫ್ತು ಮಾಡಿ ಅಥವಾ ತೆರವುಗೊಳಿಸಿ</string>
     <string name="pref_about_vrka">VRKA ಕುರಿತು</string>
     <string name="summary_about_vrka">ಆವೃತ್ತಿ ವಿವರಗಳು, ಬಿಡುಗಡೆ ಮಾಹಿತಿ ಮತ್ತು GitHub ಯೋಜನೆ</string>
+    <string name="live_alert_short_paused">ವಿರಾಮ</string>
+    <string name="status_processing">ಪ್ರಕ್ರಿಯೆ</string>
+    <string name="status_waiting">ಕಾಯುತ್ತಿದೆ</string>
+    <string name="notification_active_downloads_summary">%1$d ಡೌನ್‌ಲೋಡ್‌ಗಳು · %2$d%%</string>
+    <string name="notification_active_downloads_preparing">%1$d ಡೌನ್‌ಲೋಡ್‌ಗಳು · ಸಿದ್ಧವಾಗುತ್ತಿದೆ</string>
+    <string name="notification_tap_to_view_queue">ಸರತಿ ತೆರೆಯಿರಿ</string>
 </resources>

@@ -451,4 +451,10 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="summary_diagnostic_logs">Inspect, copy, export, or clear local error logs</string>
     <string name="pref_about_vrka">About VRKA</string>
     <string name="summary_about_vrka">Version details, release info, and GitHub project</string>
+    <string name="live_alert_short_paused">Paused</string>
+    <string name="status_processing">Processing</string>
+    <string name="status_waiting">Waiting</string>
+    <string name="notification_active_downloads_summary">%1$d downloads · %2$d%%</string>
+    <string name="notification_active_downloads_preparing">%1$d downloads · Preparing</string>
+    <string name="notification_tap_to_view_queue">Open Queue</string>
 </resources>
