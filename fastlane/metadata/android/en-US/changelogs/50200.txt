@@ -1,0 +1,7 @@
+VRKA 5.2.0 release highlights:
+
+- Searchable Settings: 6 categorized sub-pages with localized search and breadcrumb jump-to-setting.
+- Pause & Resume + Multi-Connection: Durable PAUSED queue state, yt-dlp resume, and opt-in 1-16x range engine for direct links.
+- Android 16 Live Alerts: Promoted ongoing status chip progress notifications on API 36+.
+- Cover Art Thumbnails: JPEG thumbnail embedding for Video as well as Audio, with default preference.
+- uBlock & Core Upgrades: Fixed uBlock XPI updates, upgraded GeckoView 161, AndroidX, Media3, OkHttp, and BouncyCastle.

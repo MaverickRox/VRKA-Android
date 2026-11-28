@@ -1,3 +1,22 @@
+# VRKA Android 5.2.0 — Pre-Release Evidence (`devRelease` Local Baseline)
+
+- **Verification date:** 2026-11-28
+- **Target version:** `5.2.0` (`versionCode` `50200`)
+- **Branch:** local `release/5.2.0` (annotated local tag `v5.2.0`)
+- **Signing / Publication status:** `PENDING-OWNER-SIGNING` (only `devRelease` debug-keystore APKs were built during engineering verification; production release keystore signing, OpenPGP manifest signing, and remote `git push` remain strictly offline with the maintainer).
+
+## Automated & Local Checks (`v5.2.0`)
+
+| Check | Command or evidence | Result |
+| --- | --- | --- |
+| Full JVM unit suite & strict build | `.\gradlew.bat --no-daemon --no-configuration-cache --dependency-verification=strict --max-workers=2 testDebugUnitTest compileDebugAndroidTestKotlin compileReleaseKotlin lintDevRelease lintRelease assembleDevRelease` | PASS: `1016` tests / `103` suites (`0` failures, `0` errors, `0` skipped); `lintDevRelease` `0` errors; `lintRelease` `0` errors |
+| Local `devRelease` APK (`VRKA-Android-v5.2.0-devRelease.apk`) | `app/build/outputs/apk/devRelease/VRKA-v5.2.0-dev.apk` | PASS: non-debuggable R8-minified `devRelease` APK verified across Phases 1–9 (final exact size & SHA-256 recorded in `notes/PROGRESS.md`) |
+| 16 KB ELF & ZIP Alignment Audit | `zipalign -c -v -P 16 4`, NDK `llvm-readelf -l` | PASS (`zipalign`); `21/21` `lib/arm64-v8a/*.so` + `140/140` `libpython.zip.so` ELFs = `0x4000`; `107/112` `libffmpeg.zip.so` ELFs = `0x4000` (`5` WebP libs = `0x1000` documented for v5.3) |
+| Physical Device Sanity Checks (`CPH2447`, Android 16) | `adb install -r` + `am start -W` + `dumpsys` | PASS: clean upgrades & cold starts (`242ms`–`311ms`, 0 crashes), uBlock init fix, `POST_PROMOTED_NOTIFICATIONS` + `promoted=true`; interactive E2E sweeps marked `PENDING-DEVICE` in `DEVICE_VALIDATION.md` |
+| Production APK Signing & OpenPGP Manifest (`v5.2.0`) | `assembleRelease`, `VRKA-Android-v5.2.0.manifest.json` + `.asc`, `SHA256SUMS` update | `PENDING-OWNER-SIGNING` (use offline script `tools/release-local.ps1` outside repo) |
+
+---
+
 # VRKA Android 5.1.5 — Release Evidence
 
 - **Verification date:** 2026-11-13

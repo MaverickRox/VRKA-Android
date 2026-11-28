@@ -1,5 +1,22 @@
 # Device Validation & Subsystem Verification Record — VRKA Android
 
+## v5.2.0 local physical-device & hardware status
+
+Validation date: 2026-11-28. Scope: local `release/5.2.0` branch (`50200` / `"5.2.0"`, debug-signed `devRelease` APKs on package `com.mvrk.vrka`). Historical `v5.1.5`..`v5.1.1` records below are preserved unchanged.
+
+- **Target Device Hardware:** Physical **OnePlus 11 5G** (`CPH2447`, serial `897f6ce5`) running official **Android 16** (`SDK 36`, `arm64-v8a`) connected via USB ADB.
+- **Verified on Hardware (`devRelease`, `adb install -r`):**
+  - In-place `devRelease` installs and clean cold launches across Phases 1–7 (`TotalTime: 242ms–311ms`, zero crash/fatal exceptions in logcat).
+  - Step 1 uBlock Origin regression fix verified on hardware: dynamic extension permission allowlisting and `/data/user/0` -> `/data/data` canonical path handling resolved the initialization/update failure in private GeckoView sessions.
+  - Step 5 Android 16 (`BAKLAVA` / API 36) Live Alerts verified via `adb shell dumpsys notification` & package permissions (`POST_PROMOTED_NOTIFICATIONS: granted=true`, promoted Ongoing live alert flag `promoted=true`).
+  - Step 6 hierarchical searchable Settings build installed cleanly via `adb install -r` and cold-launched (`242ms`, zero logcat crashes).
+- **Pending Owner / Interactive Hardware Checks (`PENDING-DEVICE`):**
+  - `PENDING-DEVICE`: End-to-end interactive Queue Pause / Resume mid-transfer (`PAUSED` -> `RESUMED`) for both multi-connection direct HTTP links (`MultiConnectionHttpDownloader`) and `yt-dlp --continue` on physical device.
+  - `PENDING-DEVICE`: Live visual inspection of Android 16 status-bar progress chip / lock-screen promoted ongoing alert during an active multi-second transfer.
+  - `PENDING-DEVICE`: End-to-end Video and Audio cover-art thumbnail (`--embed-thumbnail --convert-thumbnails jpg`) playback and MediaStore gallery/player artwork indexing on device.
+  - `PENDING-DEVICE`: Manual interactive walkthrough of Settings search queries, breadcrumb jump-to-setting highlight scrolling, and back-stack behavior across all 14 locales including RTL Arabic.
+  - `PENDING-DEVICE`: Interactive `connectedDebugAndroidTest` hardware instrumentation run (`RoomMigrationIntegrationTest` v2->v3, `SafPublicationIntegrationTest`, `PublicationStorageIntegrationTest`) and offline owner production signing (`assembleRelease`, `PENDING-OWNER-SIGNING`).
+
 ## v5.1.5 physical hardware & device instrumentation verification
 
 Validation date: 2026-11-13. Scope: local uncommitted `v5.1.5` remediation tree (`50105` / `"5.1.5"`) starting from commit `61b0fe4f037448756e0f87cf09cd60095e2d60da`.

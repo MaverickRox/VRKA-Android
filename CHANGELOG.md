@@ -2,6 +2,18 @@
 
 Notable changes for **VRKA Android** (`com.mvrk.vrka`). For full checksums, OpenPGP manifests, and test logs, see [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md).
 
+## [5.2.0] - 2026-11-28
+
+Feature, reliability, dependency-refresh, and UI overhaul release (`versionCode 50200`, `com.mvrk.vrka`).
+
+### Highlights
+- **Hierarchical Searchable Settings:** Reorganized Settings into 6 categories (*Downloads & Storage*, *Live Alerts & Notifications*, *Media & Custom Commands*, *Appearance*, *Engine & Browser*, *Diagnostics & About*) backed by `SettingsRegistry` and `SettingsViewModel` (`SavedStateHandle`), with real-time localized search, breadcrumbs, smooth scroll-and-highlight navigation, and `defaultEmbedThumbnail` preference.
+- **Pause/Resume & Multi-Connection Direct Downloads:** Added durable `JobState.PAUSED` (`Room` schema v3 `download_segments` + `MIGRATION_2_3`), `--continue` resumption for `yt-dlp`, Pause/Resume/Pause All/Resume All Queue controls, and an opt-in OkHttp parallel byte-range downloader (`1..16` connections, default `8`) strictly scoped to Browser Fallback `CandidateKind.DIRECT` and direct non-extractor HTTP(S) links with automatic fallback to `yt-dlp`.
+- **Android 16 Live Alerts:** Added `POST_PROMOTED_NOTIFICATIONS` permission, `Notification.ProgressStyle` (`Segment(100)` + `setShortCriticalText` status chips) on Android 16 (API 36+) with 500 ms throttling, opt-in toggle + system promotion settings shortcut, and standard notification fallback on API < 36.
+- **Video & Audio Cover-Art Thumbnails:** Enabled `--embed-thumbnail --convert-thumbnails jpg` and cover-art toggles for Video as well as non-WAV Audio, isolated unsupported container post-processing failures (`.webm`/`.avi`) without triggering Browser Fallback, and updated `AudioValidator` so `DISPOSITION:attached_pic` streams never trigger false video-stream rejections.
+- **uBlock Origin & Dependency Modernization:** Fixed uBlock Origin XPI update/extension permission regression (`PathGuards` `/data/user/0` symlink canonicalization, dynamic manifest permission allowlist, private browsing support) and upgraded GeckoView (`161.0.20261118180411`), AndroidX/Compose BOM (`2026.11.01`), BouncyCastle (`1.87`), Coroutines (`1.11.0`), OkHttp (`5.5.1`), Room (`2.8.5`), Media3 (`1.11.1`), WorkManager (`2.12.0`), and Robolectric (`4.18.1`).
+- **Native 16 KB Audit & Supply-Chain Hygiene:** Audited all ELF objects with `zipalign -c -P 16 4` and NDK `llvm-readelf` (`21/21` top-level `lib/arm64-v8a/*.so` and `140/140` `libpython.zip.so` ELFs at `0x4000`; `107/112` `libffmpeg.zip.so` ELFs at `0x4000` with 5 WebP `.so`s at `0x1000` tracked for v5.3), removed orphaned `mozconfig`, and updated notices across all 14 supported locales.
+
 ## [5.1.5] - 2026-11-13
 
 Production release adding playlist child-job expansion, composite playlist selection dialogs, hardened MediaStore publication and recovery, in-app updater compatibility for current versions, Download page PNG wordmark branding, Android 16 download notifications, and queue and deletion reliability fixes (`versionCode 50105`, `com.mvrk.vrka`).
