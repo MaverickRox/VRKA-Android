@@ -39,6 +39,7 @@ data class AppSettings(
     val multiConnectionEnabled: Boolean = true,
     val multiConnectionCount: Int = SettingsRepository.DEFAULT_MULTI_CONNECTION_COUNT,
     val android16LiveAlertsEnabled: Boolean = true,
+    val defaultEmbedThumbnail: Boolean = true,
     val h264CompatibilityMode: Boolean = false,
     val customCommandMode: Boolean = false,
     val customCommandTemplates: List<YtDlpCommandTemplate> = listOf(CustomCommandPolicy.starterTemplate()),
@@ -76,6 +77,7 @@ open class SettingsRepository internal constructor(
         val multiConnectionEnabled = booleanPreferencesKey("multi_connection_enabled")
         val multiConnectionCount = intPreferencesKey("multi_connection_count")
         val android16LiveAlertsEnabled = booleanPreferencesKey("android16_live_alerts_enabled")
+        val defaultEmbedThumbnail = booleanPreferencesKey("default_embed_thumbnail")
         val adBlocking = booleanPreferencesKey("ad_blocking")
         val lastAppUpdateCheckTimestamp = longPreferencesKey("last_app_update_check_timestamp")
         val h264CompatibilityMode = booleanPreferencesKey("h264_compatibility_mode")
@@ -181,6 +183,9 @@ open class SettingsRepository internal constructor(
     suspend fun setAndroid16LiveAlertsEnabled(value: Boolean) =
         update(Keys.android16LiveAlertsEnabled, value)
 
+    suspend fun setDefaultEmbedThumbnail(value: Boolean) =
+        update(Keys.defaultEmbedThumbnail, value)
+
     suspend fun setH264CompatibilityMode(value: Boolean) = update(Keys.h264CompatibilityMode, value)
 
     suspend fun setCustomCommandMode(value: Boolean) = update(Keys.customCommandMode, value)
@@ -277,6 +282,7 @@ open class SettingsRepository internal constructor(
         val multiConnectionCount = (preferences[Keys.multiConnectionCount] ?: DEFAULT_MULTI_CONNECTION_COUNT)
             .coerceIn(MIN_MULTI_CONNECTION_COUNT, MAX_MULTI_CONNECTION_COUNT)
         val android16LiveAlertsEnabled = preferences[Keys.android16LiveAlertsEnabled] ?: true
+        val defaultEmbedThumbnail = preferences[Keys.defaultEmbedThumbnail] ?: true
         val templates = decodeTemplates(preferences[Keys.customCommandTemplates])
             .ifEmpty { listOf(CustomCommandPolicy.starterTemplate()) }
         val selectedTemplate = preferences[Keys.selectedCustomCommandTemplateId]
@@ -305,6 +311,7 @@ open class SettingsRepository internal constructor(
             multiConnectionEnabled = multiConnectionEnabled,
             multiConnectionCount = multiConnectionCount,
             android16LiveAlertsEnabled = android16LiveAlertsEnabled,
+            defaultEmbedThumbnail = defaultEmbedThumbnail,
             h264CompatibilityMode = preferences[Keys.h264CompatibilityMode] ?: false,
             customCommandMode = preferences[Keys.customCommandMode] ?: false,
             customCommandTemplates = templates,

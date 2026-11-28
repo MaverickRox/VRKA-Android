@@ -92,7 +92,7 @@ internal fun HomeScreen(
     var embedSubtitles by remember { mutableStateOf(true) }
     var subtitleLanguages by remember { mutableStateOf("en.*") }
     var embedMetadata by remember { mutableStateOf(true) }
-    var embedThumbnail by remember { mutableStateOf(true) }
+    var embedThumbnail by remember(settings.defaultEmbedThumbnail) { mutableStateOf(settings.defaultEmbedThumbnail) }
     var sponsorBlock by remember { mutableStateOf(false) }
     var sponsorCategories by remember { mutableStateOf("sponsor,selfpromo,interaction") }
     var trimStart by remember { mutableStateOf("") }
