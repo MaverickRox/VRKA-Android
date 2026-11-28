@@ -228,7 +228,7 @@
     <string name="opt_download_subtitles">下载字幕</string>
     <string name="opt_embed_metadata">嵌入标题和媒体元数据</string>
     <string name="opt_embed_subtitles">将字幕嵌入视频</string>
-    <string name="opt_embed_thumbnail">在音频中嵌入封面图</string>
+    <string name="opt_embed_thumbnail">嵌入封面缩略图</string>
     <string name="opt_playlist_end">结束</string>
     <string name="opt_playlist_range">播放列表或范围</string>
     <string name="opt_playlist_start">起始</string>

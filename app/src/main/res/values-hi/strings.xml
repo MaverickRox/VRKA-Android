@@ -228,7 +228,7 @@
     <string name="opt_download_subtitles">उपशीर्षक डाउनलोड करें</string>
     <string name="opt_embed_metadata">शीर्षक और मीडिया मेटाडेटा एम्बेड करें</string>
     <string name="opt_embed_subtitles">वीडियो में उपशीर्षक एम्बेड करें</string>
-    <string name="opt_embed_thumbnail">ऑडियो में थंबनेल एम्बेड करें</string>
+    <string name="opt_embed_thumbnail">कवर आर्ट थंबनेल एम्बेड करें</string>
     <string name="opt_playlist_end">अंत</string>
     <string name="opt_playlist_range">प्लेलिस्ट या रेंज</string>
     <string name="opt_playlist_start">प्रारंभ</string>

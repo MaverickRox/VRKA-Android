@@ -119,7 +119,7 @@ class ShareConfigurationTest {
         assertTrue(request.downloadSubtitles)
         assertTrue(request.automaticCaptions)
         assertTrue(request.embedSubtitles)
-        assertFalse(request.embedThumbnail)
+        assertTrue(request.embedThumbnail)
         assertEquals(URL, request.url)
     }
 

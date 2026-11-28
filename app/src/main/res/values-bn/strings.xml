@@ -228,7 +228,7 @@
     <string name="opt_download_subtitles">সাবটাইটেল ডাউনলোড করুন</string>
     <string name="opt_embed_metadata">শিরোনাম এবং মিডিয়া মেটাডেটা এম্বেড করুন</string>
     <string name="opt_embed_subtitles">ভিডিওতে সাবটাইটেল এম্বেড করুন</string>
-    <string name="opt_embed_thumbnail">অডিওতে থাম্বনেইল এম্বেড করুন</string>
+    <string name="opt_embed_thumbnail">কভার আর্ট থাম্বনেইল এম্বেড করুন</string>
     <string name="opt_playlist_end">শেষ</string>
     <string name="opt_playlist_range">প্লেলিস্ট বা রেঞ্জ</string>
     <string name="opt_playlist_start">শুরু</string>

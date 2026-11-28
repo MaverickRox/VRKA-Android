@@ -228,7 +228,7 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="opt_download_subtitles">Download subtitles</string>
     <string name="opt_embed_metadata">Embed title and media metadata</string>
     <string name="opt_embed_subtitles">Embed subtitles in video</string>
-    <string name="opt_embed_thumbnail">Embed thumbnail in audio</string>
+    <string name="opt_embed_thumbnail">Embed cover art thumbnail</string>
     <string name="opt_playlist_end">End</string>
     <string name="opt_playlist_range">Playlist or range</string>
     <string name="opt_playlist_start">Start</string>

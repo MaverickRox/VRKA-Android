@@ -228,7 +228,7 @@
     <string name="opt_download_subtitles">ఉపశీర్షికలను డౌన్‌లోడ్ చేయండి</string>
     <string name="opt_embed_metadata">శీర్షిక మరియు మీడియా మెటాడేటాను పొందుపరచండి</string>
     <string name="opt_embed_subtitles">వీడియోలో ఉపశీర్షికలను పొందుపరచండి</string>
-    <string name="opt_embed_thumbnail">ఆడియోలో సూక్ష్మచిత్రాన్ని పొందుపరచండి</string>
+    <string name="opt_embed_thumbnail">కవర్ ఆర్ట్ సూక్ష్మచిత్రాన్ని పొందుపరచండి</string>
     <string name="opt_playlist_end">ముగింపు</string>
     <string name="opt_playlist_range">ప్లేలిస్ట్ లేదా పరిధి</string>
     <string name="opt_playlist_start">ప్రారంభం</string>

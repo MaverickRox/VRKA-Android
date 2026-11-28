@@ -388,7 +388,7 @@ internal fun ShareConfigSheet(
                                     onCheckedChange = { subtitles = it },
                                 )
                             }
-                            if (type == ShareMediaType.AUDIO && audioFormat != AudioFormat.WAV) {
+                            if (type == ShareMediaType.VIDEO || (type == ShareMediaType.AUDIO && audioFormat != AudioFormat.WAV)) {
                                 ShareOptionToggle(
                                     label = stringResource(R.string.opt_embed_thumbnail),
                                     checked = embedThumbnail,

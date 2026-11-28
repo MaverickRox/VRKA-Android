@@ -228,7 +228,7 @@
     <string name="opt_download_subtitles">துணைத்தலைப்புகளைப் பதிவிறக்கு</string>
     <string name="opt_embed_metadata">தலைப்பு மற்றும் ஊடக மெட்டாடேட்டாவைப் பதிக்கவும்</string>
     <string name="opt_embed_subtitles">வீடியோவில் துணைத்தலைப்புகளைப் பதிக்கவும்</string>
-    <string name="opt_embed_thumbnail">ஆடியோவில் சிறுபடத்தைப் பதிக்கவும்</string>
+    <string name="opt_embed_thumbnail">கவர் பட சிறுபடத்தைப் பதிக்கவும்</string>
     <string name="opt_playlist_end">முடிவு</string>
     <string name="opt_playlist_range">பிளேலிஸ்ட் அல்லது வரம்பு</string>
     <string name="opt_playlist_start">தொடக்க</string>

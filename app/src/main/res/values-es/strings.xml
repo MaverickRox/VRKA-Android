@@ -228,7 +228,7 @@
     <string name="opt_download_subtitles">Descargar subtítulos</string>
     <string name="opt_embed_metadata">Incrustar título y metadatos</string>
     <string name="opt_embed_subtitles">Incrustar subtítulos en el vídeo</string>
-    <string name="opt_embed_thumbnail">Incrustar miniatura en el audio</string>
+    <string name="opt_embed_thumbnail">Incrustar miniatura de portada</string>
     <string name="opt_playlist_end">Fin</string>
     <string name="opt_playlist_range">Lista de reproducción o rango</string>
     <string name="opt_playlist_start">Inicio</string>

@@ -84,9 +84,11 @@ object ShareRequestBuilder {
             automaticCaptions = subtitleEnabled,
             embedSubtitles = subtitleEnabled && type == ShareMediaType.VIDEO,
             embedMetadata = true,
-            embedThumbnail = audio &&
-                preferences.embedThumbnail &&
-                preferences.audioFormat != AudioFormat.WAV,
+            embedThumbnail = when (type) {
+                ShareMediaType.VIDEO -> preferences.embedThumbnail
+                ShareMediaType.AUDIO -> preferences.embedThumbnail && preferences.audioFormat != AudioFormat.WAV
+                ShareMediaType.COMMANDS -> false
+            },
         )
         if (type != ShareMediaType.COMMANDS) return base
         return base.copy(

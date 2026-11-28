@@ -515,6 +515,7 @@ class DownloadRequestFactoryTest {
             ),
         )
         assertTrue(mp3Request.hasOption("--embed-thumbnail"))
+        assertEquals("jpg", mp3Request.getOption("--convert-thumbnails"))
 
         val opusRequest = built(
             DownloadRequest(
@@ -525,6 +526,28 @@ class DownloadRequestFactoryTest {
             ),
         )
         assertTrue(opusRequest.hasOption("--embed-thumbnail"))
+        assertEquals("jpg", opusRequest.getOption("--convert-thumbnails"))
+
+        val videoRequest = built(
+            DownloadRequest(
+                url = URL,
+                mode = MediaMode.VIDEO,
+                quality = VideoQuality.P1080,
+                embedThumbnail = true,
+            ),
+        )
+        assertTrue(videoRequest.hasOption("--embed-thumbnail"))
+        assertEquals("jpg", videoRequest.getOption("--convert-thumbnails"))
+
+        val videoNoThumbRequest = built(
+            DownloadRequest(
+                url = URL,
+                mode = MediaMode.VIDEO,
+                quality = VideoQuality.P1080,
+                embedThumbnail = false,
+            ),
+        )
+        assertFalse(videoNoThumbRequest.hasOption("--embed-thumbnail"))
     }
 
     @Test

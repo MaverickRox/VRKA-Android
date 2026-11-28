@@ -235,13 +235,20 @@ internal object DownloadRequestFactory {
                     val bitrate = options.mp3Bitrate.coerceIn(128, 320)
                     addOption("--audio-quality", "${bitrate}K")
                 }
-                if (options.embedThumbnail && options.audioFormat != AudioFormat.WAV) addOption("--embed-thumbnail")
+                if (options.embedThumbnail && options.audioFormat != AudioFormat.WAV) {
+                    addOption("--embed-thumbnail")
+                    addOption("--convert-thumbnails", "jpg")
+                }
             } else {
                 addOption("-f", formatSelectorFor(options))
                 if (options.prefer60Fps) {
                     addOption("-S", "res,fps")
                 }
                 addOption("--merge-output-format", "mp4")
+                if (options.embedThumbnail) {
+                    addOption("--embed-thumbnail")
+                    addOption("--convert-thumbnails", "jpg")
+                }
             }
 
             if (options.embedMetadata) addOption("--embed-metadata")

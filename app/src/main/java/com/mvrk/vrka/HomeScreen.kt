@@ -762,7 +762,7 @@ internal fun HomeScreen(
                     OptionToggle(stringResource(R.string.opt_embed_metadata), embedMetadata) {
                         embedMetadata = it
                     }
-                    if (mode == MediaMode.AUDIO && audioFormat != AudioFormat.WAV) {
+                    if (mode == MediaMode.VIDEO || audioFormat != AudioFormat.WAV) {
                         OptionToggle(stringResource(R.string.opt_embed_thumbnail), embedThumbnail) {
                             embedThumbnail = it
                         }

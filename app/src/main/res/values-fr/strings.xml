@@ -228,7 +228,7 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="opt_download_subtitles">Télécharger les sous-titres</string>
     <string name="opt_embed_metadata">Intégrer le titre et les métadonnées</string>
     <string name="opt_embed_subtitles">Intégrer les sous-titres dans la vidéo</string>
-    <string name="opt_embed_thumbnail">Intégrer la miniature dans l\'audio</string>
+    <string name="opt_embed_thumbnail">Intégrer la miniature de couverture</string>
     <string name="opt_playlist_end">Fin</string>
     <string name="opt_playlist_range">Liste de lecture ou plage</string>
     <string name="opt_playlist_start">Début</string>

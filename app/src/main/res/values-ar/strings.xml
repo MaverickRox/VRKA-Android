@@ -228,7 +228,7 @@
     <string name="opt_download_subtitles">تنزيل الترجمات</string>
     <string name="opt_embed_metadata">دمج العنوان والبيانات الوصفية</string>
     <string name="opt_embed_subtitles">دمج الترجمات في الفيديو</string>
-    <string name="opt_embed_thumbnail">دمج الصورة المصغرة في الصوت</string>
+    <string name="opt_embed_thumbnail">تضمين صورة الغلاف المصغرة</string>
     <string name="opt_playlist_end">النهاية</string>
     <string name="opt_playlist_range">قائمة تشغيل أو نطاق</string>
     <string name="opt_playlist_start">البداية</string>

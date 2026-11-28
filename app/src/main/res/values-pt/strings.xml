@@ -228,7 +228,7 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="opt_download_subtitles">Transferir legendas</string>
     <string name="opt_embed_metadata">Incorporar título e metadados</string>
     <string name="opt_embed_subtitles">Incorporar legendas no vídeo</string>
-    <string name="opt_embed_thumbnail">Incorporar miniatura no áudio</string>
+    <string name="opt_embed_thumbnail">Incorporar imagem de capa</string>
     <string name="opt_playlist_end">Fim</string>
     <string name="opt_playlist_range">Lista de reprodução ou intervalo</string>
     <string name="opt_playlist_start">Início</string>

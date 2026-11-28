@@ -370,6 +370,35 @@ fun isSubtitleFailure(errorMessage: String, executionOutput: String = ""): Boole
 }
 
 /**
+ * Detects if a failure occurred strictly while downloading, converting, or embedding
+ * cover-art thumbnails (e.g., an unsupported container like WebM/AVI or a thumbnail HTTP error)
+ * after extraction/transfer succeeded, so VRKA can preserve the media without cover art.
+ */
+fun isThumbnailFailure(errorMessage: String, executionOutput: String = ""): Boolean {
+    val combined = "$errorMessage\n$executionOutput".lowercase()
+    val markers = listOf(
+        "supported filetypes for thumbnail embedding",
+        "embedthumbnailpperror",
+        "unable to embed thumbnail",
+        "unable to embed thumbnails",
+        "unable to embed using ffprobe & ffmpeg",
+        "thumbnail cannot be embedded",
+        "ffmpegthumbnailsconvertorpperror",
+        "skipping embedding the thumbnail",
+    )
+    if (markers.any { it in combined }) return true
+    if (combined.contains("thumbnail") && (
+        combined.contains("postprocessingerror") ||
+            combined.contains("unable to download") ||
+            combined.contains("http error") ||
+            combined.contains("conversion failed")
+    )) {
+        return true
+    }
+    return false
+}
+
+/**
  * True when the direct run already resolved the media and began a real transfer before failing.
  */
 fun isTransferFailureAfterResolution(
@@ -433,8 +462,10 @@ fun isFailureBrowserRecoverable(
         return false
     }
 
-    // Subtitle failures are outside the browser media-discovery fallback path.
-    if (isSubtitleFailure(errorMessage, executionOutput)) {
+    // Subtitle and thumbnail post-processing failures are outside the browser media-discovery fallback path.
+    if (isSubtitleFailure(errorMessage, executionOutput) ||
+        isThumbnailFailure(errorMessage, executionOutput)
+    ) {
         return false
     }
 

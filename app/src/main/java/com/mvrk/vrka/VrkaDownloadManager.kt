@@ -2403,6 +2403,32 @@ class VrkaDownloadManager internal constructor(
                 if (isStoppedOrStale(jobId, transferEpoch)) return
             }
 
+            // Thumbnail failure isolation: containers like .webm/.avi or thumbnail HTTP errors must not
+            // discard an otherwise valid video/audio transfer. Retry post-processing/save without
+            // embedding cover art, never triggering Browser Fallback.
+            if (
+                failure != null &&
+                !customCommandMode &&
+                job.request.embedThumbnail &&
+                !isStoppedOrStale(jobId, transferEpoch) &&
+                com.mvrk.vrka.engine.isThumbnailFailure(
+                    failure.message.orEmpty(),
+                    (failure as? DownloadExecutionException)?.outputTail?.joinToString("\n").orEmpty(),
+                )
+            ) {
+                Log.w("VRKA", "Job $jobId failed during thumbnail embedding; saving media without cover art")
+                cleanupStaging(job.id)
+                update(
+                    job.id,
+                    state = JobState.PREPARING,
+                    detail = "Saving media without cover art",
+                    persist = true,
+                )
+                val withoutThumbnailJob = job.copy(request = job.request.copy(embedThumbnail = false))
+                failure = runCatching { downloadOnce(withoutThumbnailJob, transferEpoch) }.exceptionOrNull()
+                if (isStoppedOrStale(jobId, transferEpoch)) return
+            }
+
             // Failure classification and browser-fallback eligibility
             if (failure !is SecurityException &&
                 DownloadRequestFactory.shouldAttemptBrowserFallback(

@@ -14,9 +14,120 @@ internal data class AudioStreamInfo(
     val bitrateBps: Long = 0L,
     val sampleRate: Int = 0,
     val bitDepth: Int = 0,
+    val hasRealVideoStream: Boolean = false,
+    val hasCoverArt: Boolean = false,
 )
 
 internal object AudioValidator {
+    private val COVER_ART_IMAGE_CODECS = setOf(
+        "mjpeg", "png", "webp", "bmp", "gif", "tiff", "jpeg2000", "apng",
+    )
+
+    internal fun isCoverArtStream(codecName: String, attachedPicDisposition: Int): Boolean {
+        if (attachedPicDisposition == 1) return true
+        return codecName.trim().lowercase() in COVER_ART_IMAGE_CODECS
+    }
+
+    internal fun parseFfprobeReport(output: String): AudioStreamInfo {
+        if (output.isBlank()) return AudioStreamInfo(hasAudio = false)
+
+        val streamMaps = mutableListOf<Map<String, String>>()
+        val formatMap = LinkedHashMap<String, String>()
+        var currentSection: String? = null
+        var currentStream = LinkedHashMap<String, String>()
+        var hasStructuredSections = false
+
+        for (rawLine in output.lines()) {
+            val line = rawLine.trim()
+            if (line.isEmpty()) continue
+            when (line) {
+                "[STREAM]" -> {
+                    hasStructuredSections = true
+                    currentSection = "STREAM"
+                    currentStream = LinkedHashMap()
+                }
+                "[/STREAM]" -> {
+                    if (currentSection == "STREAM" && currentStream.isNotEmpty()) {
+                        streamMaps += currentStream
+                    }
+                    currentSection = null
+                }
+                "[FORMAT]" -> {
+                    hasStructuredSections = true
+                    currentSection = "FORMAT"
+                }
+                "[/FORMAT]" -> {
+                    currentSection = null
+                }
+                else -> {
+                    val idx = line.indexOf('=')
+                    if (idx > 0) {
+                        val key = line.substring(0, idx).trim()
+                        val value = line.substring(idx + 1).trim()
+                        when (currentSection) {
+                            "STREAM" -> currentStream[key] = value
+                            "FORMAT" -> formatMap[key] = value
+                            else -> formatMap[key] = value
+                        }
+                    }
+                }
+            }
+        }
+        if (currentSection == "STREAM" && currentStream.isNotEmpty()) {
+            streamMaps += currentStream
+        }
+        if (!hasStructuredSections && formatMap.isNotEmpty()) {
+            streamMaps += formatMap
+        }
+
+        var primaryAudio: Map<String, String>? = null
+        var hasRealVideo = false
+        var hasCover = false
+
+        for (stream in streamMaps) {
+            val codecType = stream["codec_type"].orEmpty().lowercase()
+            val codecName = stream["codec_name"].orEmpty()
+            val attachedPic = stream["DISPOSITION:attached_pic"]?.toIntOrNull()
+                ?: stream["attached_pic"]?.toIntOrNull()
+                ?: 0
+
+            when {
+                codecType == "audio" || (codecType.isEmpty() && codecName.isNotBlank() && !isCoverArtStream(codecName, attachedPic)) -> {
+                    if (primaryAudio == null) {
+                        primaryAudio = stream
+                    }
+                }
+                codecType == "video" -> {
+                    if (isCoverArtStream(codecName, attachedPic)) {
+                        hasCover = true
+                    } else {
+                        hasRealVideo = true
+                    }
+                }
+                attachedPic == 1 -> {
+                    hasCover = true
+                }
+            }
+        }
+
+        val audio = primaryAudio
+        val hasAudio = audio != null && (audio["codec_type"] == "audio" || !audio["codec_name"].isNullOrBlank())
+        val durationSec = (formatMap["duration"] ?: audio?.get("duration"))?.toDoubleOrNull() ?: 0.0
+        val bitrate = (audio?.get("bit_rate") ?: formatMap["bit_rate"])?.toLongOrNull() ?: 0L
+
+        return AudioStreamInfo(
+            hasAudio = hasAudio,
+            formatName = formatMap["format_name"].orEmpty(),
+            codecName = audio?.get("codec_name").orEmpty(),
+            durationMs = (durationSec * 1000).toLong(),
+            bitrateBps = bitrate,
+            sampleRate = audio?.get("sample_rate")?.toIntOrNull() ?: 0,
+            bitDepth = audio?.get("bits_per_raw_sample")?.toIntOrNull() ?: 0,
+            hasRealVideoStream = hasRealVideo,
+            hasCoverArt = hasCover,
+        )
+    }
+
     fun validateAudioOutput(
         file: File,
         format: AudioFormat,
@@ -32,6 +143,9 @@ internal object AudioValidator {
 
         check(info.hasAudio) {
             "Audio validation failed: Output file ${file.name} does not contain a recognized audio stream."
+        }
+        check(!info.hasRealVideoStream) {
+            "Audio validation failed: Output file ${file.name} contains an unexpected video stream."
         }
         check(info.durationMs > 0) {
             "Audio validation failed: Output file ${file.name} duration is zero or invalid (${info.durationMs}ms)."
@@ -99,9 +213,7 @@ internal object AudioValidator {
             val pb = ProcessBuilder(
                 probeBin.absolutePath,
                 "-v", "error",
-                "-select_streams", "a:0",
-                "-show_entries", "stream=codec_name,codec_type,sample_rate,bits_per_raw_sample,bit_rate:format=format_name,duration,bit_rate",
-                "-of", "default=noprint_wrappers=1",
+                "-show_entries", "stream=codec_type,codec_name,sample_rate,bits_per_raw_sample,bit_rate:stream_disposition=attached_pic:format=format_name,duration,bit_rate",
                 file.absolutePath,
             )
             val ldPath = buildList {
@@ -121,34 +233,7 @@ internal object AudioValidator {
             ) ?: return null
             if (process.exitValue() != 0) return null
 
-            if (output.isBlank()) return null
-            val map = output.lines()
-                .filter { it.contains("=") }
-                .associate {
-                    val key = it.substringBefore("=").trim()
-                    val value = it.substringAfter("=").trim()
-                    key to value
-                }
-
-            val codecType = map["codec_type"]
-            val codecName = map["codec_name"].orEmpty()
-            val formatName = map["format_name"].orEmpty()
-            val durationSec = map["duration"]?.toDoubleOrNull() ?: 0.0
-            val durationMs = (durationSec * 1000).toLong()
-            val bitrateBps = map["bit_rate"]?.toLongOrNull() ?: 0L
-            val sampleRate = map["sample_rate"]?.toIntOrNull() ?: 0
-            val bitDepth = map["bits_per_raw_sample"]?.toIntOrNull() ?: 0
-
-            val hasAudio = codecType == "audio" || codecName.isNotBlank()
-            AudioStreamInfo(
-                hasAudio = hasAudio,
-                formatName = formatName,
-                codecName = codecName,
-                durationMs = durationMs,
-                bitrateBps = bitrateBps,
-                sampleRate = sampleRate,
-                bitDepth = bitDepth,
-            )
+            parseFfprobeReport(output)
         }.getOrNull()
     }
 

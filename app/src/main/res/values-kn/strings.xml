@@ -228,7 +228,7 @@
     <string name="opt_download_subtitles">ಉಪಶೀರ್ಷಿಕೆಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
     <string name="opt_embed_metadata">ಶೀರ್ಷಿಕೆ ಮತ್ತು ಮೆಟಾಡೇಟಾವನ್ನು ಎಂಬೆಡ್ ಮಾಡಿ</string>
     <string name="opt_embed_subtitles">ವೀಡಿಯೊದಲ್ಲಿ ಉಪಶೀರ್ಷಿಕೆಗಳನ್ನು ಎಂಬೆಡ್ ಮಾಡಿ</string>
-    <string name="opt_embed_thumbnail">ಆಡಿಯೊದಲ್ಲಿ ಥಂಬ್‌ನೇಲ್ ಎಂಬೆಡ್ ಮಾಡಿ</string>
+    <string name="opt_embed_thumbnail">ಕವರ್ ಆರ್ಟ್ ಥಂಬ್‌ನೇಲ್ ಎಂಬೆಡ್ ಮಾಡಿ</string>
     <string name="opt_playlist_end">ಅಂತ್ಯ</string>
     <string name="opt_playlist_range">ಪ್ಲೇಪಟ್ಟಿ ಅಥವಾ ಶ್ರೇಣಿ</string>
     <string name="opt_playlist_start">ಪ್ರಾರಂಭ</string>
