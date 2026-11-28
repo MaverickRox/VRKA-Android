@@ -61,7 +61,7 @@ VRKA Android (distributed under GNU General Public License v3.0, see `LICENSE`) 
   - **Physical Media Option**: Any recipient may also request a copy of the Corresponding Source on physical media (such as a USB flash drive or DVD) by contacting the project maintainer via the GitHub issue tracker at https://github.com/MaverickRox/VRKA-Android/issues or by emailing `contact@mvrk.dev`. A nominal charge no greater than the reasonable cost of physically conveying the source medium may be assessed. All software components conveyed under this license are governed by GNU General Public License v3.0 (see `LICENSE`).
 
 ### 6. Bouncy Castle Cryptography APIs
-- **Artifacts**: `org.bouncycastle:bcprov-jdk18on:1.85.2`, `org.bouncycastle:bcpg-jdk18on:1.85`, `org.bouncycastle:bcutil-jdk18on:1.85`
+- **Artifacts**: `org.bouncycastle:bcprov-jdk18on:1.87`, `org.bouncycastle:bcpg-jdk18on:1.87`, `org.bouncycastle:bcutil-jdk18on:1.87`
 - **Author**: The Legion of the Bouncy Castle Inc. (Copyright © 2000–2026)
 - **License**: Bouncy Castle Licence (MIT License; included verbatim in JAR `META-INF/LICENSE.md`); `bcpg-jdk18on` also carries Apache-2.0 notice in Maven POM
 - **Source**: https://www.bouncycastle.org/
