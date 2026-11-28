@@ -311,7 +311,7 @@ class AmoUpdaterFaultReproductionTest {
     }
 
     @Test
-    fun ublock_strictMinVersionBeyond159_rejected() = runBlocking {
+    fun ublock_strictMinVersionBeyondInstalledEngine_rejected() = runBlocking {
         val authority = TestXpiSigner.createTestAuthority()
         val targetDir = tempFolder.newFolder("min_ver_test")
         val updater = SecureComponentUpdater(
@@ -319,12 +319,12 @@ class AmoUpdaterFaultReproductionTest {
             trustedExtensionCaSpkiSha256 = setOf(authority.caSpkiSha256),
         )
 
-        // Incompatible min version 160.0 on GeckoView 159.0
+        // Incompatible min version 162.0 on GeckoView 161.0
         val xpiIncompat = TestXpiSigner.buildSignedXpi(
             authority = authority,
             id = SecureComponentUpdater.UBLOCK_EXTENSION_ID,
             version = "1.75.0",
-            minGecko = "160.0",
+            minGecko = "162.0",
         )
         val incompatFile = tempFolder.newFile("ublock_incompat.xpi").apply { writeBytes(xpiIncompat) }
         val incompatSha = XpiSignatureVerifier.sha256Hex(incompatFile)
@@ -346,14 +346,14 @@ class AmoUpdaterFaultReproductionTest {
         )
         assertTrue(resIncompat.isFailure)
         assertTrue(resIncompat.exceptionOrNull() is IllegalStateException)
-        assertTrue(resIncompat.exceptionOrNull()!!.message!!.contains("requires GeckoView min version 160.0"))
+        assertTrue(resIncompat.exceptionOrNull()!!.message!!.contains("requires GeckoView min version 162.0"))
 
-        // Compatible min version 159.0 on GeckoView 159.0 succeeds
+        // Compatible min version 161.0 on GeckoView 161.0 succeeds
         val xpiCompat = TestXpiSigner.buildSignedXpi(
             authority = authority,
             id = SecureComponentUpdater.UBLOCK_EXTENSION_ID,
             version = "1.75.0",
-            minGecko = "159.0",
+            minGecko = "161.0",
         )
         val compatFile = tempFolder.newFile("ublock_compat.xpi").apply { writeBytes(xpiCompat) }
         val compatSha = XpiSignatureVerifier.sha256Hex(compatFile)
@@ -373,7 +373,7 @@ class AmoUpdaterFaultReproductionTest {
             },
             customExtensionValidator = { "1.75.0" },
         )
-        assertTrue("Min version 159.0 on GeckoView 159.0 must succeed: ${resCompat.exceptionOrNull()}", resCompat.isSuccess)
+        assertTrue("Min version 161.0 on GeckoView 161.0 must succeed: ${resCompat.exceptionOrNull()}", resCompat.isSuccess)
     }
 
     @Test

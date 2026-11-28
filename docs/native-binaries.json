@@ -7,9 +7,9 @@
       "name": "Mozilla GeckoView",
       "kind": "prebuilt Android AAR",
       "dependencyScope": "direct",
-      "maven": "org.mozilla.geckoview:geckoview-arm64-v8a:159.0.20261022150525",
-      "artifact": "geckoview-arm64-v8a-159.0.20261022150525.aar",
-      "sha256": "fe774fc331941c8d9bab342426286ca168420de0a1d763eead64bb64191925a8",
+      "maven": "org.mozilla.geckoview:geckoview-arm64-v8a:161.0.20261118180411",
+      "artifact": "geckoview-arm64-v8a-161.0.20261118180411.aar",
+      "sha256": "9c75e385ba4e266db6fab48384a205a17d01d90a0a060e24cd5b89a0949a2bab",
       "nativeLibraries": [
         "libclearkey.so",
         "libcrashhelper.so",

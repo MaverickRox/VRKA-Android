@@ -8,7 +8,7 @@ computed from the checked-in assets.
 
 | Component | Delivery | Version | Origin | Bundled native/resource payload | Verification |
 |---|---|---|---|---|---|
-| Mozilla GeckoView | prebuilt AAR (direct, `MPL-2.0`) | 159.0.20261022150525 | Mozilla Maven | `libclearkey.so`, `libcrashhelper.so`, `libcrashtools.so`, `libfreebl3.so`, `libgkcodecs.so`, `liblgpllibs.so`, `libmozavcodec.so`, `libmozavutil.so`, `libmozglue.so`, `libnss3.so`, `libplugin-container.so`, `libsoftokn3.so`, `libxul.so`, `assets/omni.ja` | SHA-256 in verification metadata |
+| Mozilla GeckoView | prebuilt AAR (direct, `MPL-2.0`) | 161.0.20261118180411 | Mozilla Maven | `libclearkey.so`, `libcrashhelper.so`, `libcrashtools.so`, `libfreebl3.so`, `libgkcodecs.so`, `liblgpllibs.so`, `libmozavcodec.so`, `libmozavutil.so`, `libmozglue.so`, `libnss3.so`, `libplugin-container.so`, `libsoftokn3.so`, `libxul.so`, `assets/omni.ja` | SHA-256 in verification metadata |
 | youtubedl-android library | prebuilt AAR (direct, `GPL-3.0`) | 0.18.1 | Maven Central | `libpython.so` (`PSF-2.0`), `libpython.zip.so`, `libqjs.so` (`MIT`) | SHA-256 in verification metadata |
 | youtubedl-android FFmpeg | prebuilt AAR (direct, `GPL-3.0-or-later`) | 0.18.1 (FFmpeg 7.1.1) | Maven Central / termux-packages | `libffmpeg.so` (317,120 B), `libffmpeg.zip.so` (35,624,931 B), `libffprobe.so` (233,664 B) (ARM64; configured `--enable-gpl --enable-version3`, NDK r28c) | SHA-256 in verification metadata & native-binaries.json |
 | AndroidX Graphics Path | prebuilt AAR (transitive, `Apache-2.0`) | 1.0.1 | Google Maven | `libandroidx.graphics.path.so` | SHA-256 in verification metadata & lockfile |

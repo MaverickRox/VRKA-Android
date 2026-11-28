@@ -5,7 +5,7 @@ VRKA Android (distributed under GNU General Public License v3.0, see `LICENSE`) 
 ---
 
 ### 1. Mozilla GeckoView
-- **Artifact**: `org.mozilla.geckoview:geckoview-arm64-v8a:159.0.20261022150525`
+- **Artifact**: `org.mozilla.geckoview:geckoview-arm64-v8a:161.0.20261118180411`
 - **License**: Mozilla Public License 2.0 (MPL-2.0)
 - **Source**: https://hg.mozilla.org/mozilla-central/
 

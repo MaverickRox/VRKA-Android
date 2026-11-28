@@ -46,13 +46,13 @@ val signingProperties = if (productionSigningRequested) {
 } else {
     null
 }
-val geckoViewVersion = "159.0.20261022150525"
+val geckoViewVersion = "161.0.20261118180411"
 
 extensions.configure<ApplicationExtension> {
     namespace = "com.mvrk.vrka"
     compileSdk {
         version = release(37) {
-            // GeckoView 159 publishes minCompileSdk 37.2; this only affects compilation.
+            // GeckoView 161 publishes minCompileSdk 37.2; this only affects compilation.
             minorApiLevel = 2
         }
     }

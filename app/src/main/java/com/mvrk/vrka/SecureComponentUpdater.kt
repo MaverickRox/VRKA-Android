@@ -649,7 +649,7 @@ class SecureComponentUpdater(
                 ?: runCatching {
                     org.mozilla.geckoview.BuildConfig.MOZILLA_VERSION
                 }.getOrNull()?.trim()?.ifBlank { null }
-                ?: "159.0"
+                ?: "161.0"
         }
 
         val UBLOCK_ASSET_REGEX = Regex("""^(uBlock0|ublock_origin)[._-].*\.xpi$""", RegexOption.IGNORE_CASE)

@@ -62,7 +62,7 @@ class GeckoPrivacyDefaultsTest {
     fun bundledEngineIsTheVerifiedStableLine() {
         assertTrue(
             "GeckoView should stay on the verified stable release line",
-            BuildConfig.GECKOVIEW_VERSION.startsWith("159."),
+            BuildConfig.GECKOVIEW_VERSION.startsWith("161."),
         )
     }
 }
