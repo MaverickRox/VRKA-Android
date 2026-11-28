@@ -6,7 +6,7 @@ Validation date: 2026-11-28. Scope: local `release/5.2.0` branch (`50200` / `"5.
 
 - **Target Device Hardware:** Physical **OnePlus 11 5G** (`CPH2447`, serial `897f6ce5`) running official **Android 16** (`SDK 36`, `arm64-v8a`) connected via USB ADB.
 - **Verified on Hardware (`devRelease`, `adb install -r`):**
-  - In-place `devRelease` installs and clean cold launches across Phases 1–7 (`TotalTime: 242ms–311ms`, zero crash/fatal exceptions in logcat).
+  - In-place `devRelease` installs and clean cold launches across Phases 1–7 (`TotalTime: 242ms–311ms`) and Round 1 final (`CPH2447` `897f6ce5`, `adb install -r` `VRKA-v5.2.0-dev.apk` `156,619,602` bytes, `versionCode=50200` `versionName=5.2.0`, cold start `TotalTime: 478ms`, `POST_PROMOTED_NOTIFICATIONS: granted=true`, `dumpsys notification` `promoted=true`, `0` crash exceptions). Visual Round 1 live-alert/Settings/download checks tracked in external `notes/DEVICE_TEST_PLAN.md` (`PENDING-DEVICE`).
   - Step 1 uBlock Origin regression fix verified on hardware: dynamic extension permission allowlisting and `/data/user/0` -> `/data/data` canonical path handling resolved the initialization/update failure in private GeckoView sessions.
   - Step 5 Android 16 (`BAKLAVA` / API 36) Live Alerts verified via `adb shell dumpsys notification` & package permissions (`POST_PROMOTED_NOTIFICATIONS: granted=true`, promoted Ongoing live alert flag `promoted=true`).
   - Step 6 hierarchical searchable Settings build installed cleanly via `adb install -r` and cold-launched (`242ms`, zero logcat crashes).

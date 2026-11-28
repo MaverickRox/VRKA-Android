@@ -8,6 +8,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
@@ -25,9 +26,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Narrow-screen regression for the Components card. German labels are the longest shipped
- * strings; at 288 dp of card content ("Update verfügbar" next to "Jetzt aktualisieren") the
- * inline row clipped, so the card must move its badge and action below the version text.
+ * Narrow-screen regression for Components status and action rows. German labels are the
+ * longest shipped strings; at 288 dp of card content ("Update verfügbar: v2026.09.01" /
+ * "yt-dlp aktualisieren") the update action sits on its own row below the version line so
+ * neither status nor action clips.
  */
 @RunWith(AndroidJUnit4::class)
 class ComponentCardNarrowScreenTest {
@@ -61,7 +63,20 @@ class ComponentCardNarrowScreenTest {
             ) {
                 VrkaTheme {
                     Box(modifier = Modifier.width(availableWidthDp.dp)) {
-                        ComponentStatusRow(comp = comp, onCheck = {}, onUpdate = {})
+                        SettingsGroupCard {
+                            row {
+                                ComponentStatusRow(comp = comp)
+                            }
+                            if (componentCardAction(comp) == ComponentCardAction.UPDATE) {
+                                row {
+                                    SettingsActionRow(
+                                        title = stringResource(R.string.settings_action_update_component, comp.name),
+                                        trailingText = comp.latestVersion,
+                                        onClick = {},
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -72,15 +87,15 @@ class ComponentCardNarrowScreenTest {
     fun germanUpdateActionWrapsBelowTheVersionTextOnANarrowCard() {
         show(availableWidthDp = 288)
 
-        composeRule.onNodeWithText("Installiert: v2026.08.19").assertIsDisplayed()
-        // The available version appears in the secondary text and in the badge.
+        composeRule.onNodeWithText("v2026.08.19").assertIsDisplayed()
+        // The available version appears in the secondary text and in the status/trailing labels.
         composeRule.onAllNodesWithText("v2026.09.01", substring = true).assertCountEquals(2)
         composeRule.onAllNodesWithText("v2026.09.01", substring = true).onFirst().assertIsDisplayed()
-        composeRule.onNodeWithText("Jetzt aktualisieren").assertIsDisplayed()
+        composeRule.onNodeWithText("yt-dlp aktualisieren").assertIsDisplayed()
 
-        val installed = composeRule.onNodeWithText("Installiert: v2026.08.19")
+        val installed = composeRule.onNodeWithText("v2026.08.19")
             .getUnclippedBoundsInRoot()
-        val action = composeRule.onNodeWithText("Jetzt aktualisieren")
+        val action = composeRule.onNodeWithText("yt-dlp aktualisieren")
             .getUnclippedBoundsInRoot()
 
         assertTrue(

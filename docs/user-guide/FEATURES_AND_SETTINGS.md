@@ -4,24 +4,24 @@
 
 - **Video Resolution & Frame Rate:** Select **Best available** or a target cap (`2160p 4K`, `1440p`, `1080p`, `720p`, `480p`, `360p`), plus **Prefer 60 FPS**.
 - **Audio Extraction:** Choose **MP3** (selectable `128`–`320 kbps`), **Opus** (remuxed where native Opus exists, transcoded when needed), or uncompressed 16-bit PCM **WAV** (note: embedded cover thumbnails apply to non-WAV Audio and Video containers that support cover art, falling back cleanly on `.webm`/`.avi`/`.wav`).
-- **Cover-Art Thumbnail Embedding:** Enabled by default (`Settings -> Downloads & Storage -> Embed cover art by default`) and toggleable per download on Video and non-WAV Audio sheets via `--embed-thumbnail --convert-thumbnails jpg`.
+- **Cover-Art Thumbnail Embedding:** Enabled by default (`Settings -> Downloads -> Embed cover art by default`) and toggleable per download on Video and non-WAV Audio sheets via `--embed-thumbnail --convert-thumbnails jpg`.
 - **Trim, Subtitles & Playlists:** Expand **Advanced Options** to specify a start/end trim range (`Download Sections`), embed subtitles or auto-captions on normal `yt-dlp` transfers, or download a bounded playlist range.
 - **Size Estimation Accuracy:**
   - Resolution chips show `~` approximate local estimates computed from the fetched format table so VRKA does not spawn multiple extra network requests on initial URL load.
   - The pre-download **Confirm download** modal runs metadata preflight using the exact `-f` format selector and 60 FPS sort used by the transfer. When a source omits byte sizes, VRKA displays `"Unavailable"` rather than guessing.
-- **H.264 Compatibility Mode:** Off by default. Enable in **Settings -> Media & Custom Commands** if your device player, gallery, or messaging app rejects VP9/AV1 tracks; FFmpeg re-encodes non-H.264 local video via `libx264` before publishing.
+- **H.264 compatibility mode:** Off by default. Enable in **Settings -> Downloads** if your device player, gallery, or messaging app rejects VP9/AV1 tracks; FFmpeg re-encodes non-H.264 local video via `libx264` before publishing.
 
 ## Queue, Pause/Resume & Multi-Connection Engine
 
 - **Pause & Resume:** Individual jobs or the entire active Queue can be paused (`PAUSED` state backed by Room v3 `download_segments`) and resumed later from staging chunks via `--continue` (for `yt-dlp`) or `.part` byte-range checkpoints without holding active foreground wake locks.
-- **Multi-Connection Direct Downloads:** Enabled by default (`8` connections, adjustable `1`–`16` in **Settings -> Downloads & Storage**) strictly for direct non-extractor HTTP(S) links and Browser Fallback progressive `DIRECT` candidates, automatically falling back to `yt-dlp` if the server rejects HTTP byte-range requests.
-- **Sequential vs Concurrent Downloads:** Sequential (`1` job at a time) is enabled by default for thermal and bandwidth predictability. Concurrent mode (`2–4` simultaneous jobs) can be enabled in **Settings -> Downloads & Storage**.
+- **Multi-Connection Direct Downloads:** Enabled by default (`8` connections, adjustable `1`–`16` in **Settings -> Network and speed**) strictly for direct non-extractor HTTP(S) links and Browser Fallback progressive `DIRECT` candidates, automatically falling back to `yt-dlp` if the server rejects HTTP byte-range requests.
+- **Sequential vs Concurrent Downloads:** Sequential (`1` job at a time) is enabled by default for thermal and bandwidth predictability. Concurrent mode (`2–4` simultaneous jobs) can be enabled in **Settings -> Network and speed**.
 - **Crash-Safe Room Storage:** All queue jobs, retry attempts, pause/resume segments, publication transactions, and staging cleanup tasks are managed transactionally in SQLite/Room (`VrkaDatabase`). Completed files appear in **History** only after provider verification completes.
 
-## Hierarchical Searchable Settings & Android 16 Live Alerts
+## Minimal Settings & Android 16 Live Alerts
 
-- **Categorized Settings Hub:** Settings are organized into **6 categories** (*Downloads & Storage*, *Live Alerts & Notifications*, *Media & Custom Commands*, *Appearance*, *Engine & Browser*, *Diagnostics & About*) with live category summaries, real-time localized search across 30 settings, breadcrumb paths, and animated scroll-and-highlight navigation.
-- **Android 16 Live Alerts:** On Android 16 (API 36+) devices, active download percentage and status appear in promoted live notifications (`Notification.ProgressStyle`) with a dedicated toggle and system promotion settings button under **Settings -> Live Alerts & Notifications**. Older Android versions retain the standard notification drawer progress bar.
+- **Categorized Settings Hub:** Settings are organized into 4 rounded group cards covering 10 sections (*Appearance and language*, *Notifications and Live alerts*, *Downloads*, *Network and speed*, *Storage and files*, *Browser fallback*, *Components and updates*, *Advanced*, *Diagnostics*, *About*) with real-time localized search across 30 settings, breadcrumb paths, and 1.5 s row highlight navigation.
+- **Android 16 Live Alerts:** On Android 16 (API 36+) devices, active download percentage and status appear in promoted standard determinate notifications (`setShortCriticalText` + `EXTRA_REQUEST_PROMOTED_ONGOING`) with the modern monochrome wolf icon, clean 1-line speed/ETA formatting, 1 s throttling, and multi-download queue summaries under **Settings -> Notifications and Live alerts**. Android versions below 16 retain the classic v5.1.5 notification layout with Pause and Cancel actions.
 
 ## Browser Fallback (`GeckoView`)
 

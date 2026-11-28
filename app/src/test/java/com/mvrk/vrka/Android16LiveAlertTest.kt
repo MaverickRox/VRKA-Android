@@ -23,7 +23,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+// Use plain Application so mixed SDK 34/36 notification tests do not spawn unawaited
+// StorageRuntime background DB initialization across Robolectric native runtime sandboxes.
 @RunWith(RobolectricTestRunner::class)
+@Config(application = Application::class)
 class Android16LiveAlertTest {
 
     private fun downloadingJob(progress: Float = 64.4f) = DownloadJob(
