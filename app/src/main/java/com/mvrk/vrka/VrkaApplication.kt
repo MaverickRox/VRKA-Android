@@ -11,10 +11,13 @@ class VrkaApplication : Application() {
     private lateinit var applicationScope: CoroutineScope
     internal lateinit var storageRuntime: StorageRuntime
         private set
+    internal lateinit var diagnosticStore: DiagnosticStore
+        private set
 
     override fun onCreate() {
         super.onCreate()
         applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        diagnosticStore = DiagnosticStore(this, applicationScope)
         storageRuntime = StorageRuntime(this, applicationScope).also { it.start() }
     }
 
@@ -25,6 +28,7 @@ class VrkaApplication : Application() {
             scope = applicationScope,
             customRepository = storageRuntime.repository,
             storageRuntime = storageRuntime,
+            customDiagnosticStore = diagnosticStore,
         )
     }
 }

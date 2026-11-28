@@ -6,10 +6,73 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.mvrk.vrka.ComponentUpdateManager
+import com.mvrk.vrka.DiagnosticEntry
+import com.mvrk.vrka.DiagnosticStore
 import com.mvrk.vrka.SecureComponentUpdater
 import com.mvrk.vrka.UpdatePreference
+import com.mvrk.vrka.VrkaApplication
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.withContext
+import org.mozilla.geckoview.WebExtension
+
+internal object ComponentFailureFormatter {
+    private const val MAX_LEN = 220
+
+    fun format(error: Throwable?): String {
+        if (error == null) return "Unexpected component error"
+        val primary = when (error) {
+            is WebExtension.InstallException -> formatInstallException(error)
+            else -> {
+                val msg = error.message?.trim().orEmpty()
+                val cls = error::class.java.simpleName.ifBlank { "Exception" }
+                if (msg.isNotBlank() && !msg.equals("Update failed", ignoreCase = true)) {
+                    "$cls: $msg"
+                } else {
+                    val causeMsg = error.cause?.message?.trim()?.takeIf { it.isNotBlank() }
+                    if (causeMsg != null) "$cls ($causeMsg)" else "$cls (no detail)"
+                }
+            }
+        }
+        return DiagnosticStore.sanitizeText(primary).trim().take(MAX_LEN).ifBlank { "Unexpected component error" }
+    }
+
+    fun formatStatusMessage(rawError: String?): String {
+        val clean = DiagnosticStore.sanitizeText(rawError.orEmpty()).trim()
+        if (clean.isBlank() || clean.equals("Update failed", ignoreCase = true)) {
+            return "Update failed (no error detail reported)"
+        }
+        if (clean.startsWith("Update failed:", ignoreCase = true)) {
+            return clean
+        }
+        return "Update failed: $clean"
+    }
+
+    private fun formatInstallException(ex: WebExtension.InstallException): String {
+        val codeLabel = when (ex.code) {
+            WebExtension.InstallException.ErrorCodes.ERROR_NETWORK_FAILURE -> "ERROR_NETWORK_FAILURE"
+            WebExtension.InstallException.ErrorCodes.ERROR_INCORRECT_HASH -> "ERROR_INCORRECT_HASH"
+            WebExtension.InstallException.ErrorCodes.ERROR_CORRUPT_FILE -> "ERROR_CORRUPT_FILE"
+            WebExtension.InstallException.ErrorCodes.ERROR_FILE_ACCESS -> "ERROR_FILE_ACCESS"
+            WebExtension.InstallException.ErrorCodes.ERROR_SIGNEDSTATE_REQUIRED -> "ERROR_SIGNEDSTATE_REQUIRED"
+            WebExtension.InstallException.ErrorCodes.ERROR_UNEXPECTED_ADDON_TYPE -> "ERROR_UNEXPECTED_ADDON_TYPE"
+            WebExtension.InstallException.ErrorCodes.ERROR_UNEXPECTED_ADDON_VERSION -> "ERROR_UNEXPECTED_ADDON_VERSION"
+            WebExtension.InstallException.ErrorCodes.ERROR_INCORRECT_ID -> "ERROR_INCORRECT_ID"
+            WebExtension.InstallException.ErrorCodes.ERROR_INVALID_DOMAIN -> "ERROR_INVALID_DOMAIN"
+            WebExtension.InstallException.ErrorCodes.ERROR_BLOCKLISTED -> "ERROR_BLOCKLISTED"
+            WebExtension.InstallException.ErrorCodes.ERROR_INCOMPATIBLE -> "ERROR_INCOMPATIBLE"
+            WebExtension.InstallException.ErrorCodes.ERROR_UNSUPPORTED_ADDON_TYPE -> "ERROR_UNSUPPORTED_ADDON_TYPE"
+            WebExtension.InstallException.ErrorCodes.ERROR_ADMIN_INSTALL_ONLY -> "ERROR_ADMIN_INSTALL_ONLY"
+            WebExtension.InstallException.ErrorCodes.ERROR_SOFT_BLOCKED -> "ERROR_SOFT_BLOCKED"
+            WebExtension.InstallException.ErrorCodes.ERROR_USER_CANCELED -> "GeckoView rejected extension install/permissions (ERROR_USER_CANCELED)"
+            WebExtension.InstallException.ErrorCodes.ERROR_POSTPONED -> "ERROR_POSTPONED"
+            else -> "InstallException(code=${ex.code})"
+        }
+        val extra = ex.message?.trim()?.takeIf { it.isNotBlank() }
+        return if (extra != null) "$codeLabel: $extra" else codeLabel
+    }
+}
 
 class ComponentUpdateWorker(
     appContext: Context,
@@ -76,17 +139,63 @@ class ComponentUpdateWorker(
                 )
             )
         } catch (e: Exception) {
-            Log.e(TAG, "ComponentUpdateWorker failed for $componentId: ${e.message}", e)
+            val formattedReason = ComponentFailureFormatter.format(e)
+            Log.e(TAG, "ComponentUpdateWorker failed for $componentId: $formattedReason", e)
             prefs.edit()
                 .putString("$componentId.state", STATE_FAILED)
-                .putString("$componentId.error", e.message ?: "Update failed")
+                .putString("$componentId.error", formattedReason)
                 .apply()
+
+            recordFailureDiagnostic(
+                componentId = componentId,
+                targetVersion = targetVersion,
+                reason = formattedReason,
+                error = e,
+            )
 
             Result.failure(
                 workDataOf(
                     KEY_COMPONENT_ID to componentId,
-                    KEY_ERROR to (e.message ?: "Update failed"),
+                    KEY_ERROR to formattedReason,
                 )
+            )
+        }
+    }
+
+    private suspend fun recordFailureDiagnostic(
+        componentId: String,
+        targetVersion: String,
+        reason: String,
+        error: Exception,
+    ) {
+        runCatching {
+            val sharedStore = (applicationContext as? VrkaApplication)?.let { app ->
+                runCatching { app.diagnosticStore }.getOrNull()
+            }
+            val store = sharedStore ?: DiagnosticStore(
+                applicationContext,
+                CoroutineScope(SupervisorJob() + Dispatchers.IO),
+            )
+            store.record(
+                DiagnosticEntry(
+                    jobId = "component-$componentId",
+                    title = "Component update: $componentId v$targetVersion",
+                    stage = "Component update",
+                    failureCategory = "COMPONENT_UPDATE",
+                    summary = reason,
+                    detail = buildString {
+                        appendLine("Component: $componentId")
+                        appendLine("Target version: $targetVersion")
+                        appendLine("Exception: ${error::class.java.name}")
+                        error.message?.takeIf { it.isNotBlank() }?.let { appendLine("Message: $it") }
+                        error.cause?.let { cause ->
+                            appendLine("Cause: ${cause::class.java.simpleName}: ${cause.message ?: "(none)"}")
+                        }
+                    },
+                    url = "",
+                    quality = "",
+                    acquisitionMethod = "Component updater",
+                ),
             )
         }
     }

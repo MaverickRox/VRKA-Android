@@ -364,6 +364,12 @@ class ComponentUpdateManager private constructor(private val context: Context) {
                     updateState(id, ComponentStatusTransitions::resolutionFinished)
                 }
             }
+            val diagStore = (context.applicationContext as? VrkaApplication)?.let { app ->
+                runCatching { app.diagnosticStore }.getOrNull()
+            }
+            runCatching {
+                GeckoRuntimeManager.getInstance(context).performUblockStartupSelfCheck(diagStore)
+            }
         }
     }
 
@@ -418,13 +424,16 @@ class ComponentUpdateManager private constructor(private val context: Context) {
                             }
                         }
                         WorkInfo.State.FAILED -> {
-                            val error = workInfo.outputData.getString(ComponentUpdateWorker.KEY_ERROR) ?: "Update failed"
+                            val rawError = workInfo.outputData.getString(ComponentUpdateWorker.KEY_ERROR)
+                            val error = com.mvrk.vrka.worker.ComponentFailureFormatter.format(
+                                rawError?.takeIf { it.isNotBlank() }?.let { IllegalStateException(it) },
+                            ).let { if (!rawError.isNullOrBlank() && !rawError.equals("Update failed", ignoreCase = true)) rawError else it }
                             updateState(compId) {
                                 it.copy(
                                     lifecycleState = ComponentLifecycleState.FAILED,
                                     updateState = ComponentUpdateState.UPDATE_FAILED,
                                     error = error,
-                                    message = "Update failed: $error",
+                                    message = com.mvrk.vrka.worker.ComponentFailureFormatter.formatStatusMessage(error),
                                 )
                             }
                             if (_batchState.value == BatchOperationState.UPDATING &&
@@ -746,7 +755,17 @@ class ComponentUpdateManager private constructor(private val context: Context) {
         val current = _components.value[id] ?: return
         if (current.isUpdating) return
 
-        val targetVer = current.latestVersion ?: ""
+        val workerPrefs = context.getSharedPreferences(ComponentUpdateWorker.PREFS_NAME, Context.MODE_PRIVATE)
+        val cachedTargetVer = workerPrefs.getString("$id.targetVersion", null)
+            ?.takeIf { it.isNotBlank() && isNewerVersion(cleanVersionString(it), cleanVersionString(current.installedVersion)) }
+        val targetVer = current.latestVersion
+            ?.takeIf { it.isNotBlank() && isNewerVersion(cleanVersionString(it), cleanVersionString(current.installedVersion)) }
+            ?: cachedTargetVer
+        if (targetVer.isNullOrBlank()) {
+            // Prior failed state after app restart lacks target metadata; re-check cleanly first.
+            checkUpdate(id, channel)
+            return
+        }
 
         val (downloadUrl, expectedSha256) = when (id) {
             ID_YTDLP -> null to null

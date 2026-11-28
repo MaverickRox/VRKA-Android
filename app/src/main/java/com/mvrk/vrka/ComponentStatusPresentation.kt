@@ -1,6 +1,7 @@
 package com.mvrk.vrka
 
 import android.content.Context
+import com.mvrk.vrka.worker.ComponentFailureFormatter
 
 internal enum class ComponentStatusTone {
     SUCCESS,
@@ -104,7 +105,9 @@ internal data class ComponentStatusPresentation(
                     status.latestVersion?.let { context.getString(R.string.status_up_to_date, versionLabel(it)) }
                 status.checkState == ComponentCheckState.UPDATE_AVAILABLE ->
                     status.latestVersion?.let { context.getString(R.string.status_update_available_version, versionLabel(it)) }
-                status.checkState == ComponentCheckState.CHECK_FAILED || status.updateState == ComponentUpdateState.UPDATE_FAILED ->
+                status.updateState == ComponentUpdateState.UPDATE_FAILED ->
+                    status.error?.let { ComponentFailureFormatter.formatStatusMessage(it) }
+                status.checkState == ComponentCheckState.CHECK_FAILED ->
                     status.error?.let { context.getString(R.string.status_check_failed, it) }
                 else -> null
             }
@@ -117,7 +120,9 @@ internal data class ComponentStatusPresentation(
                 status.latestVersion?.let { "Update available: ${versionLabel(it)}" }
             status.updateState == ComponentUpdateState.UPDATE_SUCCESS ->
                 "Updated successfully to ${versionLabel(status.installedVersion)}"
-            status.checkState == ComponentCheckState.CHECK_FAILED || status.updateState == ComponentUpdateState.UPDATE_FAILED ->
+            status.updateState == ComponentUpdateState.UPDATE_FAILED ->
+                status.error?.let { ComponentFailureFormatter.formatStatusMessage(it) }
+            status.checkState == ComponentCheckState.CHECK_FAILED ->
                 status.error?.let { "Check failed: $it" }
             else -> null
         }

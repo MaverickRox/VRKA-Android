@@ -101,6 +101,7 @@ class VrkaDownloadManager internal constructor(
     private val runtimeInitOverride: (() -> Unit)? = null,
     private val customDownloadExecutor: (suspend (DownloadJob, File) -> List<File>?)? = null,
     private val streamValidationOverride: ((DownloadJob, List<File>) -> Unit)? = null,
+    customDiagnosticStore: DiagnosticStore? = null,
 ) {
     constructor(
         context: Context,
@@ -278,7 +279,7 @@ class VrkaDownloadManager internal constructor(
     private val _runtime = MutableStateFlow(RuntimeStatus())
     val runtime: StateFlow<RuntimeStatus> = _runtime.asStateFlow()
 
-    val diagnosticStore = DiagnosticStore(context, scope)
+    val diagnosticStore = customDiagnosticStore ?: DiagnosticStore(context, scope)
     val diagnostics: StateFlow<List<DiagnosticEntry>> = diagnosticStore.entries
 
     val appUpdateManager = AppUpdateManager.getInstance(context, settingsRepository)

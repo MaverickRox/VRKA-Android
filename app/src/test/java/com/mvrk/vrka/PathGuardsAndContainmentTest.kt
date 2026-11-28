@@ -115,6 +115,34 @@ class PathGuardsAndContainmentTest {
     }
 
     @Test
+    fun requireInsideSupportsAndroidUserZeroSymlinkAncestorWhileRejectingSubtreeSymlinks() {
+        // Simulates Android /data/user/0 -> /data/data symlink above app filesDir.
+        val realDataPkg = File(tempFolder.root, "data/data/com.mvrk.vrka").apply { mkdirs() }
+        val realFilesDir = File(realDataPkg, "files").apply { mkdirs() }
+        val userParent = File(tempFolder.root, "data/user").apply { mkdirs() }
+        val userZeroLink = File(userParent, "0").toPath()
+        Files.createSymbolicLink(userZeroLink, realDataPkg.toPath())
+
+        val userZeroFiles = File(userZeroLink.toFile(), "files")
+        val extXpisDir = PathGuards.requireInside(
+            userZeroFiles,
+            File(userZeroFiles, "extensions/xpis"),
+            createDirectory = true,
+        )
+        assertTrue(extXpisDir.isDirectory)
+
+        val resolvedChild = File(realFilesDir, "extensions/xpis/ublock.xpi").apply { writeText("xpi") }
+        assertTrue(PathGuards.isInsideDirectory(userZeroFiles, resolvedChild))
+        assertTrue(PathGuards.isInsideDirectory(realFilesDir, File(userZeroFiles, "extensions/xpis/ublock.xpi")))
+
+        // Intermediate symlinks inside root must still be refused even if targeting another path inside root.
+        val innerTarget = File(userZeroFiles, "other-dir").apply { mkdirs() }
+        val innerSymlink = File(userZeroFiles, "inner-link").toPath()
+        Files.createSymbolicLink(innerSymlink, innerTarget.toPath())
+        assertFalse(PathGuards.isInsideDirectory(userZeroFiles, File(innerSymlink.toFile(), "ublock.xpi")))
+    }
+
+    @Test
     fun outputPathsOutsideStagingOrViaSymlinkFailJobBeforePublication() {
         val jobId = UUID.randomUUID().toString()
         val jobStaging = File(stagingRoot, jobId).apply { mkdirs() }

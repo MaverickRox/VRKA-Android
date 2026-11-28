@@ -36,11 +36,21 @@ internal object PathGuards {
 
     /**
      * Returns true when [child] resides strictly inside [root] using real-path
-     * resolution (`toRealPath()`) on existing components, rejecting symlinks and
-     * directory-traversal segments.
+     * resolution (`toRealPath()`) on existing components, rejecting symlinks inside
+     * the confined subtree and directory-traversal segments while tolerating canonical
+     * ancestor symlinks above [root] (such as Android `/data/user/0 -> /data/data`).
      */
     fun isInsideDirectory(root: File, child: File): Boolean = runCatching {
         if (Files.isSymbolicLink(child.toPath())) return@runCatching false
+        val rootNormalized = root.absoluteFile.toPath().normalize()
+        val childNormalized = child.absoluteFile.toPath().normalize()
+        if (childNormalized.startsWith(rootNormalized)) {
+            var cursor: Path? = childNormalized
+            while (cursor != null && cursor != rootNormalized && cursor.startsWith(rootNormalized)) {
+                if (Files.isSymbolicLink(cursor)) return@runCatching false
+                cursor = cursor.parent
+            }
+        }
         val rootPath = resolveRealOrNormalized(root)
         val childPath = resolveRealOrNormalized(child)
         childPath != rootPath && childPath.startsWith(rootPath)

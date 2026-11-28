@@ -110,4 +110,31 @@ class RoomMainThreadGuardTest {
         assertFalse("RoomCleanupStore must not use runBlocking", roomCleanupSource.contains("runBlocking"))
         assertFalse("VrkaDownloadManager must not use runBlocking", downloadManagerSource.contains("runBlocking"))
     }
+
+    @Test
+    fun releaseBuildsWarnInsteadOfThrowingOnMainThreadWhileDebugBuildsThrow() {
+        val originalIsDebug = RoomBlockingIoGuard.isDebugBuild
+        val originalIsRobolectric = RoomBlockingIoGuard.isRobolectric
+        val originalIsMainThread = RoomBlockingIoGuard.isMainThread
+        try {
+            RoomBlockingIoGuard.enforceInTests = false
+            RoomBlockingIoGuard.isRobolectric = { false }
+            RoomBlockingIoGuard.isMainThread = { true }
+
+            RoomBlockingIoGuard.isDebugBuild = { false }
+            // Release build logs warning and does NOT throw.
+            RoomBlockingIoGuard.assertNotMainThread("release.test.op")
+
+            RoomBlockingIoGuard.isDebugBuild = { true }
+            val debugErr = assertThrows(IllegalStateException::class.java) {
+                RoomBlockingIoGuard.assertNotMainThread("debug.test.op")
+            }
+            assertTrue(debugErr.message.orEmpty().contains("main thread", ignoreCase = true))
+        } finally {
+            RoomBlockingIoGuard.enforceInTests = false
+            RoomBlockingIoGuard.isDebugBuild = originalIsDebug
+            RoomBlockingIoGuard.isRobolectric = originalIsRobolectric
+            RoomBlockingIoGuard.isMainThread = originalIsMainThread
+        }
+    }
 }

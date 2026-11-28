@@ -1,9 +1,13 @@
 package com.mvrk.vrka
 
+import android.app.Application
+import androidx.test.core.app.ApplicationProvider
+import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -71,6 +75,24 @@ class ExtensionPermissionAndBridgeSecurityTest {
         assertEquals(false, unknown.isPrivateModeGranted)
         assertEquals(false, unknown.isTechnicalAndInteractionDataGranted)
 
+        // uBlock Origin v1.74.0+ declares data_collection_permissions.required = ["none"] in manifest.json.
+        // "none" explicitly certifies zero telemetry and must be accepted alongside private browsing access.
+        val ublockNoneCollection = ExtensionPermissionPolicy.evaluateInstallPrompt(
+            extensionId = GeckoRuntimeManager.UBLOCK_ID,
+            permissions = arrayOf(
+                "alarms", "dns", "menus", "privacy", "storage", "tabs",
+                "unlimitedStorage", "webNavigation", "webRequest", "webRequestBlocking",
+            ),
+            origins = arrayOf(
+                "<all_urls>", "http://*/*", "https://*/*", "file://*/*",
+                "https://easylist.to/*", "https://github.com/*",
+            ),
+            dataCollectionPermissions = arrayOf("none"),
+        )
+        assertEquals(true, ublockNoneCollection.isPermissionsGranted)
+        assertEquals(true, ublockNoneCollection.isPrivateModeGranted)
+        assertEquals(false, ublockNoneCollection.isTechnicalAndInteractionDataGranted)
+
         // Any extension requesting telemetry/data collection permissions is denied.
         val telemetry = ExtensionPermissionPolicy.evaluateInstallPrompt(
             extensionId = GeckoRuntimeManager.UBLOCK_ID,
@@ -81,6 +103,82 @@ class ExtensionPermissionAndBridgeSecurityTest {
         assertEquals(false, telemetry.isPermissionsGranted)
         assertEquals(false, telemetry.isPrivateModeGranted)
         assertEquals(false, telemetry.isTechnicalAndInteractionDataGranted)
+
+        // Mixing "none" with an actual collection category must also be rejected.
+        val mixedTelemetry = ExtensionPermissionPolicy.evaluateInstallPrompt(
+            extensionId = GeckoRuntimeManager.UBLOCK_ID,
+            permissions = arrayOf("webRequest", "tabs"),
+            origins = arrayOf("<all_urls>"),
+            dataCollectionPermissions = arrayOf("none", "browsingActivity"),
+        )
+        assertEquals(false, mixedTelemetry.isPermissionsGranted)
+        assertEquals(false, mixedTelemetry.isPrivateModeGranted)
+        assertEquals(false, mixedTelemetry.isTechnicalAndInteractionDataGranted)
+
+        // Unapproved privilege escalation (e.g. nativeMessaging / cookies on uBlock or chrome:// origins) is denied.
+        val escalation = ExtensionPermissionPolicy.evaluateInstallPrompt(
+            extensionId = GeckoRuntimeManager.UBLOCK_ID,
+            permissions = arrayOf("webRequest", "nativeMessaging"),
+            origins = arrayOf("<all_urls>"),
+            dataCollectionPermissions = arrayOf("none"),
+        )
+        assertEquals(false, escalation.isPermissionsGranted)
+        val chromeOriginEscalation = ExtensionPermissionPolicy.evaluateInstallPrompt(
+            extensionId = GeckoRuntimeManager.UBLOCK_ID,
+            permissions = arrayOf("webRequest"),
+            origins = arrayOf("chrome://global/content/*"),
+            dataCollectionPermissions = arrayOf("none"),
+        )
+        assertEquals(false, chromeOriginEscalation.isPermissionsGranted)
+    }
+
+    @Test
+    fun bundledUblockStartupSelfCheckVerifiesManifestWithoutInitializingGeckoRuntime() = runBlocking {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val runtimeManager = GeckoRuntimeManager.getInstance(app)
+        val selfCheck = runtimeManager.performUblockStartupSelfCheck()
+
+        assertTrue("Expected uBlock startup self-check to pass: ${selfCheck.detail}", selfCheck.healthy)
+        assertTrue(selfCheck.privateBrowsingReady)
+        assertNotNull(selfCheck.version)
+        assertFalse(
+            "Startup self-check must NOT force-create GeckoRuntime prematurely",
+            runtimeManager.isReady.value,
+        )
+
+        // Bundled uBlock manifest permissions and origins must now also be authorized against install prompt.
+        val manifest = JSONObject().apply {
+            val bytes = app.assets.open("extensions/ublock.xpi").use { it.readBytes() }
+            val temp = java.io.File.createTempFile("test-ubo-", ".xpi", app.cacheDir)
+            try {
+                temp.writeBytes(bytes)
+                val parsed = ExtensionPermissionPolicy.readManifestFromXpi(temp)
+                parsed.keys().forEach { k -> put(k, parsed.get(k)) }
+            } finally {
+                temp.delete()
+            }
+        }
+        val readiness = ExtensionPermissionPolicy.evaluateManifestReadiness(GeckoRuntimeManager.UBLOCK_ID, manifest)
+        assertTrue(readiness.reason, readiness.healthy)
+
+        // Registered verified update manifest tolerates uBlock 1.77.4 capabilities (including publicSuffix).
+        val updateManifest = JSONObject(manifest.toString()).apply {
+            val perms = getJSONArray("permissions")
+            perms.put("publicSuffix")
+        }
+        ExtensionPermissionPolicy.registerVerifiedManifestJson(GeckoRuntimeManager.UBLOCK_ID, updateManifest)
+        val updatedGrant = ExtensionPermissionPolicy.evaluateInstallPrompt(
+            extensionId = GeckoRuntimeManager.UBLOCK_ID,
+            permissions = arrayOf(
+                "alarms", "dns", "menus", "privacy", "publicSuffix", "storage", "tabs",
+                "unlimitedStorage", "webNavigation", "webRequest", "webRequestBlocking",
+            ),
+            origins = arrayOf("<all_urls>", "http://*/*", "https://*/*", "file://*/*"),
+            dataCollectionPermissions = arrayOf("none"),
+        )
+        assertEquals(true, updatedGrant.isPermissionsGranted)
+        assertEquals(true, updatedGrant.isPrivateModeGranted)
+        assertEquals(false, updatedGrant.isTechnicalAndInteractionDataGranted)
     }
 
     @Test
