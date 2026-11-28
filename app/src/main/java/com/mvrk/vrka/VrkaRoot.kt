@@ -331,6 +331,10 @@ fun VrkaRoot(
                                         .fillMaxSize()
                                         .statusBarsPadding(),
                                     onCancel = manager::cancel,
+                                    onPause = manager::pause,
+                                    onResume = manager::resume,
+                                    onPauseAll = manager::pauseAll,
+                                    onResumeAll = manager::resumeAll,
                                     onRetry = { id -> scope.launch { manager.retry(id) } },
                                     onOpen = manager::openOutput,
                                     onShare = manager::shareOutput,

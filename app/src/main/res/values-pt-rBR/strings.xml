@@ -391,4 +391,15 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="runtime_sha256_required">Informe um checksum SHA-256 válido de 64 caracteres.</string>
     <string name="runtime_owner_label">Proprietário do repositório: %1$s</string>
     <string name="runtime_update_title">Atualizar fork yt-dlp personalizado</string>
+    <string name="status_paused">Pausado</string>
+    <string name="btn_pause">Pausar</string>
+    <string name="btn_resume">Retomar</string>
+    <string name="btn_pause_all">Pausar tudo</string>
+    <string name="btn_resume_all">Retomar tudo</string>
+    <string name="pref_multi_connection">Downloads multiconexão</string>
+    <string name="desc_multi_connection_enabled">Ativado (até %1$d conexões para arquivos diretos compatíveis)</string>
+    <string name="desc_multi_connection_disabled">Desativado (usar sempre transferência única do yt-dlp)</string>
+    <string name="label_multi_connection_count">Conexões por download</string>
+    <string name="desc_multi_connection_count">%1$d conexões paralelas por intervalo de bytes (máx. 16)</string>
+    <string name="desc_multi_connection_helper">Aplica-se apenas a links diretos de arquivos e capturas progressivas do navegador. Retorna ao yt-dlp automaticamente se intervalos não forem compatíveis.</string>
 </resources>

@@ -391,4 +391,15 @@
     <string name="runtime_sha256_required">చెల్లుబాటు అయ్యే 64-అక్షరాల SHA-256 చెక్‌సమ్‌ను నమోదు చేయండి.</string>
     <string name="runtime_owner_label">రిపోజిటరీ యజమాని: %1$s</string>
     <string name="runtime_update_title">కస్టమ్ yt-dlp ఫోర్క్‌ను అప్‌డేట్ చేయండి</string>
+    <string name="status_paused">పాజ్ చేయబడింది</string>
+    <string name="btn_pause">పాజ్</string>
+    <string name="btn_resume">పునరుద్ధరించు</string>
+    <string name="btn_pause_all">అన్నీ పాజ్ చేయి</string>
+    <string name="btn_resume_all">అన్నీ పునరుద్ధరించు</string>
+    <string name="pref_multi_connection">బహుళ-కనెక్షన్ డౌన్‌లోడ్‌లు</string>
+    <string name="desc_multi_connection_enabled">సక్రియం చేయబడింది (మద్దతు ఉన్న డైరెక్ట్ ఫైల్‌లకు గరిష్టంగా %1$d కనెక్షన్లు)</string>
+    <string name="desc_multi_connection_disabled">నిలిపివేయబడింది (ఎల్లప్పుడూ సింగిల్-స్ట్రీమ్ yt-dlp ఉపయోగించండి)</string>
+    <string name="label_multi_connection_count">ఒక డౌన్‌లోడ్‌కు కనెక్షన్లు</string>
+    <string name="desc_multi_connection_count">%1$d సమాంతర బైట్-రేంజ్ కనెక్షన్లు (గరిష్టంగా 16)</string>
+    <string name="desc_multi_connection_helper">డైరెక్ట్ ఫైల్ లింక్‌లు మరియు బ్రౌజర్ ప్రోగ్రెసివ్ క్యాప్చర్‌లకు మాత్రమే వర్తిస్తుంది. రేంజ్ అభ్యర్థనలకు మద్దతు లేకపోతే ఆటోమేటిక్‌గా yt-dlp కి మారుతుంది.</string>
 </resources>

@@ -391,4 +391,15 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="runtime_sha256_required">Introduza um checksum SHA-256 válido de 64 caracteres.</string>
     <string name="runtime_owner_label">Proprietário do repositório: %1$s</string>
     <string name="runtime_update_title">Atualizar fork yt-dlp personalizado</string>
+    <string name="status_paused">Em pausa</string>
+    <string name="btn_pause">Pausar</string>
+    <string name="btn_resume">Retomar</string>
+    <string name="btn_pause_all">Pausar tudo</string>
+    <string name="btn_resume_all">Retomar tudo</string>
+    <string name="pref_multi_connection">Transferências multiligação</string>
+    <string name="desc_multi_connection_enabled">Ativado (até %1$d ligações para ficheiros diretos suportados)</string>
+    <string name="desc_multi_connection_disabled">Desativado (usar sempre transferência simples yt-dlp)</string>
+    <string name="label_multi_connection_count">Ligações por transferência</string>
+    <string name="desc_multi_connection_count">%1$d ligações paralelas de intervalo de bytes (máx. 16)</string>
+    <string name="desc_multi_connection_helper">Aplica-se apenas a ligações diretas de ficheiros e capturas progressivas do navegador. Recorre automaticamente ao yt-dlp se intervalos não forem suportados.</string>
 </resources>

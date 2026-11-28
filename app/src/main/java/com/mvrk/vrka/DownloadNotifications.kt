@@ -38,9 +38,13 @@ internal object DownloadNotifications {
     // Outside the active-transfer range (4200..69735) and the reserved foreground ids, so no
     // cleanup path can address these records by accident.
     const val COMPLETION_NOTIFICATION_ID = 100_100
+    const val PAUSED_NOTIFICATION_ID = 100_200
     private const val COMPLETION_TAG_PREFIX = "completed:"
+    private const val PAUSED_TAG_PREFIX = "paused:"
 
     internal fun completionTagFor(jobId: String): String = COMPLETION_TAG_PREFIX + jobId
+
+    internal fun pausedTagFor(jobId: String): String = PAUSED_TAG_PREFIX + jobId
 
     fun ensureChannel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
@@ -244,6 +248,17 @@ internal object DownloadNotifications {
             } else {
                 builder.setProgress(100, 0, true)
             }
+            if (job.state != JobState.POSTPROCESSING &&
+                job.state != JobState.PAUSED &&
+                job.state != JobState.WAITING_FOR_USER &&
+                !job.publishStarted
+            ) {
+                builder.addAction(
+                    R.drawable.ic_pause,
+                    context.getString(R.string.btn_pause),
+                    pauseIntent(context, job),
+                )
+            }
             builder.addAction(
                 R.drawable.ic_close,
                 context.getString(R.string.btn_cancel),
@@ -251,6 +266,70 @@ internal object DownloadNotifications {
             )
         }
         return builder.build()
+    }
+
+    fun buildPaused(context: Context, job: DownloadJob): Notification {
+        val openIntent = openQueueIntent(context)
+        val title = job.title.ifBlank { context.getString(R.string.active_download_title) }
+        val status = context.getString(R.string.status_paused)
+        val sizeSummary = downloadSizeLabel(context, job)
+        val summary = buildList {
+            add(status)
+            if (job.progress > 0f && job.progress.isFinite()) {
+                add("${job.progress.toInt()}%")
+            }
+            if (!sizeSummary.isNullOrBlank()) {
+                add(sizeSummary)
+            }
+        }.joinToString(" • ")
+
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_pause)
+            .setColor(ContextCompat.getColor(context, R.color.vrka_purple))
+            .setContentTitle(title)
+            .setContentText(summary)
+            .setSubText(status)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(summary))
+            .setContentIntent(openIntent)
+            .setOnlyAlertOnce(true)
+            .setOngoing(false)
+            .setAutoCancel(false)
+            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .addAction(
+                R.drawable.ic_play_arrow,
+                context.getString(R.string.btn_resume),
+                resumeIntent(context, job),
+            )
+            .addAction(
+                R.drawable.ic_close,
+                context.getString(R.string.btn_cancel),
+                cancelIntent(context, job),
+            )
+        if (job.progress > 0f && job.progress.isFinite()) {
+            builder.setProgress(100, job.progress.toInt().coerceIn(0, 100), false)
+        }
+        return builder.build()
+    }
+
+    fun notifyPaused(context: Context, job: DownloadJob) {
+        if (job.state != JobState.PAUSED || !canPostNotifications(context)) return
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        ensureChannel(context)
+        runCatching {
+            manager.notify(
+                pausedTagFor(job.id),
+                PAUSED_NOTIFICATION_ID,
+                buildPaused(context, job),
+            )
+        }
+    }
+
+    fun cancelPaused(context: Context, jobId: String) {
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        runCatching {
+            manager.cancel(pausedTagFor(jobId), PAUSED_NOTIFICATION_ID)
+        }
     }
 
     fun buildInterrupted(context: Context): Notification {
@@ -275,6 +354,24 @@ internal object DownloadNotifications {
         job.id.hashCode(),
         Intent(context, DownloadService::class.java)
             .setAction(DownloadService.ACTION_CANCEL)
+            .putExtra(DownloadService.EXTRA_JOB_ID, job.id),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    private fun pauseIntent(context: Context, job: DownloadJob): PendingIntent = PendingIntent.getService(
+        context,
+        job.id.hashCode() xor 0x1010,
+        Intent(context, DownloadService::class.java)
+            .setAction(DownloadService.ACTION_PAUSE)
+            .putExtra(DownloadService.EXTRA_JOB_ID, job.id),
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+    )
+
+    private fun resumeIntent(context: Context, job: DownloadJob): PendingIntent = PendingIntent.getService(
+        context,
+        job.id.hashCode() xor 0x2020,
+        Intent(context, DownloadService::class.java)
+            .setAction(DownloadService.ACTION_RESUME)
             .putExtra(DownloadService.EXTRA_JOB_ID, job.id),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )

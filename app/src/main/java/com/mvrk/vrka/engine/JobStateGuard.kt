@@ -20,7 +20,7 @@ object JobStateGuard {
     }
 
     /**
-     * Non-state updates (progress, title, speed) are only meaningful while a job is live.
+     * Non-state updates (progress, title, speed) are only meaningful while a job is actively running or queued.
      */
-    fun allowsMetadataUpdate(current: JobState): Boolean = !current.isTerminal
+    fun allowsMetadataUpdate(current: JobState): Boolean = !current.isTerminal && current != JobState.PAUSED
 }

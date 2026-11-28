@@ -391,4 +391,15 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="runtime_sha256_required">Enter a valid 64-character SHA-256 checksum.</string>
     <string name="runtime_owner_label">Repository owner: %1$s</string>
     <string name="runtime_update_title">Update custom yt-dlp fork</string>
+    <string name="status_paused">Paused</string>
+    <string name="btn_pause">Pause</string>
+    <string name="btn_resume">Resume</string>
+    <string name="btn_pause_all">Pause all</string>
+    <string name="btn_resume_all">Resume all</string>
+    <string name="pref_multi_connection">Multi-connection downloads</string>
+    <string name="desc_multi_connection_enabled">Enabled (up to %1$d connections for supported direct files)</string>
+    <string name="desc_multi_connection_disabled">Disabled (always use single-stream yt-dlp transfer)</string>
+    <string name="label_multi_connection_count">Connections per download</string>
+    <string name="desc_multi_connection_count">%1$d parallel byte-range connections (max 16)</string>
+    <string name="desc_multi_connection_helper">Applies only to direct file links and browser progressive captures. Falls back to yt-dlp automatically if range requests are unsupported.</string>
 </resources>

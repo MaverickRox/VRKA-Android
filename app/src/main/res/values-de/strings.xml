@@ -391,4 +391,15 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="runtime_sha256_required">Gültige 64-stellige SHA-256-Prüfsumme eingeben.</string>
     <string name="runtime_owner_label">Repository-Eigentümer: %1$s</string>
     <string name="runtime_update_title">Benutzerdefinierten yt-dlp-Fork aktualisieren</string>
+    <string name="status_paused">Pausiert</string>
+    <string name="btn_pause">Pause</string>
+    <string name="btn_resume">Fortsetzen</string>
+    <string name="btn_pause_all">Alle pausieren</string>
+    <string name="btn_resume_all">Alle fortsetzen</string>
+    <string name="pref_multi_connection">Mehrverbindungs-Downloads</string>
+    <string name="desc_multi_connection_enabled">Aktiviert (bis zu %1$d Verbindungen für unterstützte Direktdateien)</string>
+    <string name="desc_multi_connection_disabled">Deaktiviert (immer Einzelstream über yt-dlp verwenden)</string>
+    <string name="label_multi_connection_count">Verbindungen pro Download</string>
+    <string name="desc_multi_connection_count">%1$d parallele Byte-Range-Verbindungen (max. 16)</string>
+    <string name="desc_multi_connection_helper">Gilt nur für direkte Dateilinks und progressive Browser-Funde. Wechselt automatisch zu yt-dlp, falls Range-Anfragen nicht unterstützt werden.</string>
 </resources>

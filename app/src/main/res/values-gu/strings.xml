@@ -391,4 +391,15 @@
     <string name="runtime_sha256_required">માન્ય 64-અક્ષરનો SHA-256 ચેકસમ દાખલ કરો.</string>
     <string name="runtime_owner_label">રિપોઝિટરી માલિક: %1$s</string>
     <string name="runtime_update_title">કસ્ટમ yt-dlp ફોર્ક અપડેટ કરો</string>
+    <string name="status_paused">થોભાવ્યું</string>
+    <string name="btn_pause">થોભાવો</string>
+    <string name="btn_resume">ફરી શરૂ કરો</string>
+    <string name="btn_pause_all">બધું થોભાવો</string>
+    <string name="btn_resume_all">બધું શરૂ કરો</string>
+    <string name="pref_multi_connection">મલ્ટી-કનેક્શન ડાઉનલોડ્સ</string>
+    <string name="desc_multi_connection_enabled">સક્ષમ (સમર્થિત ડાયરેક્ટ ફાઇલો માટે વધુમાં વધુ %1$d કનેક્શન)</string>
+    <string name="desc_multi_connection_disabled">અક્ષમ (હંમેશા સિંગલ-સ્ટ્રીમ yt-dlp નો ઉપયોગ કરો)</string>
+    <string name="label_multi_connection_count">ડાઉનલોડ દીઠ કનેક્શન</string>
+    <string name="desc_multi_connection_count">%1$d સમાંતર બાઇટ-રેન્જ કનેક્શન (મહત્તમ 16)</string>
+    <string name="desc_multi_connection_helper">માત્ર ડાયરેક્ટ ફાઇલ લિંક્સ અને બ્રાઉઝર પ્રોગ્રેસિવ કેપ્ચર પર લાગુ થાય છે. જો રેન્જ વિનંતી સમર્થિત ન હોય તો આપમેળે yt-dlp પર પાછું વળે છે.</string>
 </resources>

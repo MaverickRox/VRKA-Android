@@ -128,9 +128,9 @@ class RoomMigrationIntegrationTest {
         v1Db.close()
         helper.close()
 
-        // 2. Open via Room with MIGRATION_1_2
+        // 2. Open via Room with MIGRATION_1_2 + MIGRATION_2_3
         val roomDb = Room.databaseBuilder(context, VrkaDatabase::class.java, testDbName)
-            .addMigrations(VrkaDatabase.MIGRATION_1_2)
+            .addMigrations(VrkaDatabase.MIGRATION_1_2, VrkaDatabase.MIGRATION_2_3)
             .allowMainThreadQueries()
             .build()
 

@@ -277,6 +277,114 @@ internal fun SettingsScreen(
                 color = VrkaTokens.TextTertiary,
                 modifier = Modifier.padding(top = 4.dp, bottom = 4.dp),
             )
+
+            Spacer(Modifier.height(10.dp))
+            VrkaDivider()
+            Spacer(Modifier.height(10.dp))
+
+            VrkaSettingRow(
+                title = stringResource(R.string.pref_multi_connection),
+                subtitle = if (settings.multiConnectionEnabled) {
+                    stringResource(R.string.desc_multi_connection_enabled, settings.multiConnectionCount)
+                } else {
+                    stringResource(R.string.desc_multi_connection_disabled)
+                },
+            ) {
+                VrkaSwitch(
+                    checked = settings.multiConnectionEnabled,
+                    onCheckedChange = { enabled ->
+                        scope.launch { repository.setMultiConnectionEnabled(enabled) }
+                    },
+                )
+            }
+
+            if (settings.multiConnectionEnabled) {
+                Spacer(Modifier.height(8.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.label_multi_connection_count),
+                                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = VrkaMonoFamily),
+                                fontWeight = FontWeight.SemiBold,
+                                color = VrkaTokens.TextPrimary,
+                            )
+                            Text(
+                                text = stringResource(
+                                    R.string.desc_multi_connection_count,
+                                    settings.multiConnectionCount,
+                                ),
+                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
+                                color = VrkaTokens.TextTertiary,
+                            )
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            VrkaOutlinedButton(
+                                text = "-",
+                                enabled = settings.multiConnectionCount > SettingsRepository.MIN_MULTI_CONNECTION_COUNT,
+                                onClick = {
+                                    scope.launch {
+                                        repository.setMultiConnectionCount(settings.multiConnectionCount - 1)
+                                    }
+                                },
+                                height = 32.dp,
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                            )
+                            Text(
+                                text = settings.multiConnectionCount.toString(),
+                                fontFamily = VrkaMonoFamily,
+                                fontWeight = FontWeight.Bold,
+                                color = VrkaTokens.TextPrimary,
+                            )
+                            VrkaOutlinedButton(
+                                text = "+",
+                                enabled = settings.multiConnectionCount < SettingsRepository.MAX_MULTI_CONNECTION_COUNT,
+                                onClick = {
+                                    scope.launch {
+                                        repository.setMultiConnectionCount(settings.multiConnectionCount + 1)
+                                    }
+                                },
+                                height = 32.dp,
+                                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        listOf(2, 4, 8, 12, 16).forEach { count ->
+                            VrkaChip(
+                                selected = settings.multiConnectionCount == count,
+                                onClick = {
+                                    scope.launch { repository.setMultiConnectionCount(count) }
+                                },
+                                label = count.toString(),
+                                isMonospace = true,
+                            )
+                        }
+                    }
+                }
+            }
+
+            Text(
+                text = stringResource(R.string.desc_multi_connection_helper),
+                style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
+                color = VrkaTokens.TextTertiary,
+                modifier = Modifier.padding(top = 6.dp, bottom = 4.dp),
+            )
         }
 
         if (showConcurrentWarningDialog) {

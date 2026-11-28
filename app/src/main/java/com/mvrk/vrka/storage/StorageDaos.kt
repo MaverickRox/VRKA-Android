@@ -161,3 +161,28 @@ interface MigrationDao {
     @Query("SELECT * FROM migration_records ORDER BY id")
     fun records(): List<MigrationRecordEntity>
 }
+
+@Dao
+interface DownloadSegmentDao {
+    @Query("SELECT * FROM download_segments WHERE job_id = :jobId ORDER BY segment_index ASC")
+    fun forJob(jobId: String): List<DownloadSegmentEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    fun insertAll(segments: List<DownloadSegmentEntity>)
+
+    @Query(
+        "UPDATE download_segments " +
+            "SET downloaded_bytes = :downloadedBytes, completed = :completed, updated_at = :updatedAt " +
+            "WHERE job_id = :jobId AND segment_index = :segmentIndex",
+    )
+    fun updateProgress(
+        jobId: String,
+        segmentIndex: Int,
+        downloadedBytes: Long,
+        completed: Boolean,
+        updatedAt: Long,
+    )
+
+    @Query("DELETE FROM download_segments WHERE job_id = :jobId")
+    fun deleteForJob(jobId: String)
+}

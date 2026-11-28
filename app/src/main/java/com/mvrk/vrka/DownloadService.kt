@@ -38,6 +38,7 @@ class DownloadService : Service() {
     private val manager by lazy { applicationContext.vrkaApplication.downloads }
     private val notificationManager by lazy { getSystemService(NotificationManager::class.java) }
     private val postedJobNotifications = mutableSetOf<Int>()
+    private val postedPausedJobIds = mutableSetOf<String>()
     private var foregroundNotificationId: Int? = null
     private var foregroundTimedOut = false
     private var handingOffToTransferJob = false
@@ -53,8 +54,24 @@ class DownloadService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
+            ACTION_PAUSE -> {
+                intent.getStringExtra(EXTRA_JOB_ID)?.let(manager::pause)
+                syncNotifications(manager.jobs.value)
+            }
+            ACTION_RESUME -> {
+                val jobId = intent.getStringExtra(EXTRA_JOB_ID)
+                if (jobId != null) {
+                    DownloadNotifications.cancelPaused(this, jobId)
+                    manager.resume(jobId)
+                }
+                syncNotifications(manager.jobs.value)
+            }
             ACTION_CANCEL -> {
-                intent.getStringExtra(EXTRA_JOB_ID)?.let(manager::cancel)
+                val jobId = intent.getStringExtra(EXTRA_JOB_ID)
+                if (jobId != null) {
+                    DownloadNotifications.cancelPaused(this, jobId)
+                    manager.cancel(jobId)
+                }
                 syncNotifications(manager.jobs.value)
             }
             ACTION_STOP_IF_IDLE -> {
@@ -95,6 +112,15 @@ class DownloadService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     private fun syncNotifications(jobs: List<DownloadJob>) {
+        val paused = jobs.filter { it.state == JobState.PAUSED }
+        val currentPausedIds = paused.mapTo(mutableSetOf()) { it.id }
+        postedPausedJobIds.filterNot(currentPausedIds::contains).forEach { id ->
+            DownloadNotifications.cancelPaused(this, id)
+        }
+        paused.forEach { DownloadNotifications.notifyPaused(this, it) }
+        postedPausedJobIds.clear()
+        postedPausedJobIds.addAll(currentPausedIds)
+
         if (foregroundTimedOut) return
         val active = jobs.filter { it.state.isForegroundWork }
         if (active.isEmpty()) {
@@ -160,6 +186,8 @@ class DownloadService : Service() {
     }
 
     companion object {
+        const val ACTION_PAUSE = "com.mvrk.vrka.PAUSE"
+        const val ACTION_RESUME = "com.mvrk.vrka.RESUME"
         const val ACTION_CANCEL = "com.mvrk.vrka.CANCEL"
         const val ACTION_STOP_IF_IDLE = "com.mvrk.vrka.STOP_IF_IDLE"
         const val EXTRA_JOB_ID = "job_id"

@@ -199,6 +199,7 @@ internal object DownloadRequestFactory {
             addOption("--newline")
             addOption("--progress")
             addOption("--no-mtime")
+            addOption("--continue")
             addOption("--no-overwrites")
             addOption("--legacy-server-connect")
             addOption("--concurrent-fragments", "4")

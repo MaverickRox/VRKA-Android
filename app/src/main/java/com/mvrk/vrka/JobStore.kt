@@ -522,7 +522,7 @@ internal class JobStore(
     private fun decode(value: JSONObject, recoverActive: Boolean): DownloadJob? = runCatching {
         val encodedRequest = value.getJSONObject("request")
         val savedState = optionalEnum(value.optString("state"), JobState.FAILED, "state")
-        val keepSavedState = savedState.isTerminal || recoverActive
+        val keepSavedState = savedState.isTerminal || savedState == JobState.PAUSED || recoverActive
         val restoredState = if (keepSavedState) savedState else JobState.FAILED
         val restoredError = if (keepSavedState) {
             value.optString("error")

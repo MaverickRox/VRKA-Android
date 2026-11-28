@@ -391,4 +391,15 @@
     <string name="runtime_sha256_required">मान्य 64-वर्ण SHA-256 चेकसम दर्ज करें।</string>
     <string name="runtime_owner_label">रिपॉजिटरी स्वामी: %1$s</string>
     <string name="runtime_update_title">कस्टम yt-dlp फ़ॉर्क अपडेट करें</string>
+    <string name="status_paused">रोका गया</string>
+    <string name="btn_pause">रोकें</string>
+    <string name="btn_resume">जारी रखें</string>
+    <string name="btn_pause_all">सभी रोकें</string>
+    <string name="btn_resume_all">सभी जारी रखें</string>
+    <string name="pref_multi_connection">मल्टी-कनेक्शन डाउनलोड</string>
+    <string name="desc_multi_connection_enabled">सक्षम (समर्थित डायरेक्ट फ़ाइलों के लिए अधिकतम %1$d कनेक्शन)</string>
+    <string name="desc_multi_connection_disabled">अक्षम (हमेशा सिंगल-स्ट्रीम yt-dlp का उपयोग करें)</string>
+    <string name="label_multi_connection_count">प्रति डाउनलोड कनेक्शन</string>
+    <string name="desc_multi_connection_count">%1$d समानांतर बाइट-रेंज कनेक्शन (अधिकतम 16)</string>
+    <string name="desc_multi_connection_helper">केवल डायरेक्ट फ़ाइल लिंक और ब्राउज़र प्रोग्रेसिव कैप्चर पर लागू होता है। रेंज अनुरोध समर्थित न होने पर स्वचालित रूप से yt-dlp पर वापस चला जाता है।</string>
 </resources>

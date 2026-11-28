@@ -37,7 +37,7 @@ internal object DownloadRecovery {
 
     fun actionFor(job: DownloadJob): DownloadRecoveryAction = when {
         job.state.isTerminal -> DownloadRecoveryAction.NONE
-        job.state == JobState.WAITING_FOR_USER -> DownloadRecoveryAction.KEEP_WAITING
+        job.state == JobState.WAITING_FOR_USER || job.state == JobState.PAUSED -> DownloadRecoveryAction.KEEP_WAITING
         job.state == JobState.POSTPROCESSING -> {
             if (job.publishStarted) {
                 DownloadRecoveryAction.INTERRUPT

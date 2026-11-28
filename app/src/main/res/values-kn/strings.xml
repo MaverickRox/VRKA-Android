@@ -391,4 +391,15 @@
     <string name="runtime_sha256_required">ಮಾನ್ಯವಾದ 64-ಅಕ್ಷರಗಳ SHA-256 ಚೆಕ್‌ಸಮ್ ನಮೂದಿಸಿ.</string>
     <string name="runtime_owner_label">ರೆಪೊಸಿಟರಿ ಮಾಲೀಕರು: %1$s</string>
     <string name="runtime_update_title">ಕಸ್ಟಮ್ yt-dlp ಫೋರ್ಕ್ ನವೀಕರಿಸಿ</string>
+    <string name="status_paused">ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ</string>
+    <string name="btn_pause">ವಿರಾಮ</string>
+    <string name="btn_resume">ಮುಂದುವರಿಸಿ</string>
+    <string name="btn_pause_all">ಎಲ್ಲಾ ವಿರಾಮ</string>
+    <string name="btn_resume_all">ಎಲ್ಲಾ ಮುಂದುವರಿಸಿ</string>
+    <string name="pref_multi_connection">ಬಹು-ಸಂಪರ್ಕ ಡೌನ್‌ಲೋಡ್‌ಗಳು</string>
+    <string name="desc_multi_connection_enabled">ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ (ಬೆಂಬಲಿತ ನೇರ ಫೈಲ್‌ಗಳಿಗೆ ಗರಿಷ್ಠ %1$d ಸಂಪರ್ಕಗಳು)</string>
+    <string name="desc_multi_connection_disabled">ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ (ಯಾವಾಗಲೂ ಏಕ-ಸ್ಟ್ರೀಮ್ yt-dlp ಬಳಸಿ)</string>
+    <string name="label_multi_connection_count">ಪ್ರತಿ ಡೌನ್‌ಲೋಡ್‌ಗೆ ಸಂಪರ್ಕಗಳು</string>
+    <string name="desc_multi_connection_count">%1$d ಸಮಾನಾಂತರ ಬೈಟ್-ರೇಂಜ್ ಸಂಪರ್ಕಗಳು (ಗರಿಷ್ಠ 16)</string>
+    <string name="desc_multi_connection_helper">ನೇರ ಫೈಲ್ ಲಿಂಕ್‌ಗಳು ಮತ್ತು ಬ್ರೌಸರ್ ಪ್ರಗತಿಶೀಲ ಸೆರೆಹಿಡಿಯುವಿಕೆಗೆ ಮಾತ್ರ ಅನ್ವಯಿಸುತ್ತದೆ. ರೇಂಜ್ ವಿನಂತಿ ಬೆಂಬಲಿಸದಿದ್ದರೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ yt-dlp ಗೆ ಹಿಂತಿರುಗುತ್ತದೆ.</string>
 </resources>

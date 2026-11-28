@@ -391,4 +391,15 @@
     <string name="runtime_sha256_required">একটি বৈধ 64-অক্ষরের SHA-256 চেকসাম লিখুন।</string>
     <string name="runtime_owner_label">রিপোজিটরির মালিক: %1$s</string>
     <string name="runtime_update_title">কাস্টম yt-dlp ফর্ক আপডেট করুন</string>
+    <string name="status_paused">বিরতি দেওয়া হয়েছে</string>
+    <string name="btn_pause">বিরতি</string>
+    <string name="btn_resume">পুনরায় শুরু</string>
+    <string name="btn_pause_all">সব বিরতি</string>
+    <string name="btn_resume_all">সব চালু</string>
+    <string name="pref_multi_connection">মাল্টি-কানেকশন ডাউনলোড</string>
+    <string name="desc_multi_connection_enabled">সক্রিয় (সমর্থিত সরাসরি ফাইলের জন্য সর্বাধিক %1$dটি কানেকশন)</string>
+    <string name="desc_multi_connection_disabled">নিষ্ক্রিয় (সবসময় একক-স্ট্রিম yt-dlp ব্যবহার করবে)</string>
+    <string name="label_multi_connection_count">প্রতি ডাউনলোডে কানেকশন</string>
+    <string name="desc_multi_connection_count">%1$dটি সমান্তরাল বাইট-রেঞ্জ কানেকশন (সর্বোচ্চ ১৬)</string>
+    <string name="desc_multi_connection_helper">শুধুমাত্র সরাসরি ফাইল লিঙ্ক এবং ব্রাউজার প্রগ্রেসিভ ক্যাপচারের জন্য প্রযোজ্য। রেঞ্জ অনুরোধ সমর্থিত না হলে স্বয়ংক্রিয়ভাবে yt-dlp ব্যবহার করবে।</string>
 </resources>

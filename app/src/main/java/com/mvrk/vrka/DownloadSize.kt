@@ -248,6 +248,32 @@ internal fun downloadSizeDisplay(job: DownloadJob): DownloadSizeDisplay {
             ?: return DownloadSizeDisplay.Hidden
         return DownloadSizeDisplay.Completed(size)
     }
+    if (job.state == JobState.PAUSED) {
+        return when {
+            downloaded != null && reported != null ->
+                DownloadSizeDisplay.DownloadedOfTotal(
+                    downloaded,
+                    reported,
+                    job.reportedTotalIsExact,
+                    stream = job.activeStream,
+                    playlistItemIndex = job.playlistItemIndex,
+                    playlistItemCount = job.playlistItemCount,
+                )
+            downloaded != null && estimated != null ->
+                DownloadSizeDisplay.DownloadedOfTotal(
+                    downloaded,
+                    estimated,
+                    estimateExact,
+                    stream = job.activeStream,
+                    playlistItemIndex = job.playlistItemIndex,
+                    playlistItemCount = job.playlistItemCount,
+                )
+            downloaded != null -> DownloadSizeDisplay.Downloaded(downloaded)
+            reported != null -> DownloadSizeDisplay.Total(reported, job.reportedTotalIsExact)
+            estimated != null -> DownloadSizeDisplay.Total(estimated, estimateExact)
+            else -> DownloadSizeDisplay.Hidden
+        }
+    }
     if (!active) {
         // Failed/cancelled jobs keep whatever was transferred so the row is still useful.
         return when {

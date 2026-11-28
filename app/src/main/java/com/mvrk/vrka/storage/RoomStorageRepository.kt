@@ -39,6 +39,7 @@ internal class RoomStorageRepository(
     val jobPersistence: JobPersistence = RoomJobPersistence(this)
     val publicationStore: PublicationStore = RoomPublicationStore(database, this, clock)
     val cleanupStore: CleanupStore = RoomCleanupStore(database, clock)
+    val segmentStore: DownloadSegmentStore = RoomDownloadSegmentStore(database, clock)
 
     suspend fun loadCache(): CacheLoadReport {
         val entities = withContext(Dispatchers.IO) { database.jobDao().all() }
@@ -228,6 +229,7 @@ internal class RoomStorageRepository(
             if (unresolved || providerCleanup) {
                 continue
             }
+            database.downloadSegmentDao().deleteForJob(jobId)
             database.publicationOutputDao().deleteForJob(jobId)
             database.publicationBatchDao().deleteForJob(jobId)
             database.attemptDao().deleteForJob(jobId)

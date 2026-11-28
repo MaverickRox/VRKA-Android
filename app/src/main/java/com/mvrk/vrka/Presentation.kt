@@ -113,6 +113,7 @@ internal fun localizedJobStateLabel(context: Context, state: JobState): String =
     JobState.PREPARING -> context.getString(R.string.status_preparing)
     JobState.WAITING_FOR_USER -> context.getString(R.string.status_waiting_for_user)
     JobState.BROWSER_FALLBACK -> context.getString(R.string.status_browser_fallback)
+    JobState.PAUSED -> context.getString(R.string.status_paused)
     JobState.DOWNLOADING -> context.getString(R.string.status_downloading)
     JobState.POSTPROCESSING -> context.getString(R.string.status_finishing)
     JobState.DONE -> context.getString(R.string.status_complete)

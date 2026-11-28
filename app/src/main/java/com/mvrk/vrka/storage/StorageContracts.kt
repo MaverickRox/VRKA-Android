@@ -117,3 +117,34 @@ internal interface CleanupStore {
 
     suspend fun clearHistoryDeletionsForJob(jobId: String) {}
 }
+
+internal data class DownloadSegmentRecord(
+    val jobId: String,
+    val segmentIndex: Int,
+    val url: String,
+    val startByte: Long,
+    val endByte: Long,
+    val downloadedBytes: Long = 0L,
+    val totalBytes: Long,
+    val etag: String? = null,
+    val lastModified: String? = null,
+    val partFilename: String,
+    val completed: Boolean = false,
+    val updatedAt: Long = System.currentTimeMillis(),
+)
+
+internal interface DownloadSegmentStore {
+    suspend fun forJob(jobId: String): List<DownloadSegmentRecord>
+
+    suspend fun replaceForJob(jobId: String, segments: List<DownloadSegmentRecord>)
+
+    suspend fun updateProgress(
+        jobId: String,
+        segmentIndex: Int,
+        downloadedBytes: Long,
+        completed: Boolean,
+        updatedAt: Long = System.currentTimeMillis(),
+    )
+
+    suspend fun deleteForJob(jobId: String)
+}

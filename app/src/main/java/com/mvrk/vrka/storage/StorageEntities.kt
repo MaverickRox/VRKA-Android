@@ -225,3 +225,34 @@ data class MigrationRecordEntity(
     @ColumnInfo(name = "raw_json") val rawJson: String,
     @ColumnInfo(name = "created_at") val createdAt: Long,
 )
+
+@Entity(
+    tableName = "download_segments",
+    foreignKeys = [
+        ForeignKey(
+            entity = JobEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["job_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [
+        Index("job_id"),
+        Index(value = ["job_id", "segment_index"], unique = true),
+    ],
+)
+data class DownloadSegmentEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0L,
+    @ColumnInfo(name = "job_id") val jobId: String,
+    @ColumnInfo(name = "segment_index") val segmentIndex: Int,
+    val url: String,
+    @ColumnInfo(name = "start_byte") val startByte: Long,
+    @ColumnInfo(name = "end_byte") val endByte: Long,
+    @ColumnInfo(name = "downloaded_bytes") val downloadedBytes: Long = 0L,
+    @ColumnInfo(name = "total_bytes") val totalBytes: Long,
+    val etag: String? = null,
+    @ColumnInfo(name = "last_modified") val lastModified: String? = null,
+    @ColumnInfo(name = "part_filename") val partFilename: String,
+    val completed: Boolean = false,
+    @ColumnInfo(name = "updated_at") val updatedAt: Long,
+)

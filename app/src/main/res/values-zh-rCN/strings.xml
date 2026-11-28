@@ -391,4 +391,15 @@
     <string name="runtime_sha256_required">请输入有效的 64 位 SHA-256 校验和。</string>
     <string name="runtime_owner_label">仓库所有者：%1$s</string>
     <string name="runtime_update_title">更新自定义 yt-dlp 分支</string>
+    <string name="status_paused">已暂停</string>
+    <string name="btn_pause">暂停</string>
+    <string name="btn_resume">继续</string>
+    <string name="btn_pause_all">全部暂停</string>
+    <string name="btn_resume_all">全部继续</string>
+    <string name="pref_multi_connection">多线程下载</string>
+    <string name="desc_multi_connection_enabled">已启用（支持的直链文件最多 %1$d 个连接）</string>
+    <string name="desc_multi_connection_disabled">已禁用（始终使用单流 yt-dlp 传输）</string>
+    <string name="label_multi_connection_count">单次下载连接数</string>
+    <string name="desc_multi_connection_count">%1$d 个并行字节范围连接（最多 16 个）</string>
+    <string name="desc_multi_connection_helper">仅适用于直接文件链接和浏览器渐进式捕获。若服务器不支持分段请求，将自动回退到 yt-dlp。</string>
 </resources>

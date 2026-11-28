@@ -69,6 +69,10 @@ internal fun JobsScreen(
     totalJobCount: Int = jobs.size,
     onLoadAllIds: (suspend () -> List<String>)? = null,
     onCancel: (String) -> Unit,
+    onPause: ((String) -> Unit)? = null,
+    onResume: ((String) -> Unit)? = null,
+    onPauseAll: (() -> Unit)? = null,
+    onResumeAll: (() -> Unit)? = null,
     onRetry: (String) -> Unit,
     onOpen: (String) -> Unit,
     onShare: (String) -> Unit,
@@ -125,6 +129,8 @@ internal fun JobsScreen(
                 }
             },
             onCancel = { onCancel(job.id) },
+            onPause = onPause?.let { fn -> { fn(job.id) } },
+            onResume = onResume?.let { fn -> { fn(job.id) } },
             onRetry = { onRetry(job.id) },
             onOpen = onOpen,
             onShare = onShare,
@@ -199,6 +205,31 @@ internal fun JobsScreen(
                             onClick = { showClearAllDialog = true },
                             color = VrkaTokens.TextSecondary,
                         )
+                    }
+                } else if (!isHistory && displayCount > 0) {
+                    val hasPausable = jobs.any {
+                        !it.state.isTerminal &&
+                            it.state != JobState.PAUSED &&
+                            it.state != JobState.POSTPROCESSING &&
+                            it.state != JobState.WAITING_FOR_USER &&
+                            !it.publishStarted
+                    }
+                    val hasPaused = jobs.any { it.state == JobState.PAUSED }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (hasPausable && onPauseAll != null) {
+                            VrkaTextButton(
+                                text = stringResource(R.string.btn_pause_all),
+                                onClick = onPauseAll,
+                                color = VrkaTokens.AccentLight,
+                            )
+                        }
+                        if (hasPaused && onResumeAll != null) {
+                            VrkaTextButton(
+                                text = stringResource(R.string.btn_resume_all),
+                                onClick = onResumeAll,
+                                color = VrkaTokens.AccentLight,
+                            )
+                        }
                     }
                 }
             }
@@ -569,6 +600,8 @@ private fun JobCard(
     isSelected: Boolean = false,
     onToggleSelect: (() -> Unit)? = null,
     onCancel: () -> Unit,
+    onPause: (() -> Unit)? = null,
+    onResume: (() -> Unit)? = null,
     onRetry: () -> Unit,
     onOpen: (String) -> Unit,
     onShare: (String) -> Unit,
@@ -697,7 +730,10 @@ private fun JobCard(
                     )
                 }
 
-                if (job.state == JobState.DOWNLOADING || job.state == JobState.POSTPROCESSING) {
+                if (job.state == JobState.DOWNLOADING ||
+                    job.state == JobState.POSTPROCESSING ||
+                    job.state == JobState.PAUSED
+                ) {
                     VrkaGlowProgressBar(
                         progress = job.progress / 100f,
                         contentDescription = stringResource(R.string.progress_accessibility_label),
@@ -782,6 +818,27 @@ private fun JobCard(
                                             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
                                         )
                                     }
+                                    if (job.state == JobState.PAUSED && onResume != null) {
+                                        VrkaOutlinedButton(
+                                            text = stringResource(R.string.btn_resume),
+                                            onClick = onResume,
+                                            height = 32.dp,
+                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                        )
+                                    } else if (
+                                        job.state != JobState.PAUSED &&
+                                        job.state != JobState.POSTPROCESSING &&
+                                        job.state != JobState.WAITING_FOR_USER &&
+                                        !job.publishStarted &&
+                                        onPause != null
+                                    ) {
+                                        VrkaOutlinedButton(
+                                            text = stringResource(R.string.btn_pause),
+                                            onClick = onPause,
+                                            height = 32.dp,
+                                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                        )
+                                    }
                                     VrkaOutlinedButton(
                                         text = stringResource(R.string.btn_cancel),
                                         onClick = onCancel,
@@ -845,7 +902,7 @@ private fun stateColor(state: JobState): Color = when (state) {
     JobState.DONE -> VrkaTokens.Success
     JobState.FAILED -> VrkaTokens.Error
     JobState.CANCELLED -> VrkaTokens.TextTertiary
-    JobState.WAITING_FOR_USER, JobState.BROWSER_FALLBACK -> VrkaTokens.Warning
+    JobState.WAITING_FOR_USER, JobState.BROWSER_FALLBACK, JobState.PAUSED -> VrkaTokens.Warning
     else -> VrkaTokens.AccentLight
 }
 

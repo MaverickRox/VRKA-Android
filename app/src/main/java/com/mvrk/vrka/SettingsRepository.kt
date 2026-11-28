@@ -36,6 +36,8 @@ data class AppSettings(
     val concurrency: Int = 1,
     val concurrentDownloadsEnabled: Boolean = false,
     val maxConcurrentDownloads: Int = 2,
+    val multiConnectionEnabled: Boolean = true,
+    val multiConnectionCount: Int = SettingsRepository.DEFAULT_MULTI_CONNECTION_COUNT,
     val h264CompatibilityMode: Boolean = false,
     val customCommandMode: Boolean = false,
     val customCommandTemplates: List<YtDlpCommandTemplate> = listOf(CustomCommandPolicy.starterTemplate()),
@@ -70,6 +72,8 @@ open class SettingsRepository internal constructor(
         val concurrency = intPreferencesKey("concurrency")
         val concurrentDownloadsEnabled = booleanPreferencesKey("concurrent_downloads_enabled")
         val maxConcurrentDownloads = intPreferencesKey("max_concurrent_downloads")
+        val multiConnectionEnabled = booleanPreferencesKey("multi_connection_enabled")
+        val multiConnectionCount = intPreferencesKey("multi_connection_count")
         val adBlocking = booleanPreferencesKey("ad_blocking")
         val lastAppUpdateCheckTimestamp = longPreferencesKey("last_app_update_check_timestamp")
         val h264CompatibilityMode = booleanPreferencesKey("h264_compatibility_mode")
@@ -163,6 +167,15 @@ open class SettingsRepository internal constructor(
         }
     }
 
+    suspend fun setMultiConnectionEnabled(value: Boolean) =
+        update(Keys.multiConnectionEnabled, value)
+
+    suspend fun setMultiConnectionCount(value: Int) =
+        update(
+            Keys.multiConnectionCount,
+            value.coerceIn(MIN_MULTI_CONNECTION_COUNT, MAX_MULTI_CONNECTION_COUNT),
+        )
+
     suspend fun setH264CompatibilityMode(value: Boolean) = update(Keys.h264CompatibilityMode, value)
 
     suspend fun setCustomCommandMode(value: Boolean) = update(Keys.customCommandMode, value)
@@ -255,6 +268,9 @@ open class SettingsRepository internal constructor(
         val concurrentEnabled = preferences[Keys.concurrentDownloadsEnabled]
             ?: ((preferences[Keys.concurrency] ?: 1) > 1)
         val effectiveConcurrency = if (concurrentEnabled) maxConcurrent else 1
+        val multiConnectionEnabled = preferences[Keys.multiConnectionEnabled] ?: true
+        val multiConnectionCount = (preferences[Keys.multiConnectionCount] ?: DEFAULT_MULTI_CONNECTION_COUNT)
+            .coerceIn(MIN_MULTI_CONNECTION_COUNT, MAX_MULTI_CONNECTION_COUNT)
         val templates = decodeTemplates(preferences[Keys.customCommandTemplates])
             .ifEmpty { listOf(CustomCommandPolicy.starterTemplate()) }
         val selectedTemplate = preferences[Keys.selectedCustomCommandTemplateId]
@@ -280,6 +296,8 @@ open class SettingsRepository internal constructor(
             concurrency = effectiveConcurrency,
             concurrentDownloadsEnabled = concurrentEnabled,
             maxConcurrentDownloads = maxConcurrent,
+            multiConnectionEnabled = multiConnectionEnabled,
+            multiConnectionCount = multiConnectionCount,
             h264CompatibilityMode = preferences[Keys.h264CompatibilityMode] ?: false,
             customCommandMode = preferences[Keys.customCommandMode] ?: false,
             customCommandTemplates = templates,
@@ -319,4 +337,10 @@ open class SettingsRepository internal constructor(
 
     private inline fun <reified T : Enum<T>> enumValue(value: String?, fallback: T): T =
         enumValues<T>().firstOrNull { it.name == value } ?: fallback
+
+    companion object {
+        const val MIN_MULTI_CONNECTION_COUNT = 1
+        const val DEFAULT_MULTI_CONNECTION_COUNT = 8
+        const val MAX_MULTI_CONNECTION_COUNT = 16
+    }
 }

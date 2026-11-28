@@ -19,6 +19,7 @@ enum class JobState {
     PREPARING,
     WAITING_FOR_USER,
     BROWSER_FALLBACK,
+    PAUSED,
     DOWNLOADING,
     POSTPROCESSING,
     DONE,
@@ -37,6 +38,7 @@ enum class JobState {
             PREPARING -> "Preparing"
             WAITING_FOR_USER -> "Waiting for you"
             BROWSER_FALLBACK -> "Browser fallback"
+            PAUSED -> "Paused"
             DOWNLOADING -> "Downloading"
             POSTPROCESSING -> "Finishing"
             DONE -> "Complete"

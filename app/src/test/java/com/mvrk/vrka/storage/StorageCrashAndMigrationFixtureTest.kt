@@ -174,7 +174,7 @@ class StorageCrashAndMigrationFixtureTest {
     fun v514DatabaseFixture_opensInRoomAndPreservesAllTables() = runBlocking {
         createV514Version1Database()
         val database = Room.databaseBuilder(context, VrkaDatabase::class.java, dbName)
-            .addMigrations(VrkaDatabase.MIGRATION_1_2)
+            .addMigrations(VrkaDatabase.MIGRATION_1_2, VrkaDatabase.MIGRATION_2_3)
             .allowMainThreadQueries()
             .build()
         try {
@@ -193,7 +193,7 @@ class StorageCrashAndMigrationFixtureTest {
 
             assertEquals(emptyList<JobEntity>(), database.jobDao().forPlaylistGroup("grp-1"))
             val sqliteDb = database.openHelper.readableDatabase
-            assertEquals(2, sqliteDb.version)
+            assertEquals(3, sqliteDb.version)
             val colCursor = sqliteDb.query("PRAGMA table_info('jobs')")
             var hasPlaylistGroupColumn = false
             while (colCursor.moveToNext()) {
@@ -249,7 +249,7 @@ class StorageCrashAndMigrationFixtureTest {
         )
         // Verify exhaustive mapping for all 23 historical phase strings + canonical names.
         val database = Room.databaseBuilder(context, VrkaDatabase::class.java, dbName)
-            .addMigrations(VrkaDatabase.MIGRATION_1_2)
+            .addMigrations(VrkaDatabase.MIGRATION_1_2, VrkaDatabase.MIGRATION_2_3)
             .allowMainThreadQueries()
             .build()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)

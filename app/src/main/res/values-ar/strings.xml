@@ -391,4 +391,15 @@
     <string name="runtime_sha256_required">أدخل المجموع الاختباري الصحيح SHA-256 المكوّن من 64 محرفاً.</string>
     <string name="runtime_owner_label">مالك المستودع: %1$s</string>
     <string name="runtime_update_title">تحديث تفرع yt-dlp المخصص</string>
+    <string name="status_paused">متوقف مؤقتاً</string>
+    <string name="btn_pause">إيقاف مؤقت</string>
+    <string name="btn_resume">استئناف</string>
+    <string name="btn_pause_all">إيقاف الكل</string>
+    <string name="btn_resume_all">استئناف الكل</string>
+    <string name="pref_multi_connection">التنزيل متعدد الاتصالات</string>
+    <string name="desc_multi_connection_enabled">مفعّل (حتى %1$d اتصالات للملفات المباشرة المدعومة)</string>
+    <string name="desc_multi_connection_disabled">معطّل (استخدام نقل yt-dlp أحادي التدفق دائماً)</string>
+    <string name="label_multi_connection_count">عدد الاتصالات لكل تنزيل</string>
+    <string name="desc_multi_connection_count">%1$d اتصالات نطاق بايت متوازية (الحد الأقصى 16)</string>
+    <string name="desc_multi_connection_helper">ينطبق فقط على روابط الملفات المباشرة والتقاطات المتصفح التدريجية. يعود تلقائياً إلى yt-dlp إذا لم تكن طلبات النطاق مدعومة.</string>
 </resources>
