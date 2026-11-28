@@ -1,4 +1,4 @@
-# Narrowed ProGuard / R8 rules (v5.1.5)
+# Narrowed ProGuard / R8 rules (v5.2.0)
 
 # Jackson reflectively deserializes yt-dlp JSON output into com.yausername.youtubedl_android.mapper.* models.
 -keep class com.yausername.youtubedl_android.mapper.** { *; }

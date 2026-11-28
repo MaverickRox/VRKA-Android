@@ -17,7 +17,7 @@ computed from the checked-in assets.
 | yt-dlp OpenPGP key | bundled raw resource (`app/src/main/res/raw/ytdlp_pubkey.asc`) | pinned upstream key | upstream yt-dlp release signing key | trust anchor for `SecureComponentUpdater` | SHA-256 of checked-in asset |
 | uBlock Origin | signed Firefox XPI asset (`GPL-3.0`) | pinned bundled XPI (`1.74.0`) | upstream uBlock release (AMO signed) | `app/src/main/assets/extensions/ublock.xpi` | Pinned version allowlist + XPI PKCS#7/CMS + AMO CA SPKI + SHA-256 |
 | VRKA Media Detector | first-party JS extension (`GPL-3.0`) | repository source | this repository | `manifest.json`, `background.js`, `content.js` | source review; LF asset hashes |
-| Release public key | ASC resource | pinned v5.1.4/v5.1.5 trust anchor | this repository | `app/src/main/res/raw/vrka_release_pubkey.asc` | SHA-256 and fingerprint checks |
+| Release public key | ASC resource | pinned v5.1.4–v5.2.0 trust anchor | this repository | `app/src/main/res/raw/vrka_release_pubkey.asc` | SHA-256 and fingerprint checks |
 
 ## What is not claimed
 

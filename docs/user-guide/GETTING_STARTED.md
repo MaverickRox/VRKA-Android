@@ -11,7 +11,7 @@
 Official releases are published only at:
 [https://github.com/MaverickRox/VRKA-Android/releases](https://github.com/MaverickRox/VRKA-Android/releases)
 
-Before installing a manually downloaded official release APK (latest published: `v5.1.4`; local pre-release source: `v5.1.5`), compare its SHA-256 digest against the release `SHA256SUMS` file or [RELEASE_EVIDENCE.md](../../RELEASE_EVIDENCE.md):
+Before installing a manually downloaded official release APK (latest published: `v5.1.4`; local pre-release source: `v5.2.0`), compare its SHA-256 digest against the release `SHA256SUMS` file or [RELEASE_EVIDENCE.md](../../RELEASE_EVIDENCE.md):
 
 **Windows (PowerShell):**
 ```powershell
@@ -23,7 +23,7 @@ Before installing a manually downloaded official release APK (latest published: 
 sha256sum -c SHA256SUMS --ignore-missing
 ```
 
-All official production releases share package ID `com.mvrk.vrka` and the same RSA-4096 signing certificate (`9BEFDBF4FB00ACEDB72F866CE4016944C95EA99448E205768383B310CA11E1FA`). Local `devRelease` pre-release APKs built from uncommitted `v5.1.5` source do not carry the production release signature.
+All official production releases share package ID `com.mvrk.vrka` and the same RSA-4096 signing certificate (`9BEFDBF4FB00ACEDB72F866CE4016944C95EA99448E205768383B310CA11E1FA`). Local `devRelease` pre-release APKs built from local `v5.2.0` source do not carry the production release signature.
 
 ## 2. Fresh Install or Upgrade
 

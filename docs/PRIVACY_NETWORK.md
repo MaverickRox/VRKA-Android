@@ -49,7 +49,7 @@ update checks" switch. Manual checks are initiated from Settings.
   `HeaderValidation`) bind sensitive credentials strictly to exact origin (`scheme + host + port`) and
   strip them permanently across cross-origin HTTP redirects and HTTPS-to-HTTP downgrades.
 - No Discord integration, scrobbling service, lyrics provider, crash reporter, or application
-  backend is present in the v5.1.5 source.
+  backend is present in the v5.2.0 source.
 
 ## Source references
 

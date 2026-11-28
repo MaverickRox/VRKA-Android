@@ -4,7 +4,8 @@
 
 | Version | Supported | Notes |
 | :--- | :--- | :--- |
-| 5.1.5 | :white_check_mark: | Latest official published stable release |
+| 5.2.0 | :white_check_mark: | Current development release (`versionCode` 50200; unsigned locally until published) |
+| 5.1.5 | :white_check_mark: | Prior stable release |
 | 5.1.4 | :white_check_mark: | Prior stable release |
 | 5.1.3 | :white_check_mark: | Prior stable release |
 | 5.1.2 | :white_check_mark: | Prior stable release; supported upgrade bridge for v5.0.2 |
@@ -18,7 +19,7 @@ Report vulnerabilities through the [GitHub security page](https://github.com/Mav
 
 ## Release Integrity
 
-The official v5.1.4, v5.1.3, v5.1.2, v5.1.1, and v5.1.0 release APKs are production-signed with APK Signature Scheme v2 (RSA 4096-bit). Verify signatures and SHA-256 against `RELEASE_EVIDENCE.md` or published `SHA256SUMS` before installation. Local `v5.1.5` (`versionCode` 50105) pre-release `devRelease` builds are unsigned by the production release key until officially published by the maintainer. Official v5.1.4 and historical v5.1.3 provenance and their relationship to their release tags are documented in [docs/RELEASE_PROVENANCE.md](docs/RELEASE_PROVENANCE.md).
+The official v5.1.4, v5.1.3, v5.1.2, v5.1.1, and v5.1.0 release APKs are production-signed with APK Signature Scheme v2 (RSA 4096-bit). Verify signatures and SHA-256 against `RELEASE_EVIDENCE.md` or published `SHA256SUMS` before installation. Local `v5.2.0` (`versionCode` 50200) pre-release `devRelease` builds are unsigned by the production release key until officially published by the maintainer. Official v5.1.4 and historical v5.1.3 provenance and their relationship to their release tags are documented in [docs/RELEASE_PROVENANCE.md](docs/RELEASE_PROVENANCE.md).
 
 - **v5.1.4 Release APK:** `VRKA-Android-v5.1.4.apk`
 - **v5.1.4 SHA-256:** `5535291ff60c89852f1b2b960379a3b2637576e833ab3951759522110bba5d97`

@@ -498,7 +498,7 @@ class AppUpdateManagerTest {
             AppUpdateCheckState.UpToDate("5.0.1"),
             AppUpdateManager.resolveCheckState(release, SemanticVersion(5, 0, 1), "5.0.1"),
         )
-        // Manifest older than or equal to installed versionCode (50104 <= 50105) reports UpToDate without error
+        // Manifest older than or equal to installed versionCode (50104 <= 50200) reports UpToDate without error
         val manifest50104 = com.mvrk.vrka.update.security.ReleaseManifest(
             schema = "vrka-manifest-v1",
             schemaVersion = 1,
@@ -516,15 +516,15 @@ class AppUpdateManagerTest {
         )
         val releaseWithManifest50104 = release.copy(manifest = manifest50104)
         assertEquals(
-            AppUpdateCheckState.UpToDate("5.1.5"),
-            AppUpdateManager.resolveCheckState(releaseWithManifest50104, SemanticVersion(5, 1, 5), "5.1.5", currentVersionCode = 50105L),
+            AppUpdateCheckState.UpToDate("5.2.0"),
+            AppUpdateManager.resolveCheckState(releaseWithManifest50104, SemanticVersion(5, 2, 0), "5.2.0", currentVersionCode = 50200L),
         )
-        // Manifest equal to installed versionCode (50105 <= 50105) reports UpToDate
-        val manifest50105 = manifest50104.copy(versionCode = 50105L, versionName = "5.1.5", releaseTag = "v5.1.5")
-        val releaseWithManifest50105 = release.copy(manifest = manifest50105)
+        // Manifest equal to installed versionCode (50200 <= 50200) reports UpToDate
+        val manifest50200 = manifest50104.copy(versionCode = 50200L, versionName = "5.2.0", releaseTag = "v5.2.0")
+        val releaseWithManifest50200 = release.copy(manifest = manifest50200)
         assertEquals(
-            AppUpdateCheckState.UpToDate("5.1.5"),
-            AppUpdateManager.resolveCheckState(releaseWithManifest50105, SemanticVersion(5, 1, 5), "5.1.5", currentVersionCode = 50105L),
+            AppUpdateCheckState.UpToDate("5.2.0"),
+            AppUpdateManager.resolveCheckState(releaseWithManifest50200, SemanticVersion(5, 2, 0), "5.2.0", currentVersionCode = 50200L),
         )
         assertTrue(
             AppUpdateManager.resolveCheckState(null, SemanticVersion(5, 0, 1), "5.0.1") is
