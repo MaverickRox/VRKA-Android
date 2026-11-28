@@ -244,22 +244,22 @@ class AppLanguageSelectorTest {
         val appearanceContent = appearanceFile.readText()
         val registryContent = registryFile.readText()
 
-        // 1. Appearance category precedes Engine & Browser in SettingsRegistry and SettingsScreen,
-        //    and Font precedes App Language in SettingsAppearanceSection.
-        val appearanceCatIdx = registryContent.indexOf("APPEARANCE(")
-        val componentsCatIdx = registryContent.indexOf("ENGINE_BROWSER(", appearanceCatIdx)
-        assertTrue("APPEARANCE must appear before ENGINE_BROWSER in SettingsRegistry", appearanceCatIdx in 0..<componentsCatIdx)
+        // 1. Appearance and language category precedes Components and updates in SettingsRegistry and SettingsScreen,
+        //    and Font precedes App language in SettingsAppearanceSection.
+        val appearanceCatIdx = registryContent.indexOf("APPEARANCE_LANGUAGE(")
+        val componentsCatIdx = registryContent.indexOf("COMPONENTS_UPDATES(", appearanceCatIdx)
+        assertTrue("APPEARANCE_LANGUAGE must appear before COMPONENTS_UPDATES in SettingsRegistry", appearanceCatIdx in 0..<componentsCatIdx)
 
-        val appearanceIdx = screenContent.indexOf("settings_heading_appearance")
-        val componentsIdx = screenContent.indexOf("settings_heading_components", appearanceIdx)
-        assertTrue("settings_heading_appearance must appear before settings_heading_components", appearanceIdx in 0..<componentsIdx)
+        val appearanceIdx = screenContent.indexOf("SettingsCategoryId.APPEARANCE_LANGUAGE")
+        val componentsIdx = screenContent.indexOf("SettingsCategoryId.COMPONENTS_UPDATES", appearanceIdx)
+        assertTrue("APPEARANCE_LANGUAGE must appear before COMPONENTS_UPDATES in SettingsScreen", appearanceIdx in 0..<componentsIdx)
 
         val fontIdx = appearanceContent.indexOf("pref_font")
         val langIdx = appearanceContent.indexOf("pref_app_language", fontIdx)
         assertTrue("pref_font must appear before pref_app_language", fontIdx in 0..<langIdx)
 
-        // 2. Change button is wired up
-        assertTrue("SettingsAppearanceSection must contain btn_change", appearanceContent.contains("btn_change"))
+        // 2. Choice row opens the language selector dialog
+        assertTrue("SettingsAppearanceSection must use SettingsChoiceRow for App language", appearanceContent.contains("SettingsChoiceRow"))
         assertTrue("SettingsAppearanceSection must contain showLanguageDialog", appearanceContent.contains("showLanguageDialog"))
 
         // 3. System default in separate row and sorted languages list are used

@@ -4,14 +4,13 @@ import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -20,16 +19,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.mvrk.vrka.runtime.CustomRuntime
 import com.mvrk.vrka.runtime.CustomRuntimeSource
 import com.mvrk.vrka.runtime.YtDlpRuntimeManager
+import com.mvrk.vrka.settings.SettingsRegistry
+import com.mvrk.vrka.settings.SettingsTokens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -40,187 +41,181 @@ private sealed interface RuntimeConfirmation {
 }
 
 @Composable
-internal fun SettingsComponentsCard(
+internal fun SettingsComponentsGroup(
     settings: AppSettings,
     repository: SettingsRepository,
     updateManager: ComponentUpdateManager,
     componentMap: Map<String, ComponentStatus>,
     batchState: BatchOperationState,
     scope: CoroutineScope,
-    highlightedComponents: Boolean,
-    highlightedChannel: Boolean,
+    highlightedSettingId: String?,
 ) {
-    HighlightableSettingCard(highlighted = highlightedComponents || highlightedChannel) {
-        componentMap.values.forEachIndexed { index, comp ->
-            if (index > 0) VrkaDivider()
-            ComponentStatusRow(
-                comp = comp,
-                onCheck = { updateManager.checkUpdate(comp.id, settings.updatePreference) },
-                onUpdate = { updateManager.applyUpdate(comp.id, settings.updatePreference) },
-            )
-        }
+    var showChannelDialog by remember { mutableStateOf(false) }
 
-        VrkaDivider()
+    val isBusy = batchState.isInProgress ||
+        componentMap.values.any { it.isChecking || it.isUpdating }
+    val checkActionText = when {
+        batchState == BatchOperationState.UPDATING || componentMap.values.any { it.isUpdating } ->
+            stringResource(R.string.btn_updating_components)
+        batchState == BatchOperationState.CHECKING || componentMap.values.any { it.isChecking } ->
+            stringResource(R.string.btn_checking_updates)
+        else -> stringResource(R.string.btn_check_all_updates)
+    }
 
-        val isBusy = batchState.isInProgress ||
-            componentMap.values.any { it.isChecking || it.isUpdating }
+    val stableLabel = stringResource(R.string.channel_stable)
+    val nightlyLabel = stringResource(R.string.channel_nightly)
+    val channelValue = when (settings.updatePreference) {
+        UpdatePreference.STABLE -> stableLabel
+        UpdatePreference.NIGHTLY -> nightlyLabel
+    }
 
-        val checkButtonText = when {
-            batchState == BatchOperationState.UPDATING || componentMap.values.any { it.isUpdating } -> stringResource(R.string.btn_updating_components)
-            batchState == BatchOperationState.CHECKING || componentMap.values.any { it.isChecking } -> stringResource(R.string.btn_checking_updates)
-            else -> stringResource(R.string.btn_check_all_updates)
-        }
+    SettingsSectionLabel(stringResource(R.string.settings_label_components))
 
-        VrkaOutlinedButton(
-            text = checkButtonText,
-            onClick = { updateManager.checkAllUpdates(settings.updatePreference) },
-            enabled = !isBusy,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 10.dp),
-            height = 40.dp,
-        )
-
-        Spacer(Modifier.height(12.dp))
-        VrkaDivider()
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                "yt-dlp",
-                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = VrkaMonoFamily),
-                fontWeight = FontWeight.SemiBold,
-                color = VrkaTokens.TextPrimary,
-            )
-            val channelStableLabel = stringResource(R.string.channel_stable)
-            val channelNightlyLabel = stringResource(R.string.channel_nightly)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                UpdatePreference.entries.forEach { item ->
-                    VrkaChip(
-                        selected = settings.updatePreference == item,
+    SettingsGroupCard {
+        componentMap.values.forEach { comp ->
+            row {
+                ComponentStatusRow(
+                    comp = comp,
+                    highlighted = highlightedSettingId == SettingsRegistry.ID_COMPONENTS_UPDATES,
+                )
+            }
+            when (componentCardAction(comp)) {
+                ComponentCardAction.RETRY -> row {
+                    SettingsActionRow(
+                        title = stringResource(R.string.settings_action_retry_component, comp.name),
+                        trailingText = stringResource(R.string.action_retry),
                         onClick = {
-                            scope.launch {
-                                repository.setUpdatePreference(item)
-                                updateManager.onChannelChanged(item)
+                            if (comp.updateState == ComponentUpdateState.UPDATE_FAILED) {
+                                updateManager.applyUpdate(comp.id, settings.updatePreference)
+                            } else {
+                                updateManager.checkUpdate(comp.id, settings.updatePreference)
                             }
                         },
-                        label = when (item) {
-                            UpdatePreference.STABLE -> channelStableLabel
-                            UpdatePreference.NIGHTLY -> channelNightlyLabel
-                        },
-                        isMonospace = true,
                     )
                 }
+                ComponentCardAction.UPDATE -> row {
+                    SettingsActionRow(
+                        title = stringResource(R.string.settings_action_update_component, comp.name),
+                        trailingText = comp.latestVersion,
+                        onClick = { updateManager.applyUpdate(comp.id, settings.updatePreference) },
+                    )
+                }
+                ComponentCardAction.NONE -> Unit
             }
         }
+        row {
+            SettingsActionRow(
+                title = checkActionText,
+                enabled = !isBusy,
+                highlighted = highlightedSettingId == SettingsRegistry.ID_COMPONENTS_UPDATES,
+                onClick = { updateManager.checkAllUpdates(settings.updatePreference) },
+            )
+        }
+    }
+
+    Spacer(Modifier.height(SettingsTokens.GroupGap))
+
+    SettingsSectionLabel(stringResource(R.string.settings_label_update_prefs))
+
+    SettingsGroupCard {
+        row {
+            SettingsChoiceRow(
+                title = stringResource(R.string.pref_ytdlp_channel),
+                currentValue = channelValue,
+                summary = stringResource(R.string.summary_ytdlp_channel),
+                highlighted = highlightedSettingId == SettingsRegistry.ID_YTDLP_CHANNEL,
+                onClick = { showChannelDialog = true },
+            )
+        }
+        row {
+            SettingsInfoRow(
+                title = stringResource(R.string.pref_auto_check_launch),
+                value = stringResource(R.string.settings_status_always_on_launch),
+                summary = stringResource(R.string.desc_auto_check_launch),
+                highlighted = highlightedSettingId == SettingsRegistry.ID_AUTO_CHECK_LAUNCH,
+            )
+        }
+    }
+
+    if (showChannelDialog) {
+        SettingsRadioDialog(
+            title = stringResource(R.string.pref_ytdlp_channel),
+            options = listOf(
+                SettingsRadioOption(UpdatePreference.STABLE, stableLabel),
+                SettingsRadioOption(UpdatePreference.NIGHTLY, nightlyLabel),
+            ),
+            selectedValue = settings.updatePreference,
+            onSelect = { item ->
+                scope.launch {
+                    repository.setUpdatePreference(item)
+                    updateManager.onChannelChanged(item)
+                }
+            },
+            onDismiss = { showChannelDialog = false },
+        )
     }
 }
 
 @Composable
-internal fun SettingsRuntimeCard(
+internal fun SettingsRuntimeSection(
     settings: AppSettings,
     repository: SettingsRepository,
     runtimeManager: YtDlpRuntimeManager,
     scope: CoroutineScope,
-    highlightedRuntime: Boolean,
-    highlightedCustomRuntimes: Boolean,
+    highlightedSettingId: String?,
 ) {
     val context = LocalContext.current
     val runtimeState by runtimeManager.state.collectAsStateWithLifecycle()
     var showAddRuntimeDialog by remember { mutableStateOf(false) }
     var updatingRuntime by remember { mutableStateOf<CustomRuntime?>(null) }
+    var activeActionRuntime by remember { mutableStateOf<CustomRuntime?>(null) }
     var runtimeRepoInput by remember { mutableStateOf("") }
     var runtimeExpectedSha256Input by remember { mutableStateOf("") }
     var runtimeDialogError by remember { mutableStateOf("") }
     var pendingRuntimeConfirmation by remember { mutableStateOf<RuntimeConfirmation?>(null) }
 
-    HighlightableSettingCard(highlighted = highlightedRuntime || highlightedCustomRuntimes) {
-        VrkaSettingRow(
-            title = stringResource(R.string.runtime_active_title),
-            subtitle = runtimeState.message.ifBlank {
-                if (runtimeManager.isCustomActive()) {
-                    runtimeManager.activeDescription()
+    val customActive = runtimeManager.isCustomActive()
+    val stockVersion = runtimeManager.stockVersion().ifBlank { stringResource(R.string.status_unavailable) }
+
+    SettingsSectionLabel(stringResource(R.string.settings_label_ytdlp_runtime))
+
+    SettingsGroupCard {
+        row {
+            SettingsInfoRow(
+                title = stringResource(R.string.runtime_active_title),
+                value = if (customActive) {
+                    stringResource(R.string.runtime_badge_custom).lowercase()
                 } else {
-                    stringResource(R.string.runtime_stock_desc)
-                }
-            },
-        ) {
-            VrkaStatusBadge(
-                if (runtimeManager.isCustomActive()) {
-                    stringResource(R.string.runtime_badge_custom)
-                } else {
-                    stringResource(R.string.runtime_badge_stock)
+                    stringResource(R.string.runtime_stock_version, stockVersion)
                 },
-                if (runtimeManager.isCustomActive()) VrkaTokens.AccentLight else VrkaTokens.Success,
-                isMonospace = true,
+                isValueMono = !customActive,
+                summary = runtimeState.message.ifBlank {
+                    if (customActive) runtimeManager.activeDescription() else stringResource(R.string.runtime_stock_desc)
+                },
+                statusDotColor = if (customActive) SettingsTokens.Purple else SettingsTokens.StatusOk,
+                highlighted = highlightedSettingId == SettingsRegistry.ID_RUNTIME_ACTIVE,
             )
         }
-
-        VrkaDivider()
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 12.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.runtime_stock_name),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = VrkaMonoFamily),
-                    fontWeight = FontWeight.SemiBold,
-                    color = VrkaTokens.TextPrimary,
-                )
-                Text(
-                    text = stringResource(
-                        R.string.runtime_stock_version,
-                        runtimeManager.stockVersion().ifBlank { stringResource(R.string.status_unavailable) },
-                    ),
-                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
-                    color = VrkaTokens.TextSecondary,
-                    modifier = Modifier.padding(top = 2.dp),
-                )
-            }
-            if (runtimeManager.isCustomActive()) {
-                VrkaOutlinedButton(
-                    text = stringResource(R.string.runtime_use_stock),
+        if (customActive) {
+            row {
+                SettingsActionRow(
+                    title = stringResource(R.string.settings_action_use_stock_runtime),
+                    enabled = !runtimeState.working,
                     onClick = {
                         scope.launch {
                             runtimeManager.activateStock()
                                 .onFailure { Toast.makeText(context, it.message, Toast.LENGTH_LONG).show() }
                         }
                     },
-                    enabled = !runtimeState.working,
-                    height = 32.dp,
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                )
-            } else {
-                VrkaStatusBadge(
-                    stringResource(R.string.status_active),
-                    VrkaTokens.Success,
-                    isMonospace = true,
                 )
             }
         }
-
-        VrkaDivider()
-
-        VrkaSettingRow(
-            title = stringResource(R.string.pref_developer_custom_runtimes),
-            subtitle = stringResource(R.string.desc_developer_custom_runtimes),
-        ) {
-            VrkaSwitch(
+        row {
+            SettingsToggleRow(
+                title = stringResource(R.string.pref_developer_custom_runtimes),
+                summary = stringResource(R.string.desc_developer_custom_runtimes),
                 checked = settings.customRuntimesEnabled,
+                highlighted = highlightedSettingId == SettingsRegistry.ID_CUSTOM_RUNTIMES,
                 onCheckedChange = { enabled ->
                     scope.launch {
                         repository.setCustomRuntimesEnabled(enabled)
@@ -231,158 +226,155 @@ internal fun SettingsRuntimeCard(
                 },
             )
         }
-
         if (settings.customRuntimesEnabled) {
             runtimeState.snapshot.runtimes.forEach { runtime ->
-                VrkaDivider()
-                val isActive = runtimeManager.isCustomActive() &&
-                    runtimeState.snapshot.activeId == runtime.id
-                val updateTag = runtimeState.updateTags[runtime.id]
-                val owner = CustomRuntimeSource.ownerOf(runtime.repo) ?: runtime.repo
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .padding(end = 12.dp),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.runtime_owner_label, owner),
-                            style = MaterialTheme.typography.labelMedium.copy(fontFamily = VrkaMonoFamily),
-                            fontWeight = FontWeight.Bold,
-                            color = VrkaTokens.AccentLight,
-                        )
-                        Text(
-                            text = runtime.repo,
-                            style = MaterialTheme.typography.bodyMedium.copy(fontFamily = VrkaMonoFamily),
-                            fontWeight = FontWeight.SemiBold,
-                            color = VrkaTokens.TextPrimary,
-                        )
-                        Text(
-                            text = stringResource(R.string.runtime_version, runtime.version.ifBlank { runtime.tag }),
-                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
-                            color = VrkaTokens.TextSecondary,
-                            modifier = Modifier.padding(top = 2.dp),
-                        )
-                        Text(
-                            text = "SHA-256: ${runtime.sha256}",
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = VrkaMonoFamily),
-                            color = VrkaTokens.TextTertiary,
-                            modifier = Modifier.padding(top = 2.dp),
-                        )
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.padding(top = 6.dp),
+                row {
+                    val isActive = runtimeManager.isCustomActive() &&
+                        runtimeState.snapshot.activeId == runtime.id
+                    val owner = CustomRuntimeSource.ownerOf(runtime.repo) ?: runtime.repo
+                    SettingsInfoRow(
+                        title = "${runtime.repo} (${stringResource(R.string.runtime_owner_label, owner)})",
+                        value = runtime.version.ifBlank { runtime.tag },
+                        isValueMono = true,
+                        summary = "SHA-256: ${runtime.sha256}",
+                        isSummaryMono = true,
+                        statusDotColor = when {
+                            isActive -> SettingsTokens.Purple
+                            runtime.verifiedAt > 0L -> SettingsTokens.StatusOk
+                            else -> SettingsTokens.StatusIdle
+                        },
+                        showChevron = true,
+                        highlighted = highlightedSettingId == SettingsRegistry.ID_CUSTOM_RUNTIMES && isActive,
+                        onClick = { activeActionRuntime = runtime },
+                    )
+                }
+            }
+            row {
+                SettingsActionRow(
+                    title = stringResource(R.string.runtime_add),
+                    summary = if (runtimeState.working) {
+                        runtimeState.message.ifBlank { stringResource(R.string.runtime_busy) }
+                    } else {
+                        stringResource(R.string.runtime_custom_warning)
+                    },
+                    enabled = !runtimeState.working,
+                    highlighted = highlightedSettingId == SettingsRegistry.ID_CUSTOM_RUNTIMES,
+                    onClick = {
+                        runtimeRepoInput = ""
+                        runtimeExpectedSha256Input = ""
+                        runtimeDialogError = ""
+                        showAddRuntimeDialog = true
+                    },
+                )
+            }
+        }
+    }
+
+    activeActionRuntime?.let { runtimeTarget ->
+        val owner = CustomRuntimeSource.ownerOf(runtimeTarget.repo) ?: runtimeTarget.repo
+        val isActive = runtimeManager.isCustomActive() && runtimeState.snapshot.activeId == runtimeTarget.id
+        AlertDialog(
+            onDismissRequest = { activeActionRuntime = null },
+            shape = RoundedCornerShape(SettingsTokens.GroupCardCornerRadius),
+            containerColor = SettingsTokens.GroupCardSurface,
+            title = {
+                Text(
+                    text = runtimeTarget.repo,
+                    style = SettingsTokens.SubPageTitleStyle.copy(fontSize = 18.sp),
+                )
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = stringResource(R.string.runtime_owner_label, owner),
+                        style = SettingsTokens.MonoValueStyle,
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.runtime_version,
+                            runtimeTarget.version.ifBlank { runtimeTarget.tag },
+                        ),
+                        style = SettingsTokens.MonoValueStyle,
+                    )
+                    Text(
+                        text = "SHA-256: ${runtimeTarget.sha256}",
+                        style = SettingsTokens.MonoValueStyle,
+                    )
+                }
+            },
+            confirmButton = {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (!isActive) {
+                        TextButton(
+                            enabled = !runtimeState.working,
+                            onClick = {
+                                activeActionRuntime = null
+                                pendingRuntimeConfirmation = RuntimeConfirmation.Activate(
+                                    id = runtimeTarget.id,
+                                    repo = runtimeTarget.repo,
+                                    owner = owner,
+                                    label = "${runtimeTarget.repo} ${runtimeTarget.tag}",
+                                    sha256 = runtimeTarget.sha256,
+                                )
+                            },
                         ) {
-                            if (runtime.verifiedAt > 0L) {
-                                VrkaStatusBadge(
-                                    stringResource(R.string.runtime_badge_verified),
-                                    VrkaTokens.Success,
-                                    isMonospace = true,
-                                )
-                            }
-                            if (isActive) {
-                                VrkaStatusBadge(
-                                    stringResource(R.string.status_active),
-                                    VrkaTokens.AccentLight,
-                                    isMonospace = true,
-                                )
-                            }
-                            if (updateTag != null) {
-                                VrkaStatusBadge(
-                                    stringResource(R.string.runtime_badge_update),
-                                    VrkaTokens.Warning,
-                                    isMonospace = true,
-                                )
-                            }
-                        }
-                    }
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (!isActive) {
-                            VrkaOutlinedButton(
+                            Text(
                                 text = stringResource(R.string.runtime_use),
-                                onClick = {
-                                    pendingRuntimeConfirmation = RuntimeConfirmation.Activate(
-                                        id = runtime.id,
-                                        repo = runtime.repo,
-                                        owner = owner,
-                                        label = "${runtime.repo} ${runtime.tag}",
-                                        sha256 = runtime.sha256,
-                                    )
-                                },
-                                enabled = !runtimeState.working,
-                                height = 32.dp,
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                                style = SettingsTokens.RowTitleStyle.copy(
+                                    fontSize = 15.sp,
+                                    color = SettingsTokens.Purple,
+                                ),
                             )
                         }
-                        VrkaOutlinedButton(
+                    }
+                    TextButton(
+                        enabled = !runtimeState.working,
+                        onClick = {
+                            activeActionRuntime = null
+                            updatingRuntime = runtimeTarget
+                            runtimeExpectedSha256Input = ""
+                            runtimeDialogError = ""
+                        },
+                    ) {
+                        Text(
                             text = stringResource(R.string.runtime_update),
-                            onClick = {
-                                updatingRuntime = runtime
-                                runtimeExpectedSha256Input = ""
-                                runtimeDialogError = ""
-                            },
-                            enabled = !runtimeState.working,
-                            height = 32.dp,
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                            style = SettingsTokens.RowTitleStyle.copy(
+                                fontSize = 15.sp,
+                                color = SettingsTokens.Purple,
+                            ),
                         )
-                        VrkaOutlinedButton(
-                            text = stringResource(R.string.runtime_remove),
+                    }
+                    if (!isActive) {
+                        TextButton(
+                            enabled = !runtimeState.working,
                             onClick = {
+                                activeActionRuntime = null
                                 scope.launch {
-                                    runtimeManager.remove(runtime.id)
+                                    runtimeManager.remove(runtimeTarget.id)
                                         .onFailure { Toast.makeText(context, it.message, Toast.LENGTH_LONG).show() }
                                 }
                             },
-                            enabled = !runtimeState.working && !isActive,
-                            height = 32.dp,
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                        )
+                        ) {
+                            Text(
+                                text = stringResource(R.string.runtime_remove),
+                                style = SettingsTokens.RowTitleStyle.copy(
+                                    fontSize = 15.sp,
+                                    color = SettingsTokens.StatusError,
+                                ),
+                            )
+                        }
                     }
                 }
-            }
-
-            VrkaDivider()
-
-            VrkaOutlinedButton(
-                text = stringResource(R.string.runtime_add),
-                onClick = {
-                    runtimeRepoInput = ""
-                    runtimeExpectedSha256Input = ""
-                    runtimeDialogError = ""
-                    showAddRuntimeDialog = true
-                },
-                enabled = !runtimeState.working,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 10.dp),
-                height = 40.dp,
-            )
-
-            if (runtimeState.working) {
-                Text(
-                    text = runtimeState.message.ifBlank { stringResource(R.string.runtime_busy) },
-                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
-                    color = VrkaTokens.AccentLight,
-                    modifier = Modifier.padding(top = 8.dp),
-                )
-            }
-
-            Text(
-                text = stringResource(R.string.runtime_custom_warning),
-                style = MaterialTheme.typography.bodySmall,
-                color = VrkaTokens.TextTertiary,
-                modifier = Modifier.padding(top = 10.dp),
-            )
-        }
+            },
+            dismissButton = {
+                TextButton(onClick = { activeActionRuntime = null }) {
+                    Text(
+                        text = stringResource(R.string.fallback_cancel),
+                        style = SettingsTokens.RowSummaryStyle,
+                    )
+                }
+            },
+        )
     }
 
     if (showAddRuntimeDialog) {
@@ -391,20 +383,19 @@ internal fun SettingsRuntimeCard(
         val parsedOwner = CustomRuntimeSource.ownerOf(runtimeRepoInput)
         AlertDialog(
             onDismissRequest = { if (!runtimeState.working) showAddRuntimeDialog = false },
+            shape = RoundedCornerShape(SettingsTokens.GroupCardCornerRadius),
+            containerColor = SettingsTokens.GroupCardSurface,
             title = {
                 Text(
-                    stringResource(R.string.runtime_add_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = VrkaTokens.TextPrimary,
+                    text = stringResource(R.string.runtime_add_title),
+                    style = SettingsTokens.SubPageTitleStyle.copy(fontSize = 19.sp),
                 )
             },
             text = {
                 Column {
                     Text(
-                        stringResource(R.string.runtime_add_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = VrkaTokens.TextSecondary,
+                        text = stringResource(R.string.runtime_add_desc),
+                        style = SettingsTokens.RowSummaryStyle,
                     )
                     Spacer(Modifier.height(12.dp))
                     OutlinedTextField(
@@ -415,15 +406,14 @@ internal fun SettingsRuntimeCard(
                         },
                         singleLine = true,
                         enabled = !runtimeState.working,
-                        label = { Text(stringResource(R.string.runtime_repo_hint)) },
+                        label = { Text(stringResource(R.string.runtime_repo_hint), style = SettingsTokens.RowSummaryStyle) },
+                        textStyle = SettingsTokens.MonoValueStyle.copy(color = SettingsTokens.TitleColor),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     if (parsedOwner != null) {
                         Text(
                             text = stringResource(R.string.runtime_owner_label, parsedOwner),
-                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
-                            fontWeight = FontWeight.SemiBold,
-                            color = VrkaTokens.AccentLight,
+                            style = SettingsTokens.MonoValueStyle.copy(color = SettingsTokens.Purple),
                             modifier = Modifier.padding(top = 6.dp),
                         )
                     }
@@ -436,22 +426,21 @@ internal fun SettingsRuntimeCard(
                         },
                         singleLine = true,
                         enabled = !runtimeState.working,
-                        label = { Text(stringResource(R.string.runtime_expected_sha256_hint)) },
+                        label = { Text(stringResource(R.string.runtime_expected_sha256_hint), style = SettingsTokens.RowSummaryStyle) },
+                        textStyle = SettingsTokens.MonoValueStyle.copy(color = SettingsTokens.TitleColor),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     if (runtimeDialogError.isNotBlank()) {
                         Text(
                             text = runtimeDialogError,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = VrkaTokens.Error,
+                            style = SettingsTokens.RowSummaryStyle.copy(color = SettingsTokens.StatusError),
                             modifier = Modifier.padding(top = 8.dp),
                         )
                     }
                     if (runtimeState.working) {
                         Text(
                             text = runtimeState.message.ifBlank { stringResource(R.string.runtime_busy) },
-                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
-                            color = VrkaTokens.AccentLight,
+                            style = SettingsTokens.MonoValueStyle.copy(color = SettingsTokens.Purple),
                             modifier = Modifier.padding(top = 8.dp),
                         )
                     }
@@ -480,7 +469,13 @@ internal fun SettingsRuntimeCard(
                     },
                     enabled = !runtimeState.working,
                 ) {
-                    Text(stringResource(R.string.runtime_install), color = VrkaTokens.Accent)
+                    Text(
+                        text = stringResource(R.string.runtime_install),
+                        style = SettingsTokens.RowTitleStyle.copy(
+                            fontSize = 15.sp,
+                            color = SettingsTokens.Purple,
+                        ),
+                    )
                 }
             },
             dismissButton = {
@@ -488,10 +483,12 @@ internal fun SettingsRuntimeCard(
                     onClick = { showAddRuntimeDialog = false },
                     enabled = !runtimeState.working,
                 ) {
-                    Text(stringResource(R.string.fallback_cancel), color = VrkaTokens.TextSecondary)
+                    Text(
+                        text = stringResource(R.string.fallback_cancel),
+                        style = SettingsTokens.RowSummaryStyle,
+                    )
                 }
             },
-            containerColor = VrkaTokens.SurfaceCard,
         )
     }
 
@@ -500,26 +497,23 @@ internal fun SettingsRuntimeCard(
         val owner = CustomRuntimeSource.ownerOf(runtimeTarget.repo) ?: runtimeTarget.repo
         AlertDialog(
             onDismissRequest = { if (!runtimeState.working) updatingRuntime = null },
+            shape = RoundedCornerShape(SettingsTokens.GroupCardCornerRadius),
+            containerColor = SettingsTokens.GroupCardSurface,
             title = {
                 Text(
-                    stringResource(R.string.runtime_update_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = VrkaTokens.TextPrimary,
+                    text = stringResource(R.string.runtime_update_title),
+                    style = SettingsTokens.SubPageTitleStyle.copy(fontSize = 19.sp),
                 )
             },
             text = {
                 Column {
                     Text(
                         text = stringResource(R.string.runtime_owner_label, owner),
-                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
-                        fontWeight = FontWeight.Bold,
-                        color = VrkaTokens.AccentLight,
+                        style = SettingsTokens.MonoValueStyle.copy(color = SettingsTokens.Purple),
                     )
                     Text(
                         text = runtimeTarget.repo,
-                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
-                        color = VrkaTokens.TextSecondary,
+                        style = SettingsTokens.MonoValueStyle,
                         modifier = Modifier.padding(top = 2.dp),
                     )
                     Spacer(Modifier.height(10.dp))
@@ -531,14 +525,14 @@ internal fun SettingsRuntimeCard(
                         },
                         singleLine = true,
                         enabled = !runtimeState.working,
-                        label = { Text(stringResource(R.string.runtime_expected_sha256_hint)) },
+                        label = { Text(stringResource(R.string.runtime_expected_sha256_hint), style = SettingsTokens.RowSummaryStyle) },
+                        textStyle = SettingsTokens.MonoValueStyle.copy(color = SettingsTokens.TitleColor),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     if (runtimeDialogError.isNotBlank()) {
                         Text(
                             text = runtimeDialogError,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = VrkaTokens.Error,
+                            style = SettingsTokens.RowSummaryStyle.copy(color = SettingsTokens.StatusError),
                             modifier = Modifier.padding(top = 8.dp),
                         )
                     }
@@ -562,7 +556,13 @@ internal fun SettingsRuntimeCard(
                     },
                     enabled = !runtimeState.working,
                 ) {
-                    Text(stringResource(R.string.runtime_update), color = VrkaTokens.Accent)
+                    Text(
+                        text = stringResource(R.string.runtime_update),
+                        style = SettingsTokens.RowTitleStyle.copy(
+                            fontSize = 15.sp,
+                            color = SettingsTokens.Purple,
+                        ),
+                    )
                 }
             },
             dismissButton = {
@@ -570,30 +570,31 @@ internal fun SettingsRuntimeCard(
                     onClick = { updatingRuntime = null },
                     enabled = !runtimeState.working,
                 ) {
-                    Text(stringResource(R.string.fallback_cancel), color = VrkaTokens.TextSecondary)
+                    Text(
+                        text = stringResource(R.string.fallback_cancel),
+                        style = SettingsTokens.RowSummaryStyle,
+                    )
                 }
             },
-            containerColor = VrkaTokens.SurfaceCard,
         )
     }
 
     pendingRuntimeConfirmation?.let { confirmation ->
         AlertDialog(
             onDismissRequest = { if (!runtimeState.working) pendingRuntimeConfirmation = null },
+            shape = RoundedCornerShape(SettingsTokens.GroupCardCornerRadius),
+            containerColor = SettingsTokens.GroupCardSurface,
             title = {
                 Text(
-                    "Untrusted custom runtime",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = VrkaTokens.TextPrimary,
+                    text = stringResource(R.string.runtime_untrusted_title),
+                    style = SettingsTokens.SubPageTitleStyle.copy(fontSize = 19.sp),
                 )
             },
             text = {
                 Column {
                     Text(
-                        stringResource(R.string.runtime_untrusted_warning),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = VrkaTokens.TextSecondary,
+                        text = stringResource(R.string.runtime_untrusted_warning),
+                        style = SettingsTokens.RowSummaryStyle,
                     )
                     Spacer(Modifier.height(8.dp))
                     val confirmationOwner = when (confirmation) {
@@ -603,9 +604,7 @@ internal fun SettingsRuntimeCard(
                     }
                     Text(
                         text = stringResource(R.string.runtime_owner_label, confirmationOwner),
-                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
-                        fontWeight = FontWeight.Bold,
-                        color = VrkaTokens.Warning,
+                        style = SettingsTokens.MonoValueStyle.copy(color = SettingsTokens.StatusWarning),
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
@@ -614,8 +613,7 @@ internal fun SettingsRuntimeCard(
                             is RuntimeConfirmation.Install -> "${confirmation.repo}\nSHA-256: ${confirmation.expectedSha256}"
                             is RuntimeConfirmation.Update -> "${confirmation.repo}\nSHA-256: ${confirmation.expectedSha256}"
                         },
-                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
-                        color = VrkaTokens.Warning,
+                        style = SettingsTokens.MonoValueStyle.copy(color = SettingsTokens.StatusWarning),
                     )
                 }
             },
@@ -652,7 +650,13 @@ internal fun SettingsRuntimeCard(
                     },
                     enabled = !runtimeState.working,
                 ) {
-                    Text("Continue", color = VrkaTokens.Warning)
+                    Text(
+                        text = stringResource(R.string.settings_action_continue),
+                        style = SettingsTokens.RowTitleStyle.copy(
+                            fontSize = 15.sp,
+                            color = SettingsTokens.StatusWarning,
+                        ),
+                    )
                 }
             },
             dismissButton = {
@@ -660,16 +664,18 @@ internal fun SettingsRuntimeCard(
                     onClick = { pendingRuntimeConfirmation = null },
                     enabled = !runtimeState.working,
                 ) {
-                    Text(stringResource(R.string.fallback_cancel), color = VrkaTokens.TextSecondary)
+                    Text(
+                        text = stringResource(R.string.fallback_cancel),
+                        style = SettingsTokens.RowSummaryStyle,
+                    )
                 }
             },
-            containerColor = VrkaTokens.SurfaceCard,
         )
     }
 }
 
 @Composable
-internal fun SettingsBrowserCard(
+internal fun SettingsBrowserFallbackSection(
     geckoReady: Boolean,
     uBlockActive: Boolean,
     uBlockInstalledVersion: String?,
@@ -677,80 +683,88 @@ internal fun SettingsBrowserCard(
     mediaDetectorBundled: Boolean,
     browserSessionActive: Boolean,
     scope: CoroutineScope,
-    highlighted: Boolean,
+    highlightedSettingId: String?,
 ) {
     val context = LocalContext.current
     var showClearDialog by remember { mutableStateOf(false) }
     var isClearingSession by remember { mutableStateOf(false) }
     var clearSessionMessage by remember { mutableStateOf<String?>(null) }
 
-    HighlightableSettingCard(highlighted = highlighted) {
-        VrkaSettingRow(
-            title = stringResource(R.string.pref_browser_engine),
-            subtitle = "GeckoView ${BuildConfig.GECKOVIEW_VERSION} • arm64-v8a",
-        ) {
-            BrowserStatusBadge(BrowserSubsystemStatus.engine(geckoReady))
-        }
+    SettingsSectionLabel(stringResource(R.string.settings_label_runtime_subsystems))
 
-        VrkaDivider()
-
-        VrkaSettingRow(
-            title = stringResource(R.string.pref_ad_blocking),
-            subtitle = stringResource(R.string.desc_ad_blocking),
-        ) {
-            BrowserStatusBadge(
-                BrowserSubsystemStatus.adBlocker(uBlockActive, uBlockInstalledVersion),
+    SettingsGroupCard {
+        row {
+            val engineState = BrowserSubsystemStatus.engine(geckoReady)
+            SettingsInfoRow(
+                title = stringResource(R.string.pref_browser_engine),
+                value = browserSubsystemLabel(engineState),
+                summary = "GeckoView ${BuildConfig.GECKOVIEW_VERSION} \u00B7 arm64-v8a",
+                isSummaryMono = true,
+                statusDotColor = browserSubsystemDotColor(engineState),
+                highlighted = highlightedSettingId == SettingsRegistry.ID_BROWSER_ENGINE,
             )
         }
-
-        VrkaDivider()
-
-        VrkaSettingRow(
-            title = stringResource(R.string.pref_media_detection),
-            subtitle = stringResource(R.string.desc_media_detection),
-        ) {
-            BrowserStatusBadge(
-                BrowserSubsystemStatus.mediaDetection(mediaDetectorActive, mediaDetectorBundled),
+        row {
+            val adState = BrowserSubsystemStatus.adBlocker(uBlockActive, uBlockInstalledVersion)
+            val versionSuffix = uBlockInstalledVersion?.takeIf { it.isNotBlank() }?.let { "v$it" }
+            SettingsInfoRow(
+                title = stringResource(R.string.pref_ad_blocking),
+                value = browserSubsystemLabel(adState),
+                summary = versionSuffix ?: stringResource(R.string.desc_ad_blocking),
+                isSummaryMono = versionSuffix != null,
+                statusDotColor = browserSubsystemDotColor(adState),
+                highlighted = highlightedSettingId == SettingsRegistry.ID_AD_BLOCKING,
             )
         }
+        row {
+            val detectorState = BrowserSubsystemStatus.mediaDetection(mediaDetectorActive, mediaDetectorBundled)
+            SettingsInfoRow(
+                title = stringResource(R.string.pref_media_detection),
+                value = browserSubsystemLabel(detectorState),
+                summary = stringResource(R.string.desc_media_detection),
+                statusDotColor = browserSubsystemDotColor(detectorState),
+                highlighted = highlightedSettingId == SettingsRegistry.ID_MEDIA_DETECTION,
+            )
+        }
+    }
 
-        VrkaDivider()
+    Spacer(Modifier.height(SettingsTokens.GroupGap))
 
-        VrkaSettingRow(
-            title = stringResource(R.string.pref_browser_session),
-            subtitle = clearSessionMessage ?: stringResource(R.string.desc_browser_session_default),
-        ) {
-            Column(
-                horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                BrowserStatusBadge(BrowserSubsystemStatus.session(browserSessionActive))
-                VrkaOutlinedButton(
-                    text = if (isClearingSession) stringResource(R.string.btn_clearing) else stringResource(R.string.btn_clear_session),
-                    onClick = { showClearDialog = true },
-                    enabled = !isClearingSession,
-                    height = 32.dp,
-                )
-            }
+    SettingsSectionLabel(stringResource(R.string.settings_label_session))
+
+    SettingsGroupCard {
+        row {
+            val sessionState = BrowserSubsystemStatus.session(browserSessionActive)
+            SettingsActionRow(
+                title = if (isClearingSession) {
+                    stringResource(R.string.btn_clearing)
+                } else {
+                    stringResource(R.string.btn_clear_session)
+                },
+                summary = clearSessionMessage ?: stringResource(R.string.desc_browser_session_default),
+                trailingText = browserSubsystemLabel(sessionState),
+                enabled = !isClearingSession,
+                highlighted = highlightedSettingId == SettingsRegistry.ID_BROWSER_SESSION,
+                onClick = { showClearDialog = true },
+            )
         }
     }
 
     if (showClearDialog) {
         AlertDialog(
             onDismissRequest = { showClearDialog = false },
+            shape = RoundedCornerShape(SettingsTokens.GroupCardCornerRadius),
+            containerColor = SettingsTokens.GroupCardSurface,
             title = {
                 Text(
-                    stringResource(R.string.dialog_clear_browser_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = VrkaTokens.TextPrimary,
+                    text = stringResource(R.string.dialog_clear_browser_title),
+                    style = SettingsTokens.SubPageTitleStyle.copy(fontSize = 19.sp),
                 )
             },
             text = {
                 Text(
-                    stringResource(R.string.dialog_clear_browser_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = VrkaTokens.TextSecondary,
+                    text = stringResource(R.string.dialog_clear_browser_desc),
+                    style = SettingsTokens.RowSummaryStyle.copy(fontSize = 14.sp),
                 )
             },
             confirmButton = {
@@ -769,17 +783,44 @@ internal fun SettingsBrowserCard(
                         }
                     },
                 ) {
-                    Text(stringResource(R.string.btn_clear), color = VrkaTokens.Accent)
+                    Text(
+                        text = stringResource(R.string.btn_clear),
+                        style = SettingsTokens.RowTitleStyle.copy(
+                            fontSize = 15.sp,
+                            color = SettingsTokens.Purple,
+                        ),
+                    )
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showClearDialog = false }) {
-                    Text(stringResource(R.string.fallback_cancel), color = VrkaTokens.TextSecondary)
+                    Text(
+                        text = stringResource(R.string.fallback_cancel),
+                        style = SettingsTokens.RowSummaryStyle,
+                    )
                 }
             },
-            containerColor = VrkaTokens.SurfaceCard,
         )
     }
+}
+
+@Composable
+private fun browserSubsystemLabel(state: BrowserSubsystemState): String = when (state) {
+    BrowserSubsystemState.BUNDLED -> stringResource(R.string.status_bundled)
+    BrowserSubsystemState.ACTIVE -> stringResource(R.string.status_active)
+    BrowserSubsystemState.INSTALLED_IDLE -> stringResource(R.string.status_installed_idle)
+    BrowserSubsystemState.READY -> stringResource(R.string.comp_status_ready)
+    BrowserSubsystemState.IDLE -> stringResource(R.string.status_idle)
+    BrowserSubsystemState.UNAVAILABLE -> stringResource(R.string.status_not_started)
+}
+
+private fun browserSubsystemDotColor(state: BrowserSubsystemState): Color = when (state) {
+    BrowserSubsystemState.ACTIVE -> SettingsTokens.StatusOk
+    BrowserSubsystemState.BUNDLED,
+    BrowserSubsystemState.READY -> SettingsTokens.Purple
+    BrowserSubsystemState.INSTALLED_IDLE,
+    BrowserSubsystemState.IDLE -> SettingsTokens.StatusIdle
+    BrowserSubsystemState.UNAVAILABLE -> SettingsTokens.StatusError
 }
 
 private fun installFailedMessageFallback(context: Context): String =

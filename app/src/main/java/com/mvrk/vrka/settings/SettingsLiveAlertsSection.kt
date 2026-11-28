@@ -1,25 +1,20 @@
 package com.mvrk.vrka
 
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
+import com.mvrk.vrka.settings.SettingsRegistry
+import com.mvrk.vrka.settings.SettingsTokens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun SettingsLiveAlertsCard(
+internal fun SettingsLiveAlertsSection(
     settings: AppSettings,
     repository: SettingsRepository,
     scope: CoroutineScope,
-    highlighted: Boolean,
+    highlightedSettingId: String?,
 ) {
     val context = LocalContext.current
     val supportsLiveAlerts = DownloadNotifications.supportsLiveAlerts()
@@ -27,19 +22,22 @@ internal fun SettingsLiveAlertsCard(
         DownloadNotifications.canPostPromotedNotifications(context)
     }
 
-    HighlightableSettingCard(highlighted = highlighted) {
-        VrkaSettingRow(
-            title = stringResource(R.string.pref_live_alerts),
-            subtitle = when {
+    SettingsSectionLabel(stringResource(R.string.settings_label_notifications))
+
+    SettingsGroupCard {
+        row {
+            val summaryText = when {
                 !supportsLiveAlerts -> stringResource(R.string.desc_live_alerts_unavailable)
                 !settings.android16LiveAlertsEnabled -> stringResource(R.string.desc_live_alerts_disabled)
                 canPromote -> stringResource(R.string.desc_live_alerts_enabled_granted)
                 else -> stringResource(R.string.desc_live_alerts_enabled_permission_needed)
-            },
-        ) {
-            VrkaSwitch(
+            }
+            SettingsToggleRow(
+                title = stringResource(R.string.pref_live_alerts),
+                summary = summaryText,
                 checked = supportsLiveAlerts && settings.android16LiveAlertsEnabled,
                 enabled = supportsLiveAlerts,
+                highlighted = highlightedSettingId == SettingsRegistry.ID_ANDROID16_LIVE_ALERTS,
                 onCheckedChange = { enabled ->
                     if (supportsLiveAlerts) {
                         scope.launch { repository.setAndroid16LiveAlertsEnabled(enabled) }
@@ -47,23 +45,31 @@ internal fun SettingsLiveAlertsCard(
                 },
             )
         }
-        if (supportsLiveAlerts && settings.android16LiveAlertsEnabled) {
-            Spacer(Modifier.height(8.dp))
-            VrkaOutlinedButton(
-                text = stringResource(R.string.btn_live_alert_os_settings),
-                onClick = {
-                    runCatching {
-                        context.startActivity(DownloadNotifications.openPromotionSettingsIntent(context))
-                    }
-                },
-                height = 34.dp,
-            )
+        row {
+            if (supportsLiveAlerts) {
+                SettingsActionRow(
+                    title = stringResource(R.string.btn_live_alert_os_settings),
+                    summary = stringResource(R.string.summary_live_alert_os_settings),
+                    trailingText = if (canPromote) {
+                        stringResource(R.string.status_active)
+                    } else {
+                        stringResource(R.string.settings_status_off)
+                    },
+                    highlighted = highlightedSettingId == SettingsRegistry.ID_LIVE_ALERT_OS_SETTINGS,
+                    onClick = {
+                        runCatching {
+                            context.startActivity(DownloadNotifications.openPromotionSettingsIntent(context))
+                        }
+                    },
+                )
+            } else {
+                SettingsInfoRow(
+                    title = stringResource(R.string.btn_live_alert_os_settings),
+                    summary = stringResource(R.string.desc_live_alerts_unavailable),
+                    statusDotColor = SettingsTokens.StatusIdle,
+                    highlighted = highlightedSettingId == SettingsRegistry.ID_LIVE_ALERT_OS_SETTINGS,
+                )
+            }
         }
-        Text(
-            text = stringResource(R.string.desc_live_alerts_helper),
-            style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
-            color = VrkaTokens.TextTertiary,
-            modifier = Modifier.padding(top = 6.dp, bottom = 4.dp),
-        )
     }
 }

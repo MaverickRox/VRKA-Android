@@ -51,9 +51,43 @@ class SettingsHierarchyAndSearchTest {
             assertEquals(items.size, SettingsRegistry.countForCategory(category))
         }
 
-        val appearanceIndex = SettingsCategoryId.entries.indexOf(SettingsCategoryId.APPEARANCE)
-        val engineIndex = SettingsCategoryId.entries.indexOf(SettingsCategoryId.ENGINE_BROWSER)
-        assertTrue("APPEARANCE must precede ENGINE_BROWSER", appearanceIndex in 0..<engineIndex)
+        val hubGroups = SettingsCategoryId.hubGroups()
+        assertEquals("Hub must contain 4 rounded group cards", 4, hubGroups.size)
+        assertEquals("Hub must contain all 10 categories", 10, SettingsCategoryId.entries.size)
+        assertEquals(
+            listOf(
+                SettingsCategoryId.APPEARANCE_LANGUAGE,
+                SettingsCategoryId.NOTIFICATIONS_LIVE_ALERTS,
+            ),
+            hubGroups[0],
+        )
+        assertEquals(
+            listOf(
+                SettingsCategoryId.DOWNLOADS,
+                SettingsCategoryId.NETWORK_SPEED,
+                SettingsCategoryId.STORAGE_FILES,
+            ),
+            hubGroups[1],
+        )
+        assertEquals(
+            listOf(
+                SettingsCategoryId.BROWSER_FALLBACK,
+                SettingsCategoryId.COMPONENTS_UPDATES,
+                SettingsCategoryId.ADVANCED,
+            ),
+            hubGroups[2],
+        )
+        assertEquals(
+            listOf(
+                SettingsCategoryId.DIAGNOSTICS,
+                SettingsCategoryId.ABOUT,
+            ),
+            hubGroups[3],
+        )
+
+        val appearanceIndex = SettingsCategoryId.entries.indexOf(SettingsCategoryId.APPEARANCE_LANGUAGE)
+        val componentsIndex = SettingsCategoryId.entries.indexOf(SettingsCategoryId.COMPONENTS_UPDATES)
+        assertTrue("APPEARANCE_LANGUAGE must precede COMPONENTS_UPDATES", appearanceIndex in 0..<componentsIndex)
 
         val expectedRequiredIds = setOf(
             SettingsRegistry.ID_DOWNLOAD_LOCATION,
@@ -130,7 +164,7 @@ class SettingsHierarchyAndSearchTest {
 
         val esContext = localizedContext("es")
         val esDownloadHits = SettingsRegistry.search(esContext, "Descargas")
-        assertTrue(esDownloadHits.any { it.descriptor.category == SettingsCategoryId.DOWNLOADS_STORAGE })
+        assertTrue(esDownloadHits.any { it.descriptor.category == SettingsCategoryId.DOWNLOADS })
     }
 
     @Test
@@ -146,7 +180,7 @@ class SettingsHierarchyAndSearchTest {
         assertEquals("multi", vm.searchQuery.value)
 
         vm.navigateToSetting(SettingsRegistry.ID_MULTI_CONNECTION_COUNT)
-        assertEquals(SettingsCategoryId.DOWNLOADS_STORAGE, vm.currentCategory.value)
+        assertEquals(SettingsCategoryId.NETWORK_SPEED, vm.currentCategory.value)
         assertEquals(SettingsRegistry.ID_MULTI_CONNECTION_COUNT, vm.highlightedSettingId.value)
 
         // Simulate Activity recreation / process-death restoration via SavedStateHandle values
@@ -156,7 +190,7 @@ class SettingsHierarchyAndSearchTest {
             SettingsViewModel.KEY_HIGHLIGHT_ID to savedState.get<String>(SettingsViewModel.KEY_HIGHLIGHT_ID),
         )
         val recreatedVm = SettingsViewModel(SavedStateHandle(restoredBundleMap))
-        assertEquals(SettingsCategoryId.DOWNLOADS_STORAGE, recreatedVm.currentCategory.value)
+        assertEquals(SettingsCategoryId.NETWORK_SPEED, recreatedVm.currentCategory.value)
         assertEquals("multi", recreatedVm.searchQuery.value)
         assertEquals(SettingsRegistry.ID_MULTI_CONNECTION_COUNT, recreatedVm.highlightedSettingId.value)
 
@@ -172,8 +206,8 @@ class SettingsHierarchyAndSearchTest {
         assertEquals("", recreatedVm.searchQuery.value)
         assertFalse(recreatedVm.navigateBack())
 
-        recreatedVm.openCategory(SettingsCategoryId.LIVE_ALERTS)
-        assertEquals(SettingsCategoryId.LIVE_ALERTS, recreatedVm.currentCategory.value)
+        recreatedVm.openCategory(SettingsCategoryId.NOTIFICATIONS_LIVE_ALERTS)
+        assertEquals(SettingsCategoryId.NOTIFICATIONS_LIVE_ALERTS, recreatedVm.currentCategory.value)
         assertTrue(recreatedVm.navigateUp())
         assertNull(recreatedVm.currentCategory.value)
     }
@@ -194,12 +228,18 @@ class SettingsHierarchyAndSearchTest {
     }
 
     @Test
-    fun settingsCategoryIconsAndStringsResolveCleanly() {
+    fun settingsCategoryIconsAndStringsResolveCleanlyAndDirectionalVectorsMirrorInRtl() {
         val enContext = localizedContext("en")
         SettingsCategoryId.entries.forEach { category ->
             assertTrue(enContext.getString(category.titleRes).isNotBlank())
             assertTrue(enContext.getString(category.descriptionRes).isNotBlank())
             assertNotNull(enContext.getDrawable(category.iconRes))
+        }
+        listOf("ic_chevron_right.xml", "ic_chevron_left.xml", "ic_arrow_back.xml").forEach { name ->
+            val resDir = listOf(java.io.File("src/main/res/drawable"), java.io.File("app/src/main/res/drawable"))
+                .first { it.isDirectory }
+            val content = java.io.File(resDir, name).readText()
+            assertTrue("$name must auto-mirror in RTL locales", content.contains("android:autoMirrored=\"true\""))
         }
         assertTrue(enContext.getString(R.string.settings_item_count, 8).contains("8"))
     }

@@ -1,8 +1,11 @@
 package com.mvrk.vrka
 
 import android.widget.Toast
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,11 +14,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -26,26 +29,31 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mvrk.vrka.storage.CleanupTaskSummary
+import com.mvrk.vrka.settings.SettingsRegistry
+import com.mvrk.vrka.settings.SettingsTokens
 import com.mvrk.vrka.update.AppUpdateCheckState
 import com.mvrk.vrka.update.AppUpdateManager
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
-internal fun SettingsDiagnosticsCard(
+internal fun SettingsDiagnosticsSection(
     diagnostics: List<DiagnosticEntry>,
     onClearDiagnostics: () -> Unit,
-    deadLetterCleanupTasks: List<CleanupTaskSummary>,
-    onRetryCleanupTask: (String) -> Unit,
     highlighted: Boolean,
 ) {
     val context = LocalContext.current
@@ -55,216 +63,129 @@ internal fun SettingsDiagnosticsCard(
     var diagnosticExportEntry by remember { mutableStateOf<DiagnosticEntry?>(null) }
     var includeSourceUrl by remember { mutableStateOf(false) }
 
-    HighlightableSettingCard(highlighted = highlighted) {
-        if (deadLetterCleanupTasks.isNotEmpty()) {
-            Text(
-                text = "Storage cleanup requires manual retry",
-                style = MaterialTheme.typography.bodyMedium.copy(fontFamily = VrkaMonoFamily),
-                fontWeight = FontWeight.SemiBold,
-                color = VrkaTokens.Warning,
-            )
-            deadLetterCleanupTasks.forEach { task ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "${task.resourceType} • job ${task.jobId ?: "unknown"}",
-                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
-                            color = VrkaTokens.TextPrimary,
-                        )
-                        Text(
-                            text = "Retries: ${task.retryCount} • ${task.lastErrorClass ?: task.stage}",
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = VrkaMonoFamily),
-                            color = VrkaTokens.TextSecondary,
-                        )
-                        task.lastError?.takeIf { it.isNotBlank() }?.let { lastError ->
-                            Text(
-                                text = "Last error: ${DiagnosticStore.sanitizeText(lastError).take(240)}",
-                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = VrkaMonoFamily),
-                                color = VrkaTokens.TextSecondary,
-                            )
-                        }
-                    }
-                    VrkaOutlinedButton(
-                        text = stringResource(R.string.action_retry),
-                        onClick = { onRetryCleanupTask(task.taskId) },
-                        height = 30.dp,
-                    )
-                }
-            }
-            VrkaDivider()
-        }
+    SettingsSectionLabel(stringResource(R.string.settings_label_failure_logs))
+
+    SettingsGroupCard {
         if (diagnostics.isEmpty()) {
-            Text(
-                stringResource(R.string.diagnostics_empty),
-                style = MaterialTheme.typography.bodySmall.copy(
-                    fontFamily = VrkaMonoFamily,
-                    lineHeight = 18.sp,
-                ),
-                color = VrkaTokens.TextSecondary,
-                modifier = Modifier.padding(vertical = 8.dp),
-            )
-        } else {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    "${diagnostics.size} recorded ${if (diagnostics.size == 1) "failure" else "failures"}",
-                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
-                    color = VrkaTokens.TextSecondary,
-                )
-                VrkaOutlinedButton(
-                    text = stringResource(R.string.btn_clear_all),
-                    onClick = onClearDiagnostics,
-                    height = 30.dp,
+            row {
+                SettingsInfoRow(
+                    title = stringResource(R.string.settings_status_no_failures),
+                    summary = stringResource(R.string.diagnostics_empty),
+                    statusDotColor = SettingsTokens.StatusOk,
+                    highlighted = highlighted,
                 )
             }
-
-            diagnostics.forEachIndexed { index, entry ->
-                if (index > 0) VrkaDivider()
-                val isExpanded = expandedDiagnosticId == entry.id
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 10.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
+        } else {
+            diagnostics.forEach { entry ->
+                row {
+                    val isExpanded = expandedDiagnosticId == entry.id
+                    val timeStr = remember(entry.timestamp) {
+                        SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(entry.timestamp))
+                    }
+                    SettingsHighlightableRowBox(
+                        highlighted = highlighted,
+                        onClick = {
+                            expandedDiagnosticId = if (isExpanded) null else entry.id
+                        },
                     ) {
-                        val timeStr = java.text.SimpleDateFormat(
-                            "yyyy-MM-dd HH:mm:ss",
-                            java.util.Locale.US,
-                        ).format(java.util.Date(entry.timestamp))
-                        Text(
-                            text = timeStr,
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = VrkaMonoFamily),
-                            color = VrkaTokens.TextTertiary,
-                        )
-                        VrkaStatusBadge(entry.failureCategory, VrkaTokens.Error, isMonospace = true)
-                    }
-
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Text(
-                        text = entry.title.ifBlank { entry.url },
-                        style = MaterialTheme.typography.bodyMedium.copy(fontFamily = VrkaMonoFamily),
-                        fontWeight = FontWeight.SemiBold,
-                        color = VrkaTokens.TextPrimary,
-                        maxLines = 2,
-                    )
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = "Stage: ${entry.stage}",
-                            style = MaterialTheme.typography.labelSmall.copy(fontFamily = VrkaMonoFamily),
-                            color = VrkaTokens.AccentLight,
-                        )
-                        if (entry.quality.isNotBlank()) {
-                            Text(
-                                text = "• Quality: ${entry.quality}",
-                                style = MaterialTheme.typography.labelSmall.copy(fontFamily = VrkaMonoFamily),
-                                color = VrkaTokens.TextSecondary,
-                            )
-                        }
-                    }
-
-                    if (entry.summary.isNotBlank()) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = entry.summary,
-                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
-                            color = VrkaTokens.Warning,
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        VrkaOutlinedButton(
-                            text = if (isExpanded) stringResource(R.string.btn_hide_details) else stringResource(R.string.btn_view_details),
-                            onClick = {
-                                expandedDiagnosticId = if (isExpanded) null else entry.id
-                            },
-                            height = 30.dp,
-                        )
-
-                        VrkaOutlinedButton(
-                            text = stringResource(R.string.btn_copy_details),
-                            onClick = {
-                                includeSourceUrl = false
-                                diagnosticExportEntry = entry
-                            },
-                            height = 30.dp,
-                        )
-                    }
-
-                    if (isExpanded) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = Color(0xFF141218),
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Column(modifier = Modifier.padding(10.dp)) {
-                                Text(
-                                    text = "URL: ${entry.url}",
-                                    style = MaterialTheme.typography.bodySmall.copy(
-                                        fontFamily = VrkaMonoFamily,
-                                        fontSize = 11.sp,
-                                    ),
-                                    color = VrkaTokens.TextSecondary,
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = "Method: ${entry.acquisitionMethod}",
-                                    style = MaterialTheme.typography.bodySmall.copy(
-                                        fontFamily = VrkaMonoFamily,
-                                        fontSize = 11.sp,
-                                    ),
-                                    color = VrkaTokens.TextSecondary,
-                                )
-                                if (entry.detail.isNotBlank()) {
-                                    Spacer(modifier = Modifier.height(6.dp))
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .padding(end = 12.dp),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                ) {
                                     Text(
-                                        text = stringResource(R.string.label_log_tail),
-                                        style = MaterialTheme.typography.labelSmall.copy(fontFamily = VrkaMonoFamily),
-                                        color = VrkaTokens.TextTertiary,
+                                        text = entry.title.ifBlank { entry.url },
+                                        style = SettingsTokens.RowTitleStyle,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
-                                    Spacer(modifier = Modifier.height(2.dp))
                                     Text(
-                                        text = entry.detail,
-                                        style = MaterialTheme.typography.bodySmall.copy(
-                                            fontFamily = VrkaMonoFamily,
-                                            fontSize = 11.sp,
-                                            lineHeight = 15.sp,
-                                        ),
-                                        color = VrkaTokens.TextPrimary,
+                                        text = buildString {
+                                            append(timeStr)
+                                            append(" \u00B7 ")
+                                            append(entry.failureCategory)
+                                            append(" \u00B7 ")
+                                            append(entry.stage)
+                                        },
+                                        style = SettingsTokens.RowSummaryStyle,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
+                                }
+                                Box(
+                                    modifier = Modifier
+                                        .size(SettingsTokens.StatusDotSize)
+                                        .clip(CircleShape)
+                                        .background(SettingsTokens.StatusError),
+                                )
+                            }
+
+                            if (isExpanded) {
+                                Spacer(Modifier.height(10.dp))
+                                Surface(
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = SettingsTokens.ScreenBackground,
+                                    modifier = Modifier.fillMaxWidth(),
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(12.dp),
+                                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    ) {
+                                        if (entry.summary.isNotBlank()) {
+                                            Text(
+                                                text = entry.summary,
+                                                style = SettingsTokens.RowSummaryStyle.copy(color = SettingsTokens.StatusWarning),
+                                            )
+                                        }
+                                        Text(
+                                            text = "URL: ${entry.url}",
+                                            style = SettingsTokens.MonoValueStyle.copy(fontSize = 11.sp),
+                                        )
+                                        Text(
+                                            text = "Method: ${entry.acquisitionMethod}",
+                                            style = SettingsTokens.MonoValueStyle.copy(fontSize = 11.sp),
+                                        )
+                                        if (entry.detail.isNotBlank()) {
+                                            Text(
+                                                text = entry.detail,
+                                                style = SettingsTokens.MonoValueStyle.copy(
+                                                    fontSize = 11.sp,
+                                                    lineHeight = 15.sp,
+                                                    color = SettingsTokens.TitleColor,
+                                                ),
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
                 }
+            }
+            row {
+                val targetEntry = diagnostics.firstOrNull { it.id == expandedDiagnosticId } ?: diagnostics.first()
+                SettingsActionRow(
+                    title = stringResource(R.string.btn_copy_details),
+                    trailingText = if (expandedDiagnosticId != null) null else stringResource(R.string.diagnostics_latest),
+                    onClick = {
+                        includeSourceUrl = false
+                        diagnosticExportEntry = targetEntry
+                    },
+                )
+            }
+            row {
+                SettingsActionRow(
+                    title = stringResource(R.string.btn_clear_all),
+                    trailingText = diagnostics.size.toString(),
+                    destructive = true,
+                    onClick = onClearDiagnostics,
+                )
             }
         }
     }
@@ -272,13 +193,19 @@ internal fun SettingsDiagnosticsCard(
     diagnosticExportEntry?.let { entry ->
         AlertDialog(
             onDismissRequest = { diagnosticExportEntry = null },
-            title = { Text(stringResource(R.string.diagnostics_export_title)) },
+            shape = RoundedCornerShape(SettingsTokens.GroupCardCornerRadius),
+            containerColor = SettingsTokens.GroupCardSurface,
+            title = {
+                Text(
+                    text = stringResource(R.string.diagnostics_export_title),
+                    style = SettingsTokens.SubPageTitleStyle.copy(fontSize = 19.sp),
+                )
+            },
             text = {
                 Column {
                     Text(
-                        stringResource(R.string.diagnostics_export_warning),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = VrkaTokens.TextSecondary,
+                        text = stringResource(R.string.diagnostics_export_warning),
+                        style = SettingsTokens.RowSummaryStyle,
                     )
                     Spacer(Modifier.height(10.dp))
                     Row(
@@ -291,12 +218,12 @@ internal fun SettingsDiagnosticsCard(
                         Checkbox(
                             checked = includeSourceUrl,
                             onCheckedChange = { includeSourceUrl = it },
+                            colors = CheckboxDefaults.colors(checkedColor = SettingsTokens.Purple),
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            stringResource(R.string.diagnostics_export_include_source),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = VrkaTokens.TextPrimary,
+                            text = stringResource(R.string.diagnostics_export_include_source),
+                            style = SettingsTokens.RowSummaryStyle.copy(color = SettingsTokens.TitleColor),
                         )
                     }
                 }
@@ -318,111 +245,118 @@ internal fun SettingsDiagnosticsCard(
                         diagnosticExportEntry = null
                     },
                 ) {
-                    Text(stringResource(R.string.btn_copy_details), color = VrkaTokens.Accent)
+                    Text(
+                        text = stringResource(R.string.btn_copy_details),
+                        style = SettingsTokens.RowTitleStyle.copy(
+                            fontSize = 15.sp,
+                            color = SettingsTokens.Purple,
+                        ),
+                    )
                 }
             },
             dismissButton = {
                 TextButton(onClick = { diagnosticExportEntry = null }) {
-                    Text(stringResource(R.string.fallback_cancel), color = VrkaTokens.TextSecondary)
+                    Text(
+                        text = stringResource(R.string.fallback_cancel),
+                        style = SettingsTokens.RowSummaryStyle,
+                    )
                 }
             },
-            containerColor = VrkaTokens.SurfaceElevated,
         )
     }
 }
 
 @Composable
-internal fun SettingsAboutCard(
+internal fun SettingsAboutHeader() {
+    val cleanVersion = BuildConfig.VERSION_NAME.removeSuffix("-debug")
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.about_logo),
+            contentDescription = stringResource(R.string.about_logo_desc),
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.size(96.dp),
+        )
+        Spacer(Modifier.height(14.dp))
+        Text(
+            text = buildAnnotatedString {
+                withStyle(
+                    SpanStyle(
+                        fontFamily = SettingsTokens.SansFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 24.sp,
+                        color = SettingsTokens.TitleColor,
+                    ),
+                ) {
+                    append("VRKA ")
+                }
+                withStyle(
+                    SpanStyle(
+                        fontFamily = SettingsTokens.MonoFamily,
+                        fontWeight = FontWeight.Normal,
+                        fontSize = 18.sp,
+                        color = SettingsTokens.Purple,
+                    ),
+                ) {
+                    append("v$cleanVersion")
+                }
+            },
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(R.string.about_author),
+            style = SettingsTokens.RowSummaryStyle.copy(fontSize = 14.sp),
+        )
+    }
+}
+
+@Composable
+internal fun SettingsAboutLinksGroup(
     appUpdateManager: AppUpdateManager,
     appUpdateState: AppUpdateCheckState,
     onManualCheckRequested: () -> Unit,
-    highlightedAbout: Boolean,
-    highlightedUpdates: Boolean,
+    highlightedSettingId: String?,
 ) {
     val uriHandler = LocalUriHandler.current
-    HighlightableSettingCard(highlighted = highlightedAbout || highlightedUpdates) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 12.dp, horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Text(
-                    text = "VRKA v${BuildConfig.VERSION_NAME.removeSuffix("-debug")}",
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontFamily = VrkaMonoFamily,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 1.sp,
-                    ),
-                    color = VrkaTokens.TextPrimary,
-                    maxLines = 1,
-                    softWrap = false,
-                    autoSize = TextAutoSize.StepBased(
-                        minFontSize = 12.sp,
-                        maxFontSize = 22.sp,
-                        stepSize = 0.5.sp,
-                    ),
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.about_author),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontFamily = VrkaMonoFamily,
-                    ),
-                    color = VrkaTokens.TextSecondary,
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.about_github),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontFamily = VrkaMonoFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        textDecoration = TextDecoration.Underline,
-                    ),
-                    color = VrkaTokens.Accent,
-                    modifier = Modifier.clickable {
-                        uriHandler.openUri("https://github.com/MaverickRox/VRKA-Android")
-                    },
-                )
-            }
+    val cleanVersion = BuildConfig.VERSION_NAME.removeSuffix("-debug")
+    val updateSummary = when (appUpdateState) {
+        is AppUpdateCheckState.Checking -> stringResource(R.string.desc_checking_updates)
+        is AppUpdateCheckState.UpdateAvailable -> stringResource(R.string.desc_update_available, appUpdateState.release.version)
+        is AppUpdateCheckState.UpToDate -> stringResource(R.string.desc_up_to_date)
+        is AppUpdateCheckState.Error -> appUpdateState.message
+        else -> stringResource(R.string.desc_check_releases)
+    }
 
-            Spacer(Modifier.width(12.dp))
-            androidx.compose.foundation.Image(
-                painter = painterResource(R.drawable.about_logo),
-                contentDescription = stringResource(R.string.about_logo_desc),
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.size(80.dp),
+    SettingsGroupCard {
+        row {
+            SettingsInfoRow(
+                title = stringResource(R.string.pref_about_vrka),
+                value = "MaverickRox/VRKA-Android",
+                summary = stringResource(R.string.about_github),
+                showChevron = true,
+                highlighted = highlightedSettingId == SettingsRegistry.ID_ABOUT_VRKA,
+                onClick = { uriHandler.openUri("https://github.com/MaverickRox/VRKA-Android") },
             )
         }
-
-        Spacer(modifier = Modifier.height(8.dp))
-        VrkaDivider()
-        Spacer(modifier = Modifier.height(4.dp))
-
-        VrkaSettingRow(
-            title = stringResource(R.string.pref_app_updates),
-            subtitle = when (appUpdateState) {
-                is AppUpdateCheckState.Checking -> stringResource(R.string.desc_checking_updates)
-                is AppUpdateCheckState.UpdateAvailable -> stringResource(R.string.desc_update_available, appUpdateState.release.version)
-                is AppUpdateCheckState.UpToDate -> stringResource(R.string.desc_up_to_date)
-                is AppUpdateCheckState.Error -> appUpdateState.message
-                else -> stringResource(R.string.desc_check_releases)
-            },
-            isSubtitleMono = true,
-        ) {
-            VrkaOutlinedButton(
-                text = if (appUpdateState is AppUpdateCheckState.Checking) stringResource(R.string.btn_checking) else stringResource(R.string.btn_check_for_updates),
+        row {
+            SettingsActionRow(
+                title = if (appUpdateState is AppUpdateCheckState.Checking) {
+                    stringResource(R.string.btn_checking)
+                } else {
+                    stringResource(R.string.btn_check_for_updates)
+                },
+                summary = updateSummary,
+                trailingText = "v$cleanVersion",
+                enabled = appUpdateState !is AppUpdateCheckState.Checking,
+                highlighted = highlightedSettingId == SettingsRegistry.ID_APP_UPDATES,
                 onClick = {
                     onManualCheckRequested()
                     appUpdateManager.checkForUpdate(isManual = true)
                 },
-                enabled = appUpdateState !is AppUpdateCheckState.Checking,
-                height = 32.dp,
             )
         }
     }
