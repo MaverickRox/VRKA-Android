@@ -502,4 +502,14 @@
     <string name="settings_template_none">未添加模板</string>
     <string name="diagnostics_latest">最新</string>
     <string name="runtime_untrusted_title">未受信任的自定义运行时</string>
+    <string name="notification_channel_live_alerts">实时提醒</string>
+    <string name="notification_channel_live_alerts_description">正在下载任务的状态栏胶囊与实时进度卡片</string>
+    <string name="pref_notification_panel_style">通知面板样式</string>
+    <string name="desc_notification_panel_style">选择带实时状态胶囊的经典通知，或展开的实时进度卡片</string>
+    <string name="notification_panel_style_classic">经典样式（推荐）</string>
+    <string name="notification_panel_style_live_card">实时提醒卡片</string>
+    <string name="status_resuming">正在恢复…</string>
+    <string name="status_refreshing_link">正在刷新链接…</string>
+    <string name="notification_playlist_title">播放列表</string>
+    <string name="notification_playlist_progress_title">%1$s · 第 %2$d / 共 %3$d</string>
 </resources>

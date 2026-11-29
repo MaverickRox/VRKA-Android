@@ -502,4 +502,14 @@
     <string name="settings_template_none">कोई टेम्पलेट नहीं जोड़ा गया</string>
     <string name="diagnostics_latest">नवीनतम</string>
     <string name="runtime_untrusted_title">अविश्वसनीय कस्टम रनटाइम</string>
+    <string name="notification_channel_live_alerts">लाइव अलर्ट</string>
+    <string name="notification_channel_live_alerts_description">सक्रिय डाउनलोड के लिए स्टेटस बार पिल और लाइव प्रगति कार्ड</string>
+    <string name="pref_notification_panel_style">नोटिफ़िकेशन पैनल शैली</string>
+    <string name="desc_notification_panel_style">लाइव स्टेटस पिल के साथ क्लासिक सूचनाएं या विस्तृत लाइव कार्ड चुनें</string>
+    <string name="notification_panel_style_classic">क्लासिक (अनुशंसित)</string>
+    <string name="notification_panel_style_live_card">लाइव अलर्ट कार्ड</string>
+    <string name="status_resuming">फिर से शुरू हो रहा है…</string>
+    <string name="status_refreshing_link">लिंक ताज़ा हो रहा है…</string>
+    <string name="notification_playlist_title">प्लेलिस्ट</string>
+    <string name="notification_playlist_progress_title">%1$s · %2$d / %3$d</string>
 </resources>

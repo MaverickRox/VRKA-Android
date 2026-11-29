@@ -127,6 +127,7 @@ internal object SettingsRegistry {
     const val ID_APP_LANGUAGE = "app_language"
 
     const val ID_ANDROID16_LIVE_ALERTS = "android16_live_alerts"
+    const val ID_NOTIFICATION_PANEL_STYLE = "notification_panel_style"
     const val ID_LIVE_ALERT_OS_SETTINGS = "live_alert_os_settings"
 
     const val ID_SIZE_CONFIRMATION = "size_confirmation"
@@ -191,20 +192,27 @@ internal object SettingsRegistry {
             keywords = listOf("locale", "language", "translation", "arabic", "chinese", "german", "spanish", "french", "hindi"),
         ),
 
-        // Notifications and Live alerts (2)
+        // Notifications and Live alerts (3)
         SettingDescriptor(
             id = ID_ANDROID16_LIVE_ALERTS,
             category = SettingsCategoryId.NOTIFICATIONS_LIVE_ALERTS,
             titleRes = R.string.pref_live_alerts,
             summaryRes = R.string.desc_live_alerts_helper,
-            keywords = listOf("android 16", "baklava", "chip", "pill", "status bar", "promoted", "lock screen", "live update"),
+            keywords = listOf("android 16", "pill", "status bar", "lock screen", "live alert"),
+        ),
+        SettingDescriptor(
+            id = ID_NOTIFICATION_PANEL_STYLE,
+            category = SettingsCategoryId.NOTIFICATIONS_LIVE_ALERTS,
+            titleRes = R.string.pref_notification_panel_style,
+            summaryRes = R.string.desc_notification_panel_style,
+            keywords = listOf("classic", "live card", "notification", "panel", "shade", "style"),
         ),
         SettingDescriptor(
             id = ID_LIVE_ALERT_OS_SETTINGS,
             category = SettingsCategoryId.NOTIFICATIONS_LIVE_ALERTS,
             titleRes = R.string.btn_live_alert_os_settings,
             summaryRes = R.string.summary_live_alert_os_settings,
-            keywords = listOf("permission", "notification", "promotion", "system settings", "live update"),
+            keywords = listOf("permission", "notification", "system settings", "live alerts"),
         ),
 
         // Downloads (3)

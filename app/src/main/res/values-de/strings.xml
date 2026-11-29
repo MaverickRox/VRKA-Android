@@ -502,4 +502,14 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="settings_template_none">Keine Vorlagen hinzugefügt</string>
     <string name="diagnostics_latest">Aktuellste</string>
     <string name="runtime_untrusted_title">Nicht vertrauenswürdige Laufzeit</string>
+    <string name="notification_channel_live_alerts">Live-Benachrichtigungen</string>
+    <string name="notification_channel_live_alerts_description">Statusleisten-Anzeige und Live-Fortschrittskarte für aktive Downloads</string>
+    <string name="pref_notification_panel_style">Stil des Benachrichtigungsfelds</string>
+    <string name="desc_notification_panel_style">Zwischen klassischen Benachrichtigungen mit Live-Status oder einer erweiterten Live-Karte wählen</string>
+    <string name="notification_panel_style_classic">Klassisch (empfohlen)</string>
+    <string name="notification_panel_style_live_card">Live-Karte</string>
+    <string name="status_resuming">Wird fortgesetzt…</string>
+    <string name="status_refreshing_link">Link wird aktualisiert…</string>
+    <string name="notification_playlist_title">Playlist</string>
+    <string name="notification_playlist_progress_title">%1$s · %2$d von %3$d</string>
 </resources>

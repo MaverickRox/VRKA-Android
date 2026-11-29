@@ -148,6 +148,7 @@ fun VrkaRoot(
                         playlistItemCount = item.playlistItemCount,
                         playlistItemId = item.playlistItemId,
                         playlistGroupId = playlistGroupId,
+                        playlistTitle = item.playlistTitle,
                     ) to item.estimate
                 }
                 when (val result = withContext(Dispatchers.IO) { manager.enqueueBatch(batchItems, playlistGroupId) }) {

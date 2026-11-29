@@ -502,4 +502,14 @@
     <string name="settings_template_none">வார்ப்புருக்கள் இல்லை</string>
     <string name="diagnostics_latest">சமீபத்திய</string>
     <string name="runtime_untrusted_title">நம்பகமற்ற தனிப்பயன் இயக்கம்</string>
+    <string name="notification_channel_live_alerts">நேரலை எச்சரிக்கைகள்</string>
+    <string name="notification_channel_live_alerts_description">செயலில் உள்ள பதிவிறக்கங்களுக்கான நிலைப் பட்டை மற்றும் நேரலை அட்டை</string>
+    <string name="pref_notification_panel_style">அறிவிப்புப் பலக பாணி</string>
+    <string name="desc_notification_panel_style">நேரலை நிலை காட்டியுடன் கூடிய கிளாசிக் அறிவிப்புகள் அல்லது விரிவான நேரலை அட்டையைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="notification_panel_style_classic">கிளாசிக் (பரிந்துரைக்கப்பட்டது)</string>
+    <string name="notification_panel_style_live_card">நேரலை எச்சரிக்கை அட்டை</string>
+    <string name="status_resuming">தொடர்கிறது…</string>
+    <string name="status_refreshing_link">இணைப்பு புதுப்பிக்கப்படுகிறது…</string>
+    <string name="notification_playlist_title">பிளேலிஸ்ட்</string>
+    <string name="notification_playlist_progress_title">%1$s · %2$d / %3$d</string>
 </resources>

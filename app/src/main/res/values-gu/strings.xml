@@ -502,4 +502,14 @@
     <string name="settings_template_none">કોઈ ટેમ્પલેટ ઉમેર્યું નથી</string>
     <string name="diagnostics_latest">તાજેતરનું</string>
     <string name="runtime_untrusted_title">અવિશ્વસનીય કસ્ટમ રનટાઇમ</string>
+    <string name="notification_channel_live_alerts">લાઇવ ચેતવણીઓ</string>
+    <string name="notification_channel_live_alerts_description">સક્રિય ડાઉનલોડ્સ માટે સ્ટેટસ બાર પિલ અને લાઇવ પ્રગતિ કાર્ડ</string>
+    <string name="pref_notification_panel_style">સૂચના પેનલ શૈલી</string>
+    <string name="desc_notification_panel_style">લાઇવ સ્ટેટસ પિલ સાથે ક્લાસિક સૂચનાઓ અથવા વિસ્તૃત લાઇવ કાર્ડ પસંદ કરો</string>
+    <string name="notification_panel_style_classic">ક્લાસિક (ભલામણ કરેલ)</string>
+    <string name="notification_panel_style_live_card">લાઇવ ચેતવણી કાર્ડ</string>
+    <string name="status_resuming">ફરી શરૂ થઈ રહ્યું છે…</string>
+    <string name="status_refreshing_link">લિંક રિફ્રેશ થઈ રહી છે…</string>
+    <string name="notification_playlist_title">પ્લેલિસ્ટ</string>
+    <string name="notification_playlist_progress_title">%1$s · %3$d માંથી %2$d</string>
 </resources>

@@ -78,8 +78,20 @@ internal fun jobMediaSummary(context: Context, job: DownloadJob): String = when 
     }
 }
 
+internal fun isResumingOrRefreshingDetail(detail: String): Boolean {
+    val lower = detail.trim().lowercase()
+    return lower.startsWith("resuming") || lower.startsWith("refreshing link")
+}
+
 internal fun jobStatusLabel(job: DownloadJob): String = when {
+    job.state == JobState.QUEUED && job.detail.contains("resuming", true) -> "Resuming…"
+    job.state == JobState.PREPARING && job.detail.contains("refreshing link", true) -> "Refreshing link…"
+    job.state == JobState.PREPARING && job.detail.contains("resuming", true) -> "Resuming…"
     job.state == JobState.PREPARING && job.detail.contains("runtime", true) -> "Analysing"
+    job.state == JobState.DOWNLOADING && job.detail.contains("refreshing link", true) -> "Refreshing link…"
+    job.state == JobState.DOWNLOADING && job.detail.contains("resuming", true) &&
+        normalizeDownloadSpeedText(job.speed).isBlank() &&
+        (job.etaSeconds == null || job.etaSeconds < 0L) -> "Resuming…"
     job.state == JobState.POSTPROCESSING && job.detail.contains("Validating", true) -> "Validating output"
     job.state == JobState.POSTPROCESSING && job.detail.contains("Publishing", true) -> "Publishing"
     job.state == JobState.POSTPROCESSING && job.detail.contains("Converting", true) -> "Converting"
@@ -94,7 +106,14 @@ internal fun jobStatusLabel(job: DownloadJob): String = when {
 }
 
 internal fun jobStatusLabel(context: Context, job: DownloadJob): String = when {
+    job.state == JobState.QUEUED && job.detail.contains("resuming", true) -> context.getString(R.string.status_resuming)
+    job.state == JobState.PREPARING && job.detail.contains("refreshing link", true) -> context.getString(R.string.status_refreshing_link)
+    job.state == JobState.PREPARING && job.detail.contains("resuming", true) -> context.getString(R.string.status_resuming)
     job.state == JobState.PREPARING && job.detail.contains("runtime", true) -> context.getString(R.string.status_analysing)
+    job.state == JobState.DOWNLOADING && job.detail.contains("refreshing link", true) -> context.getString(R.string.status_refreshing_link)
+    job.state == JobState.DOWNLOADING && job.detail.contains("resuming", true) &&
+        normalizeDownloadSpeedText(job.speed).isBlank() &&
+        (job.etaSeconds == null || job.etaSeconds < 0L) -> context.getString(R.string.status_resuming)
     job.state == JobState.POSTPROCESSING && job.detail.contains("Validating", true) -> context.getString(R.string.status_validating)
     job.state == JobState.POSTPROCESSING && job.detail.contains("Publishing", true) -> context.getString(R.string.status_publishing)
     job.state == JobState.POSTPROCESSING && job.detail.contains("Converting", true) -> context.getString(R.string.status_converting)
@@ -129,21 +148,47 @@ internal fun normalizeDownloadSpeedText(rawSpeed: String): String {
     return speedUnitSpacingPattern.replace(trimmed, "$1 $2")
 }
 
-internal fun jobProgressSummary(job: DownloadJob): String = buildList {
-    if (job.state == JobState.DOWNLOADING || job.state == JobState.POSTPROCESSING) {
-        add("${job.progress.toInt()}%")
+internal fun jobProgressSummary(job: DownloadJob): String {
+    val speedText = normalizeDownloadSpeedText(job.speed)
+    val etaVal = job.etaSeconds?.takeIf { it >= 0L }
+    if ((job.state == JobState.QUEUED || job.state == JobState.PREPARING || job.state == JobState.DOWNLOADING) &&
+        speedText.isBlank() &&
+        etaVal == null
+    ) {
+        if (job.detail.contains("refreshing link", true)) return "Refreshing link…"
+        if (job.detail.contains("resuming", true) || (job.state == JobState.DOWNLOADING && job.progress > 0f)) {
+            return "Resuming…"
+        }
     }
-    normalizeDownloadSpeedText(job.speed).takeIf(String::isNotBlank)?.let(::add)
-    job.etaSeconds?.let { add(formatEtaCompact(it)) }
-}.joinToString(" • ").ifBlank { job.detail }
+    return buildList {
+        if (job.state == JobState.DOWNLOADING || job.state == JobState.POSTPROCESSING) {
+            add("${job.progress.toInt()}%")
+        }
+        speedText.takeIf(String::isNotBlank)?.let(::add)
+        etaVal?.let { add(formatEtaCompact(it)) }
+    }.joinToString(" • ").ifBlank { job.detail }
+}
 
-internal fun jobProgressSummary(context: Context, job: DownloadJob): String = buildList {
-    if (job.state == JobState.DOWNLOADING || job.state == JobState.POSTPROCESSING) {
-        add("${job.progress.toInt()}%")
+internal fun jobProgressSummary(context: Context, job: DownloadJob): String {
+    val speedText = normalizeDownloadSpeedText(job.speed)
+    val etaVal = job.etaSeconds?.takeIf { it >= 0L }
+    if ((job.state == JobState.QUEUED || job.state == JobState.PREPARING || job.state == JobState.DOWNLOADING) &&
+        speedText.isBlank() &&
+        etaVal == null
+    ) {
+        if (job.detail.contains("refreshing link", true)) return context.getString(R.string.status_refreshing_link)
+        if (job.detail.contains("resuming", true) || (job.state == JobState.DOWNLOADING && job.progress > 0f)) {
+            return context.getString(R.string.status_resuming)
+        }
     }
-    normalizeDownloadSpeedText(job.speed).takeIf(String::isNotBlank)?.let(::add)
-    job.etaSeconds?.let { add(formatEtaCompact(context, it)) }
-}.joinToString(" • ").ifBlank { job.detail }
+    return buildList {
+        if (job.state == JobState.DOWNLOADING || job.state == JobState.POSTPROCESSING) {
+            add("${job.progress.toInt()}%")
+        }
+        speedText.takeIf(String::isNotBlank)?.let(::add)
+        etaVal?.let { add(formatEtaCompact(context, it)) }
+    }.joinToString(" • ").ifBlank { job.detail }
+}
 
 internal fun friendlyFailureTitle(job: DownloadJob): String {
     val text = "${job.detail} ${job.error}".lowercase()

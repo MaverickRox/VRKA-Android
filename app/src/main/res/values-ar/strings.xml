@@ -502,4 +502,14 @@
     <string name="settings_template_none">لم تضف قوالب</string>
     <string name="diagnostics_latest">الأحدث</string>
     <string name="runtime_untrusted_title">بيئة تشغيل مخصصة غير موثوقة</string>
+    <string name="notification_channel_live_alerts">التنبيهات المباشرة</string>
+    <string name="notification_channel_live_alerts_description">شريط الحالة وبطاقة التقدم المباشرة للتنزيلات النشطة</string>
+    <string name="pref_notification_panel_style">نمط لوحة الإشعارات</string>
+    <string name="desc_notification_panel_style">اختر بين الإشعارات الكلاسيكية مع مؤشر مباشر أو بطاقة التنبيه المباشر</string>
+    <string name="notification_panel_style_classic">كلاسيكي (مستحسن)</string>
+    <string name="notification_panel_style_live_card">بطاقة التنبيه المباشر</string>
+    <string name="status_resuming">جارٍ الاستئناف…</string>
+    <string name="status_refreshing_link">جارٍ تحديث الرابط…</string>
+    <string name="notification_playlist_title">قائمة التشغيل</string>
+    <string name="notification_playlist_progress_title">%1$s · %2$d من %3$d</string>
 </resources>

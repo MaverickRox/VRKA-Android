@@ -39,6 +39,7 @@ data class AppSettings(
     val multiConnectionEnabled: Boolean = true,
     val multiConnectionCount: Int = SettingsRepository.DEFAULT_MULTI_CONNECTION_COUNT,
     val android16LiveAlertsEnabled: Boolean = true,
+    val notificationPanelStyle: NotificationPanelStyle = NotificationPanelStyle.CLASSIC,
     val defaultEmbedThumbnail: Boolean = true,
     val h264CompatibilityMode: Boolean = false,
     val customCommandMode: Boolean = false,
@@ -77,6 +78,7 @@ open class SettingsRepository internal constructor(
         val multiConnectionEnabled = booleanPreferencesKey("multi_connection_enabled")
         val multiConnectionCount = intPreferencesKey("multi_connection_count")
         val android16LiveAlertsEnabled = booleanPreferencesKey("android16_live_alerts_enabled")
+        val notificationPanelStyle = stringPreferencesKey("notification_panel_style")
         val defaultEmbedThumbnail = booleanPreferencesKey("default_embed_thumbnail")
         val adBlocking = booleanPreferencesKey("ad_blocking")
         val lastAppUpdateCheckTimestamp = longPreferencesKey("last_app_update_check_timestamp")
@@ -183,6 +185,9 @@ open class SettingsRepository internal constructor(
     suspend fun setAndroid16LiveAlertsEnabled(value: Boolean) =
         update(Keys.android16LiveAlertsEnabled, value)
 
+    suspend fun setNotificationPanelStyle(value: NotificationPanelStyle) =
+        update(Keys.notificationPanelStyle, value.name)
+
     suspend fun setDefaultEmbedThumbnail(value: Boolean) =
         update(Keys.defaultEmbedThumbnail, value)
 
@@ -282,6 +287,10 @@ open class SettingsRepository internal constructor(
         val multiConnectionCount = (preferences[Keys.multiConnectionCount] ?: DEFAULT_MULTI_CONNECTION_COUNT)
             .coerceIn(MIN_MULTI_CONNECTION_COUNT, MAX_MULTI_CONNECTION_COUNT)
         val android16LiveAlertsEnabled = preferences[Keys.android16LiveAlertsEnabled] ?: true
+        val notificationPanelStyle = enumValue(
+            preferences[Keys.notificationPanelStyle],
+            NotificationPanelStyle.CLASSIC,
+        )
         val defaultEmbedThumbnail = preferences[Keys.defaultEmbedThumbnail] ?: true
         val templates = decodeTemplates(preferences[Keys.customCommandTemplates])
             .ifEmpty { listOf(CustomCommandPolicy.starterTemplate()) }
@@ -311,6 +320,7 @@ open class SettingsRepository internal constructor(
             multiConnectionEnabled = multiConnectionEnabled,
             multiConnectionCount = multiConnectionCount,
             android16LiveAlertsEnabled = android16LiveAlertsEnabled,
+            notificationPanelStyle = notificationPanelStyle,
             defaultEmbedThumbnail = defaultEmbedThumbnail,
             h264CompatibilityMode = preferences[Keys.h264CompatibilityMode] ?: false,
             customCommandMode = preferences[Keys.customCommandMode] ?: false,

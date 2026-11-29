@@ -90,6 +90,11 @@ enum class ThemeMode(val label: String) {
     DARK("Dark"),
 }
 
+enum class NotificationPanelStyle(val label: String) {
+    CLASSIC("Classic (recommended)"),
+    LIVE_ALERT_CARD("Live alert card"),
+}
+
 enum class UpdatePreference(val label: String) {
     STABLE("Stable"),
     NIGHTLY("Nightly"),
@@ -129,6 +134,7 @@ data class DownloadRequest(
     val playlistItemId: String? = null,
     val playlistItemIndex: Int? = null,
     val playlistItemCount: Int? = null,
+    val playlistTitle: String = "",
     val resolvedMediaUrl: String? = null,
     val resolvedHeaders: Map<String, String> = emptyMap(),
     val resolvedHeadersOrigin: String = "",
@@ -142,6 +148,7 @@ data class PlaylistItem(
     val playlistItemCount: Int,
     val playlistItemId: String = UUID.randomUUID().toString(),
     val estimate: SizeEstimate? = null,
+    val playlistTitle: String = "",
 )
 
 object PlaylistRouting {

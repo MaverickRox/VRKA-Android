@@ -502,4 +502,14 @@
     <string name="settings_template_none">టెంప్లేట్‌లు జోడించబడలేదు</string>
     <string name="diagnostics_latest">తాజా</string>
     <string name="runtime_untrusted_title">అనమ్మకమైన కస్టమ్ రన్‌టైమ్</string>
+    <string name="notification_channel_live_alerts">లైవ్ అలర్ట్‌లు</string>
+    <string name="notification_channel_live_alerts_description">యాక్టివ్ డౌన్‌లోడ్‌ల కోసం స్టేటస్ బార్ పిల్ మరియు లైవ్ ప్రోగ్రెస్ కార్డ్</string>
+    <string name="pref_notification_panel_style">నోటిఫికేషన్ ప్యానెల్ శైలి</string>
+    <string name="desc_notification_panel_style">లైవ్ స్టేటస్ పిల్‌తో క్లాసిక్ నోటిఫికేషన్లు లేదా విస్తరించిన లైవ్ కార్డ్ ఎంచుకోండి</string>
+    <string name="notification_panel_style_classic">క్లాసిక్ (సిఫార్సు చేయబడింది)</string>
+    <string name="notification_panel_style_live_card">లైవ్ అలర్ట్ కార్డ్</string>
+    <string name="status_resuming">పునఃప్రారంభమవుతోంది…</string>
+    <string name="status_refreshing_link">లింక్ రిఫ్రెష్ అవుతోంది…</string>
+    <string name="notification_playlist_title">ప్లేలిస్ట్</string>
+    <string name="notification_playlist_progress_title">%1$s · %2$d / %3$d</string>
 </resources>

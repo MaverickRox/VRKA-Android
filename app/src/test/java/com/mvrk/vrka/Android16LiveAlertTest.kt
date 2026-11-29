@@ -45,7 +45,7 @@ class Android16LiveAlertTest {
 
     @Test
     @Config(sdk = [36])
-    fun `api 36 builds promoted ongoing standard progress notification without tracker arrow`() {
+    fun `api 36 builds promoted ongoing ProgressStyle live alert with transparent tracker icon and purple segment`() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val job = downloadingJob(progress = 42.6f).copy(
             speed = "6.81MiB/s",
@@ -55,14 +55,16 @@ class Android16LiveAlertTest {
         val notification = DownloadNotifications.build(app, job, liveAlertsEnabled = true)
 
         assertTrue(DownloadNotifications.supportsLiveAlerts())
+        assertEquals(DownloadNotifications.LIVE_ALERT_CHANNEL_ID, notification.channelId)
         assertTrue(
             "Android 16 live alert must request promoted ongoing placement",
             notification.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, false),
         )
         assertTrue((notification.flags and Notification.FLAG_ONGOING_EVENT) != 0)
         assertEquals("42%", notification.shortCriticalText)
-        assertNull(
-            "ProgressStyle must be omitted so OEM UI does not draw a tracker arrow",
+        assertEquals(
+            "ProgressStyle must be active so ColorOS renders the determinate progress bar",
+            Notification.ProgressStyle::class.java.name,
             notification.extras.getString(Notification.EXTRA_TEMPLATE),
         )
         assertEquals(R.drawable.ic_notification, notification.smallIcon.resId)
@@ -80,18 +82,68 @@ class Android16LiveAlertTest {
 
     @Test
     @Config(sdk = [36])
-    fun `api 36 honors disabled live alerts setting and uses standard notification`() {
+    fun `api 36 honors disabled live alerts setting and uses classic non-promoted notification`() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val job = downloadingJob(progress = 50f)
 
         val notification = DownloadNotifications.build(app, job, liveAlertsEnabled = false)
 
+        assertEquals(DownloadNotifications.CHANNEL_ID, notification.channelId)
         assertFalse(
             notification.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, false),
         )
         assertNull(notification.shortCriticalText)
+        assertEquals(
+            android.app.Notification.BigTextStyle::class.java.name,
+            notification.extras.getString(Notification.EXTRA_TEMPLATE),
+        )
+        assertNotNull(notification.extras.getCharSequence(Notification.EXTRA_SUB_TEXT))
         assertTrue((notification.flags and Notification.FLAG_ONGOING_EVENT) != 0)
         assertEquals(R.drawable.ic_notification, notification.smallIcon.resId)
+    }
+
+    @Test
+    @Config(sdk = [36])
+    fun `two-role notification planner separates classic per-job shade items from promoted live alert by panel style`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val job1 = downloadingJob(progress = 42f).copy(id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1")
+        val job2 = downloadingJob(progress = 80f).copy(id = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2")
+
+        // Default Classic (recommended) mode posts 1 promoted live alert + classic v5.1.5 notification per job
+        val classicPlanSingle = DownloadNotifications.planNotifications(
+            context = app,
+            activeJobs = listOf(job1),
+            liveAlertsEnabled = true,
+            panelStyle = NotificationPanelStyle.CLASSIC,
+        )
+        assertEquals(PENDING_NOTIFICATION_ID, classicPlanSingle.foregroundId)
+        assertEquals(DownloadNotifications.LIVE_ALERT_CHANNEL_ID, classicPlanSingle.foregroundNotification.channelId)
+        assertTrue(classicPlanSingle.foregroundNotification.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, false))
+        assertEquals(1, classicPlanSingle.classicNotifications.size)
+        val classicChild = classicPlanSingle.classicNotifications[notificationIdFor(job1.id)]!!
+        assertEquals(DownloadNotifications.CHANNEL_ID, classicChild.channelId)
+        assertFalse(classicChild.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, false))
+        assertEquals(Notification.BigTextStyle::class.java.name, classicChild.extras.getString(Notification.EXTRA_TEMPLATE))
+
+        // Live alert card mode avoids duplicate classic notification for a single active download
+        val liveCardSingle = DownloadNotifications.planNotifications(
+            context = app,
+            activeJobs = listOf(job1),
+            liveAlertsEnabled = true,
+            panelStyle = NotificationPanelStyle.LIVE_ALERT_CARD,
+        )
+        assertEquals(PENDING_NOTIFICATION_ID, liveCardSingle.foregroundId)
+        assertTrue(liveCardSingle.classicNotifications.isEmpty())
+
+        // Multi-download always shows one promoted queue summary + per-job classic notifications
+        val multiPlan = DownloadNotifications.planNotifications(
+            context = app,
+            activeJobs = listOf(job1, job2),
+            liveAlertsEnabled = true,
+            panelStyle = NotificationPanelStyle.LIVE_ALERT_CARD,
+        )
+        assertEquals(PENDING_NOTIFICATION_ID, multiPlan.foregroundId)
+        assertEquals(2, multiPlan.classicNotifications.size)
     }
 
     @Test
@@ -162,6 +214,29 @@ class Android16LiveAlertTest {
 
         val waiting = downloadingJob(progress = 0f).copy(state = JobState.WAITING_FOR_USER)
         assertEquals(app.getString(R.string.status_waiting), DownloadNotifications.buildLiveContentText(app, waiting))
+
+        val resumingAfterPause = downloadingJob(progress = 92f).copy(
+            state = JobState.DOWNLOADING,
+            detail = "Resuming…",
+            speed = "",
+            etaSeconds = null,
+            downloadedBytes = 92_000L,
+        )
+        assertEquals(app.getString(R.string.status_resuming), DownloadNotifications.buildLiveContentText(app, resumingAfterPause))
+        assertFalse(DownloadNotifications.buildLiveContentText(app, resumingAfterPause) == "92%")
+
+        val playlistJob = downloadingJob(progress = 25f).copy(
+            title = "playlist",
+            playlistItemIndex = 3,
+            playlistItemCount = 12,
+        )
+        assertEquals("Playlist \u00B7 3 of 12", DownloadNotifications.formatNotificationTitle(app, playlistJob))
+
+        val namedPlaylistJob = playlistJob.copy(
+            title = "Track Three",
+            request = playlistJob.request.copy(playlistTitle = "Late Night Mix"),
+        )
+        assertEquals("Late Night Mix \u00B7 3 of 12", DownloadNotifications.formatNotificationTitle(app, namedPlaylistJob))
     }
 
     @Test
@@ -226,12 +301,17 @@ class Android16LiveAlertTest {
         val repo = SettingsRepository(app, scope)
         try {
             assertTrue(AppSettings().android16LiveAlertsEnabled)
+            assertEquals(NotificationPanelStyle.CLASSIC, AppSettings().notificationPanelStyle)
             repo.setAndroid16LiveAlertsEnabled(false)
+            repo.setNotificationPanelStyle(NotificationPanelStyle.LIVE_ALERT_CARD)
             delay(100)
             assertFalse(repo.settings.value.android16LiveAlertsEnabled)
+            assertEquals(NotificationPanelStyle.LIVE_ALERT_CARD, repo.settings.value.notificationPanelStyle)
             repo.setAndroid16LiveAlertsEnabled(true)
+            repo.setNotificationPanelStyle(NotificationPanelStyle.CLASSIC)
             delay(100)
             assertTrue(repo.settings.value.android16LiveAlertsEnabled)
+            assertEquals(NotificationPanelStyle.CLASSIC, repo.settings.value.notificationPanelStyle)
         } finally {
             scope.coroutineContext[Job]?.cancelAndJoin()
         }

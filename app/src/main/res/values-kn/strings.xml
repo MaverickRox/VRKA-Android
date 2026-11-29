@@ -502,4 +502,14 @@
     <string name="settings_template_none">ಯಾವುದೇ ಟೆಂಪ್ಲೇಟ್ ಸೇರಿಸಿಲ್ಲ</string>
     <string name="diagnostics_latest">ಇತ್ತೀಚಿನದು</string>
     <string name="runtime_untrusted_title">ವಿಶ್ವಸನೀಯವಲ್ಲದ ಕಸ್ಟಮ್ ರನ್‌ಟೈಮ್</string>
+    <string name="notification_channel_live_alerts">ಲೈವ್ ಎಚ್ಚರಿಕೆಗಳು</string>
+    <string name="notification_channel_live_alerts_description">ಸಕ್ರಿಯ ಡೌನ್‌ಲೋಡ್‌ಗಳಿಗಾಗಿ ಸ್ಟೇಟಸ್ ಬಾರ್ ಪಿಲ್ ಮತ್ತು ಲೈವ್ ಕಾರ್ಡ್</string>
+    <string name="pref_notification_panel_style">ಅಧಿಸೂಚನೆ ಪ್ಯಾನೆಲ್ ಶೈಲಿ</string>
+    <string name="desc_notification_panel_style">ಲೈವ್ ಸ್ಟೇಟಸ್ ಪಿಲ್ ಜೊತೆ ಕ್ಲಾಸಿಕ್ ಅಧಿಸೂಚನೆಗಳು ಅಥವಾ ವಿಸ್ತೃತ ಲೈವ್ ಕಾರ್ಡ್ ಆಯ್ಕೆಮಾಡಿ</string>
+    <string name="notification_panel_style_classic">ಕ್ಲಾಸಿಕ್ (ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ)</string>
+    <string name="notification_panel_style_live_card">ಲೈವ್ ಎಚ್ಚರಿಕೆ ಕಾರ್ಡ್</string>
+    <string name="status_resuming">ಪುನರಾರಂಭಿಸಲಾಗುತ್ತಿದೆ…</string>
+    <string name="status_refreshing_link">ಲಿಂಕ್ ರಿಫ್ರೆಶ್ ಆಗುತ್ತಿದೆ…</string>
+    <string name="notification_playlist_title">ಪ್ಲೇಲಿಸ್ಟ್</string>
+    <string name="notification_playlist_progress_title">%1$s · %2$d / %3$d</string>
 </resources>

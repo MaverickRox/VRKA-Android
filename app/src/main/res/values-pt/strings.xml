@@ -502,4 +502,14 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="settings_template_none">Sem modelos adicionados</string>
     <string name="diagnostics_latest">Mais recente</string>
     <string name="runtime_untrusted_title">Ambiente personalizado não fidedigno</string>
+    <string name="notification_channel_live_alerts">Alertas em direto</string>
+    <string name="notification_channel_live_alerts_description">Indicador da barra de estado e cartão de progresso em direto para transferências ativas</string>
+    <string name="pref_notification_panel_style">Estilo do painel de notificações</string>
+    <string name="desc_notification_panel_style">Escolha entre notificações clássicas com indicador em direto ou cartão expandido</string>
+    <string name="notification_panel_style_classic">Clássico (recomendado)</string>
+    <string name="notification_panel_style_live_card">Cartão de alerta em direto</string>
+    <string name="status_resuming">A retomar…</string>
+    <string name="status_refreshing_link">A atualizar ligação…</string>
+    <string name="notification_playlist_title">Lista de reprodução</string>
+    <string name="notification_playlist_progress_title">%1$s · %2$d de %3$d</string>
 </resources>

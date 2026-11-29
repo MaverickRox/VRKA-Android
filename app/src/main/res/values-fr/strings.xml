@@ -502,4 +502,14 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="settings_template_none">Aucun modèle ajouté</string>
     <string name="diagnostics_latest">Dernier</string>
     <string name="runtime_untrusted_title">Moteur personnalisé non fiable</string>
+    <string name="notification_channel_live_alerts">Alertes en direct</string>
+    <string name="notification_channel_live_alerts_description">Indicateur de barre d’état et carte en direct pour les téléchargements actifs</string>
+    <string name="pref_notification_panel_style">Style du panneau de notifications</string>
+    <string name="desc_notification_panel_style">Choisissez entre les notifications classiques avec indicateur en direct ou la carte étendue</string>
+    <string name="notification_panel_style_classic">Classique (recommandé)</string>
+    <string name="notification_panel_style_live_card">Carte d’alerte en direct</string>
+    <string name="status_resuming">Reprise…</string>
+    <string name="status_refreshing_link">Actualisation du lien…</string>
+    <string name="notification_playlist_title">Playlist</string>
+    <string name="notification_playlist_progress_title">%1$s · %2$d sur %3$d</string>
 </resources>

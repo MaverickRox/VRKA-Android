@@ -133,6 +133,7 @@ class ShareReceiverActivity : ComponentActivity() {
                                 playlistItemCount = item.playlistItemCount,
                                 playlistItemId = item.playlistItemId,
                                 playlistGroupId = playlistGroupId,
+                                playlistTitle = item.playlistTitle,
                             ) to item.estimate
                         }
                         when (

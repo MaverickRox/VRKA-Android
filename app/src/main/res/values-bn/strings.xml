@@ -502,4 +502,14 @@
     <string name="settings_template_none">কোনো টেমপ্লেট যোগ করা হয়নি</string>
     <string name="diagnostics_latest">সর্বশেষ</string>
     <string name="runtime_untrusted_title">অবিশ্বস্ত কাস্টম রানটাইম</string>
+    <string name="notification_channel_live_alerts">লাইভ সতর্কতা</string>
+    <string name="notification_channel_live_alerts_description">সক্রিয় ডাউনলোডের জন্য স্ট্যাটাস বার পিল ও লাইভ কার্ড</string>
+    <string name="pref_notification_panel_style">বিজ্ঞপ্তি প্যানেলের ধরন</string>
+    <string name="desc_notification_panel_style">লাইভ স্ট্যাটাস পিলসহ ক্লাসিক বিজ্ঞপ্তি অথবা প্রসারিত লাইভ কার্ড বেছে নিন</string>
+    <string name="notification_panel_style_classic">ক্লাসিক (প্রস্তাবিত)</string>
+    <string name="notification_panel_style_live_card">লাইভ সতর্কতা কার্ড</string>
+    <string name="status_resuming">পুনরায় শুরু হচ্ছে…</string>
+    <string name="status_refreshing_link">লিঙ্ক রিফ্রেশ হচ্ছে…</string>
+    <string name="notification_playlist_title">প্লেলিস্ট</string>
+    <string name="notification_playlist_progress_title">%1$s · %2$d / %3$d</string>
 </resources>

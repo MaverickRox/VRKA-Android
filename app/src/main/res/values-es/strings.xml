@@ -502,4 +502,14 @@
     <string name="settings_template_none">No hay plantillas añadidas</string>
     <string name="diagnostics_latest">Último</string>
     <string name="runtime_untrusted_title">Entorno personalizado no confiable</string>
+    <string name="notification_channel_live_alerts">Alertas en vivo</string>
+    <string name="notification_channel_live_alerts_description">Indicador de estado y tarjeta de progreso en vivo para descargas activas</string>
+    <string name="pref_notification_panel_style">Estilo del panel de notificaciones</string>
+    <string name="desc_notification_panel_style">Elige entre notificaciones clásicas con indicador en vivo o tarjeta ampliada</string>
+    <string name="notification_panel_style_classic">Clásico (recomendado)</string>
+    <string name="notification_panel_style_live_card">Tarjeta en vivo</string>
+    <string name="status_resuming">Reanudando…</string>
+    <string name="status_refreshing_link">Actualizando enlace…</string>
+    <string name="notification_playlist_title">Lista de reproducción</string>
+    <string name="notification_playlist_progress_title">%1$s · %2$d de %3$d</string>
 </resources>

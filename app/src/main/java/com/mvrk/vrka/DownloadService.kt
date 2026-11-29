@@ -52,9 +52,21 @@ class DownloadService : Service() {
         showForegroundForActive(
             initialActive,
             manager.settingsRepository.settings.value.android16LiveAlertsEnabled,
+            manager.settingsRepository.settings.value.notificationPanelStyle,
         )
         serviceScope.launch {
             manager.jobs.collectLatest { syncNotifications(it) }
+        }
+        serviceScope.launch {
+            var lastLive = manager.settingsRepository.settings.value.android16LiveAlertsEnabled
+            var lastStyle = manager.settingsRepository.settings.value.notificationPanelStyle
+            manager.settingsRepository.settings.collect { next ->
+                if (next.android16LiveAlertsEnabled != lastLive || next.notificationPanelStyle != lastStyle) {
+                    lastLive = next.android16LiveAlertsEnabled
+                    lastStyle = next.notificationPanelStyle
+                    syncNotifications(manager.jobs.value, force = true)
+                }
+            }
         }
     }
 
@@ -96,6 +108,7 @@ class DownloadService : Service() {
             else -> showForegroundForActive(
                 manager.jobs.value.filter { it.state.isForegroundWork },
                 manager.settingsRepository.settings.value.android16LiveAlertsEnabled,
+                manager.settingsRepository.settings.value.notificationPanelStyle,
             )
         }
         return START_NOT_STICKY
@@ -144,26 +157,20 @@ class DownloadService : Service() {
             return
         }
 
-        val liveAlertsEnabled = manager.settingsRepository.settings.value.android16LiveAlertsEnabled
-        showForegroundForActive(active, liveAlertsEnabled)
-        val useQueueSummary = DownloadNotifications.shouldUsePromotedQueueSummary(
-            activeCount = active.size,
-            liveAlertsEnabled = liveAlertsEnabled,
+        val currentSettings = manager.settingsRepository.settings.value
+        val plan = DownloadNotifications.planNotifications(
+            context = this,
+            activeJobs = active,
+            liveAlertsEnabled = currentSettings.android16LiveAlertsEnabled,
+            panelStyle = currentSettings.notificationPanelStyle,
         )
-        val underlyingJobs = if (useQueueSummary) active else active.drop(1)
-        underlyingJobs.forEach { job ->
-            notificationManager.notify(
-                notificationIdFor(job.id),
-                DownloadNotifications.build(this, job, liveAlertsEnabled = false),
-            )
+        applyPlanAsForeground(plan)
+        plan.classicNotifications.forEach { (id, notification) ->
+            notificationManager.notify(id, notification)
         }
-        val activeIds = buildSet {
-            if (useQueueSummary) add(PENDING_NOTIFICATION_ID)
-            active.forEach { add(notificationIdFor(it.id)) }
-        }
-        postedJobNotifications.filterNot(activeIds::contains).forEach(notificationManager::cancel)
+        postedJobNotifications.filterNot(plan.activeIds::contains).forEach(notificationManager::cancel)
         postedJobNotifications.clear()
-        postedJobNotifications.addAll(activeIds)
+        postedJobNotifications.addAll(plan.activeIds)
     }
 
     private fun clearJobNotifications() {
@@ -197,28 +204,26 @@ class DownloadService : Service() {
     private fun showForegroundForActive(
         active: List<DownloadJob>,
         liveAlertsEnabled: Boolean,
+        panelStyle: NotificationPanelStyle = NotificationPanelStyle.CLASSIC,
     ) {
-        val useQueueSummary = DownloadNotifications.shouldUsePromotedQueueSummary(
-            activeCount = active.size,
+        val plan = DownloadNotifications.planNotifications(
+            context = this,
+            activeJobs = active,
             liveAlertsEnabled = liveAlertsEnabled,
+            panelStyle = panelStyle,
         )
-        val id = when {
-            useQueueSummary -> PENDING_NOTIFICATION_ID
-            active.isNotEmpty() -> notificationIdFor(active.first().id)
-            else -> PENDING_NOTIFICATION_ID
-        }
+        applyPlanAsForeground(plan)
+    }
+
+    private fun applyPlanAsForeground(plan: DownloadNotificationPlan) {
+        val id = plan.foregroundId
         if (foregroundNotificationId != null && foregroundNotificationId != id) {
             stopForeground(STOP_FOREGROUND_REMOVE)
         }
-        val notification = if (useQueueSummary && Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            DownloadNotifications.buildQueueSummary(this, active)
-        } else {
-            DownloadNotifications.build(this, active.firstOrNull(), liveAlertsEnabled = liveAlertsEnabled)
-        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(id, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            startForeground(id, plan.foregroundNotification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
-            startForeground(id, notification)
+            startForeground(id, plan.foregroundNotification)
         }
         foregroundNotificationId = id
         postedJobNotifications.add(id)

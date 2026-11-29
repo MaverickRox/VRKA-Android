@@ -1633,7 +1633,7 @@ class VrkaDownloadManager internal constructor(
         runCatching { DownloadNotifications.cancelPaused(context, jobId) }
         val queued = job.copy(
             state = JobState.QUEUED,
-            detail = "Queued",
+            detail = "Resuming…",
             speed = "",
             etaSeconds = null,
             error = "",
@@ -2302,7 +2302,15 @@ class VrkaDownloadManager internal constructor(
         }
 
         var currentStage = "Direct Extraction"
-        update(jobId, state = JobState.PREPARING, detail = "Starting runtime", persist = true)
+        val isResumingJob = currentJobInitial.detail.contains("resuming", ignoreCase = true) ||
+            (currentJobInitial.downloadedBytes ?: 0L) > 0L ||
+            currentJobInitial.progress > 0f
+        update(
+            jobId,
+            state = JobState.PREPARING,
+            detail = if (isResumingJob) "Resuming…" else "Starting runtime",
+            persist = true,
+        )
         startForegroundServiceSafely()
         try {
             ensureInitialized()
@@ -2703,10 +2711,13 @@ class VrkaDownloadManager internal constructor(
             return null
         }
 
+        val isResumingTransfer = job.detail.contains("resuming", ignoreCase = true) ||
+            (job.downloadedBytes ?: 0L) > 0L ||
+            job.progress > 0f
         update(
             job.id,
             state = JobState.DOWNLOADING,
-            detail = "Downloading (${connections} connections)",
+            detail = if (isResumingTransfer) "Resuming…" else "Downloading (${connections} connections)",
             error = "",
             runtimeName = "OkHttp",
             runtimeVersion = "$connections-conn",
@@ -2732,6 +2743,9 @@ class VrkaDownloadManager internal constructor(
                     } else {
                         0f
                     }
+                    val speedText = snap.speedBytesPerSec.takeIf { it > 0L }
+                        ?.let { UnifiedProgressSnapshot.formatSpeed(it) }
+                        .orEmpty()
                     update(
                         job.id,
                         state = JobState.DOWNLOADING,
@@ -2740,9 +2754,13 @@ class VrkaDownloadManager internal constructor(
                         reportedTotalBytes = snap.totalBytes,
                         reportedTotalIsExact = true,
                         activeStream = ActiveStream.MEDIA,
-                        speed = snap.speedBytesPerSec.takeIf { it > 0L }?.let { UnifiedProgressSnapshot.formatSpeed(it) }.orEmpty(),
+                        speed = speedText,
                         etaSeconds = snap.etaSeconds,
-                        detail = "Downloading ($connections connections)",
+                        detail = if (isResumingTransfer && speedText.isBlank() && snap.etaSeconds == null) {
+                            "Resuming…"
+                        } else {
+                            "Downloading ($connections connections)"
+                        },
                         expectedAttempt = job.attempt,
                     )
                 },
@@ -2797,11 +2815,13 @@ class VrkaDownloadManager internal constructor(
     private suspend fun downloadOnce(job: DownloadJob, transferEpoch: Long? = null) {
         if (isStoppedOrStale(job.id, transferEpoch)) return
         val directory = stagingDirectory(job.id)
-        val resumeExisting = (job.downloadedBytes ?: 0L) > 0L || job.progress > 0f
+        val resumeExisting = job.detail.contains("resuming", ignoreCase = true) ||
+            (job.downloadedBytes ?: 0L) > 0L ||
+            job.progress > 0f
         update(
             job.id,
             state = JobState.DOWNLOADING,
-            detail = "Downloading",
+            detail = if (resumeExisting) "Resuming…" else "Downloading",
             error = "",
             // A runtime switch is refused while jobs are active, so this snapshot is the
             // runtime this job's process actually runs on for its whole lifetime.
@@ -2906,15 +2926,31 @@ class VrkaDownloadManager internal constructor(
                     } else {
                         DownloadSizeParser.parseProgressLine(line)?.let(sizeTracker::update)
                     }
+                    val parsedSpeed = normalizeDownloadSpeedText(
+                        speedPattern.find(line)?.groupValues?.getOrNull(1).orEmpty(),
+                    )
+                    val parsedEta = eta.takeIf { it >= 0 }
+                    val isPostProcessing = line.contains("[Merger]", true) ||
+                        line.contains("[ExtractAudio]", true) ||
+                        line.contains("[Metadata]", true)
                     val detail = when {
-                        line.contains("[Merger]", true) ||
-                            line.contains("[ExtractAudio]", true) ||
-                            line.contains("[Metadata]", true) -> "Post-processing"
+                        isPostProcessing -> "Post-processing"
+                        resumeExisting && !transferStarted && parsedSpeed.isBlank() && parsedEta == null -> "Resuming…"
                         else -> "Downloading"
                     }
                     if (detail == "Post-processing") {
                         activeStreamKind = null
                         pendingStreamMetadata.clear()
+                    }
+                    val effectiveProgress = if (
+                        resumeExisting &&
+                        !transferStarted &&
+                        progress <= 0f &&
+                        job.progress > 0f
+                    ) {
+                        job.progress
+                    } else {
+                        progress.coerceIn(0f, 100f)
                     }
                     update(
                         job.id,
@@ -2923,7 +2959,7 @@ class VrkaDownloadManager internal constructor(
                         } else {
                             JobState.DOWNLOADING
                         },
-                        progress = progress.coerceIn(0f, 100f),
+                        progress = effectiveProgress,
                         downloadedBytes = sizeUpdate?.currentDownloadedBytes,
                         reportedTotalBytes = sizeUpdate?.currentTotalBytes,
                         reportedTotalIsExact = sizeUpdate?.currentIsExact,
@@ -2933,8 +2969,8 @@ class VrkaDownloadManager internal constructor(
                             activeStreamKind ?: ActiveStream.MEDIA
                         },
                         resetTransferScope = detail == "Post-processing",
-                        speed = normalizeDownloadSpeedText(speedPattern.find(line)?.groupValues?.getOrNull(1).orEmpty()),
-                        etaSeconds = eta.takeIf { it >= 0 },
+                        speed = parsedSpeed,
+                        etaSeconds = parsedEta,
                         detail = detail,
                         expectedAttempt = job.attempt,
                     )

@@ -85,6 +85,19 @@ class DownloadTransferJobService : JobService() {
                 }
             }
         }
+        scope.launch {
+            var lastLive = manager.settingsRepository.settings.value.android16LiveAlertsEnabled
+            var lastStyle = manager.settingsRepository.settings.value.notificationPanelStyle
+            manager.settingsRepository.settings.collect { next ->
+                if (next.android16LiveAlertsEnabled != lastLive || next.notificationPanelStyle != lastStyle) {
+                    lastLive = next.android16LiveAlertsEnabled
+                    lastStyle = next.notificationPanelStyle
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                        postNotification(params, manager.jobs.value, force = true)
+                    }
+                }
+            }
+        }
         return true
     }
 
@@ -124,42 +137,31 @@ class DownloadTransferJobService : JobService() {
         val now = SystemClock.elapsedRealtime()
         if (!notificationThrottle.shouldPost(active, now, force = force)) return
 
-        val liveAlertsEnabled = applicationContext.vrkaApplication.downloads.settingsRepository.settings.value.android16LiveAlertsEnabled
-        val useQueueSummary = DownloadNotifications.shouldUsePromotedQueueSummary(
-            activeCount = active.size,
-            liveAlertsEnabled = liveAlertsEnabled,
+        val currentSettings = applicationContext.vrkaApplication.downloads.settingsRepository.settings.value
+        val plan = DownloadNotifications.planNotifications(
+            context = this,
+            activeJobs = active,
+            liveAlertsEnabled = currentSettings.android16LiveAlertsEnabled,
+            panelStyle = currentSettings.notificationPanelStyle,
         )
-        val primaryId = if (useQueueSummary) PENDING_NOTIFICATION_ID else notificationIdFor(active.first().id)
-        val primaryNotification = if (useQueueSummary && Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
-            DownloadNotifications.buildQueueSummary(this, active)
-        } else {
-            DownloadNotifications.build(this, active.first(), liveAlertsEnabled = liveAlertsEnabled)
-        }
         runCatching {
             setNotification(
                 params,
-                primaryId,
-                primaryNotification,
+                plan.foregroundId,
+                plan.foregroundNotification,
                 JOB_END_NOTIFICATION_POLICY_REMOVE,
             )
         }
         val notificationManager = getSystemService(NotificationManager::class.java)
-        val underlyingJobs = if (useQueueSummary) active else active.drop(1)
-        underlyingJobs.forEach { job ->
+        plan.classicNotifications.forEach { (id, notification) ->
             runCatching {
-                notificationManager?.notify(
-                    notificationIdFor(job.id),
-                    DownloadNotifications.build(this, job, liveAlertsEnabled = false),
-                )
+                notificationManager?.notify(id, notification)
             }
         }
-        val activeIds = buildList {
-            if (useQueueSummary) add(PENDING_NOTIFICATION_ID)
-            active.forEach { add(notificationIdFor(it.id)) }
-        }
+        val activeIds = plan.activeIds.toList().sorted()
         val activeSetChanged = activeIds != activeNotificationIds
         if (activeSetChanged) {
-            (postedNotificationIds - activeIds.toSet()).forEach { notificationManager?.cancel(it) }
+            (postedNotificationIds - plan.activeIds).forEach { notificationManager?.cancel(it) }
         }
         postedNotificationIds.clear()
         postedNotificationIds.addAll(activeIds)

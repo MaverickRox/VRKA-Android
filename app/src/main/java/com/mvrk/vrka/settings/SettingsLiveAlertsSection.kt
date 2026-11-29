@@ -1,9 +1,16 @@
 package com.mvrk.vrka
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.mvrk.vrka.settings.SettingsRegistry
 import com.mvrk.vrka.settings.SettingsTokens
 import kotlinx.coroutines.CoroutineScope
@@ -17,9 +24,26 @@ internal fun SettingsLiveAlertsSection(
     highlightedSettingId: String?,
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val supportsLiveAlerts = DownloadNotifications.supportsLiveAlerts()
-    val canPromote = remember(supportsLiveAlerts) {
-        DownloadNotifications.canPostPromotedNotifications(context)
+    var canPromote by remember(supportsLiveAlerts) {
+        mutableStateOf(DownloadNotifications.canPostPromotedNotifications(context))
+    }
+    var showPanelStyleDialog by remember { mutableStateOf(false) }
+
+    DisposableEffect(lifecycleOwner, supportsLiveAlerts, context) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                canPromote = DownloadNotifications.canPostPromotedNotifications(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    val panelStyleLabel = when (settings.notificationPanelStyle) {
+        NotificationPanelStyle.CLASSIC -> stringResource(R.string.notification_panel_style_classic)
+        NotificationPanelStyle.LIVE_ALERT_CARD -> stringResource(R.string.notification_panel_style_live_card)
     }
 
     SettingsSectionLabel(stringResource(R.string.settings_label_notifications))
@@ -43,6 +67,16 @@ internal fun SettingsLiveAlertsSection(
                         scope.launch { repository.setAndroid16LiveAlertsEnabled(enabled) }
                     }
                 },
+            )
+        }
+        row {
+            SettingsChoiceRow(
+                title = stringResource(R.string.pref_notification_panel_style),
+                summary = stringResource(R.string.desc_notification_panel_style),
+                currentValue = panelStyleLabel,
+                enabled = supportsLiveAlerts && settings.android16LiveAlertsEnabled,
+                highlighted = highlightedSettingId == SettingsRegistry.ID_NOTIFICATION_PANEL_STYLE,
+                onClick = { showPanelStyleDialog = true },
             )
         }
         row {
@@ -71,5 +105,24 @@ internal fun SettingsLiveAlertsSection(
                 )
             }
         }
+    }
+
+    if (showPanelStyleDialog) {
+        SettingsRadioDialog(
+            title = stringResource(R.string.pref_notification_panel_style),
+            options = listOf(
+                SettingsRadioOption(
+                    NotificationPanelStyle.CLASSIC,
+                    stringResource(R.string.notification_panel_style_classic),
+                ),
+                SettingsRadioOption(
+                    NotificationPanelStyle.LIVE_ALERT_CARD,
+                    stringResource(R.string.notification_panel_style_live_card),
+                ),
+            ),
+            selectedValue = settings.notificationPanelStyle,
+            onSelect = { style -> scope.launch { repository.setNotificationPanelStyle(style) } },
+            onDismiss = { showPanelStyleDialog = false },
+        )
     }
 }

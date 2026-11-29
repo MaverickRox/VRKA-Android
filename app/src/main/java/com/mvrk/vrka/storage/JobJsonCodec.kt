@@ -49,6 +49,7 @@ internal object JobJsonCodec {
         .put("destinationTreeUri", request.destinationTreeUri)
         .put("playlistGroupId", request.playlistGroupId)
         .put("playlistItemId", request.playlistItemId)
+        .put("playlistTitle", request.playlistTitle)
         .toString()
 
     fun decodeRequest(text: String): DownloadRequest {
@@ -99,6 +100,7 @@ internal object JobJsonCodec {
             destinationTreeUri = if (json.isNull("destinationTreeUri")) null else json.optString("destinationTreeUri").takeIf { it.isNotBlank() },
             playlistGroupId = if (json.isNull("playlistGroupId")) null else json.optString("playlistGroupId").takeIf { it.isNotBlank() && it != "null" },
             playlistItemId = if (json.isNull("playlistItemId")) null else json.optString("playlistItemId").takeIf { it.isNotBlank() && it != "null" },
+            playlistTitle = json.optString("playlistTitle"),
         )
     }
 

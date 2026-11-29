@@ -164,6 +164,11 @@ object SizeEstimateCalculator {
         if (start >= end) return emptyList()
         val slice = (start until end).take(maxItems)
         val total = slice.count()
+        val playlistTitle = root.optString("title").trim()
+            .ifBlank { root.optString("playlist_title").trim() }
+            .take(MAX_TITLE_LENGTH)
+            .takeUnless { it.equals("playlist", ignoreCase = true) }
+            .orEmpty()
 
         return slice.mapIndexed { idx, entryIndex ->
             val entry = entries.optJSONObject(entryIndex)
@@ -186,6 +191,7 @@ object SizeEstimateCalculator {
                 playlistItemCount = total,
                 playlistItemId = UUID.randomUUID().toString(),
                 estimate = estimate,
+                playlistTitle = playlistTitle,
             )
         }
     }

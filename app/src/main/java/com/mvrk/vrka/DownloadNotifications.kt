@@ -9,6 +9,7 @@ import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
@@ -41,12 +42,17 @@ internal class NotificationUpdateThrottle(
                 id = it.id,
                 state = it.state,
                 percent = determinateProgressPercent(it.state, it.progress),
+                resumingOrRefreshing = isResumingState(it) || isRefreshingLinkState(it),
+                playlistIndex = it.playlistItemIndex,
             )
         }
         val stateOrJobsChanged =
             lastSignature.size != current.size ||
                 lastSignature.zip(current).any { (prev, next) ->
-                    prev.id != next.id || prev.state != next.state
+                    prev.id != next.id ||
+                        prev.state != next.state ||
+                        prev.resumingOrRefreshing != next.resumingOrRefreshing ||
+                        prev.playlistIndex != next.playlistIndex
                 }
         val percentChanged = current != lastSignature
         val elapsedOk = lastPostedAtMs == Long.MIN_VALUE || (nowMs - lastPostedAtMs) >= minIntervalMs
@@ -67,26 +73,45 @@ internal class NotificationUpdateThrottle(
         val id: String,
         val state: JobState,
         val percent: Int?,
+        val resumingOrRefreshing: Boolean,
+        val playlistIndex: Int?,
     )
 
     companion object {
         const val DEFAULT_INTERVAL_MS = 1_000L
+
+        internal fun isResumingState(job: DownloadJob): Boolean =
+            job.detail.contains("resuming", ignoreCase = true) ||
+                (job.state == JobState.DOWNLOADING &&
+                    (job.downloadedBytes ?: 0L) > 0L &&
+                    normalizeDownloadSpeedText(job.speed).isBlank() &&
+                    (job.etaSeconds == null || job.etaSeconds < 0L) &&
+                    determinateProgressPercent(job.state, job.progress) != null)
+
+        internal fun isRefreshingLinkState(job: DownloadJob): Boolean =
+            job.detail.contains("refreshing link", ignoreCase = true)
     }
 }
 
+internal data class DownloadNotificationPlan(
+    val foregroundId: Int,
+    val foregroundNotification: Notification,
+    val classicNotifications: Map<Int, Notification>,
+    val activeIds: Set<Int>,
+)
+
 /**
  * Single source of truth for download notification content. Both the foreground service and
- * the user-initiated transfer worker render the same notification ID and content, so a
- * handoff after the six-hour FGS window does not produce a duplicate notification.
+ * the user-initiated transfer worker render the same notification IDs and content, so a
+ * handoff after the six-hour FGS window does not produce duplicate notifications.
  *
- * On Android 16 (API 36+) when enabled in Settings, active progress builds a standard
- * determinate `Notification.Builder` with `shortCriticalText`, `EXTRA_REQUEST_PROMOTED_ONGOING`,
- * and the modern monochrome wolf icon (`R.drawable.ic_notification`), intentionally avoiding
- * `Notification.ProgressStyle` so OEM SystemUI does not render a default tracker arrow over
- * the progress bar. On Android below 16, it preserves the exact v5.1.5 notification layout.
+ * In the default Classic mode on Android 16+, per-job classic notifications live in
+ * `vrka_downloads` (not promoted) while a single queue-wide Live Alert lives in its own
+ * `vrka_live_alerts` channel (`IMPORTANCE_LOW`, promoted) for the status-bar pill and Live card.
  */
 internal object DownloadNotifications {
     const val CHANNEL_ID = "vrka_downloads"
+    const val LIVE_ALERT_CHANNEL_ID = "vrka_live_alerts"
 
     /**
      * Completed downloads use their own channel and a tag-derived identity outside the
@@ -102,6 +127,9 @@ internal object DownloadNotifications {
     private const val COMPLETION_TAG_PREFIX = "completed:"
     private const val PAUSED_TAG_PREFIX = "paused:"
     private const val MAX_SHORT_TEXT_LEN = 7
+    private val transparentTrackerBitmap: Bitmap by lazy {
+        Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+    }
 
     internal fun completionTagFor(jobId: String): String = COMPLETION_TAG_PREFIX + jobId
 
@@ -118,6 +146,17 @@ internal object DownloadNotifications {
             setShowBadge(false)
         }
         manager.createNotificationChannel(channel)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            val liveChannel = NotificationChannel(
+                LIVE_ALERT_CHANNEL_ID,
+                context.getString(R.string.notification_channel_live_alerts),
+                NotificationManager.IMPORTANCE_LOW,
+            ).apply {
+                description = context.getString(R.string.notification_channel_live_alerts_description)
+                setShowBadge(false)
+            }
+            manager.createNotificationChannel(liveChannel)
+        }
         val completionChannel = NotificationChannel(
             COMPLETION_CHANNEL_ID,
             context.getString(R.string.notification_channel_completed_downloads),
@@ -282,11 +321,74 @@ internal object DownloadNotifications {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
 
+    internal fun shouldPostLiveAlert(
+        activeCount: Int,
+        liveAlertsEnabled: Boolean,
+        sdkInt: Int = Build.VERSION.SDK_INT,
+    ): Boolean = sdkInt >= Build.VERSION_CODES.BAKLAVA && liveAlertsEnabled && activeCount > 0
+
     internal fun shouldUsePromotedQueueSummary(
         activeCount: Int,
         liveAlertsEnabled: Boolean,
         sdkInt: Int = Build.VERSION.SDK_INT,
     ): Boolean = sdkInt >= Build.VERSION_CODES.BAKLAVA && liveAlertsEnabled && activeCount > 1
+
+    internal fun planNotifications(
+        context: Context,
+        activeJobs: List<DownloadJob>,
+        liveAlertsEnabled: Boolean,
+        panelStyle: NotificationPanelStyle = NotificationPanelStyle.CLASSIC,
+        sdkInt: Int = Build.VERSION.SDK_INT,
+    ): DownloadNotificationPlan {
+        if (activeJobs.isEmpty()) {
+            val useLive = sdkInt >= Build.VERSION_CODES.BAKLAVA && liveAlertsEnabled
+            val placeholder = build(context, null, liveAlertsEnabled = useLive)
+            return DownloadNotificationPlan(
+                foregroundId = PENDING_NOTIFICATION_ID,
+                foregroundNotification = placeholder,
+                classicNotifications = emptyMap(),
+                activeIds = setOf(PENDING_NOTIFICATION_ID),
+            )
+        }
+        val useLive = shouldPostLiveAlert(activeJobs.size, liveAlertsEnabled, sdkInt)
+        if (!useLive) {
+            val primary = activeJobs.first()
+            val primaryId = notificationIdFor(primary.id)
+            val classicMap = activeJobs.drop(1).associate { job ->
+                notificationIdFor(job.id) to buildClassic(context, job)
+            }
+            return DownloadNotificationPlan(
+                foregroundId = primaryId,
+                foregroundNotification = buildClassic(context, primary),
+                classicNotifications = classicMap,
+                activeIds = activeJobs.mapTo(mutableSetOf()) { notificationIdFor(it.id) },
+            )
+        }
+
+        val liveNotification = if (activeJobs.size > 1) {
+            @Suppress("NewApi")
+            buildQueueSummary(context, activeJobs)
+        } else {
+            build(context, activeJobs.first(), liveAlertsEnabled = true)
+        }
+        val includeSingleClassic =
+            panelStyle == NotificationPanelStyle.CLASSIC || activeJobs.size > 1
+        val classicMap = if (includeSingleClassic) {
+            activeJobs.associate { job -> notificationIdFor(job.id) to buildClassic(context, job) }
+        } else {
+            emptyMap()
+        }
+        val ids = buildSet {
+            add(PENDING_NOTIFICATION_ID)
+            addAll(classicMap.keys)
+        }
+        return DownloadNotificationPlan(
+            foregroundId = PENDING_NOTIFICATION_ID,
+            foregroundNotification = liveNotification,
+            classicNotifications = classicMap,
+            activeIds = ids,
+        )
+    }
 
     internal fun queueAggregatePercent(jobs: List<DownloadJob>): Int? {
         val exactTotals = jobs.mapNotNull { job ->
@@ -304,14 +406,44 @@ internal object DownloadNotifications {
         return (percentages.sum() / percentages.size).coerceIn(0, 100)
     }
 
-    internal fun sanitizeTitle(raw: String, fallback: String): String =
-        raw.replace(Regex("[\\r\\n]+"), " ")
+    internal fun sanitizeTitle(raw: String, fallback: String): String {
+        val clean = raw.replace(Regex("[\\r\\n]+"), " ")
             .replace(Regex("\\s{2,}"), " ")
             .trim()
-            .ifBlank { fallback }
+        if (clean.isBlank()) return fallback
+        return if (clean.equals("playlist", ignoreCase = true)) "Playlist" else clean
+    }
+
+    internal fun formatNotificationTitle(context: Context, job: DownloadJob): String {
+        val cleanJobTitle = sanitizeTitle(job.title, "")
+        val itemIndex = job.playlistItemIndex
+        val itemCount = job.playlistItemCount
+        if (itemIndex != null && itemCount != null && itemIndex > 0 && itemCount > 0) {
+            val playlistLabel = job.request.playlistTitle.trim()
+                .takeIf { it.isNotBlank() && !it.equals("playlist", ignoreCase = true) }
+                ?: context.getString(R.string.notification_playlist_title)
+            return context.getString(
+                R.string.notification_playlist_progress_title,
+                playlistLabel,
+                itemIndex,
+                itemCount,
+            )
+        }
+        if (job.request.isPlaylist) {
+            return cleanJobTitle.takeUnless { it.equals("Playlist", ignoreCase = true) }
+                ?: context.getString(R.string.notification_playlist_title)
+        }
+        return cleanJobTitle.ifBlank { context.getString(R.string.active_download_title) }
+    }
 
     internal fun liveStatusWord(context: Context, job: DownloadJob): String = when (job.state) {
-        JobState.DOWNLOADING -> ""
+        JobState.DOWNLOADING -> when {
+            NotificationUpdateThrottle.isRefreshingLinkState(job) ->
+                context.getString(R.string.status_refreshing_link)
+            NotificationUpdateThrottle.isResumingState(job) ->
+                context.getString(R.string.status_resuming)
+            else -> ""
+        }
         JobState.POSTPROCESSING -> when {
             job.detail.contains("Validating", ignoreCase = true) ->
                 context.getString(R.string.status_validating)
@@ -328,8 +460,20 @@ internal object DownloadNotifications {
         JobState.PAUSED -> context.getString(R.string.status_paused)
         JobState.WAITING_FOR_USER, JobState.BROWSER_FALLBACK ->
             context.getString(R.string.status_waiting)
-        JobState.PREPARING -> context.getString(R.string.status_preparing)
-        JobState.QUEUED -> context.getString(R.string.status_queued)
+        JobState.PREPARING -> when {
+            NotificationUpdateThrottle.isRefreshingLinkState(job) ->
+                context.getString(R.string.status_refreshing_link)
+            NotificationUpdateThrottle.isResumingState(job) ->
+                context.getString(R.string.status_resuming)
+            else -> context.getString(R.string.status_preparing)
+        }
+        JobState.QUEUED -> when {
+            NotificationUpdateThrottle.isRefreshingLinkState(job) ->
+                context.getString(R.string.status_refreshing_link)
+            NotificationUpdateThrottle.isResumingState(job) ->
+                context.getString(R.string.status_resuming)
+            else -> context.getString(R.string.status_queued)
+        }
         JobState.DONE -> context.getString(R.string.status_complete)
         JobState.FAILED -> context.getString(R.string.status_failed)
         JobState.CANCELLED -> context.getString(R.string.status_cancelled)
@@ -340,10 +484,22 @@ internal object DownloadNotifications {
             return context.getString(R.string.notification_preparing_download)
         }
         if (job.state == JobState.DOWNLOADING) {
+            val speedText = normalizeDownloadSpeedText(job.speed)
+            val etaValue = job.etaSeconds?.takeIf { it >= 0L }
+            val percent = determinateProgressPercent(job.state, job.progress)
+            if (speedText.isBlank() && etaValue == null) {
+                if (NotificationUpdateThrottle.isRefreshingLinkState(job)) {
+                    return context.getString(R.string.status_refreshing_link)
+                }
+                if (NotificationUpdateThrottle.isResumingState(job) || percent != null) {
+                    return context.getString(R.string.status_resuming)
+                }
+                return requestSummary(context, job.request).replace(" • ", MIDDLE_DOT_SEPARATOR)
+            }
             val parts = buildList {
-                determinateProgressPercent(job.state, job.progress)?.let { add("${it}%") }
-                normalizeDownloadSpeedText(job.speed).takeIf(String::isNotBlank)?.let(::add)
-                job.etaSeconds?.takeIf { it >= 0L }?.let { add(formatEtaCompact(context, it)) }
+                percent?.let { add("${it}%") }
+                speedText.takeIf(String::isNotBlank)?.let(::add)
+                etaValue?.let { add(formatEtaCompact(context, it)) }
             }
             if (parts.isNotEmpty()) {
                 return parts.joinToString(MIDDLE_DOT_SEPARATOR)
@@ -362,7 +518,11 @@ internal object DownloadNotifications {
                     downloadSizeLabel(context, job)?.takeIf(String::isNotBlank)?.let(::add)
                 }
                 JobState.PREPARING, JobState.QUEUED -> {
-                    add(requestSummary(context, job.request).replace(" • ", MIDDLE_DOT_SEPARATOR))
+                    if (!NotificationUpdateThrottle.isResumingState(job) &&
+                        !NotificationUpdateThrottle.isRefreshingLinkState(job)
+                    ) {
+                        add(requestSummary(context, job.request).replace(" • ", MIDDLE_DOT_SEPARATOR))
+                    }
                 }
                 else -> Unit
             }
@@ -389,32 +549,84 @@ internal object DownloadNotifications {
         else -> context.getString(R.string.live_alert_short_prep)
     }.take(MAX_SHORT_TEXT_LEN)
 
+    fun buildClassic(
+        context: Context,
+        job: DownloadJob?,
+    ): Notification {
+        val openIntent = openQueueIntent(context)
+        val title = job?.let { formatNotificationTitle(context, it) }
+            ?: context.getString(R.string.app_name)
+        val status = job?.let { jobStatusLabel(context, it) }
+            ?: context.getString(R.string.status_preparing)
+        val summary = buildClassicSummaryText(context, job, status)
+        return buildLegacyProgressNotification(context, job, title, status, summary, openIntent)
+    }
+
+    internal fun buildClassicSummaryText(
+        context: Context,
+        job: DownloadJob?,
+        status: String,
+    ): String {
+        if (job == null) return context.getString(R.string.notification_preparing_download)
+        if (NotificationUpdateThrottle.isRefreshingLinkState(job)) {
+            return context.getString(R.string.status_refreshing_link)
+        }
+        val speedText = normalizeDownloadSpeedText(job.speed)
+        val etaVal = job.etaSeconds?.takeIf { it >= 0L }
+        if ((job.state == JobState.QUEUED || job.state == JobState.PREPARING || job.state == JobState.DOWNLOADING) &&
+            speedText.isBlank() &&
+            etaVal == null &&
+            (NotificationUpdateThrottle.isResumingState(job) || (job.state == JobState.DOWNLOADING && job.progress > 0f))
+        ) {
+            return context.getString(R.string.status_resuming)
+        }
+        val progress = jobProgressSummary(context, job)
+        return if (progress == job.detail || progress.isBlank()) {
+            "$status • ${requestSummary(context, job.request)}"
+        } else {
+            "$status • $progress"
+        }
+    }
+
     fun build(
         context: Context,
         job: DownloadJob?,
         liveAlertsEnabled: Boolean = true,
     ): Notification {
         val openIntent = openQueueIntent(context)
-        val title = job?.let {
-            sanitizeTitle(it.title, context.getString(R.string.active_download_title))
-        } ?: context.getString(R.string.app_name)
+        val title = job?.let { formatNotificationTitle(context, it) }
+            ?: context.getString(R.string.app_name)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA && liveAlertsEnabled) {
             val contentText = buildLiveContentText(context, job)
-            if (liveAlertsEnabled) {
-                return buildPromotedProgressNotification(context, job, title, contentText, openIntent)
-            }
-            return buildStandardApi36Notification(context, job, title, contentText, openIntent)
+            return buildPromotedProgressNotification(context, job, title, contentText, openIntent)
         }
 
-        // Android below 16: preserve v5.1.5 notification layout, subText, and BigTextStyle.
-        val status = job?.let { jobStatusLabel(context, it) } ?: context.getString(R.string.status_preparing)
-        val summary = job?.let {
-            val progress = jobProgressSummary(context, it)
-            if (progress == it.detail) "$status • ${requestSummary(context, it.request)}"
-            else "$status • $progress"
-        } ?: context.getString(R.string.notification_preparing_download)
-        return buildLegacyProgressNotification(context, job, title, status, summary, openIntent)
+        return buildClassic(context, job)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.BAKLAVA)
+    private fun applyLiveProgressStyle(
+        context: Context,
+        builder: Notification.Builder,
+        percent: Int?,
+        brandColor: Int,
+    ) {
+        val style = Notification.ProgressStyle()
+            .setStyledByProgress(true)
+            .addProgressSegment(Notification.ProgressStyle.Segment(100).setColor(brandColor))
+        runCatching { Icon.createWithBitmap(transparentTrackerBitmap) }
+            .getOrNull()
+            ?.let { style.setProgressTrackerIcon(it) }
+        if (percent != null) {
+            style.setProgress(percent)
+                .setProgressIndeterminate(false)
+            builder.setProgress(100, percent, false)
+        } else {
+            style.setProgressIndeterminate(true)
+            builder.setProgress(100, 0, true)
+        }
+        builder.setStyle(style)
     }
 
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
@@ -432,9 +644,7 @@ internal object DownloadNotifications {
             putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true)
         }
 
-        // Use standard determinate progress (no ProgressStyle) so OEM UI does not paint an
-        // unwanted tracker arrow on the progress bar while keeping Android 16 promotion eligibility.
-        val builder = Notification.Builder(context, CHANNEL_ID)
+        val builder = Notification.Builder(context, LIVE_ALERT_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(brandColor)
             .setContentTitle(title)
@@ -448,12 +658,8 @@ internal object DownloadNotifications {
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
 
+        applyLiveProgressStyle(context, builder, percent, brandColor)
         if (job != null) {
-            if (percent != null) {
-                builder.setProgress(100, percent, false)
-            } else {
-                builder.setProgress(100, 0, true)
-            }
             addPlatformActions(context, builder, job)
         }
         return builder.build()
@@ -476,22 +682,24 @@ internal object DownloadNotifications {
         val extras = Bundle().apply {
             putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true)
         }
+        val contentText = activeJobs.firstOrNull()?.let { buildLiveContentText(context, it) }
+            ?: context.getString(R.string.notification_tap_to_view_queue)
 
-        return Notification.Builder(context, CHANNEL_ID)
+        val builder = Notification.Builder(context, LIVE_ALERT_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(brandColor)
             .setContentTitle(title)
-            .setContentText(context.getString(R.string.notification_tap_to_view_queue))
+            .setContentText(contentText)
             .setShortCriticalText(shortText)
             .addExtras(extras)
-            .setProgress(100, aggregatePercent ?: 0, aggregatePercent == null)
             .setContentIntent(openQueueIntent(context))
             .setOnlyAlertOnce(true)
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_PROGRESS)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
-            .build()
+        applyLiveProgressStyle(context, builder, aggregatePercent, brandColor)
+        return builder.build()
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
@@ -526,41 +734,10 @@ internal object DownloadNotifications {
         )
     }
 
-    private fun buildStandardApi36Notification(
-        context: Context,
-        job: DownloadJob?,
-        title: String,
-        contentText: String,
-        openIntent: PendingIntent,
-    ): Notification {
-        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setColor(ContextCompat.getColor(context, R.color.vrka_purple))
-            .setContentTitle(title)
-            .setContentText(contentText)
-            .setContentIntent(openIntent)
-            .setOnlyAlertOnce(true)
-            .setOngoing(true)
-            .setCategory(NotificationCompat.CATEGORY_PROGRESS)
-            .setPriority(NotificationCompat.PRIORITY_LOW)
-            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
-
-        if (job != null) {
-            val percent = determinateProgressPercent(job.state, job.progress)
-            if (percent != null) {
-                builder.setProgress(100, percent, false)
-            } else {
-                builder.setProgress(100, 0, true)
-            }
-            addCompatActions(context, builder, job)
-        }
-        return builder.build()
-    }
-
     /**
-     * Legacy progress notification used on Android versions below 16, matching v5.1.5 while
-     * keeping the modern monochrome wolf icon and Pause / Cancel actions.
+     * Classic progress notification matching v5.1.5 while keeping the modern monochrome wolf
+     * icon and Pause / Resume / Cancel actions. Used both below Android 16 and as Role (a)
+     * in Classic notification mode on Android 16+.
      */
     internal fun buildLegacyProgressNotification(
         context: Context,
@@ -629,10 +806,9 @@ internal object DownloadNotifications {
 
     fun buildPaused(context: Context, job: DownloadJob): Notification {
         val openIntent = openQueueIntent(context)
-        val title = sanitizeTitle(job.title, context.getString(R.string.active_download_title))
+        val title = formatNotificationTitle(context, job)
         val status = context.getString(R.string.status_paused)
         val sizeSummary = downloadSizeLabel(context, job)
-        val separator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) MIDDLE_DOT_SEPARATOR else " • "
         val summary = buildList {
             add(status)
             if (job.progress > 0f && job.progress.isFinite()) {
@@ -641,13 +817,15 @@ internal object DownloadNotifications {
             if (!sizeSummary.isNullOrBlank()) {
                 add(sizeSummary)
             }
-        }.joinToString(separator)
+        }.joinToString(" • ")
 
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
             .setColor(ContextCompat.getColor(context, R.color.vrka_purple))
             .setContentTitle(title)
             .setContentText(summary)
+            .setSubText(status)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(summary))
             .setContentIntent(openIntent)
             .setOnlyAlertOnce(true)
             .setOngoing(false)
@@ -664,10 +842,6 @@ internal object DownloadNotifications {
                 context.getString(R.string.btn_cancel),
                 cancelIntent(context, job),
             )
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) {
-            builder.setSubText(status)
-            builder.setStyle(NotificationCompat.BigTextStyle().bigText(summary))
-        }
         if (job.progress > 0f && job.progress.isFinite()) {
             builder.setProgress(100, job.progress.toInt().coerceIn(0, 100), false)
         }
