@@ -391,6 +391,23 @@ class FallbackEngine(
             Log.i(TAG, "Withheld $withheldHeaderCount browser credential/custom header(s) that cannot be safely scoped by yt-dlp")
         }
 
+        val scopedTransferHeaders = buildMap {
+            put("User-Agent", ua)
+            put("Referer", ref)
+            if (origin.isNotBlank()) put("Origin", origin)
+            for ((k, v) in candidate.requiredHeaders) {
+                if (HeaderValidation.isValidHeaderName(k) &&
+                    HeaderValidation.validateHeaderValue(v) is com.mvrk.vrka.HeaderValidationResult.Valid &&
+                    !k.equals("Host", true) &&
+                    !k.equals("Range", true) &&
+                    !k.equals("If-Range", true) &&
+                    !k.equals("Content-Length", true)
+                ) {
+                    put(k, v)
+                }
+            }
+        }
+
         return HandoffBundle(
             taskId = taskId,
             candidateId = candidate.candidateId,
@@ -406,6 +423,7 @@ class FallbackEngine(
             observedContentType = candidate.responseContentType,
             expectedDurationSeconds = candidate.durationSeconds ?: 0.0,
             withheldHeaderCount = withheldHeaderCount,
+            scopedTransferHeaders = scopedTransferHeaders,
         )
     }
 

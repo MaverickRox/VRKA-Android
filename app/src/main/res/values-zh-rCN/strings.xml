@@ -532,4 +532,15 @@
     <string name="update_freq_every_launch">每次启动时</string>
     <string name="update_freq_manual_only">仅手动</string>
     <string name="update_freq_weekly">每周一次</string>
+    <string name="diagnostics_resume_empty">暂无恢复记录。最近 20 次耗时将显示在这里，且不包含链接或令牌。</string>
+    <string name="resume_reason_browser_reacquired">已通过内置浏览器重新获取流链接</string>
+    <string name="resume_reason_hls_segments">恢复时已跳过已完成的分段</string>
+    <string name="resume_reason_info_json">使用已保存的媒体信息继续下载</string>
+    <string name="resume_reason_info_json_expired">链接已过期，已自动刷新一次提取信息</string>
+    <string name="resume_reason_link_refreshed">链接已过期，已自动刷新一次流链接</string>
+    <string name="resume_reason_overlap_mismatch">字节发生变化，已重新下载该分段</string>
+    <string name="resume_reason_range_overlap">恢复前已校验 64 KiB 重叠字节</string>
+    <string name="resume_reason_recoverable_preserved">已保留部分下载数据以便手动重试</string>
+    <string name="resume_reason_ytdlp_part">从部分文件断点继续下载</string>
+    <string name="settings_label_resume_timings">最近恢复记录</string>
 </resources>

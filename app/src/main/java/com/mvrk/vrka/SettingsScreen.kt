@@ -69,6 +69,7 @@ internal fun SettingsScreen(
     @Suppress("UNUSED_PARAMETER") onUpdateRuntime: (UpdatePreference) -> Unit,
     runtimeManager: YtDlpRuntimeManager,
     diagnostics: List<DiagnosticEntry> = emptyList(),
+    resumeEvents: List<ResumeEvent> = emptyList(),
     onClearDiagnostics: () -> Unit = {},
     deadLetterCleanupTasks: List<CleanupTaskSummary> = emptyList(),
     onRetryCleanupTask: (String) -> Unit = {},
@@ -171,6 +172,7 @@ internal fun SettingsScreen(
                 mediaDetectorBundled = mediaDetectorBundled,
                 browserSessionActive = browserSessionActive,
                 diagnostics = diagnostics,
+                resumeEvents = resumeEvents,
                 onClearDiagnostics = onClearDiagnostics,
                 deadLetterCleanupTasks = deadLetterCleanupTasks,
                 onRetryCleanupTask = onRetryCleanupTask,
@@ -505,6 +507,7 @@ private fun SettingsCategorySubPage(
     mediaDetectorBundled: Boolean,
     browserSessionActive: Boolean,
     diagnostics: List<DiagnosticEntry>,
+    resumeEvents: List<ResumeEvent> = emptyList(),
     onClearDiagnostics: () -> Unit,
     deadLetterCleanupTasks: List<CleanupTaskSummary>,
     onRetryCleanupTask: (String) -> Unit,
@@ -702,6 +705,7 @@ private fun SettingsCategorySubPage(
             ) {
                 SettingsDiagnosticsSection(
                     diagnostics = diagnostics,
+                    resumeEvents = resumeEvents,
                     onClearDiagnostics = onClearDiagnostics,
                     highlighted = highlightedSettingId == SettingsRegistry.ID_DIAGNOSTIC_LOGS,
                 )

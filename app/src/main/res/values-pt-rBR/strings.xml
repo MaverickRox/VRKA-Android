@@ -532,4 +532,15 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="update_freq_every_launch">Ao iniciar o app</string>
     <string name="update_freq_manual_only">Somente manual</string>
     <string name="update_freq_weekly">Uma vez por semana</string>
+    <string name="diagnostics_resume_empty">Nenhuma retomada registrada ainda. Os últimos 20 tempos aparecem aqui sem links ou tokens.</string>
+    <string name="resume_reason_browser_reacquired">Novo link obtido via navegador</string>
+    <string name="resume_reason_hls_segments">Segmentos concluídos pulados na retomada</string>
+    <string name="resume_reason_info_json">Retomado usando informações salvas</string>
+    <string name="resume_reason_info_json_expired">Link expirado; extração atualizada uma vez</string>
+    <string name="resume_reason_link_refreshed">Link expirado; link do stream atualizado uma vez</string>
+    <string name="resume_reason_overlap_mismatch">Bytes alterados; segmento reiniciado do zero</string>
+    <string name="resume_reason_range_overlap">Sobreposição de 64 KiB verificada antes de retomar</string>
+    <string name="resume_reason_recoverable_preserved">Dados parciais mantidos para nova tentativa</string>
+    <string name="resume_reason_ytdlp_part">Transferência parcial retomada</string>
+    <string name="settings_label_resume_timings">Retomadas recentes</string>
 </resources>

@@ -532,4 +532,15 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="update_freq_every_launch">Bei jedem Start</string>
     <string name="update_freq_manual_only">Nur manuell</string>
     <string name="update_freq_weekly">Einmal wöchentlich</string>
+    <string name="diagnostics_resume_empty">Noch keine Fortsetzungen erfasst. Die letzten 20 Zeiten erscheinen hier ohne Links oder Token.</string>
+    <string name="resume_reason_browser_reacquired">Frischen Stream-Link über den Browser geholt</string>
+    <string name="resume_reason_hls_segments">Bereits geladene Segmente beim Fortsetzen übersprungen</string>
+    <string name="resume_reason_info_json">Mit gespeicherten Mediendaten fortgesetzt</string>
+    <string name="resume_reason_info_json_expired">Link abgelaufen; einmal neu abgerufen</string>
+    <string name="resume_reason_link_refreshed">Link abgelaufen; Stream-Link einmal aktualisiert</string>
+    <string name="resume_reason_overlap_mismatch">Prüfdaten geändert; Segment sauber neu gestartet</string>
+    <string name="resume_reason_range_overlap">64-KiB-Überlappung vor Fortsetzung geprüft</string>
+    <string name="resume_reason_recoverable_preserved">Teilbytes für manuellen Neuversuch behalten</string>
+    <string name="resume_reason_ytdlp_part">Teilweise geladene Datei fortgesetzt</string>
+    <string name="settings_label_resume_timings">Letzte Fortsetzungen</string>
 </resources>

@@ -532,4 +532,15 @@
     <string name="update_freq_every_launch">প্রতিবার খোলার সময়</string>
     <string name="update_freq_manual_only">শুধু ম্যানুয়াল</string>
     <string name="update_freq_weekly">সপ্তাহে একবার</string>
+    <string name="diagnostics_resume_empty">এখনও কোনো রিজিউম রেকর্ড হয়নি। লিঙ্ক বা টোকেন ছাড়া শেষ ২০টি সময় এখানে দেখা যাবে।</string>
+    <string name="resume_reason_browser_reacquired">ব্রাউজারের মাধ্যমে নতুন স্ট্রিম লিঙ্ক আনা হয়েছে</string>
+    <string name="resume_reason_hls_segments">রিজিউমে সম্পন্ন অংশগুলো এড়িয়ে যাওয়া হয়েছে</string>
+    <string name="resume_reason_info_json">সংরক্ষিত মিডিয়া তথ্য ব্যবহার করে রিজিউম হয়েছে</string>
+    <string name="resume_reason_info_json_expired">লিঙ্কের মেয়াদ শেষ; একবার রিফ্রেশ করা হয়েছে</string>
+    <string name="resume_reason_link_refreshed">লিঙ্কের মেয়াদ শেষ; স্ট্রিম লিঙ্ক একবার রিফ্রেশ হয়েছে</string>
+    <string name="resume_reason_overlap_mismatch">বাইট মেলেনি; অংশটি নতুন করে শুরু হয়েছে</string>
+    <string name="resume_reason_range_overlap">রিজিউমের আগে 64 KiB অংশ যাচাই হয়েছে</string>
+    <string name="resume_reason_recoverable_preserved">ম্যানুয়াল রিট্রাইয়ের জন্য আংশিক ফাইল রাখা হয়েছে</string>
+    <string name="resume_reason_ytdlp_part">আংশিক ফাইল স্থানান্তর পুনরায় শুরু হয়েছে</string>
+    <string name="settings_label_resume_timings">সাম্প্রতিক রিজিউম তথ্য</string>
 </resources>

@@ -532,4 +532,15 @@
     <string name="update_freq_every_launch">हर लॉन्च पर</string>
     <string name="update_freq_manual_only">केवल मैन्युअल</string>
     <string name="update_freq_weekly">सप्ताह में एक बार</string>
+    <string name="diagnostics_resume_empty">अभी तक कोई रिज़्यूमे दर्ज नहीं हुआ है। अंतिम 20 समय बिना लिंक या टोकन के यहाँ दिखेंगे।</string>
+    <string name="resume_reason_browser_reacquired">ब्राउज़र से नया स्ट्रीम लिंक प्राप्त हुआ</string>
+    <string name="resume_reason_hls_segments">पूरे हो चुके खंड छोड़कर आगे बढ़ाया गया</string>
+    <string name="resume_reason_info_json">सहेजी गई मीडिया जानकारी से फिर शुरू हुआ</string>
+    <string name="resume_reason_info_json_expired">लिंक समाप्त; एक बार फिर से प्राप्त किया</string>
+    <string name="resume_reason_link_refreshed">लिंक समाप्त; स्ट्रीम लिंक एक बार ताज़ा हुआ</string>
+    <string name="resume_reason_overlap_mismatch">बाइट्स बदल गए; हिस्सा साफ फिर शुरू हुआ</string>
+    <string name="resume_reason_range_overlap">आगे बढ़ाने से पहले 64 KiB मिलान जाँचा गया</string>
+    <string name="resume_reason_recoverable_preserved">मैन्युअल प्रयास के लिए आंशिक फ़ाइल सुरक्षित है</string>
+    <string name="resume_reason_ytdlp_part">आंशिक फ़ाइल डाउनलोड फिर शुरू हुआ</string>
+    <string name="settings_label_resume_timings">हालिया रिज़्यूमे समय</string>
 </resources>

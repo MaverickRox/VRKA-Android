@@ -532,4 +532,15 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="update_freq_every_launch">On every launch</string>
     <string name="update_freq_manual_only">Manual only</string>
     <string name="update_freq_weekly">Once a week</string>
+    <string name="diagnostics_resume_empty">No resume events recorded yet. Last 20 timings appear here without links or tokens.</string>
+    <string name="resume_reason_browser_reacquired">Re-acquired fresh stream link via browser</string>
+    <string name="resume_reason_hls_segments">Skipped completed video segments on resume</string>
+    <string name="resume_reason_info_json">Resumed using saved media info</string>
+    <string name="resume_reason_info_json_expired">Link expired; refreshed extraction once</string>
+    <string name="resume_reason_link_refreshed">Link expired; refreshed stream link once</string>
+    <string name="resume_reason_overlap_mismatch">Byte check changed; restarted segment cleanly</string>
+    <string name="resume_reason_range_overlap">Verified 64 KiB overlap before resuming</string>
+    <string name="resume_reason_recoverable_preserved">Saved partial bytes for manual retry</string>
+    <string name="resume_reason_ytdlp_part">Resumed partial file transfer</string>
+    <string name="settings_label_resume_timings">Recent Resume Events</string>
 </resources>

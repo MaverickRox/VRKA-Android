@@ -6,6 +6,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 class CustomCommandTemplatesTest {
     @Test
@@ -173,5 +174,64 @@ class CustomCommandTemplatesTest {
         )
         assertEquals(listOf(CustomCommandPolicy.starterTemplate()), afterLastDelete.templates)
         assertEquals(CustomCommandPolicy.starterTemplate().id, afterLastDelete.selectedTemplateId)
+    }
+
+    @Test
+    fun internalInfoJsonOptionsAllowedInsideStagingWhileUserTemplatesRemainBlocked() {
+        val stagingDir = File.createTempFile("vrka_cmd_stage_", "").let { tmp ->
+            tmp.delete()
+            tmp.apply { mkdirs() }
+        }
+        try {
+            val infoFile = File(stagingDir, "media.info.json")
+            val userTemplateError = CustomCommandPolicy.validateTemplate(
+                name = "Bad",
+                arguments = listOf("--load-info-json", infoFile.absolutePath),
+            )
+            assertTrue("User templates must still reject --load-info-json", userTemplateError != null)
+
+            val writeError = CustomCommandPolicy.validateTemplate(
+                name = "BadWrite",
+                arguments = listOf("--write-info-json"),
+            )
+            assertTrue("User templates must reject --write-info-json", writeError != null)
+
+            val internalArgv = listOf(
+                "--ignore-config",
+                "--no-update",
+                "--write-info-json",
+                "--load-info-json",
+                infoFile.absolutePath,
+                "-o",
+                File(stagingDir, "media.%(ext)s").absolutePath,
+                "https://example.com/watch",
+            )
+            val assembledError = CustomCommandPolicy.validateAssembledCommand(
+                argv = internalArgv,
+                expectedUrls = listOf("https://example.com/watch"),
+                expectedStagingDirectory = stagingDir,
+            )
+            assertEquals(null, assembledError)
+
+            val escapedArgv = listOf(
+                "--ignore-config",
+                "--no-update",
+                "--load-info-json",
+                File(stagingDir.parentFile, "outside.info.json").absolutePath,
+                "-o",
+                File(stagingDir, "media.%(ext)s").absolutePath,
+                "https://example.com/watch",
+            )
+            assertTrue(
+                "Path outside staging for --load-info-json must be rejected",
+                CustomCommandPolicy.validateAssembledCommand(
+                    argv = escapedArgv,
+                    expectedUrls = listOf("https://example.com/watch"),
+                    expectedStagingDirectory = stagingDir,
+                ) != null,
+            )
+        } finally {
+            stagingDir.deleteRecursively()
+        }
     }
 }

@@ -532,4 +532,15 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="update_freq_every_launch">Ao iniciar</string>
     <string name="update_freq_manual_only">Apenas manual</string>
     <string name="update_freq_weekly">Uma vez por semana</string>
+    <string name="diagnostics_resume_empty">Ainda não existem retomas registadas. Os últimos 20 tempos aparecem aqui sem ligações ou tokens.</string>
+    <string name="resume_reason_browser_reacquired">Nova ligação obtida através do navegador</string>
+    <string name="resume_reason_hls_segments">Segmentos concluídos ignorados ao retomar</string>
+    <string name="resume_reason_info_json">Retomado com informação guardada</string>
+    <string name="resume_reason_info_json_expired">Ligação expirada; extração atualizada uma vez</string>
+    <string name="resume_reason_link_refreshed">Ligação expirada; fluxo atualizado uma vez</string>
+    <string name="resume_reason_overlap_mismatch">Os bytes mudaram; segmento reiniciado</string>
+    <string name="resume_reason_range_overlap">Sobreposição de 64 KiB verificada antes de retomar</string>
+    <string name="resume_reason_recoverable_preserved">Dados parciais mantidos para nova tentativa</string>
+    <string name="resume_reason_ytdlp_part">Transferência parcial retomada</string>
+    <string name="settings_label_resume_timings">Retomas recentes</string>
 </resources>

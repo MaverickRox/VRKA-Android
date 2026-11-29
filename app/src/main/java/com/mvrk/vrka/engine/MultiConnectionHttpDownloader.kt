@@ -19,9 +19,11 @@ import okhttp3.Call
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
+import java.io.DataInputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.RandomAccessFile
 import java.net.URI
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -97,9 +99,13 @@ internal sealed class MultiConnectionResult {
         val finalUrl: String,
         val connectionsUsed: Int,
         val resumedFromCheckpoint: Boolean,
+        val overlapVerified: Boolean = false,
+        val overlapMismatchRestarted: Boolean = false,
     ) : MultiConnectionResult()
 
     data class FallbackToYtDlp(val reason: String) : MultiConnectionResult()
+
+    data class LinkExpired(val statusCode: Int, val reason: String) : MultiConnectionResult()
 
     data class Failed(val error: Throwable, val detail: String) : MultiConnectionResult()
 
@@ -172,6 +178,8 @@ internal class MultiConnectionHttpDownloader(
 
     private class PreFirstByteFallbackException(val reason: String) : IOException(reason)
 
+    private class HttpLinkExpiredException(val statusCode: Int, val reason: String) : IOException(reason)
+
     suspend fun download(
         jobId: String,
         sourceUrl: String,
@@ -202,6 +210,9 @@ internal class MultiConnectionHttpDownloader(
         val probe = when (val probeOutcome = probeEndpoint(sourceUrl, initialHeaders, handle)) {
             is ProbeOutcome.Ready -> probeOutcome.probe
             is ProbeOutcome.Fallback -> return@withContext MultiConnectionResult.FallbackToYtDlp(probeOutcome.reason)
+            is ProbeOutcome.LinkExpired -> {
+                return@withContext MultiConnectionResult.LinkExpired(probeOutcome.statusCode, probeOutcome.reason)
+            }
             ProbeOutcome.Paused -> return@withContext MultiConnectionResult.Paused
             ProbeOutcome.Cancelled -> return@withContext MultiConnectionResult.Cancelled
         }
@@ -235,6 +246,8 @@ internal class MultiConnectionHttpDownloader(
         val segments = plan.segments
         val anyByteWritten = AtomicBoolean(segments.any { it.downloadedBytes > 0L })
         val totalDownloaded = AtomicLong(segments.sumOf { it.downloadedBytes })
+        val overlapVerified = AtomicBoolean(false)
+        val overlapMismatchRestarted = AtomicBoolean(false)
         val startedAtMs = clock()
         val initialBytes = totalDownloaded.get()
         val lastProgressEmitAt = AtomicLong(0L)
@@ -280,6 +293,8 @@ internal class MultiConnectionHttpDownloader(
                                 handle = handle,
                                 anyByteWritten = anyByteWritten,
                                 totalDownloaded = totalDownloaded,
+                                overlapVerified = overlapVerified,
+                                overlapMismatchRestarted = overlapMismatchRestarted,
                                 onProgressTick = { emitProgress(force = false) },
                             )
                         }
@@ -296,6 +311,10 @@ internal class MultiConnectionHttpDownloader(
                     return@withContext MultiConnectionResult.Cancelled
                 }
                 TransferStopReason.NONE -> Unit
+            }
+            if (t is HttpLinkExpiredException) {
+                flushAllSegmentSizesToStore(jobId, segments, stagingDirectory)
+                return@withContext MultiConnectionResult.LinkExpired(t.statusCode, t.reason)
             }
             if (t is PreFirstByteFallbackException || (!anyByteWritten.get() && t !is CancellationException)) {
                 cleanupSegmentsAndStore(jobId, segments, stagingDirectory)
@@ -373,6 +392,8 @@ internal class MultiConnectionHttpDownloader(
             finalUrl = probe.finalUrl,
             connectionsUsed = segments.size,
             resumedFromCheckpoint = resumedFromCheckpoint,
+            overlapVerified = overlapVerified.get(),
+            overlapMismatchRestarted = overlapMismatchRestarted.get(),
         )
     }
 
@@ -385,7 +406,10 @@ internal class MultiConnectionHttpDownloader(
         handle: MultiConnectionCancellationHandle,
         anyByteWritten: AtomicBoolean,
         totalDownloaded: AtomicLong,
+        overlapVerified: AtomicBoolean,
+        overlapMismatchRestarted: AtomicBoolean,
         onProgressTick: () -> Unit,
+        allowOverlapRestart: Boolean = true,
     ) {
         val partFile = PathGuards.requireInside(stagingDirectory, File(stagingDirectory, segment.partFilename))
         var localWritten = if (partFile.exists()) partFile.length().coerceIn(0L, segment.totalBytes) else 0L
@@ -402,7 +426,8 @@ internal class MultiConnectionHttpDownloader(
             return
         }
 
-        val rangeStart = segment.startByte + localWritten
+        val overlapLen = if (localWritten > 0L) minOf(localWritten, OVERLAP_BYTES) else 0L
+        val rangeStart = segment.startByte + localWritten - overlapLen
         val rangeEnd = segment.endByte
         val extra = linkedMapOf(
             "Range" to "bytes=$rangeStart-$rangeEnd",
@@ -421,8 +446,12 @@ internal class MultiConnectionHttpDownloader(
             handle = handle,
         ) ?: return
 
+        var shouldRestartWithoutOverlap = false
         response.use { resp ->
             val code = resp.code
+            if (code == 401 || code == 403 || code == 404 || code == 410) {
+                throw HttpLinkExpiredException(code, "Range request rejected with HTTP $code")
+            }
             if (code == 200) {
                 val reason = if (!validator.isNullOrBlank()) {
                     "Server returned HTTP 200 instead of 206 (If-Range mismatch or range unsupported)"
@@ -463,8 +492,44 @@ internal class MultiConnectionHttpDownloader(
 
             val body = resp.body
             val stream = body.byteStream()
+            if (overlapLen > 0L) {
+                val overlapServerBytes = ByteArray(overlapLen.toInt())
+                try {
+                    DataInputStream(stream).readFully(overlapServerBytes)
+                } catch (e: IOException) {
+                    if (handle.isStopped) return
+                    throw e
+                }
+                val overlapDiskBytes = ByteArray(overlapLen.toInt())
+                RandomAccessFile(partFile, "r").use { raf ->
+                    raf.seek(localWritten - overlapLen)
+                    raf.readFully(overlapDiskBytes)
+                }
+                if (!overlapServerBytes.contentEquals(overlapDiskBytes)) {
+                    if (allowOverlapRestart) {
+                        runCatching { partFile.delete() }
+                        totalDownloaded.addAndGet(-localWritten)
+                        overlapMismatchRestarted.set(true)
+                        runCatching {
+                            segmentStore.updateProgress(
+                                jobId = jobId,
+                                segmentIndex = segment.segmentIndex,
+                                downloadedBytes = 0L,
+                                completed = false,
+                                updatedAt = clock(),
+                            )
+                        }
+                        shouldRestartWithoutOverlap = true
+                        return@use
+                    }
+                    throw IOException("64 KiB overlap mismatch on segment ${segment.segmentIndex}")
+                }
+                overlapVerified.set(true)
+            }
+
             val buffer = ByteArray(IO_BUFFER_SIZE)
             var bytesSinceFlush = 0L
+            var lastFlushAtMs = clock()
 
             // Truncate any stale trailing bytes beyond localWritten before appending.
             FileOutputStream(partFile, localWritten > 0L).use { fos ->
@@ -486,15 +551,20 @@ internal class MultiConnectionHttpDownloader(
                     totalDownloaded.addAndGet(read.toLong())
                     bytesSinceFlush += read
                     onProgressTick()
-                    if (bytesSinceFlush >= CHECKPOINT_FLUSH_BYTES) {
+                    val nowMs = clock()
+                    if (bytesSinceFlush >= CHECKPOINT_FLUSH_BYTES ||
+                        (nowMs - lastFlushAtMs) >= CHECKPOINT_FLUSH_INTERVAL_MS
+                    ) {
                         bytesSinceFlush = 0L
+                        lastFlushAtMs = nowMs
+                        fos.flush()
                         runCatching {
                             segmentStore.updateProgress(
                                 jobId = jobId,
                                 segmentIndex = segment.segmentIndex,
                                 downloadedBytes = localWritten,
                                 completed = localWritten >= segment.totalBytes,
-                                updatedAt = clock(),
+                                updatedAt = nowMs,
                             )
                         }
                     }
@@ -515,11 +585,28 @@ internal class MultiConnectionHttpDownloader(
                 throw IOException("Segment ${segment.segmentIndex} ended prematurely at $localWritten/${segment.totalBytes} bytes")
             }
         }
+        if (shouldRestartWithoutOverlap && !handle.isStopped) {
+            downloadSegment(
+                jobId = jobId,
+                segment = segment,
+                probe = probe,
+                validator = validator,
+                stagingDirectory = stagingDirectory,
+                handle = handle,
+                anyByteWritten = anyByteWritten,
+                totalDownloaded = totalDownloaded,
+                overlapVerified = overlapVerified,
+                overlapMismatchRestarted = overlapMismatchRestarted,
+                onProgressTick = onProgressTick,
+                allowOverlapRestart = false,
+            )
+        }
     }
 
     private sealed class ProbeOutcome {
         data class Ready(val probe: ResolvedProbe) : ProbeOutcome()
         data class Fallback(val reason: String) : ProbeOutcome()
+        data class LinkExpired(val statusCode: Int, val reason: String) : ProbeOutcome()
         data object Paused : ProbeOutcome()
         data object Cancelled : ProbeOutcome()
     }
@@ -622,6 +709,9 @@ internal class MultiConnectionHttpDownloader(
                     }
                     200 -> {
                         return ProbeOutcome.Fallback("Server returned HTTP 200 to Range probe (no byte-range support)")
+                    }
+                    401, 403, 404, 410 -> {
+                        return ProbeOutcome.LinkExpired(resp.code, "Endpoint probe returned HTTP ${resp.code}")
                     }
                     else -> {
                         return ProbeOutcome.Fallback("Endpoint probe returned HTTP ${resp.code}")
@@ -839,7 +929,7 @@ internal class MultiConnectionHttpDownloader(
         if (probe.lastModified != null || savedLastMod != null) {
             return probe.lastModified != null && savedLastMod == probe.lastModified
         }
-        return false
+        return true
     }
 
     private fun deleteExistingPartFiles(stagingDirectory: File, segments: List<DownloadSegmentRecord>) {
@@ -900,6 +990,8 @@ internal class MultiConnectionHttpDownloader(
         private const val MAX_REDIRECTS = 5
         private const val IO_BUFFER_SIZE = 32 * 1024
         private const val CHECKPOINT_FLUSH_BYTES = 256L * 1024L
+        private const val CHECKPOINT_FLUSH_INTERVAL_MS = 2_000L
+        const val OVERLAP_BYTES = 65_536L
         private const val PROGRESS_THROTTLE_MS = 250L
         const val DEFAULT_MIN_BYTES_PER_CONNECTION = 64L * 1024L
 

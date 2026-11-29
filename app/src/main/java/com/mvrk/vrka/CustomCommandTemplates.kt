@@ -229,6 +229,8 @@ internal object CustomCommandPolicy {
         "--print" to OptionSpec(OptionArity.SINGLE_VALUE),
         "-o" to OptionSpec(OptionArity.SINGLE_VALUE),
         "--cache-dir" to OptionSpec(OptionArity.SINGLE_VALUE),
+        "--write-info-json" to OptionSpec(OptionArity.FLAG),
+        "--load-info-json" to OptionSpec(OptionArity.SINGLE_VALUE),
     )
 
     private val explicitPlaylistOptionNames = setOf(
@@ -457,6 +459,14 @@ internal object CustomCommandPolicy {
                 if (optName == "-o") {
                     seenOutputCount++
                     lastOutputValue = value
+                } else if (optName == "--load-info-json") {
+                    val infoPath = runCatching { File(value).canonicalFile.toPath() }.getOrNull()
+                        ?: return "Internal info JSON path is invalid."
+                    if (expectedStagingDirectory != null &&
+                        !infoPath.startsWith(expectedStagingDirectory.canonicalFile.toPath())
+                    ) {
+                        return "Internal info JSON path escapes staging directory."
+                    }
                 } else if (optName in templateAllowedOptions &&
                     !(isHeaderOption(optName) && value in trustedSessionHeaders)
                 ) {

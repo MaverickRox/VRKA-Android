@@ -532,4 +532,15 @@
     <string name="update_freq_every_launch">ಪ್ರತಿ ಬಾರಿ ತೆರೆದಾಗ</string>
     <string name="update_freq_manual_only">ಕೈಯಾರೆ ಮಾತ್ರ</string>
     <string name="update_freq_weekly">ವಾರಕ್ಕೊಮ್ಮೆ</string>
+    <string name="diagnostics_resume_empty">ಇನ್ನೂ ಯಾವುದೇ ಪುನರಾರಂಭ ದಾಖಲಾಗಿಲ್ಲ. ಕೊನೆಯ 20 ಸಮಯಗಳು ಲಿಂಕ್‌ಗಳಿಲ್ಲದೆ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.</string>
+    <string name="resume_reason_browser_reacquired">ಬ್ರೌಸರ್ ಮೂಲಕ ಹೊಸ ಸ್ಟ್ರೀಮ್ ಲಿಂಕ್ ಪಡೆಯಲಾಗಿದೆ</string>
+    <string name="resume_reason_hls_segments">ಪೂರ್ಣಗೊಂಡ ಭಾಗಗಳನ್ನು ಬಿಟ್ಟು ಮುಂದುವರಿಸಲಾಗಿದೆ</string>
+    <string name="resume_reason_info_json">ಉಳಿಸಿದ ಮಾಹಿತಿ ಬಳಸಿ ಮುಂದುವರಿಸಲಾಗಿದೆ</string>
+    <string name="resume_reason_info_json_expired">ಲಿಂಕ್ ಅವಧಿ ಮುಗಿದಿದೆ; ಒಮ್ಮೆ ನವೀಕರಿಸಲಾಗಿದೆ</string>
+    <string name="resume_reason_link_refreshed">ಲಿಂಕ್ ಅವಧಿ ಮುಗಿದಿದೆ; ಸ್ಟ್ರೀಮ್ ಲಿಂಕ್ ಒಮ್ಮೆ ನವೀಕರಿಸಲಾಗಿದೆ</string>
+    <string name="resume_reason_overlap_mismatch">ಬೈಟ್‌ಗಳು ಬದಲಾಗಿವೆ; ಭಾಗವನ್ನು ಮತ್ತೆ ಆರಂಭಿಸಲಾಗಿದೆ</string>
+    <string name="resume_reason_range_overlap">ಮುಂದುವರಿಸುವ ಮೊದಲು 64 KiB ಪರಿಶೀಲಿಸಲಾಗಿದೆ</string>
+    <string name="resume_reason_recoverable_preserved">ಮರುಪ್ರಯತ್ನಕ್ಕಾಗಿ ಭಾಗಶಃ ಡೇಟಾ ಉಳಿಸಲಾಗಿದೆ</string>
+    <string name="resume_reason_ytdlp_part">ಭಾಗಶಃ ಫೈಲ್ ವರ್ಗಾವಣೆ ಮುಂದುವರಿಸಲಾಗಿದೆ</string>
+    <string name="settings_label_resume_timings">ಇತ್ತೀಚಿನ ಪುನರಾರಂಭಗಳು</string>
 </resources>

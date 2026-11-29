@@ -184,6 +184,7 @@ data class HandoffBundle(
     val observedContentType: String = "",
     val expectedDurationSeconds: Double = 0.0,
     val withheldHeaderCount: Int = 0,
+    val scopedTransferHeaders: Map<String, String> = emptyMap(),
 ) {
     /**
      * Return metadata safe for logging. Never includes secret fields.

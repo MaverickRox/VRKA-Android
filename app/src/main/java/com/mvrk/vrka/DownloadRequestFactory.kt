@@ -30,7 +30,8 @@ internal object DownloadRequestFactory {
         request: DownloadRequest,
         hasFailure: Boolean,
         cancelled: Boolean,
-    ): Boolean = hasFailure && request.resolvedMediaUrl == null && !cancelled
+        allowResolvedRefresh: Boolean = false,
+    ): Boolean = hasFailure && (request.resolvedMediaUrl == null || allowResolvedRefresh) && !cancelled
 
     internal fun browserFallbackRequest(
         request: DownloadRequest,
@@ -187,6 +188,8 @@ internal object DownloadRequestFactory {
         job: DownloadJob,
         stagingDirectory: File,
         includeSubtitles: Boolean = true,
+        useLoadInfoJsonFile: File? = null,
+        writeInfoJson: Boolean = false,
     ): YoutubeDLRequest {
         val options = job.request
         val source = options.resolvedMediaUrl ?: options.url
@@ -201,6 +204,11 @@ internal object DownloadRequestFactory {
             addOption("--no-mtime")
             addOption("--continue")
             addOption("--no-overwrites")
+            if (useLoadInfoJsonFile != null && useLoadInfoJsonFile.isFile) {
+                addOption("--load-info-json", useLoadInfoJsonFile.absolutePath)
+            } else if (writeInfoJson) {
+                addOption("--write-info-json")
+            }
             addOption("--legacy-server-connect")
             addOption("--concurrent-fragments", "4")
             addOption("--print", "before_dl:__VRKA_TITLE__%(title)s")

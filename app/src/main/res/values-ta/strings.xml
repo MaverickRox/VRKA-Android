@@ -532,4 +532,15 @@
     <string name="update_freq_every_launch">ஒவ்வொரு தொடக்கத்திலும்</string>
     <string name="update_freq_manual_only">கைமுறையாக மட்டும்</string>
     <string name="update_freq_weekly">வாரம் ஒருமுறை</string>
+    <string name="diagnostics_resume_empty">தொடர்ச்சிகள் இன்னும் பதிவு செய்யப்படவில்லை. இணைப்புகள் இன்றி கடைசி 20 பதிவுகள் இங்கே காட்டப்படும்.</string>
+    <string name="resume_reason_browser_reacquired">உலாவி மூலம் புதிய இணைப்பு பெறப்பட்டது</string>
+    <string name="resume_reason_hls_segments">முடிந்த பகுதிகள் தவிர்த்து தொடரப்பட்டது</string>
+    <string name="resume_reason_info_json">சேமித்த தகவலைப் பயன்படுத்தி தொடரப்பட்டது</string>
+    <string name="resume_reason_info_json_expired">இணைப்பு காலாவதியானது; ஒருமுறை புதுப்பிக்கப்பட்டது</string>
+    <string name="resume_reason_link_refreshed">இணைப்பு காலாவதியானது; ஸ்ட்ரீம் இணைப்பு ஒருமுறை புதுப்பிக்கப்பட்டது</string>
+    <string name="resume_reason_overlap_mismatch">பைட்டுகள் மாறின; பகுதி புதிதாகத் தொடங்கப்பட்டது</string>
+    <string name="resume_reason_range_overlap">தொடரும் முன் 64 KiB ஒத்திசைவு சரிபார்க்கப்பட்டது</string>
+    <string name="resume_reason_recoverable_preserved">மீண்டும் முயல பகுதி தரவு சேமிக்கப்பட்டது</string>
+    <string name="resume_reason_ytdlp_part">பகுதி கோப்பு பரிமாற்றம் தொடரப்பட்டது</string>
+    <string name="settings_label_resume_timings">சமீபத்திய தொடர்ச்சிகள்</string>
 </resources>

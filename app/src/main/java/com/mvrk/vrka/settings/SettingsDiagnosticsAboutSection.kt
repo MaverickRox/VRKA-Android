@@ -49,9 +49,12 @@ import com.mvrk.vrka.BuildConfig
 import com.mvrk.vrka.ComponentStatus
 import com.mvrk.vrka.ComponentUpdateManager
 import com.mvrk.vrka.R
+import com.mvrk.vrka.ResumeEvent
+import com.mvrk.vrka.ResumeReasonCode
 import com.mvrk.vrka.SettingsRepository
 import com.mvrk.vrka.AppSettings
 import com.mvrk.vrka.VrkaTokens
+import com.mvrk.vrka.engine.UnifiedProgressSnapshot
 import com.mvrk.vrka.engine.MediaAssembly
 import com.mvrk.vrka.runtime.YtDlpRuntimeManager
 import com.mvrk.vrka.settings.SettingsRegistry
@@ -69,6 +72,7 @@ import java.util.Locale
 @Composable
 internal fun SettingsDiagnosticsSection(
     diagnostics: List<DiagnosticEntry>,
+    resumeEvents: List<ResumeEvent> = emptyList(),
     onClearDiagnostics: () -> Unit,
     highlighted: Boolean,
 ) {
@@ -76,6 +80,7 @@ internal fun SettingsDiagnosticsSection(
     @Suppress("DEPRECATION")
     val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
     var expandedDiagnosticId by remember { mutableStateOf<String?>(null) }
+    var showResumeTimings by remember { mutableStateOf(false) }
     var diagnosticExportEntry by remember { mutableStateOf<DiagnosticEntry?>(null) }
     var includeSourceUrl by remember { mutableStateOf(false) }
 
@@ -275,6 +280,61 @@ internal fun SettingsDiagnosticsSection(
                 }
             },
         )
+    }
+
+    Spacer(Modifier.height(SettingsTokens.GroupGap))
+    SettingsSectionLabel(stringResource(R.string.settings_label_resume_timings))
+    SettingsGroupCard {
+        row {
+            SettingsActionRow(
+                title = stringResource(R.string.settings_label_resume_timings),
+                summary = if (resumeEvents.isEmpty()) {
+                    stringResource(R.string.diagnostics_resume_empty)
+                } else {
+                    "${resumeEvents.size} / 20"
+                },
+                trailingText = stringResource(if (showResumeTimings) R.string.about_hide else R.string.about_show),
+                onClick = { showResumeTimings = !showResumeTimings },
+            )
+        }
+        if (showResumeTimings && resumeEvents.isNotEmpty()) {
+            resumeEvents.take(20).forEach { event ->
+                row {
+                    val timeStr = remember(event.timestamp) {
+                        SimpleDateFormat("MM-dd HH:mm", Locale.US).format(Date(event.timestamp))
+                    }
+                    val matchedReason = remember(event.reasonCode) {
+                        ResumeReasonCode.entries.firstOrNull { it.code == event.reasonCode }
+                    }
+                    val reasonLabel = matchedReason?.let { stringResource(it.labelResId) } ?: event.reasonCode
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                start = SettingsTokens.RowStartPadding,
+                                end = SettingsTokens.RowEndPadding,
+                                top = 10.dp,
+                                bottom = 10.dp,
+                            ),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = "$reasonLabel · ${event.resumeMs} ms",
+                            style = SettingsTokens.RowTitleStyle.copy(fontSize = 14.sp),
+                        )
+                        val bytesLabel = if (event.preservedBytes > 0L) {
+                            UnifiedProgressSnapshot.formatBytes(event.preservedBytes)
+                        } else {
+                            "0 B"
+                        }
+                        Text(
+                            text = "$timeStr · ${event.backend} · $bytesLabel",
+                            style = SettingsTokens.MonoValueStyle,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 

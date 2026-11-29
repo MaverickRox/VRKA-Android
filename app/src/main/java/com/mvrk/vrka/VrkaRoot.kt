@@ -93,6 +93,7 @@ fun VrkaRoot(
     val settings by manager.settingsRepository.settings.collectAsStateWithLifecycle()
     val runtime by manager.runtime.collectAsStateWithLifecycle()
     val diagnostics by manager.diagnostics.collectAsStateWithLifecycle()
+    val resumeEvents by manager.resumeEvents.collectAsStateWithLifecycle()
     val deadLetterCleanupTasks by manager.deadLetterCleanupTasks.collectAsStateWithLifecycle()
     val appUpdateCheckState by manager.appUpdateManager.checkState.collectAsStateWithLifecycle()
     val appUpdateDownloadState by manager.appUpdateManager.downloadState.collectAsStateWithLifecycle()
@@ -422,6 +423,7 @@ fun VrkaRoot(
                                     onUpdateRuntime = manager::updateRuntime,
                                     runtimeManager = manager.ytDlpRuntimeManager,
                                     diagnostics = diagnostics,
+                                    resumeEvents = resumeEvents,
                                     onClearDiagnostics = manager::clearDiagnostics,
                                     deadLetterCleanupTasks = deadLetterCleanupTasks,
                                     onRetryCleanupTask = { taskId ->
