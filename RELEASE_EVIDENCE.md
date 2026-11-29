@@ -1,6 +1,6 @@
 # VRKA Android 5.2.0 — Pre-Release Evidence (`devRelease` Local Baseline)
 
-- **Verification date:** 2026-11-28
+- **Verification date:** 2026-11-29
 - **Target version:** `5.2.0` (`versionCode` `50200`)
 - **Branch:** local `release/5.2.0` (annotated local tag `v5.2.0`)
 - **Signing / Publication status:** `PENDING-OWNER-SIGNING` (only `devRelease` debug-keystore APKs were built during engineering verification; production release keystore signing, OpenPGP manifest signing, and remote `git push` remain strictly offline with the maintainer).
@@ -9,10 +9,10 @@
 
 | Check | Command or evidence | Result |
 | --- | --- | --- |
-| Full JVM unit suite & strict build | `.\gradlew.bat --no-daemon --no-configuration-cache --dependency-verification=strict --max-workers=2 testDebugUnitTest compileDebugAndroidTestKotlin compileReleaseKotlin lintDevRelease lintRelease assembleDevRelease` | PASS: `1020` tests / `103` suites (`0` failures, `0` errors, `0` skipped); `lintDevRelease` `0` errors (`331` warnings); `lintRelease` `0` errors (`331` warnings); `ComponentCardNarrowScreenTest` updated for grouped Settings rows |
-| Local `devRelease` APK (`VRKA-Android-v5.2.0-devRelease.apk` & `-round1.apk`) | `app/build/outputs/apk/devRelease/VRKA-v5.2.0-dev.apk` | PASS: non-debuggable R8-minified `devRelease` APK (`156,619,602` bytes, SHA-256 `7bb628c397347681c748d3a686f889e73be4fbf28a8c89693aa3bb85513796b2`) |
+| Full JVM unit suite & strict build | `.\gradlew.bat testDebugUnitTest compileDebugAndroidTestKotlin compileReleaseKotlin lintDevRelease lintRelease assembleDevRelease --no-daemon --no-configuration-cache --dependency-verification=strict --max-workers=2` | PASS: `1042` tests / `107` suites (`0` failures, `0` errors, `0` skipped); `lintDevRelease` `0` errors (`338` warnings, `4` hints); `lintRelease` `0` errors (`338` warnings, `4` hints); `ComponentCardNarrowScreenTest` + `ComponentStartupUpdateDialogTest` compile cleanly |
+| Local `devRelease` APK (`VRKA-Android-v5.2.0-devRelease.apk` & `-round2.apk`) | `app/build/outputs/apk/devRelease/VRKA-v5.2.0-dev.apk` | PASS: non-debuggable R8-minified `devRelease` APK (`156,768,328` bytes, SHA-256 `c830fbff92949e2c054406f16f706b7910ae5d7653d12f29ea40e56d26496ca9`) |
 | 16 KB ELF & ZIP Alignment Audit | `zipalign -c -v -P 16 4`, NDK `llvm-readelf -l` | PASS (`zipalign`); `21/21` `lib/arm64-v8a/*.so` + `140/140` `libpython.zip.so` ELFs = `0x4000`; `107/112` `libffmpeg.zip.so` ELFs = `0x4000` (`5` WebP libs = `0x1000` documented for v5.3) |
-| Physical Device Sanity Checks (`CPH2447`, Android 16) | `adb install -r` + `am start -W` + `dumpsys` | PASS: clean upgrades & cold starts (`242ms`–`311ms`, 0 crashes), uBlock init fix, `POST_PROMOTED_NOTIFICATIONS` + `promoted=true`; interactive E2E sweeps marked `PENDING-DEVICE` in `DEVICE_VALIDATION.md` |
+| Physical Device Sanity Checks (`CPH2447`, Android 16) | `adb install -r` + `am start -W` + `dumpsys` | PASS: clean Round 2 in-place install (`versionCode=50200`, `versionName=5.2.0`), cold start (`498ms`), `POST_PROMOTED_NOTIFICATIONS: granted=true`, `AppSettings promoted=true`, `vrka_downloads` & `vrka_live_alerts` (`mImportance=2`), `0` crash exceptions; interactive checks tracked in `notes/DEVICE_TEST_PLAN.md` (`PENDING-DEVICE`) |
 | Production APK Signing & OpenPGP Manifest (`v5.2.0`) | `assembleRelease`, `VRKA-Android-v5.2.0.manifest.json` + `.asc`, `SHA256SUMS` update | `PENDING-OWNER-SIGNING` (use offline script `tools/release-local.ps1` outside repo) |
 
 ---

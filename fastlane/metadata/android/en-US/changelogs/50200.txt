@@ -1,7 +1,6 @@
 VRKA 5.2.0 release highlights:
 
-- Redesigned Settings: Pure-black grouped rows across 10 sections, localized search with row highlight, and inline sliders.
-- Pause & Resume + Multi-Connection: Durable PAUSED queue state, yt-dlp resume, and opt-in 1-16x range engine for direct links.
-- Android 16 Live Alerts: Promoted standard progress alerts, modern monochrome wolf icon, clean 1-line speed/ETA formatting, and v5.1.5 layout below API 36.
-- Cover Art Thumbnails: JPEG thumbnail embedding for Video as well as Audio, with default preference.
-- uBlock & Core Upgrades: Fixed uBlock XPI updates, upgraded GeckoView 161, AndroidX, Media3, OkHttp, and BouncyCastle.
+- Resume Engine v2 & Pause/Resume: 64 KiB overlap verification, HLS segment checkpoints, encrypted credential persistence, one-shot link refresh, and 1-16x multi-connection direct transfers.
+- Theme-Aware Settings & Update Dialog: Light/Dark/AMOLED/System themes, continuous Hub with preserved scroll & localized search, Wi-Fi-only update frequency scheduler, inline Component Versions, and scrollable startup update prompt.
+- Android 16 Live Alerts: Classic vs Live Alert Card modes, clean ProgressStyle purple bar, modern monochrome wolf icon, playlist titles, and immediate Resuming status.
+- Cover Art, uBlock & App Polish: Video + Audio JPEG cover art, uBlock XPI fixes, GeckoView 161, full 14-locale parity, and IME/WCAG/RTL UI polish.

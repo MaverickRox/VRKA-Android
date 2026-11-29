@@ -79,6 +79,17 @@ fun VrkaRoot(
     openQueueRequests: StateFlow<Long>,
 ) {
     val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
+    val storagePreparingMsg = stringResource(R.string.storage_preparing)
+    val storageUnavailableMsg = stringResource(R.string.storage_unavailable)
+    val storageRecoveryPartialMsg = stringResource(R.string.storage_recovery_partial)
+    val playlistLoadFailedMsg = stringResource(R.string.playlist_load_failed)
+    val historyRecordRetainedMsg = stringResource(R.string.history_record_retained_recovery)
+    val historyDeleteFileRetainedMsg = stringResource(R.string.history_delete_file_retained_recovery)
+    val historySomeRecordsRetainedMsg = stringResource(R.string.history_some_records_retained_recovery)
+    val historySomeFilesRetainedMsg = stringResource(R.string.history_some_files_retained_recovery)
+    val historyRecordsPendingMsg = stringResource(R.string.history_records_pending_recovery)
+    val cleanupRetryFailedMsg = stringResource(R.string.cleanup_retry_failed)
     val jobs by manager.jobs.collectAsStateWithLifecycle()
     val storageStatus by manager.storageStatus.collectAsStateWithLifecycle()
     val historyPager = remember(manager) { manager.historyPager() }
@@ -110,14 +121,14 @@ fun VrkaRoot(
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(storageStatus) {
         when (storageStatus.readiness.name) {
-            "INITIALIZING", "MIGRATING" -> snackbar.showSnackbar(context.getString(R.string.storage_preparing))
+            "INITIALIZING", "MIGRATING" -> snackbar.showSnackbar(storagePreparingMsg)
             "MIGRATION_FAILED", "STORAGE_FAILED" -> snackbar.showSnackbar(
-                storageStatus.message.ifBlank { context.getString(R.string.storage_unavailable) },
+                storageStatus.message.ifBlank { storageUnavailableMsg },
             )
             else -> {
                 if (storageStatus.partialReadiness) {
                     snackbar.showSnackbar(
-                        storageStatus.message.ifBlank { context.getString(R.string.storage_recovery_partial) },
+                        storageStatus.message.ifBlank { storageRecoveryPartialMsg },
                     )
                 }
             }
@@ -166,7 +177,7 @@ fun VrkaRoot(
                 }
                 return
             } else {
-                snackbar.showSnackbar(context.getString(R.string.playlist_load_failed))
+                snackbar.showSnackbar(playlistLoadFailedMsg)
                 return
             }
         }
@@ -372,7 +383,7 @@ fun VrkaRoot(
                                         scope.launch {
                                             val result = manager.deleteHistoryRecordWithResult(id)
                                             if (result.deletedRecordsCount == 0) {
-                                                snackbar.showSnackbar(context.getString(R.string.history_record_retained_recovery))
+                                                snackbar.showSnackbar(historyRecordRetainedMsg)
                                             }
                                         }
                                     },
@@ -380,7 +391,7 @@ fun VrkaRoot(
                                         scope.launch {
                                             val result = manager.deleteJobWithFiles(id)
                                             if (result.failedFilesCount > 0 || result.deletedRecordsCount == 0) {
-                                                snackbar.showSnackbar(context.getString(R.string.history_delete_file_retained_recovery))
+                                                snackbar.showSnackbar(historyDeleteFileRetainedMsg)
                                             }
                                         }
                                     },
@@ -388,7 +399,7 @@ fun VrkaRoot(
                                         scope.launch {
                                             val result = manager.deleteHistoryRecordsWithResult(ids)
                                             if (result.deletedRecordsCount < ids.size) {
-                                                snackbar.showSnackbar(context.getString(R.string.history_some_records_retained_recovery))
+                                                snackbar.showSnackbar(historySomeRecordsRetainedMsg)
                                             }
                                         }
                                     },
@@ -396,7 +407,7 @@ fun VrkaRoot(
                                         scope.launch {
                                             val result = manager.deleteJobsWithFiles(ids)
                                             if (result.failedFilesCount > 0 || result.deletedRecordsCount < ids.size) {
-                                                snackbar.showSnackbar(context.getString(R.string.history_some_files_retained_recovery))
+                                                snackbar.showSnackbar(historySomeFilesRetainedMsg)
                                             }
                                         }
                                     },
@@ -405,14 +416,14 @@ fun VrkaRoot(
                                             val result = manager.clearAllHistory(deleteFiles)
                                             if (result.failedFilesCount > 0) {
                                                 snackbar.showSnackbar(
-                                                    context.getString(
+                                                    resources.getString(
                                                         R.string.history_clear_partial_recovery,
                                                         result.deletedRecordsCount,
                                                         result.failedFilesCount,
                                                     ),
                                                 )
                                             } else if (result.deletedRecordsCount == 0 && historyTotal > 0) {
-                                                snackbar.showSnackbar(context.getString(R.string.history_records_pending_recovery))
+                                                snackbar.showSnackbar(historyRecordsPendingMsg)
                                             }
                                         }
                                     },
@@ -433,7 +444,7 @@ fun VrkaRoot(
                                     onRetryCleanupTask = { taskId ->
                                         scope.launch {
                                             if (!manager.retryDeadLetterCleanup(taskId)) {
-                                                snackbar.showSnackbar(context.getString(R.string.cleanup_retry_failed))
+                                                snackbar.showSnackbar(cleanupRetryFailedMsg)
                                             }
                                         }
                                     },
