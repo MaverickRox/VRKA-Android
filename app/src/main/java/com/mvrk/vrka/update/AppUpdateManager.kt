@@ -12,6 +12,8 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.mvrk.vrka.BuildConfig
 import com.mvrk.vrka.SettingsRepository
+import com.mvrk.vrka.UpdateCheckFrequency
+import com.mvrk.vrka.UpdateCheckSchedulePolicy
 import com.mvrk.vrka.update.security.ReleaseManifest
 import com.mvrk.vrka.update.security.ReleaseManifestVerifier
 import com.mvrk.vrka.worker.AppUpdateDownloadWorker
@@ -53,6 +55,8 @@ class AppUpdateManager(
 
     private var activeCheckJob: Job? = null
     private var activeDownloadJob: Job? = null
+    @Volatile
+    private var checkedAutomaticallyThisLaunch: Boolean = false
 
     val currentVersion: SemanticVersion by lazy {
         SemanticVersion.parseOrNull(BuildConfig.VERSION_NAME) ?: SemanticVersion(5, 1, 0)
@@ -293,7 +297,10 @@ class AppUpdateManager(
         }
     }
 
-    fun checkForUpdate(isManual: Boolean = false) {
+    fun checkForUpdate(
+        isManual: Boolean = false,
+        frequencyOverride: UpdateCheckFrequency? = null,
+    ) {
         if (_checkState.value is AppUpdateCheckState.Checking) return
 
         val keepReadyUpdateVisible = _downloadState.value is AppUpdateDownloadState.ReadyToInstall
@@ -304,11 +311,23 @@ class AppUpdateManager(
 
             try {
                 val now = System.currentTimeMillis()
+                val loadedSettings = settingsRepository.awaitLatest()
+                val frequency = frequencyOverride ?: loadedSettings.updateCheckFrequency
                 val lastCheck = settingsRepository.getLastAppUpdateCheckTimestamp()
 
-                if (shouldSkipAutomaticCheck(isManual, lastCheck, now)) {
+                if (shouldSkipAutomaticCheck(
+                        isManual = isManual,
+                        lastCheckMillis = lastCheck,
+                        nowMillis = now,
+                        frequency = frequency,
+                        checkedThisLaunch = checkedAutomaticallyThisLaunch,
+                    )
+                ) {
                     _checkState.value = AppUpdateCheckState.Idle
                     return@launch
+                }
+                if (!isManual) {
+                    checkedAutomaticallyThisLaunch = true
                 }
 
                 settingsRepository.setLastAppUpdateCheckTimestamp(now)
@@ -366,7 +385,10 @@ class AppUpdateManager(
         }
     }
 
-    fun downloadAndInstall(release: AppReleaseInfo) {
+    fun downloadAndInstall(
+        release: AppReleaseInfo,
+        wifiOnly: Boolean = settingsRepository.settings.value.updateWifiOnly,
+    ) {
         if (!isValidReleaseForDownload(release)) {
             _downloadState.value = AppUpdateDownloadState.Error("Update release metadata failed security validation")
             return
@@ -400,7 +422,7 @@ class AppUpdateManager(
             workManager.enqueueUniqueWork(
                 AppUpdateDownloadWorker.WORK_NAME,
                 AppUpdateDownloadPolicy.UNIQUE_WORK_POLICY,
-                AppUpdateDownloadPolicy.createWorkRequest(release),
+                AppUpdateDownloadPolicy.createWorkRequest(release, wifiOnly = wifiOnly),
             )
         }.onFailure { error ->
             Log.e(TAG, "Failed to enqueue AppUpdateDownloadWorker: ${error.message}", error)
@@ -598,7 +620,27 @@ class AppUpdateManager(
         val APK_NAME_PATTERN = Regex("""^VRKA-Android-v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)\.apk$""")
 
         fun shouldSkipAutomaticCheck(isManual: Boolean, lastCheckMillis: Long, nowMillis: Long): Boolean =
-            !isManual && nowMillis - lastCheckMillis < TWENTY_FOUR_HOURS_MS
+            shouldSkipAutomaticCheck(
+                isManual = isManual,
+                lastCheckMillis = lastCheckMillis,
+                nowMillis = nowMillis,
+                frequency = UpdateCheckFrequency.DAILY,
+                checkedThisLaunch = false,
+            )
+
+        fun shouldSkipAutomaticCheck(
+            isManual: Boolean,
+            lastCheckMillis: Long,
+            nowMillis: Long,
+            frequency: UpdateCheckFrequency,
+            checkedThisLaunch: Boolean = false,
+        ): Boolean =
+            !isManual && !UpdateCheckSchedulePolicy.shouldRunAutomaticCheck(
+                frequency = frequency,
+                lastCheckMillis = lastCheckMillis,
+                nowMillis = nowMillis,
+                checkedThisLaunch = checkedThisLaunch,
+            )
 
         fun resolveCheckState(
             release: AppReleaseInfo?,

@@ -96,7 +96,7 @@
     <string name="desc_concurrent_enabled">இயக்கப்பட்டது (%1$d பதிவிறக்கங்கள் வரை ஒரே நேரத்தில் செயல்படுத்தப்படும்)</string>
     <string name="desc_custom_commands_disabled">முடக்கப்பட்டது • சாதாரண VRKA பதிவிறக்க விருப்பங்கள் பயன்படுத்தப்படுகின்றன</string>
     <string name="desc_custom_commands_enabled">இயக்கப்பட்டது • புதிய பதிவிறக்கங்கள் தேர்ந்தெடுக்கப்பட்ட டெம்ப்ளேட்டைப் பயன்படுத்துகின்றன</string>
-    <string name="desc_custom_commands_helper">டெம்ப்ளேட்டுகள் வாதப் பட்டியல்கள், ஷெல் கட்டளைகள் அல்ல. VRKA பாதுகாப்பற்ற பாதைகள் மற்றும் நற்சான்றிதழ்களைத் தடுக்கிறது.</string>
+    <string name="desc_custom_commands_helper">டெம்ப்ளேட்கள் அளவுரு பட்டியல்கள், ஷெல் கட்டளைகள் அல்ல. தற்காலிக பதிவிறக்கக் கோப்புறையை VRKA கட்டுப்படுத்துகிறது. தோல்வியடைந்தால் உலாவி மாற்றுவழி நிலையான yt-dlp வழியைப் பயன்படுத்தும். பாதுகாப்பற்ற பாதைகள் தடுக்கப்படுகின்றன.</string>
     <string name="desc_h264_disabled">இயல்புநிலையாக முடக்கப்பட்டுள்ளது; மூல கோடெக்கைப் பாதுகாக்கவும்</string>
     <string name="desc_h264_enabled">பதிவிறக்கத்திற்குப் பிறகு H.264 அல்லாத வீடியோவை மாற்றவும்; தற்போதுள்ள H.264 நகலெடுக்கப்படும்</string>
     <string name="desc_h264_helper">H.264 மாற்றம் அதிக நேரம் எடுக்கலாம் மற்றும் கூடுதல் பேட்டரி மற்றும் CPU-ஐப் பயன்படுத்தலாம். VRKA பதிவிறக்கம் செய்யப்பட்ட கோடெக்கைச் சரிபார்த்து ஏற்கனவே H.264 ஆக இருந்தால் மாற்றத்தைத் தவிர்க்கிறது.</string>
@@ -278,7 +278,7 @@
     <string name="readout_trim">நறுக்குதல் இயக்கப்பட்டது</string>
     <string name="readout_video">வீடியோ · %1$s · 60 FPS %2$s</string>
     <string name="readout_wav">WAV · சுருக்கப்படாத PCM</string>
-    <string name="runtime_active_title">செயலில் உள்ள இயக்கச்சூழல்</string>
+    <string name="runtime_active_title">செயலில் உள்ள yt-dlp பதிப்பு</string>
     <string name="runtime_add">தனிப்பயன் ஃபோர்க் சேர்</string>
     <string name="runtime_add_desc">பொது GitHub களஞ்சியத்தை உள்ளிடவும். VRKA \"yt-dlp\" எனப்படும் python zipapp சொத்தை மட்டும் பதிவிறக்கி, அதன் SHA-256 ஐப் பதிவுசெய்து, செயல்படுத்தும் முன் ஒருமுறை இயக்குகிறது. மற்ற வெளியீட்டுச் சொத்துகள் புறக்கணிக்கப்படும்.</string>
     <string name="runtime_add_title">தனிப்பயன் yt-dlp ஃபோர்க் சேர்</string>
@@ -286,9 +286,9 @@
     <string name="runtime_badge_stock">இயல்புநிலை</string>
     <string name="runtime_badge_update">புதுப்பிப்பு</string>
     <string name="runtime_badge_verified">இயக்கப்பட்டது</string>
-    <string name="runtime_busy">இயக்கச்சூழல் செயல்பாடு நடைபெறுகிறது…</string>
+    <string name="runtime_busy">yt-dlp பதிப்பு புதுப்பிக்கப்படுகிறது…</string>
     <string name="runtime_custom_warning">தனிப்பயன் ஃபோர்க்குகள் yt-dlp இன் OpenPGP கையொப்பத்தால் பாதுகாக்கப்படுவதில்லை. பதிவுசெய்யப்பட்ட SHA-256 கோப்பு மாற்றங்களை மட்டுமே கண்டறியும்; இது வெளியீட்டாளரின் நம்பகத்தன்மைக்கான சான்றல்ல. இந்தச் சாதனத்தில் வெற்றிகரமாக இயங்காத ஃபோர்க்கை VRKA செயல்படுத்த மறுக்கிறது.</string>
-    <string name="runtime_untrusted_warning">Custom runtimes are native executables that run with this application\'s privileges. Argument validation blocks unsafe yt-dlp options but does not sandbox the executable. Recorded SHA-256 only detects changes; it does not prove publisher authenticity. Continue only if you trust the publisher.</string>
+    <string name="runtime_untrusted_warning">தனிப்பயன் yt-dlp பதிப்புகள் இந்த செயலியின் அனுமதிகளுடன் இயங்கும் நிரல்களாகும். அளவுரு விதிகள் பாதுகாப்பற்ற விருப்பங்களைத் தடுக்கின்றன ஆனால் சாண்ட்பாக்ஸ் செய்வதில்லை. SHA-256 மாற்றங்களை மட்டுமே கண்டறியும்; வெளியீட்டாளரை நம்பினால் மட்டுமே தொடரவும்.</string>
     <string name="runtime_install">நிறுவு</string>
     <string name="runtime_install_failed">நிறுவல் தோல்வியடைந்தது.</string>
     <string name="runtime_remove">நீக்கு</string>
@@ -317,7 +317,7 @@
     <string name="settings_heading_diagnostics">கண்டறிதல்</string>
     <string name="settings_heading_download_behavior">பதிவிறக்க நடத்தை</string>
     <string name="settings_heading_download_location">பதிவிறக்க இருப்பிடம்</string>
-    <string name="settings_heading_runtime">yt-dlp இயக்கச்சூழல்</string>
+    <string name="settings_heading_runtime">yt-dlp இயந்திரம்</string>
     <string name="settings_title">அமைப்புகள்</string>
     <string name="share_commands_none">டெம்ப்ளேட் தேர்ந்தெடுக்கப்படவில்லை</string>
     <string name="share_commands_template">தனிப்பயன் கட்டளை: %1$s</string>
@@ -385,8 +385,8 @@
     <string name="diagnostics_export_warning">இந்த ஏற்றுமதி மூல இணைப்புகள் மற்றும் பார்வை அல்லது பதிவிறக்க செயல்பாட்டை வெளிப்படுத்தலாம். உணர்வுபூர்வமான சான்றுகள் மறைக்கப்படும்.</string>
     <string name="diagnostics_export_include_source">முழு அசல் மூல URL ஐச் சேர்</string>
     <string name="label_template_needs_review">மதிப்பாய்வு தேவை (புதுப்பிக்கும் வரை இயங்காது): %1$s</string>
-    <string name="pref_developer_custom_runtimes">டெவலப்பர்: தனிப்பயன் இயக்க நேரங்களை அனுமதி</string>
-    <string name="desc_developer_custom_runtimes">இயல்புநிலையாக முடக்கப்பட்டது. வெளிப்படையான SHA-256 சரிபார்ப்புடன் தனிப்பயன் yt-dlp ஃபோர்க்குகளை நிறுவ அனுமதிக்கிறது.</string>
+    <string name="pref_developer_custom_runtimes">தனிப்பயன் yt-dlp பதிப்புகள்</string>
+    <string name="desc_developer_custom_runtimes">இயல்பாக முடக்கப்பட்டுள்ளது. SHA-256 சரிபார்ப்புடன் தனிப்பயன் yt-dlp கிளைகளை நிறுவ அனுமதிக்கிறது.</string>
     <string name="runtime_expected_sha256_hint">எதிர்பார்க்கப்படும் SHA-256 (64 ஹெக்ஸ் எழுத்துகள்)</string>
     <string name="runtime_sha256_required">செல்லுபடியாகும் 64-எழுத்து SHA-256 சரிபார்ப்புத்தொகையை உள்ளிடவும்.</string>
     <string name="runtime_owner_label">களஞ்சிய உரிமையாளர்: %1$s</string>
@@ -404,12 +404,12 @@
     <string name="desc_multi_connection_helper">நேரடி கோப்பு இணைப்புகள் மற்றும் உலாவி முற்போக்கு பிடிப்புகளுக்கு மட்டுமே பொருந்தும். வரம்பு கோரிக்கைகள் ஆதரிக்கப்படாவிட்டால் தானாகவே yt-dlp க்கு மாறும்.</string>
     <string name="settings_heading_live_alerts">Android 16 நேரடி விழிப்பூட்டல்கள்</string>
     <string name="pref_live_alerts">நேரடி பதிவிறக்க விழிப்பூட்டல்கள்</string>
-    <string name="desc_live_alerts_enabled_granted">செயலில் உள்ள பதிவிறக்கங்களுக்கு உயர்த்தப்பட்ட முன்னேற்ற சிப் இயக்கப்பட்டது</string>
-    <string name="desc_live_alerts_enabled_permission_needed">செயலியில் இயக்கப்பட்டது; சிப்பைப் பொருத்த Android அறிவிப்பு அமைப்புகளில் நேரடி புதுப்பிப்புகளை அனுமதிக்கவும்</string>
+    <string name="desc_live_alerts_enabled_granted">செயலில் உள்ள பதிவிறக்கங்களுக்கு நிலைப்பட்டை காட்டி இயக்கப்பட்டது</string>
+    <string name="desc_live_alerts_enabled_permission_needed">VRKA-இல் இயக்கப்பட்டது; நிலைப்பட்டை காட்டியைக் காட்ட Android அறிவிப்பு அமைப்புகளில் நேரடி புதுப்பிப்புகளை அனுமதிக்கவும்</string>
     <string name="desc_live_alerts_disabled">முடக்கப்பட்டது (நிலையான அறிவிப்பு முன்னேற்றப் பட்டியைப் பயன்படுத்துகிறது)</string>
     <string name="desc_live_alerts_unavailable">Android 16 (API 36) அல்லது புதியது தேவை; நிலையான அறிவிப்புகளைப் பயன்படுத்துகிறது</string>
-    <string name="btn_live_alert_os_settings">Android விளம்பர அமைப்புகளைத் திற</string>
-    <string name="desc_live_alerts_helper">Android 16 நிலை சிப் மற்றும் பூட்டுத் திரையில் பதிவிறக்க சதவீதத்தை நேரடியாகக் காட்டுகிறது.</string>
+    <string name="btn_live_alert_os_settings">நேரடி எச்சரிக்கை அமைப்புகள்</string>
+    <string name="desc_live_alerts_helper">Android 16 நிலைப்பட்டை காட்டி மற்றும் பூட்டுத் திரையில் பதிவிறக்க முன்னேற்றத்தைக் காட்டுகிறது.</string>
     <string name="live_alert_short_prep">தயார்</string>
     <string name="live_alert_short_saving">சேமி</string>
     <string name="live_alert_short_web">வலை</string>
@@ -421,13 +421,13 @@
     <string name="settings_cat_downloads">பதிவிறக்கங்கள் மற்றும் சேமிப்பகம்</string>
     <string name="settings_cat_downloads_desc">சேமிப்பு கோப்புறை, அளவு உறுதிப்படுத்தல், சிறுபடங்கள், இணைநிலைப் பணி, பல-இணைப்பு</string>
     <string name="settings_cat_live_alerts">நேரலை எச்சரிக்கைகள் &amp; அறிவிப்புகள்</string>
-    <string name="settings_cat_live_alerts_desc">Android 16 நேரலை முன்னேற்ற சிப் மற்றும் அமைப்பு அனுமதி நிலை</string>
+    <string name="settings_cat_live_alerts_desc">அறிவிப்புப் பலக நடை, நிலைப்பட்டை காட்டி மற்றும் Android 16 அனுமதி</string>
     <string name="settings_cat_media_commands">ஊடகம் மற்றும் தனிப்பயன் கட்டளைகள்</string>
     <string name="settings_cat_media_commands_desc">H.264 இணக்க மாற்றம் மற்றும் yt-dlp அளவுரு வார்ப்புருக்கள்</string>
     <string name="settings_cat_appearance">தோற்றம்</string>
     <string name="settings_cat_appearance_desc">தீம் பயன்முறை, AMOLED கருப்பு, எழுத்துரு, ஆப் மொழி</string>
     <string name="settings_cat_engine_browser">இயந்திரம் மற்றும் உலாவி</string>
-    <string name="settings_cat_engine_browser_desc">yt-dlp சேனல், கூறுகள், தனிப்பயன் இயக்க நேரங்கள், GeckoView, uBlock</string>
+    <string name="settings_cat_engine_browser_desc">yt-dlp சேனல், கூறுகள், தனிப்பயன் பதிப்புகள், உலாவி இயந்திரம், விளம்பரத் தடுப்பு</string>
     <string name="settings_cat_diagnostics_about">கண்டறிதல் மற்றும் பற்றி</string>
     <string name="settings_cat_diagnostics_about_desc">பிழைப் பதிவுகள், சேமிப்பக மீட்பு, ஆப் புதுப்பிப்புகள், பதிப்பு விவரம்</string>
     <string name="pref_save_location_mode">சேமிப்பு இட நடத்தை</string>
@@ -435,7 +435,7 @@
     <string name="pref_default_embed_thumbnail">இயல்பாக அட்டைப் படத்தை உட்பொதிக்கவும்</string>
     <string name="desc_default_embed_thumbnail_enabled">பதிவிறக்கத் தாள்களில் அட்டைப் பட உட்பொதிப்பை முன்னரே இயக்கவும் (ஒலி மற்றும் காணொளி)</string>
     <string name="desc_default_embed_thumbnail_disabled">புதிய பதிவிறக்கத் தாள்களில் இயல்பாக முடக்கப்பட்டுள்ளது</string>
-    <string name="summary_live_alert_os_settings">Android அறிவிப்பு மேம்பாட்டு அனுமதியைச் சரிபார்க்கவும்</string>
+    <string name="summary_live_alert_os_settings">நேரடி எச்சரிக்கைகளுக்கான Android அனுமதி அமைப்புகளைத் திறக்கவும்</string>
     <string name="pref_manage_templates">தனிப்பயன் கட்டளை வார்ப்புருக்கள்</string>
     <string name="summary_manage_templates">தனிப்பயன் yt-dlp அளவுரு பட்டியல்களைச் சேர்க்கவும், திருத்தவும் அல்லது தேர்ந்தெடுக்கவும்</string>
     <string name="summary_theme_mode">கணினி அமைப்பைப் பின்பற்றவும், எப்போதும் வெளிச்சம் அல்லது எப்போதும் இருள்</string>
@@ -443,8 +443,8 @@
     <string name="summary_components_updates">yt-dlp, FFmpeg, uBlock Origin மற்றும் WebExtension ஆகியவற்றைச் சரிபார்க்கவும் அல்லது புதுப்பிக்கவும்</string>
     <string name="pref_ytdlp_channel">yt-dlp புதுப்பிப்பு சேனல்</string>
     <string name="summary_ytdlp_channel">Stable மற்றும் Nightly வெளியீடுகளுக்கு இடையே மாற்றவும்</string>
-    <string name="summary_runtime_active">அதிகாரப்பூர்வ yt-dlp மற்றும் சரிபார்க்கப்பட்ட தனிப்பயன் ஃபோர்க்குகளுக்கு இடையே மாற்றவும்</string>
-    <string name="summary_browser_engine">GeckoView இயக்க நேரத் தயார்நிலையைச் சரிபார்க்கவும்</string>
+    <string name="summary_runtime_active">அதிகாரப்பூர்வ yt-dlp மற்றும் சரிபார்க்கப்பட்ட தனிப்பயன் பதிப்புகளுக்கு இடையில் மாறவும்</string>
+    <string name="summary_browser_engine">உள்ளமைந்த உலாவியின் தயார்நிலையைச் சரிபார்க்கவும்</string>
     <string name="summary_browser_session">குக்கீகள், தள சேமிப்பகம் மற்றும் கண்டறியப்பட்ட ஊடக தற்காலிக சேமிப்பை மீட்டமைக்கவும்</string>
     <string name="pref_storage_cleanup_recovery">சேமிப்பக சுத்தம் &amp; மீட்பு</string>
     <string name="summary_storage_cleanup_recovery">தோல்வியுற்ற தற்காலிக சேமிப்பக சுத்தப் பணிகளை மீண்டும் முயற்சிக்கவும்</string>
@@ -482,7 +482,7 @@
     <string name="settings_label_recovery">மீட்பு</string>
     <string name="settings_label_components">கூறுகள்</string>
     <string name="settings_label_update_prefs">புதுப்பிப்பு விருப்பங்கள்</string>
-    <string name="settings_label_ytdlp_runtime">yt-dlp இயக்கநேரம்</string>
+    <string name="settings_label_ytdlp_runtime">yt-dlp பதிப்பு</string>
     <string name="settings_label_runtime_subsystems">உலாவி துணை அமைப்பு</string>
     <string name="settings_label_session">தனிப்பட்ட அமர்வு</string>
     <string name="settings_label_custom_commands">தனிப்பயன் கட்டளைகள்</string>
@@ -501,7 +501,7 @@
     <string name="settings_action_delete_template">தேர்ந்தெடுத்த வார்ப்புருவை நீக்கு</string>
     <string name="settings_template_none">வார்ப்புருக்கள் இல்லை</string>
     <string name="diagnostics_latest">சமீபத்திய</string>
-    <string name="runtime_untrusted_title">நம்பகமற்ற தனிப்பயன் இயக்கம்</string>
+    <string name="runtime_untrusted_title">நம்பத்தகாத தனிப்பயன் பதிப்பு</string>
     <string name="notification_channel_live_alerts">நேரலை எச்சரிக்கைகள்</string>
     <string name="notification_channel_live_alerts_description">செயலில் உள்ள பதிவிறக்கங்களுக்கான நிலைப் பட்டை மற்றும் நேரலை அட்டை</string>
     <string name="pref_notification_panel_style">அறிவிப்புப் பலக பாணி</string>
@@ -512,4 +512,24 @@
     <string name="status_refreshing_link">இணைப்பு புதுப்பிக்கப்படுகிறது…</string>
     <string name="notification_playlist_title">பிளேலிஸ்ட்</string>
     <string name="notification_playlist_progress_title">%1$s · %2$d / %3$d</string>
+
+    <string name="about_hide">மறை</string>
+    <string name="about_license_summary">GNU GPL-3.0 உரிமத்தின் கீழ்</string>
+    <string name="about_row_components">கூறு பதிப்புகள்</string>
+    <string name="about_row_components_summary">இணைக்கப்பட்ட மற்றும் புதுப்பிக்கப்பட்ட கூறு பதிப்புகளைப் பார்க்கவும்</string>
+    <string name="about_row_license">உரிமம்</string>
+    <string name="about_row_source_code">மூலக் குறியீடு</string>
+    <string name="about_row_version">பதிப்பு</string>
+    <string name="about_show">காட்டு</string>
+    <string name="component_installed_label">நிறுவப்பட்டது</string>
+    <string name="component_new_label">புதியது</string>
+    <string name="component_verification_notice">நிறுவுவதற்கு முன் புதுப்பிப்புகள் சரிபார்க்கப்படும்: yt-dlp OpenPGP கையொப்பங்களையும் uBlock Origin பின் செய்யப்பட்ட SHA-256 சரிபார்ப்புத் தொகைகளையும் சரிபார்க்கின்றன.</string>
+    <string name="desc_check_updates_frequency">VRKA எவ்வளவு அடிக்கடி செயலி மற்றும் கூறு புதுப்பிப்புகளைச் சரிபார்க்க வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்</string>
+    <string name="desc_update_wifi_only">புதுப்பிப்புகளைப் பதிவிறக்கும் முன் அளவிடப்படாத Wi-Fi இணைப்பிற்காகக் காத்திருக்கவும்</string>
+    <string name="pref_check_updates_frequency">புதுப்பிப்புகளைச் சரிபார்</string>
+    <string name="pref_update_wifi_only">Wi-Fi-இல் மட்டும் புதுப்பிப்புகளைப் பதிவிறக்குக</string>
+    <string name="update_freq_daily">தினமும் ஒருமுறை</string>
+    <string name="update_freq_every_launch">ஒவ்வொரு தொடக்கத்திலும்</string>
+    <string name="update_freq_manual_only">கைமுறையாக மட்டும்</string>
+    <string name="update_freq_weekly">வாரம் ஒருமுறை</string>
 </resources>

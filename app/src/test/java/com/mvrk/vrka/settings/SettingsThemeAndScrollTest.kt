@@ -1,0 +1,197 @@
+package com.mvrk.vrka.settings
+
+import android.content.Context
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
+import com.mvrk.vrka.AmoledVrkaColors
+import com.mvrk.vrka.AppSettings
+import com.mvrk.vrka.FontPreference
+import com.mvrk.vrka.LightVrkaColors
+import com.mvrk.vrka.R
+import com.mvrk.vrka.SpaceMono
+import com.mvrk.vrka.StandardDarkVrkaColors
+import com.mvrk.vrka.ThemeMode
+import com.mvrk.vrka.resolveVrkaColors
+import com.mvrk.vrka.resolveVrkaFontFamily
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class SettingsThemeAndScrollTest {
+
+    private fun resolveSourceRoot(): File {
+        val candidates = listOf(
+            File("src/main"),
+            File("app/src/main"),
+        )
+        return candidates.first { it.isDirectory }
+    }
+
+    @Test
+    fun settingsFilesContainZeroHardcodedColorsOrFontLiterals() {
+        val mainRoot = resolveSourceRoot()
+        val settingsDir = File(mainRoot, "java/com/mvrk/vrka/settings")
+        val settingsScreen = File(mainRoot, "java/com/mvrk/vrka/SettingsScreen.kt")
+        assertTrue(settingsDir.isDirectory)
+        assertTrue(settingsScreen.isFile)
+
+        val files = settingsDir.listFiles { file -> file.extension == "kt" }?.toList().orEmpty() + settingsScreen
+        assertTrue("Expected at least 6 Settings Kotlin files", files.size >= 6)
+
+        val forbiddenColorRegex = Regex("""\bColor\s*\(|\bColor\.(White|Black|Gray|DarkGray|LightGray|Red|Green|Blue|Transparent)\b""")
+        val forbiddenFontRegex = Regex("""\bFontFamily\.(SansSerif|Serif|Monospace|Cursive|Default)\b|\bSpaceMono\b""")
+
+        val violations = mutableListOf<String>()
+        files.forEach { file ->
+            file.readLines().forEachIndexed { idx, line ->
+                if (forbiddenColorRegex.containsMatchIn(line) || forbiddenFontRegex.containsMatchIn(line)) {
+                    violations += "${file.name}:${idx + 1}: ${line.trim()}"
+                }
+            }
+        }
+        assertTrue(
+            "Settings UI files must not contain hardcoded Color or Font literals:\n${violations.joinToString("\n")}",
+            violations.isEmpty(),
+        )
+    }
+
+    @Test
+    fun allLocalesAvoidDeveloperAndTechnicalJargonInSettingsStrings() {
+        val resDir = File(resolveSourceRoot(), "res")
+        val localeDirs = resDir.listFiles { f -> f.isDirectory && f.name.startsWith("values") }
+            ?.filter { File(it, "strings.xml").isFile }
+            .orEmpty()
+        assertEquals(14, localeDirs.size)
+
+        val forbiddenDeveloperMarkers = listOf(
+            "Developer:",
+            "المطور",
+            "ডেভেলপার",
+            "Entwickler",
+            "Desarrollador",
+            "Développeur",
+            "ડેવલપર",
+            "डेवलपर",
+            "ಡೆವಲಪರ್",
+            "Desenvolvedor",
+            "டெவலப்பர்",
+            "డెవలపర్",
+            "开发者",
+        )
+        val newRequiredKeys = listOf(
+            "pref_check_updates_frequency",
+            "desc_check_updates_frequency",
+            "update_freq_every_launch",
+            "update_freq_daily",
+            "update_freq_weekly",
+            "update_freq_manual_only",
+            "pref_update_wifi_only",
+            "desc_update_wifi_only",
+            "component_installed_label",
+            "component_new_label",
+            "component_verification_notice",
+            "about_license_summary",
+            "about_row_version",
+            "about_row_components",
+            "about_row_components_summary",
+            "about_show",
+            "about_hide",
+            "about_row_source_code",
+            "about_row_license",
+        )
+
+        localeDirs.forEach { dir ->
+            val text = File(dir, "strings.xml").readText()
+            forbiddenDeveloperMarkers.forEach { marker ->
+                assertFalse(
+                    "${dir.name}/strings.xml must not expose '$marker' in UI copy",
+                    text.contains(marker, ignoreCase = true),
+                )
+            }
+            newRequiredKeys.forEach { key ->
+                assertTrue(
+                    "${dir.name}/strings.xml missing key $key",
+                    text.contains("name=\"$key\""),
+                )
+            }
+        }
+
+        val enText = File(resDir, "values/strings.xml").readText()
+        assertFalse("English strings must not use 'progress chip'", enText.contains("progress chip", ignoreCase = true))
+        assertFalse("English strings must not use 'status chip'", enText.contains("status chip", ignoreCase = true))
+        assertFalse("English strings must not use 'promotion settings'", enText.contains("promotion settings", ignoreCase = true))
+        assertFalse("English strings must not use 'staging path'", enText.contains("staging path", ignoreCase = true))
+    }
+
+    @Test
+    fun vrkaThemeMatrixResolvesSystemLightDarkAmoledAndFontsCorrectly() {
+        val (sysDarkAmoled, _) = resolveVrkaColors(ThemeMode.SYSTEM, amoled = true, systemInDark = true)
+        assertSame(AmoledVrkaColors, sysDarkAmoled)
+        assertFalse(sysDarkAmoled.isLight)
+
+        val (sysDarkStd, _) = resolveVrkaColors(ThemeMode.SYSTEM, amoled = false, systemInDark = true)
+        assertSame(StandardDarkVrkaColors, sysDarkStd)
+        assertFalse(sysDarkStd.isLight)
+
+        val (sysLight, _) = resolveVrkaColors(ThemeMode.SYSTEM, amoled = true, systemInDark = false)
+        assertSame(LightVrkaColors, sysLight)
+        assertTrue(sysLight.isLight)
+
+        val (explicitLight, _) = resolveVrkaColors(ThemeMode.LIGHT, amoled = true, systemInDark = true)
+        assertSame(LightVrkaColors, explicitLight)
+
+        val (explicitDarkAmoled, _) = resolveVrkaColors(ThemeMode.DARK, amoled = true, systemInDark = false)
+        assertSame(AmoledVrkaColors, explicitDarkAmoled)
+
+        val (explicitDarkStd, _) = resolveVrkaColors(ThemeMode.DARK, amoled = false, systemInDark = false)
+        assertSame(StandardDarkVrkaColors, explicitDarkStd)
+
+        assertNotEquals(AmoledVrkaColors.background, StandardDarkVrkaColors.background)
+        assertNotEquals(StandardDarkVrkaColors.background, LightVrkaColors.background)
+
+        assertEquals(SpaceMono, resolveVrkaFontFamily(FontPreference.VRKA_FONT))
+        assertEquals(FontFamily.Default, resolveVrkaFontFamily(FontPreference.SYSTEM_FONT))
+        assertNotEquals(
+            resolveVrkaFontFamily(FontPreference.VRKA_FONT),
+            resolveVrkaFontFamily(FontPreference.SYSTEM_FONT),
+        )
+    }
+
+    @Test
+    fun settingsTokensRegistryAndTitleCaseMatchRound2Specs() {
+        assertEquals(18.dp, SettingsTokens.GroupCardCornerRadius)
+        assertEquals(56.dp, SettingsTokens.RowMinHeight)
+        assertEquals(14.dp, SettingsTokens.RowVerticalPadding)
+        assertEquals(54.dp, SettingsTokens.SearchPillHeight)
+        assertEquals(16.dp, SettingsTokens.SearchPillCornerRadius)
+        assertEquals(120.dp, SettingsTokens.BottomContentPadding)
+
+        assertEquals(1, SettingsCategoryId.hubGroups().size)
+        assertEquals(10, SettingsCategoryId.hubGroups().first().size)
+        assertEquals(ThemeMode.DARK, AppSettings().themeMode)
+
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val freqResults = SettingsRegistry.search(context, "check for updates")
+        assertTrue(freqResults.any { it.descriptor.id == SettingsRegistry.ID_AUTO_CHECK_LAUNCH })
+
+        val wifiResults = SettingsRegistry.search(context, "wifi")
+        assertTrue(wifiResults.any { it.descriptor.id == SettingsRegistry.ID_UPDATE_WIFI_ONLY })
+
+        SettingsCategoryId.entries.forEach { cat ->
+            val title = context.getString(cat.titleRes)
+            assertTrue("Category title '$title' must start uppercase", title.first().isUpperCase())
+        }
+        assertEquals("Components & Updates", context.getString(R.string.settings_cat_components_updates))
+        assertEquals("Custom yt-dlp Builds", context.getString(R.string.pref_developer_custom_runtimes))
+    }
+}

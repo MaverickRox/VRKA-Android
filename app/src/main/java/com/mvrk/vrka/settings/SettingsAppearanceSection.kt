@@ -48,6 +48,7 @@ internal fun SettingsAppearanceSection(
     var showLanguageDialog by remember { mutableStateOf(false) }
 
     val themeLabel = when (settings.themeMode) {
+        ThemeMode.SYSTEM -> stringResource(R.string.pref_system_default)
         ThemeMode.DARK -> stringResource(R.string.theme_dark)
         ThemeMode.LIGHT -> stringResource(R.string.theme_light)
     }
@@ -76,7 +77,7 @@ internal fun SettingsAppearanceSection(
                 title = stringResource(R.string.pref_amoled),
                 summary = stringResource(R.string.desc_amoled),
                 checked = settings.amoled,
-                enabled = settings.themeMode == ThemeMode.DARK,
+                enabled = settings.themeMode != ThemeMode.LIGHT,
                 highlighted = highlightedSettingId == SettingsRegistry.ID_AMOLED_BLACK,
                 onCheckedChange = { enabled ->
                     scope.launch { repository.setAmoled(enabled) }
@@ -105,6 +106,7 @@ internal fun SettingsAppearanceSection(
         SettingsRadioDialog(
             title = stringResource(R.string.pref_theme_mode),
             options = listOf(
+                SettingsRadioOption(ThemeMode.SYSTEM, stringResource(R.string.pref_system_default)),
                 SettingsRadioOption(ThemeMode.DARK, stringResource(R.string.theme_dark)),
                 SettingsRadioOption(ThemeMode.LIGHT, stringResource(R.string.theme_light)),
             ),

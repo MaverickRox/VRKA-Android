@@ -107,9 +107,12 @@ internal object AppUpdateDownloadPolicy {
     fun isRetryableHttpStatus(statusCode: Int): Boolean =
         statusCode == 408 || statusCode == 425 || statusCode == 429 || statusCode in setOf(500, 502, 503, 504)
 
-    fun createWorkRequest(release: AppReleaseInfo): OneTimeWorkRequest {
+    fun createWorkRequest(
+        release: AppReleaseInfo,
+        wifiOnly: Boolean = false,
+    ): OneTimeWorkRequest {
         val constraints = Constraints.Builder()
-            .setRequiredNetworkType(NetworkType.CONNECTED)
+            .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
             .build()
 
         return OneTimeWorkRequestBuilder<AppUpdateDownloadWorker>()

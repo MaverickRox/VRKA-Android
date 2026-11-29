@@ -96,7 +96,7 @@
     <string name="desc_concurrent_enabled">ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ (%1$d ವರೆಗೆ ಸಮಾನಾಂತರವಾಗಿ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತವೆ)</string>
     <string name="desc_custom_commands_disabled">ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ • ಸಾಮಾನ್ಯ VRKA ಡೌನ್‌ಲೋಡ್ ಆಯ್ಕೆಗಳನ್ನು ಬಳಸಲಾಗುತ್ತದೆ</string>
     <string name="desc_custom_commands_enabled">ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ • ಹೊಸ ಡೌನ್‌ಲೋಡ್‌ಗಳು ಆಯ್ಕೆಮಾಡಿದ ಟೆಂಪ್ಲೇಟ್ ಬಳಸುತ್ತವೆ</string>
-    <string name="desc_custom_commands_helper">ಟೆಂಪ್ಲೇಟ್‌ಗಳು ಆರ್ಗ್ಯುಮೆಂಟ್ ಪಟ್ಟಿಗಳು, ಶೆಲ್ ಆಜ್ಞೆಗಳಲ್ಲ. ಅಸುರಕ್ಷಿತ ಔಟ್‌ಪುಟ್ ಮಾರ್ಗಗಳನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ.</string>
+    <string name="desc_custom_commands_helper">ಟೆಂಪ್ಲೇಟ್‌ಗಳು ಆರ್ಗ್ಯುಮೆಂಟ್ ಪಟ್ಟಿಗಳಾಗಿವೆ, ಶೆಲ್ ಆಜ್ಞೆಗಳಲ್ಲ. ತಾತ್ಕಾಲಿಕ ಡೌನ್‌ಲೋಡ್ ಫೋಲ್ಡರ್ ಅನ್ನು VRKA ನಿಯಂತ್ರಿಸುತ್ತದೆ. ವಿಫಲವಾದರೆ ಬ್ರೌಸರ್ ಫಾಲ್‌ಬ್ಯಾಕ್ ಪ್ರಮಾಣಿತ yt-dlp ಬಳಸುತ್ತದೆ. ಅಸುರಕ್ಷಿತ ಮಾರ್ಗಗಳು ಮತ್ತು ಶೆಲ್ ಹುಕ್‌ಗಳನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ.</string>
     <string name="desc_h264_disabled">ಡೀಫಾಲ್ಟ್ ಆಗಿ ಆಫ್ ಆಗಿದೆ; ಮೂಲ ಕೋಡೆಕ್ ಸಂರಕ್ಷಿಸಿ</string>
     <string name="desc_h264_enabled">ಡೌನ್‌ಲೋಡ್ ನಂತರ H.264 ಅಲ್ಲದ ವೀಡಿಯೊ ಪರಿವರ್ತಿಸಿ; ಪ್ರಸ್ತುತ H.264 ನಕಲಿಸಲಾಗುತ್ತದೆ</string>
     <string name="desc_h264_helper">H.264 ಪರಿವರ್ತನೆಯು ಹೆಚ್ಚು ಸಮಯ ತೆಗೆದುಕೊಳ್ಳಬಹುದು. VRKA ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಕೋಡೆಕ್ ಪರಿಶೀಲಿಸಿ ಈಗಾಗಲೇ H.264 ಆಗಿದ್ದರೆ ಪರಿವರ್ತನೆಯನ್ನು ಬಿಟ್ಟುಬಿಡುತ್ತದೆ.</string>
@@ -278,7 +278,7 @@
     <string name="readout_trim">ಟ್ರಿಮ್ ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ</string>
     <string name="readout_video">ವೀಡಿಯೊ · %1$s · 60 FPS %2$s</string>
     <string name="readout_wav">WAV · ಸಂಕುಚಿತವಲ್ಲದ PCM</string>
-    <string name="runtime_active_title">ಸಕ್ರಿಯ ರನ್ಟೈಮ್</string>
+    <string name="runtime_active_title">ಸಕ್ರಿಯ yt-dlp ಬಿಲ್ಡ್</string>
     <string name="runtime_add">ಕಸ್ಟಮ್ ಫೋರ್ಕ್ ಸೇರಿಸಿ</string>
     <string name="runtime_add_desc">ಸಾರ್ವಜನಿಕ GitHub ರಿಪೊಸಿಟರಿ ನಮೂದಿಸಿ. VRKA \"yt-dlp\" ಎಂಬ python zipapp ಆಸ್ತಿಯನ್ನು ಮಾತ್ರ ಡೌನ್ಲೋಡ್ ಮಾಡುತ್ತದೆ, ಅದರ SHA-256 ದಾಖಲಿಸುತ್ತದೆ ಮತ್ತು ಸಕ್ರಿಯಗೊಳಿಸುವ ಮೊದಲು ಒಮ್ಮೆ ಚಲಾಯಿಸುತ್ತದೆ. ಇತರ ಬಿಡುಗಡೆ ಆಸ್ತಿಗಳನ್ನು ನಿರ್ಲಕ್ಷಿಸಲಾಗುತ್ತದೆ.</string>
     <string name="runtime_add_title">ಕಸ್ಟಮ್ yt-dlp ಫೋರ್ಕ್ ಸೇರಿಸಿ</string>
@@ -286,9 +286,9 @@
     <string name="runtime_badge_stock">ಸ್ಟಾಕ್</string>
     <string name="runtime_badge_update">ಅಪ್ಡೇಟ್</string>
     <string name="runtime_badge_verified">ನಿರ್ವಹಿಸಲಾಗಿದೆ</string>
-    <string name="runtime_busy">ರನ್ಟೈಮ್ ಕಾರ್ಯಾಚರಣೆ ನಡೆಯುತ್ತಿದೆ…</string>
+    <string name="runtime_busy">yt-dlp ಬಿಲ್ಡ್ ನವೀಕರಿಸಲಾಗುತ್ತಿದೆ…</string>
     <string name="runtime_custom_warning">ಕಸ್ಟಮ್ ಫೋರ್ಕ್ಗಳು yt-dlp ನ OpenPGP ಸಹಿಯ ವ್ಯಾಪ್ತಿಯಲ್ಲಿಲ್ಲ. ದಾಖಲಾದ SHA-256 ಕೇವಲ ಫೈಲ್ ಬದಲಾವಣೆಗಳನ್ನು ಪತ್ತೆಹಚ್ಚುತ್ತದೆ; ಇದು ಪ್ರಕಾಶಕರ ಅಧಿಕೃತತೆಯ ಪುರಾವೆಯಲ್ಲ. ಈ ಸಾಧನದಲ್ಲಿ ಯಶಸ್ವಿಯಾಗಿ ಚಲಿಸದ ಫೋರ್ಕ್ ಅನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಲು VRKA ನಿರಾಕರಿಸುತ್ತದೆ.</string>
-    <string name="runtime_untrusted_warning">Custom runtimes are native executables that run with this application\'s privileges. Argument validation blocks unsafe yt-dlp options but does not sandbox the executable. Recorded SHA-256 only detects changes; it does not prove publisher authenticity. Continue only if you trust the publisher.</string>
+    <string name="runtime_untrusted_warning">ಕಸ್ಟಮ್ yt-dlp ಬಿಲ್ಡ್‌ಗಳು ಈ ಆ್ಯಪ್ ಅನುಮತಿಗಳೊಂದಿಗೆ ನಡೆಯುವ ಕಾರ್ಯಗತ ಫೈಲ್‌ಗಳಾಗಿವೆ. ಆರ್ಗ್ಯುಮೆಂಟ್ ನಿಯಮಗಳು ಅಸುರಕ್ಷಿತ ಆಯ್ಕೆಗಳನ್ನು ತಡೆಯುತ್ತವೆ ಆದರೆ ಬೈನರಿಯನ್ನು ಸ್ಯಾಂಡ್‌ಬಾಕ್ಸ್ ಮಾಡುವುದಿಲ್ಲ. SHA-256 ಬದಲಾವಣೆಗಳನ್ನು ಮಾತ್ರ ಗುರುತಿಸುತ್ತದೆ; ಪ್ರಕಾಶಕರನ್ನು ನಂಬಿದರೆ ಮಾತ್ರ ಮುಂದುವರಿಯಿರಿ.</string>
     <string name="runtime_install">ಸ್ಥಾಪಿಸಿ</string>
     <string name="runtime_install_failed">ಸ್ಥಾಪನೆ ವಿಫಲವಾಗಿದೆ.</string>
     <string name="runtime_remove">ತೆಗೆದುಹಾಕಿ</string>
@@ -317,7 +317,7 @@
     <string name="settings_heading_diagnostics">ಡಯಾಗ್ನೋಸ್ಟಿಕ್ಸ್</string>
     <string name="settings_heading_download_behavior">ಡೌನ್ಲೋಡ್ ನಡವಳಿಕೆ</string>
     <string name="settings_heading_download_location">ಡೌನ್‌ಲೋಡ್ ಸ್ಥಳ</string>
-    <string name="settings_heading_runtime">yt-dlp ರನ್ಟೈಮ್</string>
+    <string name="settings_heading_runtime">yt-dlp ಎಂಜಿನ್</string>
     <string name="settings_title">ಸೆಟ್ಟಿಂಗ್‌ಗಳು</string>
     <string name="share_commands_none">ಯಾವುದೇ ಟೆಂಪ್ಲೇಟ್ ಆಯ್ಕೆಯಾಗಿಲ್ಲ</string>
     <string name="share_commands_template">ಕಸ್ಟಮ್ ಆಜ್ಞೆ: %1$s</string>
@@ -385,8 +385,8 @@
     <string name="diagnostics_export_warning">ಈ ರಫ್ತು ಮೂಲ ಲಿಂಕ್‌ಗಳು ಮತ್ತು ವೀಕ್ಷಣೆ ಅಥವಾ ಡೌನ್‌ಲೋಡ್ ಚಟುವಟಿಕೆಯನ್ನು ಬಹಿರಂಗಪಡಿಸಬಹುದು. ಸಂವೇದನಾಶೀಲ ಐಡೆಂಟಿಟಿಗಳು ಮರೆಮಾಡಲಾಗಿರುತ್ತವೆ.</string>
     <string name="diagnostics_export_include_source">ಸಂಪೂರ್ಣ ಮೂಲ URL ಸೇರಿಸಿ</string>
     <string name="label_template_needs_review">ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ (ನವೀಕರಿಸುವವರೆಗೆ ರನ್ ಆಗುವುದಿಲ್ಲ): %1$s</string>
-    <string name="pref_developer_custom_runtimes">ಡೆವಲಪರ್: ಕಸ್ಟಮ್ ರನ್‌ಟೈಮ್‌ಗಳನ್ನು ಅನುಮತಿಸಿ</string>
-    <string name="desc_developer_custom_runtimes">ಡೀಫಾಲ್ಟ್ ಆಗಿ ನಿಷ್ಕ್ರಿಯಗೊಂಡಿದೆ. ಸ್ಪಷ್ಟ SHA-256 ಪರಿಶೀಲನೆಯೊಂದಿಗೆ ಕಸ್ಟಮ್ yt-dlp ಫೋರ್ಕ್‌ಗಳನ್ನು ಸ್ಥಾಪಿಸಲು ಅನುಮತಿಸುತ್ತದೆ.</string>
+    <string name="pref_developer_custom_runtimes">ಕಸ್ಟಮ್ yt-dlp ಬಿಲ್ಡ್‌ಗಳು</string>
+    <string name="desc_developer_custom_runtimes">ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ. SHA-256 ಪರಿಶೀಲನೆಯೊಂದಿಗೆ ಕಸ್ಟಮ್ yt-dlp ಫೋರ್ಕ್‌ಗಳನ್ನು ಸ್ಥಾಪಿಸಲು ಅನುಮತಿಸುತ್ತದೆ.</string>
     <string name="runtime_expected_sha256_hint">ನಿರೀಕ್ಷಿತ SHA-256 (64 ಹೆಕ್ಸ್ ಅಕ್ಷರಗಳು)</string>
     <string name="runtime_sha256_required">ಮಾನ್ಯವಾದ 64-ಅಕ್ಷರಗಳ SHA-256 ಚೆಕ್‌ಸಮ್ ನಮೂದಿಸಿ.</string>
     <string name="runtime_owner_label">ರೆಪೊಸಿಟರಿ ಮಾಲೀಕರು: %1$s</string>
@@ -404,12 +404,12 @@
     <string name="desc_multi_connection_helper">ನೇರ ಫೈಲ್ ಲಿಂಕ್‌ಗಳು ಮತ್ತು ಬ್ರೌಸರ್ ಪ್ರಗತಿಶೀಲ ಸೆರೆಹಿಡಿಯುವಿಕೆಗೆ ಮಾತ್ರ ಅನ್ವಯಿಸುತ್ತದೆ. ರೇಂಜ್ ವಿನಂತಿ ಬೆಂಬಲಿಸದಿದ್ದರೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ yt-dlp ಗೆ ಹಿಂತಿರುಗುತ್ತದೆ.</string>
     <string name="settings_heading_live_alerts">Android 16 ಲೈವ್ ಎಚ್ಚರಿಕೆಗಳು</string>
     <string name="pref_live_alerts">ಲೈವ್ ಡೌನ್‌ಲೋಡ್ ಎಚ್ಚರಿಕೆಗಳು</string>
-    <string name="desc_live_alerts_enabled_granted">ಸಕ್ರಿಯ ಡೌನ್‌ಲೋಡ್‌ಗಳಿಗಾಗಿ ಪ್ರಚಾರಿತ ಪ್ರಗತಿ ಚಿಪ್ ಸಕ್ರಿಯಗೊಂಡಿದೆ</string>
-    <string name="desc_live_alerts_enabled_permission_needed">ಆ್ಯಪ್‌ನಲ್ಲಿ ಸಕ್ರಿಯವಾಗಿದೆ; ಚಿಪ್ ಪಿನ್ ಮಾಡಲು Android ಅಧಿಸೂಚನೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಲೈವ್ ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಅನುಮತಿಸಿ</string>
+    <string name="desc_live_alerts_enabled_granted">ಸಕ್ರಿಯ ಡೌನ್‌ಲೋಡ್‌ಗಳಿಗೆ ಸ್ಟೇಟಸ್ ಬಾರ್ ಪಿಲ್ ಸಕ್ರಿಯವಾಗಿದೆ</string>
+    <string name="desc_live_alerts_enabled_permission_needed">VRKA ನಲ್ಲಿ ಸಕ್ರಿಯವಾಗಿದೆ; ಸ್ಟೇಟಸ್ ಬಾರ್ ಪಿಲ್ ತೋರಿಸಲು Android ಅಧಿಸೂಚನೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಲೈವ್ ನವೀಕರಣಗಳಿಗೆ ಅನುಮತಿ ನೀಡಿ</string>
     <string name="desc_live_alerts_disabled">ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ (ಪ್ರಮಾಣಿತ ಅಧಿಸೂಚನೆ ಪ್ರಗತಿ ಪಟ್ಟಿಯನ್ನು ಬಳಸುತ್ತದೆ)</string>
     <string name="desc_live_alerts_unavailable">Android 16 (API 36) ಅಥವಾ ಹೊಸದು ಅಗತ್ಯವಿದೆ; ಪ್ರಮಾಣಿತ ಅಧಿಸೂಚನೆಗಳನ್ನು ಬಳಸುತ್ತಿದೆ</string>
-    <string name="btn_live_alert_os_settings">Android ಪ್ರಚಾರ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ</string>
-    <string name="desc_live_alerts_helper">Android 16 ಸ್ಥಿತಿ ಚಿಪ್ ಮತ್ತು ಲಾಕ್ ಪರದೆಯಲ್ಲಿ ನೇರವಾಗಿ ಡೌನ್‌ಲೋಡ್ ಶೇಕಡಾವನ್ನು ತೋರಿಸುತ್ತದೆ.</string>
+    <string name="btn_live_alert_os_settings">ಲೈವ್ ಅಲರ್ಟ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳು</string>
+    <string name="desc_live_alerts_helper">Android 16 ಸ್ಟೇಟಸ್ ಬಾರ್ ಪಿಲ್ ಮತ್ತು ಲಾಕ್ ಪರದೆಯಲ್ಲಿ ನೇರವಾಗಿ ಡೌನ್‌ಲೋಡ್ ಪ್ರಗತಿಯನ್ನು ತೋರಿಸುತ್ತದೆ.</string>
     <string name="live_alert_short_prep">ಸಿದ್ಧ</string>
     <string name="live_alert_short_saving">ಉಳಿಸಿ</string>
     <string name="live_alert_short_web">ವೆಬ್</string>
@@ -421,13 +421,13 @@
     <string name="settings_cat_downloads">ಡೌನ್‌ಲೋಡ್‌ಗಳು ಮತ್ತು ಸಂಗ್ರಹಣೆ</string>
     <string name="settings_cat_downloads_desc">ಉಳಿಸುವ ಫೋಲ್ಡರ್, ಗಾತ್ರ ದೃಢೀಕರಣ, ಥಂಬ್‌ನೇಲ್‌ಗಳು, ಏಕಕಾಲೀನತೆ, ಮಲ್ಟಿ-ಕನೆಕ್ಷನ್</string>
     <string name="settings_cat_live_alerts">ಲೈವ್ ಎಚ್ಚರಿಕೆಗಳು ಮತ್ತು ಅಧಿಸೂಚನೆಗಳು</string>
-    <string name="settings_cat_live_alerts_desc">Android 16 ಲೈವ್ ಪ್ರಗತಿ ಚಿಪ್ ಮತ್ತು ಸಿಸ್ಟಂ ಪ್ರಚಾರ ಸ್ಥಿತಿ</string>
+    <string name="settings_cat_live_alerts_desc">ಅಧಿಸೂಚನೆ ಪ್ಯಾನೆಲ್ ಶೈಲಿ, ಸ್ಟೇಟಸ್ ಬಾರ್ ಪಿಲ್ ಮತ್ತು Android 16 ಅನುಮತಿ</string>
     <string name="settings_cat_media_commands">ಮಾಧ್ಯಮ ಮತ್ತು ಕಸ್ಟಮ್ ಆಜ್ಞೆಗಳು</string>
     <string name="settings_cat_media_commands_desc">H.264 ಹೊಂದಾಣಿಕೆ ಟ್ರಾನ್ಸ್‌ಕೋಡಿಂಗ್ ಮತ್ತು yt-dlp ಆರ್ಗ್ಯುಮೆಂಟ್ ಟೆಂಪ್ಲೇಟ್‌ಗಳು</string>
     <string name="settings_cat_appearance">ಗೋಚರತೆ</string>
     <string name="settings_cat_appearance_desc">ಥೀಮ್ ಮೋಡ್, AMOLED ಕಪ್ಪು, ಫಾಂಟ್, ಅಪ್ಲಿಕೇಶನ್ ಭಾಷೆ</string>
     <string name="settings_cat_engine_browser">ಎಂಜಿನ್ ಮತ್ತು ಬ್ರೌಸರ್</string>
-    <string name="settings_cat_engine_browser_desc">yt-dlp ಚಾನೆಲ್, ಘಟಕಗಳು, ಕಸ್ಟಮ್ ರನ್‌ಟೈಮ್‌ಗಳು, GeckoView, uBlock</string>
+    <string name="settings_cat_engine_browser_desc">yt-dlp ಚಾನಲ್, ಘಟಕಗಳು, ಕಸ್ಟಮ್ ಬಿಲ್ಡ್‌ಗಳು, ಬ್ರೌಸರ್ ಎಂಜಿನ್, ಜಾಹೀರಾತು ತಡೆ</string>
     <string name="settings_cat_diagnostics_about">ರೋಗನಿರ್ಣಯ ಮತ್ತು ಕುರಿತು</string>
     <string name="settings_cat_diagnostics_about_desc">ದೋಷ ಲಾಗ್‌ಗಳು, ಸಂಗ್ರಹಣೆ ಮರುಪಡೆಯುವಿಕೆ, ಅಪ್ಲಿಕೇಶನ್ ನವೀಕರಣಗಳು, ಆವೃತ್ತಿ ಮಾಹಿತಿ</string>
     <string name="pref_save_location_mode">ಉಳಿಸುವ ಸ್ಥಳದ ವರ್ತನೆ</string>
@@ -435,7 +435,7 @@
     <string name="pref_default_embed_thumbnail">ಡೀಫಾಲ್ಟ್ ಆಗಿ ಕವರ್ ಆರ್ಟ್ ಎಂಬೆಡ್ ಮಾಡಿ</string>
     <string name="desc_default_embed_thumbnail_enabled">ಡೌನ್‌ಲೋಡ್ ಶೀಟ್‌ಗಳಲ್ಲಿ ಕವರ್ ಆರ್ಟ್ ಎಂಬೆಡಿಂಗ್ ಅನ್ನು ಮೊದಲೇ ಸಕ್ರಿಯಗೊಳಿಸಿ (ಆಡಿಯೋ ಮತ್ತು ವೀಡಿಯೊ)</string>
     <string name="desc_default_embed_thumbnail_disabled">ಹೊಸ ಡೌನ್‌ಲೋಡ್ ಶೀಟ್‌ಗಳಲ್ಲಿ ಡೀಫಾಲ್ಟ್ ಆಗಿ ಆಫ್ ಆಗಿರುತ್ತದೆ</string>
-    <string name="summary_live_alert_os_settings">Android ಅಧಿಸೂಚನೆ ಪ್ರಚಾರ ಅನುಮತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ</string>
+    <string name="summary_live_alert_os_settings">ಲೈವ್ ಅಲರ್ಟ್‌ಗಳಿಗಾಗಿ Android ಅನುಮತಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಿರಿ</string>
     <string name="pref_manage_templates">ಕಸ್ಟಮ್ ಆಜ್ಞಾ ಟೆಂಪ್ಲೇಟ್‌ಗಳು</string>
     <string name="summary_manage_templates">ಕಸ್ಟಮ್ yt-dlp ಆರ್ಗ್ಯುಮೆಂಟ್ ಪಟ್ಟಿಗಳನ್ನು ಸೇರಿಸಿ, ಸಂಪಾದಿಸಿ ಅಥವಾ ಆಯ್ಕೆಮಾಡಿ</string>
     <string name="summary_theme_mode">ಸಿಸ್ಟಂ ಸೆಟ್ಟಿಂಗ್ ಅನುಸರಿಸಿ, ಯಾವಾಗಲೂ ಬೆಳಕು ಅಥವಾ ಯಾವಾಗಲೂ ಕತ್ತಲೆ</string>
@@ -443,8 +443,8 @@
     <string name="summary_components_updates">yt-dlp, FFmpeg, uBlock Origin ಮತ್ತು WebExtension ಪರಿಶೀಲಿಸಿ ಅಥವಾ ನವೀಕರಿಸಿ</string>
     <string name="pref_ytdlp_channel">yt-dlp ನವೀಕರಣ ಚಾನೆಲ್</string>
     <string name="summary_ytdlp_channel">ಸ್ಟೇಬಲ್ ಮತ್ತು ನೈಟ್ಲಿ ಬಿಡುಗಡೆಗಳ ನಡುವೆ ಬದಲಿಸಿ</string>
-    <string name="summary_runtime_active">ಸ್ಟಾಕ್ yt-dlp ಮತ್ತು ಪರಿಶೀಲಿಸಿದ ಕಸ್ಟಮ್ ಫೋರ್ಕ್‌ಗಳ ನಡುವೆ ಬದಲಿಸಿ</string>
-    <string name="summary_browser_engine">GeckoView ರನ್‌ಟೈಮ್ ಸಿದ್ಧತೆಯನ್ನು ಪರಿಶೀಲಿಸಿ</string>
+    <string name="summary_runtime_active">ಅಧಿಕೃತ yt-dlp ಮತ್ತು ಪರಿಶೀಲಿಸಿದ ಕಸ್ಟಮ್ ಬಿಲ್ಡ್‌ಗಳ ನಡುವೆ ಬದಲಿಸಿ</string>
+    <string name="summary_browser_engine">ಅಂತರ್ನಿರ್ಮಿತ ಬ್ರೌಸರ್ ಸಿದ್ಧತೆಯನ್ನು ಪರಿಶೀಲಿಸಿ</string>
     <string name="summary_browser_session">ಕುಕೀಗಳು, ಸೈಟ್ ಸಂಗ್ರಹಣೆ ಮತ್ತು ಪತ್ತೆಯಾದ ಮಾಧ್ಯಮ ಕ್ಯಾಶ್ ಮರುಹೊಂದಿಸಿ</string>
     <string name="pref_storage_cleanup_recovery">ಸಂಗ್ರಹಣೆ ಸ್ವಚ್ಛತೆ ಮತ್ತು ಮರುಪಡೆಯುವಿಕೆ</string>
     <string name="summary_storage_cleanup_recovery">ವಿಫಲವಾದ ತಾತ್ಕಾಲಿಕ ಸಂಗ್ರಹಣೆ ಸ್ವಚ್ಛಗೊಳಿಸುವ ಕಾರ್ಯಗಳನ್ನು ಮರುಪ್ರಯತ್ನಿಸಿ</string>
@@ -482,7 +482,7 @@
     <string name="settings_label_recovery">ಮರುಪಡೆಯುವಿಕೆ</string>
     <string name="settings_label_components">ಘಟಕಗಳು</string>
     <string name="settings_label_update_prefs">ನವೀಕರಣ ಆದ್ಯತೆಗಳು</string>
-    <string name="settings_label_ytdlp_runtime">yt-dlp ರನ್‌ಟೈಮ್</string>
+    <string name="settings_label_ytdlp_runtime">yt-dlp ಬಿಲ್ಡ್</string>
     <string name="settings_label_runtime_subsystems">ಬ್ರೌಸರ್ ಉಪವ್ಯವಸ್ಥೆಗಳು</string>
     <string name="settings_label_session">ಖಾಸಗಿ ಸೆಷನ್</string>
     <string name="settings_label_custom_commands">ಕಸ್ಟಮ್ ಆದೇಶಗಳು</string>
@@ -501,7 +501,7 @@
     <string name="settings_action_delete_template">ಆಯ್ದ ಟೆಂಪ್ಲೇಟ್ ಅಳಿಸಿ</string>
     <string name="settings_template_none">ಯಾವುದೇ ಟೆಂಪ್ಲೇಟ್ ಸೇರಿಸಿಲ್ಲ</string>
     <string name="diagnostics_latest">ಇತ್ತೀಚಿನದು</string>
-    <string name="runtime_untrusted_title">ವಿಶ್ವಸನೀಯವಲ್ಲದ ಕಸ್ಟಮ್ ರನ್‌ಟೈಮ್</string>
+    <string name="runtime_untrusted_title">ನಂಬಿಕೆಯಿಲ್ಲದ ಕಸ್ಟಮ್ ಬಿಲ್ಡ್</string>
     <string name="notification_channel_live_alerts">ಲೈವ್ ಎಚ್ಚರಿಕೆಗಳು</string>
     <string name="notification_channel_live_alerts_description">ಸಕ್ರಿಯ ಡೌನ್‌ಲೋಡ್‌ಗಳಿಗಾಗಿ ಸ್ಟೇಟಸ್ ಬಾರ್ ಪಿಲ್ ಮತ್ತು ಲೈವ್ ಕಾರ್ಡ್</string>
     <string name="pref_notification_panel_style">ಅಧಿಸೂಚನೆ ಪ್ಯಾನೆಲ್ ಶೈಲಿ</string>
@@ -512,4 +512,24 @@
     <string name="status_refreshing_link">ಲಿಂಕ್ ರಿಫ್ರೆಶ್ ಆಗುತ್ತಿದೆ…</string>
     <string name="notification_playlist_title">ಪ್ಲೇಲಿಸ್ಟ್</string>
     <string name="notification_playlist_progress_title">%1$s · %2$d / %3$d</string>
+
+    <string name="about_hide">ಮರೆಮಾಡಿ</string>
+    <string name="about_license_summary">GNU GPL-3.0 ಪರವಾನಗಿ ಅಡಿಯಲ್ಲಿ</string>
+    <string name="about_row_components">ಘಟಕದ ಆವೃತ್ತಿಗಳು</string>
+    <string name="about_row_components_summary">ಸೇರಿಸಲಾದ ಮತ್ತು ನವೀಕರಿಸಿದ ಘಟಕದ ಆವೃತ್ತಿಗಳನ್ನು ವೀಕ್ಷಿಸಿ</string>
+    <string name="about_row_license">ಪರವಾನಗಿ</string>
+    <string name="about_row_source_code">ಸೋರ್ಸ್ ಕೋಡ್</string>
+    <string name="about_row_version">ಆವೃತ್ತಿ</string>
+    <string name="about_show">ತೋರಿಸಿ</string>
+    <string name="component_installed_label">ಸ್ಥಾಪಿಸಿದ</string>
+    <string name="component_new_label">ಹೊಸದು</string>
+    <string name="component_verification_notice">ಸ್ಥಾಪಿಸುವ ಮೊದಲು ನವೀಕರಣಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ: yt-dlp OpenPGP ಸಹಿಗಳನ್ನು ಮತ್ತು uBlock Origin ಪಿನ್ ಮಾಡಿದ SHA-256 ಚೆಕ್‌ಸಮ್ ಅನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ.</string>
+    <string name="desc_check_updates_frequency">VRKA ಎಷ್ಟು ಬಾರಿ ಆ್ಯಪ್ ಮತ್ತು ಘಟಕಗಳ ನವೀಕರಣಗಳನ್ನು ಪರಿಶೀಲಿಸಬೇಕು ಎಂಬುದನ್ನು ಆರಿಸಿ</string>
+    <string name="desc_update_wifi_only">ನವೀಕರಣಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡುವ ಮೊದಲು ಅನ್‌ಮೀಟರ್ಡ್ Wi-Fi ಸಂಪರ್ಕಕ್ಕಾಗಿ ನಿರೀಕ್ಷಿಸಿ</string>
+    <string name="pref_check_updates_frequency">ನವೀಕರಣಗಳಿಗಾಗಿ ಪರಿಶೀಲಿಸಿ</string>
+    <string name="pref_update_wifi_only">Wi-Fi ನಲ್ಲಿ ಮಾತ್ರ ನವೀಕರಣಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
+    <string name="update_freq_daily">ದಿನಕ್ಕೊಮ್ಮೆ</string>
+    <string name="update_freq_every_launch">ಪ್ರತಿ ಬಾರಿ ತೆರೆದಾಗ</string>
+    <string name="update_freq_manual_only">ಕೈಯಾರೆ ಮಾತ್ರ</string>
+    <string name="update_freq_weekly">ವಾರಕ್ಕೊಮ್ಮೆ</string>
 </resources>

@@ -155,7 +155,6 @@ internal fun SettingsCustomCommandsGroup(
             row {
                 SettingsActionRow(
                     title = stringResource(R.string.settings_action_edit_template),
-                    trailingText = selectedTemplate.name,
                     onClick = {
                         editingTemplateId = selectedTemplate.id
                         templateName = selectedTemplate.name
@@ -174,7 +173,6 @@ internal fun SettingsCustomCommandsGroup(
             row {
                 SettingsActionRow(
                     title = stringResource(R.string.settings_action_delete_template),
-                    trailingText = selectedTemplate.name,
                     destructive = true,
                     onClick = {
                         scope.launch { repository.deleteCustomCommandTemplate(selectedTemplate.id) }

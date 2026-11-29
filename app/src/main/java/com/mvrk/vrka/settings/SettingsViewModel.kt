@@ -25,6 +25,27 @@ internal class SettingsViewModel(
     )
     val highlightedSettingId: StateFlow<String?> = _highlightedSettingId.asStateFlow()
 
+    fun readHubScroll(): Pair<Int, Int> =
+        (savedStateHandle.get<Int>(KEY_HUB_SCROLL_INDEX) ?: 0) to
+            (savedStateHandle.get<Int>(KEY_HUB_SCROLL_OFFSET) ?: 0)
+
+    fun saveHubScroll(index: Int, offset: Int) {
+        savedStateHandle[KEY_HUB_SCROLL_INDEX] = index.coerceAtLeast(0)
+        savedStateHandle[KEY_HUB_SCROLL_OFFSET] = offset.coerceAtLeast(0)
+    }
+
+    fun readCategoryScroll(category: SettingsCategoryId): Pair<Int, Int> {
+        val idxKey = "${KEY_CAT_SCROLL_INDEX_PREFIX}${category.storageKey}"
+        val offKey = "${KEY_CAT_SCROLL_OFFSET_PREFIX}${category.storageKey}"
+        return (savedStateHandle.get<Int>(idxKey) ?: 0) to
+            (savedStateHandle.get<Int>(offKey) ?: 0)
+    }
+
+    fun saveCategoryScroll(category: SettingsCategoryId, index: Int, offset: Int) {
+        savedStateHandle["${KEY_CAT_SCROLL_INDEX_PREFIX}${category.storageKey}"] = index.coerceAtLeast(0)
+        savedStateHandle["${KEY_CAT_SCROLL_OFFSET_PREFIX}${category.storageKey}"] = offset.coerceAtLeast(0)
+    }
+
     fun openCategory(category: SettingsCategoryId) {
         setCategory(category)
         setHighlight(null)
@@ -85,5 +106,9 @@ internal class SettingsViewModel(
         internal const val KEY_CATEGORY = "settings_current_category"
         internal const val KEY_QUERY = "settings_search_query"
         internal const val KEY_HIGHLIGHT_ID = "settings_highlighted_setting_id"
+        internal const val KEY_HUB_SCROLL_INDEX = "settings_hub_scroll_index"
+        internal const val KEY_HUB_SCROLL_OFFSET = "settings_hub_scroll_offset"
+        internal const val KEY_CAT_SCROLL_INDEX_PREFIX = "settings_cat_scroll_index_"
+        internal const val KEY_CAT_SCROLL_OFFSET_PREFIX = "settings_cat_scroll_offset_"
     }
 }

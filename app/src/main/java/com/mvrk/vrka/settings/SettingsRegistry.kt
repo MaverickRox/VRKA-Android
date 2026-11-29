@@ -96,11 +96,7 @@ internal enum class SettingsCategoryId(
         fun fromStorageKey(key: String?): SettingsCategoryId? =
             entries.firstOrNull { it.storageKey == key }
 
-        fun hubGroups(): List<List<SettingsCategoryId>> =
-            entries.groupBy { it.hubGroup }
-                .toSortedMap()
-                .values
-                .toList()
+        fun hubGroups(): List<List<SettingsCategoryId>> = listOf(entries.toList())
     }
 }
 
@@ -151,6 +147,7 @@ internal object SettingsRegistry {
     const val ID_COMPONENTS_UPDATES = "components_updates"
     const val ID_YTDLP_CHANNEL = "ytdlp_channel"
     const val ID_AUTO_CHECK_LAUNCH = "auto_check_launch"
+    const val ID_UPDATE_WIFI_ONLY = "update_wifi_only"
 
     const val ID_CUSTOM_COMMAND_MODE = "custom_command_mode"
     const val ID_CUSTOM_COMMAND_TEMPLATES = "custom_command_templates"
@@ -321,7 +318,7 @@ internal object SettingsRegistry {
             keywords = listOf("cookies", "cache", "storage", "private", "clear", "reset", "session"),
         ),
 
-        // Components and updates (3)
+        // Components and updates (4)
         SettingDescriptor(
             id = ID_COMPONENTS_UPDATES,
             category = SettingsCategoryId.COMPONENTS_UPDATES,
@@ -339,9 +336,16 @@ internal object SettingsRegistry {
         SettingDescriptor(
             id = ID_AUTO_CHECK_LAUNCH,
             category = SettingsCategoryId.COMPONENTS_UPDATES,
-            titleRes = R.string.pref_auto_check_launch,
-            summaryRes = R.string.desc_auto_check_launch,
-            keywords = listOf("startup", "launch", "automatic", "components", "update"),
+            titleRes = R.string.pref_check_updates_frequency,
+            summaryRes = R.string.desc_check_updates_frequency,
+            keywords = listOf("startup", "launch", "daily", "weekly", "manual", "automatic", "components", "update"),
+        ),
+        SettingDescriptor(
+            id = ID_UPDATE_WIFI_ONLY,
+            category = SettingsCategoryId.COMPONENTS_UPDATES,
+            titleRes = R.string.pref_update_wifi_only,
+            summaryRes = R.string.desc_update_wifi_only,
+            keywords = listOf("wifi", "wi-fi", "unmetered", "network", "updates"),
         ),
 
         // Advanced (4)
@@ -364,14 +368,14 @@ internal object SettingsRegistry {
             category = SettingsCategoryId.ADVANCED,
             titleRes = R.string.runtime_active_title,
             summaryRes = R.string.summary_runtime_active,
-            keywords = listOf("stock", "runtime", "fork", "yt-dlp", "binary", "zipapp"),
+            keywords = listOf("stock", "version", "fork", "yt-dlp", "binary", "zipapp"),
         ),
         SettingDescriptor(
             id = ID_CUSTOM_RUNTIMES,
             category = SettingsCategoryId.ADVANCED,
             titleRes = R.string.pref_developer_custom_runtimes,
             summaryRes = R.string.desc_developer_custom_runtimes,
-            keywords = listOf("github", "sha-256", "sha256", "fork", "developer", "untrusted", "runtime"),
+            keywords = listOf("github", "sha-256", "sha256", "custom", "build", "yt-dlp", "verified"),
         ),
 
         // Diagnostics (1)

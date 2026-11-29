@@ -1,37 +1,45 @@
 package com.mvrk.vrka.settings
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mvrk.vrka.AmoledVrkaColors
-import com.mvrk.vrka.SpaceMono
-import com.mvrk.vrka.VrkaError
-import com.mvrk.vrka.VrkaPurple
-import com.mvrk.vrka.VrkaPurpleLight
-import com.mvrk.vrka.VrkaSuccess
-import com.mvrk.vrka.VrkaWarning
+import com.mvrk.vrka.LocalVrkaFontFamily
+import com.mvrk.vrka.VrkaMonoFamily
+import com.mvrk.vrka.VrkaTokens
 
 /**
- * Single visual token source for the Settings hub and all sub-pages (Spec D1).
+ * Thin theme lookup layer for Settings, delegating all colors and typography strictly to
+ * active [VrkaTheme], [LocalVrkaColors], and [LocalVrkaFontFamily] without hardcoded literals.
  */
 internal object SettingsTokens {
-    val ScreenBackground: Color = AmoledVrkaColors.background // Pure AMOLED black (#000000)
-    val GroupCardSurface: Color = Color(0xFF1A1A1C)
-    val GroupCardCornerRadius = 28.dp
-    val SearchPillHeight = 52.dp
-    val SearchPillCornerRadius = 26.dp
+    val ScreenBackground: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.colorScheme.background
 
-    val ScreenHorizontalPadding = 16.dp
+    val GroupCardSurface: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = VrkaTokens.SurfaceCard
+
+    val GroupCardCornerRadius = 18.dp
+    val SearchPillHeight = 54.dp
+    val SearchPillCornerRadius = 16.dp
+
+    val ScreenHorizontalPadding = 20.dp
     val GroupGap = 16.dp
-    val BottomContentPadding = 112.dp
+    val BottomContentPadding = 120.dp
 
-    val RowMinHeight = 64.dp
-    val RowStartPadding = 20.dp
+    val RowMinHeight = 56.dp
+    val RowStartPadding = 18.dp
     val RowEndPadding = 16.dp
-    val RowVerticalPadding = 12.dp
+    val RowVerticalPadding = 14.dp
     val IconSize = 24.dp
     val IconTextGap = 16.dp
     val ChevronSize = 20.dp
@@ -39,78 +47,144 @@ internal object SettingsTokens {
     val BackTouchTarget = 48.dp
 
     val DividerThickness = 1.dp
-    val DividerInsetWithIcon = RowStartPadding + IconSize + IconTextGap // 60.dp
-    val DividerInsetNoIcon = RowStartPadding // 20.dp
-    val DividerEndInset = 20.dp
+    val DividerInsetWithIcon = RowStartPadding + IconSize + IconTextGap
+    val DividerInsetNoIcon = RowStartPadding
+    val DividerEndInset = 18.dp
 
-    // VRKA purple accents & states
-    val Purple: Color = VrkaPurpleLight
-    val PurplePrimary: Color = VrkaPurple
-    val RowHighlightTint: Color = VrkaPurple.copy(alpha = 0.22f)
+    val Purple: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = VrkaTokens.AccentLight
 
-    // Text & hairline alphas
-    val TitleColor: Color = Color.White.copy(alpha = 0.92f)
-    val SummaryColor: Color = Color.White.copy(alpha = 0.60f)
-    val ChevronColor: Color = Color.White.copy(alpha = 0.50f)
-    val DividerColor: Color = Color.White.copy(alpha = 0.08f)
-    val SliderInactiveTrack: Color = Color.White.copy(alpha = 0.16f)
+    val PurplePrimary: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = VrkaTokens.Accent
 
-    // Status dot tones
-    val StatusOk: Color = VrkaSuccess
-    val StatusWarning: Color = VrkaWarning
-    val StatusError: Color = VrkaError
-    val StatusIdle: Color = Color.White.copy(alpha = 0.35f)
+    val RowHighlightTint: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = VrkaTokens.Accent.copy(alpha = 0.16f)
 
-    val SansFamily: FontFamily = FontFamily.SansSerif
-    val MonoFamily: FontFamily = SpaceMono
+    val Transparent: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.colorScheme.background.copy(alpha = 0f)
 
-    val HubTitleStyle = TextStyle(
-        fontFamily = SansFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 28.sp,
-        lineHeight = 34.sp,
-        color = TitleColor,
-    )
+    val TitleColor: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = VrkaTokens.TextPrimary
 
-    val SubPageTitleStyle = TextStyle(
-        fontFamily = SansFamily,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        color = TitleColor,
-    )
+    val SummaryColor: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = VrkaTokens.TextSecondary
 
-    val SectionLabelStyle = TextStyle(
-        fontFamily = SansFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 18.sp,
-        color = SummaryColor,
-    )
+    val ChevronColor: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = VrkaTokens.TextTertiary
 
-    val RowTitleStyle = TextStyle(
-        fontFamily = SansFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 17.sp,
-        lineHeight = 22.sp,
-        color = TitleColor,
-    )
+    val DividerColor: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = VrkaTokens.BorderSubtle
 
-    val RowSummaryStyle = TextStyle(
-        fontFamily = SansFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 18.sp,
-        color = SummaryColor,
-    )
+    val SliderInactiveTrack: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = VrkaTokens.BorderSubtle
 
-    val MonoValueStyle = TextStyle(
-        fontFamily = MonoFamily,
-        fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 18.sp,
-        color = SummaryColor,
-    )
+    val StatusOk: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = VrkaTokens.Success
+
+    val StatusWarning: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = VrkaTokens.Warning
+
+    val StatusError: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = VrkaTokens.Error
+
+    val StatusIdle: Color
+        @Composable
+        @ReadOnlyComposable
+        get() = VrkaTokens.TextTertiary
+
+    val SansFamily: FontFamily
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalVrkaFontFamily.current
+
+    val MonoFamily: FontFamily
+        @Composable
+        @ReadOnlyComposable
+        get() = VrkaMonoFamily
+
+    val HubTitleStyle: TextStyle
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.typography.headlineSmall.copy(
+            fontFamily = LocalVrkaFontFamily.current,
+            fontWeight = FontWeight.Bold,
+            color = TitleColor,
+        )
+
+    val SubPageTitleStyle: TextStyle
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.typography.titleLarge.copy(
+            fontFamily = LocalVrkaFontFamily.current,
+            fontWeight = FontWeight.Bold,
+            color = TitleColor,
+        )
+
+    val SectionLabelStyle: TextStyle
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.typography.labelMedium.copy(
+            fontFamily = LocalVrkaFontFamily.current,
+            fontWeight = FontWeight.Medium,
+            color = SummaryColor,
+        )
+
+    val RowTitleStyle: TextStyle
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.typography.bodyLarge.copy(
+            fontFamily = LocalVrkaFontFamily.current,
+            fontWeight = FontWeight.Normal,
+            fontSize = 16.sp,
+            lineHeight = 22.sp,
+            color = TitleColor,
+        )
+
+    val RowSummaryStyle: TextStyle
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.typography.bodySmall.copy(
+            fontFamily = LocalVrkaFontFamily.current,
+            fontWeight = FontWeight.Normal,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+            color = SummaryColor,
+        )
+
+    val MonoValueStyle: TextStyle
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.typography.bodySmall.copy(
+            fontFamily = MonoFamily,
+            fontWeight = FontWeight.Normal,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+            color = SummaryColor,
+        )
 
     const val HIGHLIGHT_DURATION_MS = 1_500L
 }

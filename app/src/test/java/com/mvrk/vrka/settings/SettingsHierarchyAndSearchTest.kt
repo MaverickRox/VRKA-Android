@@ -52,38 +52,9 @@ class SettingsHierarchyAndSearchTest {
         }
 
         val hubGroups = SettingsCategoryId.hubGroups()
-        assertEquals("Hub must contain 4 rounded group cards", 4, hubGroups.size)
+        assertEquals("Hub must contain 1 continuous card for all categories", 1, hubGroups.size)
         assertEquals("Hub must contain all 10 categories", 10, SettingsCategoryId.entries.size)
-        assertEquals(
-            listOf(
-                SettingsCategoryId.APPEARANCE_LANGUAGE,
-                SettingsCategoryId.NOTIFICATIONS_LIVE_ALERTS,
-            ),
-            hubGroups[0],
-        )
-        assertEquals(
-            listOf(
-                SettingsCategoryId.DOWNLOADS,
-                SettingsCategoryId.NETWORK_SPEED,
-                SettingsCategoryId.STORAGE_FILES,
-            ),
-            hubGroups[1],
-        )
-        assertEquals(
-            listOf(
-                SettingsCategoryId.BROWSER_FALLBACK,
-                SettingsCategoryId.COMPONENTS_UPDATES,
-                SettingsCategoryId.ADVANCED,
-            ),
-            hubGroups[2],
-        )
-        assertEquals(
-            listOf(
-                SettingsCategoryId.DIAGNOSTICS,
-                SettingsCategoryId.ABOUT,
-            ),
-            hubGroups[3],
-        )
+        assertEquals(SettingsCategoryId.entries, hubGroups[0])
 
         val appearanceIndex = SettingsCategoryId.entries.indexOf(SettingsCategoryId.APPEARANCE_LANGUAGE)
         val componentsIndex = SettingsCategoryId.entries.indexOf(SettingsCategoryId.COMPONENTS_UPDATES)
@@ -99,6 +70,7 @@ class SettingsHierarchyAndSearchTest {
             SettingsRegistry.ID_MULTI_CONNECTION_ENABLED,
             SettingsRegistry.ID_MULTI_CONNECTION_COUNT,
             SettingsRegistry.ID_ANDROID16_LIVE_ALERTS,
+            SettingsRegistry.ID_NOTIFICATION_PANEL_STYLE,
             SettingsRegistry.ID_LIVE_ALERT_OS_SETTINGS,
             SettingsRegistry.ID_H264_COMPATIBILITY,
             SettingsRegistry.ID_CUSTOM_COMMAND_MODE,
@@ -110,6 +82,7 @@ class SettingsHierarchyAndSearchTest {
             SettingsRegistry.ID_COMPONENTS_UPDATES,
             SettingsRegistry.ID_YTDLP_CHANNEL,
             SettingsRegistry.ID_AUTO_CHECK_LAUNCH,
+            SettingsRegistry.ID_UPDATE_WIFI_ONLY,
             SettingsRegistry.ID_RUNTIME_ACTIVE,
             SettingsRegistry.ID_CUSTOM_RUNTIMES,
             SettingsRegistry.ID_BROWSER_ENGINE,
@@ -210,6 +183,26 @@ class SettingsHierarchyAndSearchTest {
         assertEquals(SettingsCategoryId.NOTIFICATIONS_LIVE_ALERTS, recreatedVm.currentCategory.value)
         assertTrue(recreatedVm.navigateUp())
         assertNull(recreatedVm.currentCategory.value)
+    }
+
+    @Test
+    fun savedStateHandlePreservesHubAndPerCategoryScrollPositionsAcrossRecreation() {
+        val savedState = SavedStateHandle()
+        val vm = SettingsViewModel(savedState)
+
+        vm.saveHubScroll(index = 4, offset = 36)
+        vm.saveCategoryScroll(SettingsCategoryId.COMPONENTS_UPDATES, index = 2, offset = 18)
+        vm.saveCategoryScroll(SettingsCategoryId.APPEARANCE_LANGUAGE, index = 1, offset = 12)
+
+        assertEquals(4 to 36, vm.readHubScroll())
+        assertEquals(2 to 18, vm.readCategoryScroll(SettingsCategoryId.COMPONENTS_UPDATES))
+        assertEquals(1 to 12, vm.readCategoryScroll(SettingsCategoryId.APPEARANCE_LANGUAGE))
+
+        val recreated = SettingsViewModel(savedState)
+        assertEquals(4 to 36, recreated.readHubScroll())
+        assertEquals(2 to 18, recreated.readCategoryScroll(SettingsCategoryId.COMPONENTS_UPDATES))
+        assertEquals(1 to 12, recreated.readCategoryScroll(SettingsCategoryId.APPEARANCE_LANGUAGE))
+        assertEquals(0 to 0, recreated.readCategoryScroll(SettingsCategoryId.ABOUT))
     }
 
     @Test

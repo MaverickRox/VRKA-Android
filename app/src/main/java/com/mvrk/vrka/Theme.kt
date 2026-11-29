@@ -4,6 +4,7 @@ import android.app.Activity
 import android.os.Build
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -205,6 +206,35 @@ fun vrkaTypography(fontFamily: FontFamily): Typography = Typography(
 
 val VrkaTypography = vrkaTypography(SpaceMono)
 
+internal fun resolveVrkaColors(
+    themeMode: ThemeMode,
+    amoled: Boolean,
+    systemInDark: Boolean,
+): Pair<VrkaColors, ColorScheme> {
+    val isLight = when (themeMode) {
+        ThemeMode.LIGHT -> true
+        ThemeMode.DARK -> false
+        ThemeMode.SYSTEM -> !systemInDark
+    }
+    val amoledEffective = amoled && !isLight
+    val vrkaColors = when {
+        isLight -> LightVrkaColors
+        amoledEffective -> AmoledVrkaColors
+        else -> StandardDarkVrkaColors
+    }
+    val materialColors = when {
+        isLight -> LightColors
+        amoledEffective -> AmoledColors
+        else -> StandardDarkColors
+    }
+    return vrkaColors to materialColors
+}
+
+internal fun resolveVrkaFontFamily(fontPreference: FontPreference): FontFamily = when (fontPreference) {
+    FontPreference.VRKA_FONT -> SpaceMono
+    FontPreference.SYSTEM_FONT -> FontFamily.Default
+}
+
 @Composable
 fun VrkaTheme(
     themeMode: ThemeMode = ThemeMode.DARK,
@@ -212,22 +242,10 @@ fun VrkaTheme(
     fontPreference: FontPreference = FontPreference.VRKA_FONT,
     content: @Composable () -> Unit,
 ) {
-    val isLight = themeMode == ThemeMode.LIGHT
-    val amoledEffective = amoled && !isLight
-    val vrkaColors = when {
-        isLight -> LightVrkaColors
-        amoledEffective -> AmoledVrkaColors
-        else -> StandardDarkVrkaColors
-    }
-    val colors = when {
-        isLight -> LightColors
-        amoledEffective -> AmoledColors
-        else -> StandardDarkColors
-    }
-    val selectedFont = when (fontPreference) {
-        FontPreference.VRKA_FONT -> SpaceMono
-        FontPreference.SYSTEM_FONT -> FontFamily.Default
-    }
+    val systemInDark = androidx.compose.foundation.isSystemInDarkTheme()
+    val (vrkaColors, colors) = resolveVrkaColors(themeMode, amoled, systemInDark)
+    val isLight = vrkaColors.isLight
+    val selectedFont = resolveVrkaFontFamily(fontPreference)
     val typography = vrkaTypography(selectedFont)
 
     val view = LocalView.current

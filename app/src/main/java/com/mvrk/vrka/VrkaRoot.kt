@@ -96,6 +96,7 @@ fun VrkaRoot(
     val deadLetterCleanupTasks by manager.deadLetterCleanupTasks.collectAsStateWithLifecycle()
     val appUpdateCheckState by manager.appUpdateManager.checkState.collectAsStateWithLifecycle()
     val appUpdateDownloadState by manager.appUpdateManager.downloadState.collectAsStateWithLifecycle()
+    val componentStatuses by manager.componentUpdateManager.components.collectAsStateWithLifecycle()
     val startupUpdateDialogData by manager.componentUpdateManager.startupUpdateDialogData.collectAsStateWithLifecycle()
     val destinations = remember { VrkaDestination.entries }
     val pagerState = rememberPagerState(
@@ -124,8 +125,15 @@ fun VrkaRoot(
     val scope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
-        manager.appUpdateManager.checkForUpdate(isManual = false)
-        manager.componentUpdateManager.performStartupCheckIfNeeded(settings.updatePreference)
+        val loaded = manager.settingsRepository.awaitLatest()
+        manager.appUpdateManager.checkForUpdate(
+            isManual = false,
+            frequencyOverride = loaded.updateCheckFrequency,
+        )
+        manager.componentUpdateManager.performStartupCheckIfNeeded(
+            channel = loaded.updatePreference,
+            frequency = loaded.updateCheckFrequency,
+        )
     }
 
     suspend fun executeEnqueue(request: DownloadRequest, estimate: SizeEstimate?) {
@@ -512,8 +520,23 @@ fun VrkaRoot(
                 startupUpdateDialogData?.let { dialogData ->
                     com.mvrk.vrka.ui.ComponentStartupUpdateDialog(
                         dialogData = dialogData,
-                        onUpdateNow = { manager.componentUpdateManager.applyAllUpdates(settings.updatePreference) },
-                        onDismiss = manager.componentUpdateManager::dismissStartupDialog,
+                        componentStatuses = componentStatuses,
+                        onUpdateNow = {
+                            manager.componentUpdateManager.applyAllUpdates(
+                                channel = settings.updatePreference,
+                                wifiOnly = settings.updateWifiOnly,
+                            )
+                        },
+                        onRetryComponent = { id ->
+                            manager.componentUpdateManager.applyUpdate(
+                                id = id,
+                                channel = settings.updatePreference,
+                                wifiOnly = settings.updateWifiOnly,
+                            )
+                        },
+                        onDismiss = {
+                            manager.componentUpdateManager.dismissStartupDialog(snooze = true)
+                        },
                     )
                 }
 

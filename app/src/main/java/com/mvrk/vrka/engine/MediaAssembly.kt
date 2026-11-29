@@ -7,6 +7,17 @@ import java.net.URI
  */
 object MediaAssembly {
 
+    fun ffmpegVersion(context: android.content.Context): String? = runCatching {
+        val ffmpegBin = java.io.File(context.applicationInfo.nativeLibraryDir, "libffmpeg.so")
+        if (!ffmpegBin.exists() || !ffmpegBin.canExecute()) return@runCatching null
+        val pb = ProcessBuilder(ffmpegBin.absolutePath, "-version").redirectErrorStream(true)
+        configureFfmpegEnvironment(pb, context)
+        val process = pb.start()
+        val out = readProcessOutput(process, timeoutMs = 2_000L, maxChars = 1_024) ?: return@runCatching null
+        val firstLine = out.lineSequence().firstOrNull()?.trim().orEmpty()
+        firstLine.removePrefix("ffmpeg version ").substringBefore(' ').takeIf { it.isNotBlank() }
+    }.getOrNull()
+
     fun durationMilliseconds(file: java.io.File, context: android.content.Context): Long? = runCatching {
         val retriever = android.media.MediaMetadataRetriever()
         try {

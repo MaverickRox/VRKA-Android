@@ -96,7 +96,7 @@
     <string name="desc_concurrent_enabled">Activado (hasta %1$d descargas procesadas en paralelo)</string>
     <string name="desc_custom_commands_disabled">Desactivado • se usan las opciones de descarga normales de VRKA</string>
     <string name="desc_custom_commands_enabled">Activado • las nuevas descargas usan la plantilla seleccionada</string>
-    <string name="desc_custom_commands_helper">Las plantillas son listas de argumentos, no comandos de shell. VRKA bloquea rutas inseguras y encabezados con credenciales.</string>
+    <string name="desc_custom_commands_helper">Las plantillas son listas de argumentos, no comandos de shell. VRKA controla la carpeta temporal de descarga. Si un intento falla, el respaldo del navegador usa su flujo estándar e ignora la plantilla. Las rutas inseguras y cabeceras con credenciales están bloqueadas.</string>
     <string name="desc_h264_disabled">Desactivado por defecto; conservar el códec de origen</string>
     <string name="desc_h264_enabled">Convertir vídeo no H.264 tras la descarga; el H.264 existente se copia</string>
     <string name="desc_h264_helper">La conversión a H.264 puede tardar más tiempo y consumir más batería, CPU y almacenamiento temporal. VRKA comprueba el códec y omite la conversión si ya es H.264.</string>
@@ -278,7 +278,7 @@
     <string name="readout_trim">Recorte activado</string>
     <string name="readout_video">Vídeo · %1$s · 60 FPS %2$s</string>
     <string name="readout_wav">WAV · PCM sin comprimir</string>
-    <string name="runtime_active_title">Entorno de ejecución activo</string>
+    <string name="runtime_active_title">Compilación yt-dlp activa</string>
     <string name="runtime_add">Añadir fork personalizado</string>
     <string name="runtime_add_desc">Introduce un repositorio público de GitHub. VRKA descarga solo el recurso python zipapp llamado \"yt-dlp\", registra su SHA-256 y lo ejecuta una vez antes de activarlo. Los demás recursos de la versión se ignoran.</string>
     <string name="runtime_add_title">Añadir fork personalizado de yt-dlp</string>
@@ -286,9 +286,9 @@
     <string name="runtime_badge_stock">OFICIAL</string>
     <string name="runtime_badge_update">ACTUALIZACIÓN</string>
     <string name="runtime_badge_verified">EJECUTADO</string>
-    <string name="runtime_busy">Operación del entorno de ejecución en curso…</string>
+    <string name="runtime_busy">Actualizando compilación yt-dlp…</string>
     <string name="runtime_custom_warning">Los forks personalizados no están cubiertos por la firma OpenPGP de yt-dlp. El SHA-256 registrado solo detecta cambios en el archivo; no es prueba de autenticidad del editor. VRKA se niega a activar un fork que no se haya ejecutado correctamente en este dispositivo.</string>
-    <string name="runtime_untrusted_warning">Custom runtimes are native executables that run with this application\'s privileges. Argument validation blocks unsafe yt-dlp options but does not sandbox the executable. Recorded SHA-256 only detects changes; it does not prove publisher authenticity. Continue only if you trust the publisher.</string>
+    <string name="runtime_untrusted_warning">Las compilaciones personalizadas de yt-dlp son ejecutables con los permisos de esta app. Las reglas de argumentos bloquean opciones inseguras sin aislar el binario. SHA-256 solo detecta cambios; continúa solo si confías en el autor.</string>
     <string name="runtime_install">Instalar</string>
     <string name="runtime_install_failed">Error de instalación.</string>
     <string name="runtime_remove">Eliminar</string>
@@ -317,7 +317,7 @@
     <string name="settings_heading_diagnostics">Diagnósticos</string>
     <string name="settings_heading_download_behavior">Comportamiento de descarga</string>
     <string name="settings_heading_download_location">Ubicación de descarga</string>
-    <string name="settings_heading_runtime">Entorno de ejecución de yt-dlp</string>
+    <string name="settings_heading_runtime">Motor yt-dlp</string>
     <string name="settings_title">Ajustes</string>
     <string name="share_commands_none">Ninguna plantilla seleccionada</string>
     <string name="share_commands_template">Comando personalizado: %1$s</string>
@@ -385,8 +385,8 @@
     <string name="diagnostics_export_warning">Esta exportación puede revelar enlaces de origen y actividad de visualización o descarga. Las credenciales sensibles siguen ocultas.</string>
     <string name="diagnostics_export_include_source">Incluir la URL de origen original completa</string>
     <string name="label_template_needs_review">Requiere revisión (no se ejecutará hasta actualizarse): %1$s</string>
-    <string name="pref_developer_custom_runtimes">Desarrollador: Permitir entornos personalizados</string>
-    <string name="desc_developer_custom_runtimes">Desactivado por defecto. Permite instalar bifurcaciones personalizadas de yt-dlp con verificación SHA-256 explícita.</string>
+    <string name="pref_developer_custom_runtimes">Compilaciones yt-dlp personalizadas</string>
+    <string name="desc_developer_custom_runtimes">Desactivado por defecto. Permite instalar bifurcaciones de yt-dlp con verificación SHA-256.</string>
     <string name="runtime_expected_sha256_hint">SHA-256 esperado (64 caracteres hex.)</string>
     <string name="runtime_sha256_required">Introduce una suma SHA-256 válida de 64 caracteres.</string>
     <string name="runtime_owner_label">Propietario del repositorio: %1$s</string>
@@ -404,12 +404,12 @@
     <string name="desc_multi_connection_helper">Se aplica solo a enlaces directos de archivos y capturas progresivas del navegador. Vuelve automáticamente a yt-dlp si no se admiten rangos.</string>
     <string name="settings_heading_live_alerts">Alertas en vivo de Android 16</string>
     <string name="pref_live_alerts">Alertas de descarga en vivo</string>
-    <string name="desc_live_alerts_enabled_granted">Chip de progreso destacado activado para descargas activas</string>
-    <string name="desc_live_alerts_enabled_permission_needed">Activado en la app; permite actualizaciones en vivo en los ajustes de Android para fijar el chip</string>
+    <string name="desc_live_alerts_enabled_granted">Indicador en la barra de estado activado para descargas activas</string>
+    <string name="desc_live_alerts_enabled_permission_needed">Activado en VRKA; permite actualizaciones en vivo en los ajustes de Android para mostrar el indicador</string>
     <string name="desc_live_alerts_disabled">Desactivado (usa la barra de progreso estándar en notificaciones)</string>
     <string name="desc_live_alerts_unavailable">Requiere Android 16 (API 36) o superior; usa notificaciones estándar</string>
-    <string name="btn_live_alert_os_settings">Abrir ajustes de promoción de Android</string>
-    <string name="desc_live_alerts_helper">Muestra el porcentaje de descarga directamente en el chip de estado de Android 16 y en la pantalla de bloqueo.</string>
+    <string name="btn_live_alert_os_settings">Ajustes de alertas en vivo</string>
+    <string name="desc_live_alerts_helper">Muestra el progreso directamente en el indicador de la barra de estado de Android 16 y en la pantalla de bloqueo.</string>
     <string name="live_alert_short_prep">Prep.</string>
     <string name="live_alert_short_saving">Guard.</string>
     <string name="live_alert_short_web">Web</string>
@@ -421,13 +421,13 @@
     <string name="settings_cat_downloads">Descargas y almacenamiento</string>
     <string name="settings_cat_downloads_desc">Carpeta de destino, tamaño, miniaturas, concurrencia, multiconexión</string>
     <string name="settings_cat_live_alerts">Alertas en vivo y notificaciones</string>
-    <string name="settings_cat_live_alerts_desc">Chip de progreso en vivo de Android 16 y permiso del sistema</string>
+    <string name="settings_cat_live_alerts_desc">Estilo de notificación, indicador de barra de estado y permiso de Android 16</string>
     <string name="settings_cat_media_commands">Multimedia y comandos personalizados</string>
     <string name="settings_cat_media_commands_desc">Transcodificación compatible con H.264 y plantillas de yt-dlp</string>
     <string name="settings_cat_appearance">Apariencia</string>
     <string name="settings_cat_appearance_desc">Tema, negro AMOLED, tipografía, idioma de la app</string>
     <string name="settings_cat_engine_browser">Motor y navegador</string>
-    <string name="settings_cat_engine_browser_desc">Canal yt-dlp, componentes, runtimes personalizados, GeckoView, uBlock</string>
+    <string name="settings_cat_engine_browser_desc">Canal de yt-dlp, componentes, compilaciones personalizadas, navegador, bloqueo de anuncios</string>
     <string name="settings_cat_diagnostics_about">Diagnóstico e información</string>
     <string name="settings_cat_diagnostics_about_desc">Registros de errores, recuperación de almacenamiento, actualizaciones, versión</string>
     <string name="pref_save_location_mode">Comportamiento de guardado</string>
@@ -435,7 +435,7 @@
     <string name="pref_default_embed_thumbnail">Incrustar carátula por defecto</string>
     <string name="desc_default_embed_thumbnail_enabled">Activar por defecto la carátula en los paneles de descarga (audio y vídeo)</string>
     <string name="desc_default_embed_thumbnail_disabled">Desactivado por defecto en nuevos paneles de descarga</string>
-    <string name="summary_live_alert_os_settings">Comprobar permiso de promoción de notificaciones en Android</string>
+    <string name="summary_live_alert_os_settings">Abrir los ajustes de permiso de Android para alertas en vivo</string>
     <string name="pref_manage_templates">Plantillas de comandos personalizados</string>
     <string name="summary_manage_templates">Añadir, editar o elegir listas de argumentos de yt-dlp</string>
     <string name="summary_theme_mode">Seguir al sistema, siempre claro o siempre oscuro</string>
@@ -443,8 +443,8 @@
     <string name="summary_components_updates">Buscar o actualizar yt-dlp, FFmpeg, uBlock Origin y WebExtension</string>
     <string name="pref_ytdlp_channel">Canal de actualización de yt-dlp</string>
     <string name="summary_ytdlp_channel">Cambiar entre versiones estables y nocturnas</string>
-    <string name="summary_runtime_active">Alternar entre yt-dlp oficial y forks personalizados verificados</string>
-    <string name="summary_browser_engine">Comprobar la disponibilidad del motor GeckoView</string>
+    <string name="summary_runtime_active">Cambiar entre yt-dlp oficial y compilaciones personalizadas verificadas</string>
+    <string name="summary_browser_engine">Comprobar estado del navegador integrado</string>
     <string name="summary_browser_session">Restablecer cookies, almacenamiento de sitios y caché multimedia</string>
     <string name="pref_storage_cleanup_recovery">Limpieza y recuperación de almacenamiento</string>
     <string name="summary_storage_cleanup_recovery">Reintentar tareas fallidas de limpieza temporal</string>
@@ -482,7 +482,7 @@
     <string name="settings_label_recovery">Recuperación</string>
     <string name="settings_label_components">Componentes</string>
     <string name="settings_label_update_prefs">Preferencias de actualización</string>
-    <string name="settings_label_ytdlp_runtime">Entorno yt-dlp</string>
+    <string name="settings_label_ytdlp_runtime">Compilación yt-dlp</string>
     <string name="settings_label_runtime_subsystems">Subsistemas del navegador</string>
     <string name="settings_label_session">Sesión privada</string>
     <string name="settings_label_custom_commands">Comandos personalizados</string>
@@ -501,7 +501,7 @@
     <string name="settings_action_delete_template">Eliminar plantilla seleccionada</string>
     <string name="settings_template_none">No hay plantillas añadidas</string>
     <string name="diagnostics_latest">Último</string>
-    <string name="runtime_untrusted_title">Entorno personalizado no confiable</string>
+    <string name="runtime_untrusted_title">Compilación personalizada no confiable</string>
     <string name="notification_channel_live_alerts">Alertas en vivo</string>
     <string name="notification_channel_live_alerts_description">Indicador de estado y tarjeta de progreso en vivo para descargas activas</string>
     <string name="pref_notification_panel_style">Estilo del panel de notificaciones</string>
@@ -512,4 +512,24 @@
     <string name="status_refreshing_link">Actualizando enlace…</string>
     <string name="notification_playlist_title">Lista de reproducción</string>
     <string name="notification_playlist_progress_title">%1$s · %2$d de %3$d</string>
+
+    <string name="about_hide">Ocultar</string>
+    <string name="about_license_summary">Con licencia GNU GPL-3.0</string>
+    <string name="about_row_components">Versiones de componentes</string>
+    <string name="about_row_components_summary">Ver versiones de componentes integrados y actualizados</string>
+    <string name="about_row_license">Licencia</string>
+    <string name="about_row_source_code">Código fuente</string>
+    <string name="about_row_version">Versión</string>
+    <string name="about_show">Mostrar</string>
+    <string name="component_installed_label">Instalada</string>
+    <string name="component_new_label">Nueva</string>
+    <string name="component_verification_notice">Las actualizaciones se verifican antes de instalarse: yt-dlp comprueba firmas OpenPGP y uBlock Origin comprueba sumas SHA-256 fijadas.</string>
+    <string name="desc_check_updates_frequency">Elige con qué frecuencia VRKA busca actualizaciones de la app y componentes</string>
+    <string name="desc_update_wifi_only">Esperar una conexión Wi-Fi sin límite de datos antes de descargar actualizaciones</string>
+    <string name="pref_check_updates_frequency">Buscar actualizaciones</string>
+    <string name="pref_update_wifi_only">Descargar actualizaciones solo por Wi-Fi</string>
+    <string name="update_freq_daily">Una vez al día</string>
+    <string name="update_freq_every_launch">Al iniciar la app</string>
+    <string name="update_freq_manual_only">Solo manual</string>
+    <string name="update_freq_weekly">Una vez a la semana</string>
 </resources>

@@ -96,7 +96,7 @@
     <string name="desc_concurrent_enabled">Aktiviert (bis zu %1$d Downloads parallel)</string>
     <string name="desc_custom_commands_disabled">Deaktiviert • Es werden normale VRKA-Download-Optionen verwendet</string>
     <string name="desc_custom_commands_enabled">Aktiviert • Neue Downloads verwenden die ausgewählte Vorlage</string>
-    <string name="desc_custom_commands_helper">Vorlagen sind Argumentlisten, keine Shell-Befehle. Unsichere Pfade und Anmeldeinformationen sind blockiert.</string>
+    <string name="desc_custom_commands_helper">Vorlagen sind Argumentlisten, keine Shell-Befehle. VRKA verwaltet den temporären Download-Ordner. Schlägt ein eigener Versuch fehl, kann der Browser-Fallback weiterhin den Standardweg nutzen. Unsichere Pfade und Header mit Zugangsdaten werden blockiert.</string>
     <string name="desc_h264_disabled">Standardmäßig aus; Quell-Codec beibehalten</string>
     <string name="desc_h264_enabled">Nicht-H.264-Video nach dem Download konvertieren; vorhandenes H.264 wird kopiert</string>
     <string name="desc_h264_helper">Die H.264-Konvertierung kann deutlich mehr Zeit und Akku in Anspruch nehmen. VRKA überspringt die Konvertierung, wenn das Video bereits H.264 ist.</string>
@@ -278,7 +278,7 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="readout_trim">Zuschneiden aktiviert</string>
     <string name="readout_video">Video · %1$s · 60 FPS %2$s</string>
     <string name="readout_wav">WAV · Unkomprimiertes PCM</string>
-    <string name="runtime_active_title">Aktive Runtime</string>
+    <string name="runtime_active_title">Aktiver yt-dlp-Build</string>
     <string name="runtime_add">Benutzerdefinierten Fork hinzufügen</string>
     <string name="runtime_add_desc">Öffentliches GitHub-Repository eingeben. VRKA lädt nur das python-zipapp-Asset namens \"yt-dlp\" herunter, zeichnet dessen SHA-256 auf und führt es einmal aus, bevor es aktiviert werden kann. Andere Release-Assets werden ignoriert.</string>
     <string name="runtime_add_title">Benutzerdefinierten yt-dlp-Fork hinzufügen</string>
@@ -286,9 +286,9 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="runtime_badge_stock">STANDARD</string>
     <string name="runtime_badge_update">UPDATE</string>
     <string name="runtime_badge_verified">AUSGEFÜHRT</string>
-    <string name="runtime_busy">Runtime-Vorgang läuft…</string>
+    <string name="runtime_busy">yt-dlp-Build wird aktualisiert…</string>
     <string name="runtime_custom_warning">Benutzerdefinierte Forks sind nicht durch die OpenPGP-Signatur von yt-dlp abgedeckt. Der aufgezeichnete SHA-256 erkennt nur Dateiänderungen; er ist kein Nachweis der Herausgeber-Authentizität. VRKA aktiviert keinen Fork, der auf diesem Gerät nicht erfolgreich ausgeführt wurde.</string>
-    <string name="runtime_untrusted_warning">Custom runtimes are native executables that run with this application\'s privileges. Argument validation blocks unsafe yt-dlp options but does not sandbox the executable. Recorded SHA-256 only detects changes; it does not prove publisher authenticity. Continue only if you trust the publisher.</string>
+    <string name="runtime_untrusted_warning">Eigene yt-dlp-Builds sind ausführbare Dateien mit den Rechten dieser App. Argumentregeln blockieren unsichere Optionen, ohne das Binary in einer Sandbox auszuführen. SHA-256 erkennt nur Änderungen; nur fortfahren, wenn Sie dem Herausgeber vertrauen.</string>
     <string name="runtime_install">Installieren</string>
     <string name="runtime_install_failed">Installation fehlgeschlagen.</string>
     <string name="runtime_remove">Entfernen</string>
@@ -317,7 +317,7 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="settings_heading_diagnostics">Diagnose</string>
     <string name="settings_heading_download_behavior">Download-Verhalten</string>
     <string name="settings_heading_download_location">Download-Speicherort</string>
-    <string name="settings_heading_runtime">yt-dlp-Runtime</string>
+    <string name="settings_heading_runtime">yt-dlp-Engine</string>
     <string name="settings_title">Einstellungen</string>
     <string name="share_commands_none">Keine Vorlage ausgewählt</string>
     <string name="share_commands_template">Benutzerdefinierter Befehl: %1$s</string>
@@ -385,8 +385,8 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="diagnostics_export_warning">Dieser Export kann Quelllinks und Anzeige- oder Downloadaktivitäten offenlegen. Sensible Anmeldedaten bleiben redigiert.</string>
     <string name="diagnostics_export_include_source">Vollständige ursprüngliche Quell-URL einschließen</string>
     <string name="label_template_needs_review">Überprüfung erforderlich (wird bis zur Aktualisierung nicht ausgeführt): %1$s</string>
-    <string name="pref_developer_custom_runtimes">Entwickler: Benutzerdefinierte Runtimes erlauben</string>
-    <string name="desc_developer_custom_runtimes">Standardmäßig deaktiviert. Ermöglicht die Installation benutzerdefinierter yt-dlp-Forks mit expliziter SHA-256-Prüfung.</string>
+    <string name="pref_developer_custom_runtimes">Eigene yt-dlp-Builds</string>
+    <string name="desc_developer_custom_runtimes">Standardmäßig deaktiviert. Erlaubt eigene yt-dlp-Forks mit SHA-256-Prüfung.</string>
     <string name="runtime_expected_sha256_hint">Erwartete SHA-256 (64 Hex-Zeichen)</string>
     <string name="runtime_sha256_required">Gültige 64-stellige SHA-256-Prüfsumme eingeben.</string>
     <string name="runtime_owner_label">Repository-Eigentümer: %1$s</string>
@@ -404,12 +404,12 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="desc_multi_connection_helper">Gilt nur für direkte Dateilinks und progressive Browser-Funde. Wechselt automatisch zu yt-dlp, falls Range-Anfragen nicht unterstützt werden.</string>
     <string name="settings_heading_live_alerts">Android 16 Live-Hinweise</string>
     <string name="pref_live_alerts">Live-Download-Hinweise</string>
-    <string name="desc_live_alerts_enabled_granted">Hervorgehobener Fortschritts-Chip für aktive Downloads aktiviert</string>
-    <string name="desc_live_alerts_enabled_permission_needed">In der App aktiviert; Live-Updates in den Android-Benachrichtigungseinstellungen erlauben</string>
+    <string name="desc_live_alerts_enabled_granted">Statusleisten-Anzeige für aktive Downloads aktiviert</string>
+    <string name="desc_live_alerts_enabled_permission_needed">In VRKA aktiviert; Live-Updates in den Android-Benachrichtigungen erlauben, um die Statusleiste zu nutzen</string>
     <string name="desc_live_alerts_disabled">Deaktiviert (verwendet Standard-Fortschrittsbenachrichtigung)</string>
     <string name="desc_live_alerts_unavailable">Erfordert Android 16 (API 36) oder neuer; nutzt Standard-Fortschrittsbenachrichtigung</string>
-    <string name="btn_live_alert_os_settings">Android-Promotion-Einstellungen öffnen</string>
-    <string name="desc_live_alerts_helper">Zeigt den Download-Prozentsatz direkt im Android-16-Status-Chip und auf dem Sperrbildschirm.</string>
+    <string name="btn_live_alert_os_settings">Live-Alert-Einstellungen</string>
+    <string name="desc_live_alerts_helper">Zeigt den Download-Fortschritt direkt in der Android-16-Statusleiste und auf dem Sperrbildschirm.</string>
     <string name="live_alert_short_prep">Vorb.</string>
     <string name="live_alert_short_saving">Speich.</string>
     <string name="live_alert_short_web">Web</string>
@@ -421,13 +421,13 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="settings_cat_downloads">Downloads &amp; Speicher</string>
     <string name="settings_cat_downloads_desc">Zielordner, Größenbestätigung, Vorschaubilder, Parallelität, Mehrfachverbindungen</string>
     <string name="settings_cat_live_alerts">Live-Hinweise &amp; Benachrichtigungen</string>
-    <string name="settings_cat_live_alerts_desc">Android-16-Fortschrittschip und Systemberechtigungsstatus</string>
+    <string name="settings_cat_live_alerts_desc">Benachrichtigungsstil, Statusleisten-Anzeige und Android-16-Berechtigung</string>
     <string name="settings_cat_media_commands">Medien &amp; Eigene Befehle</string>
     <string name="settings_cat_media_commands_desc">H.264-Kompatibilitätskonvertierung und yt-dlp-Vorlagen</string>
     <string name="settings_cat_appearance">Darstellung</string>
     <string name="settings_cat_appearance_desc">Designmodus, AMOLED-Schwarz, Schriftart, App-Sprache</string>
     <string name="settings_cat_engine_browser">Engine &amp; Browser</string>
-    <string name="settings_cat_engine_browser_desc">yt-dlp-Kanal, Komponenten, eigene Runtimes, GeckoView, uBlock</string>
+    <string name="settings_cat_engine_browser_desc">yt-dlp-Kanal, Komponenten, Custom-Builds, Browser-Engine, Werbeblocker</string>
     <string name="settings_cat_diagnostics_about">Diagnose &amp; Über</string>
     <string name="settings_cat_diagnostics_about_desc">Fehlerprotokolle, Speicherbereinigung, App-Updates, Versionsinfos</string>
     <string name="pref_save_location_mode">Verhalten für Speicherort</string>
@@ -435,7 +435,7 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="pref_default_embed_thumbnail">Coverbild standardmäßig einbetten</string>
     <string name="desc_default_embed_thumbnail_enabled">Cover-Einbettung in Download-Dialogen voraktivieren (Audio und Video)</string>
     <string name="desc_default_embed_thumbnail_disabled">Standardmäßig in neuen Download-Dialogen deaktiviert</string>
-    <string name="summary_live_alert_os_settings">Android-Berechtigung für Live-Benachrichtigungen prüfen</string>
+    <string name="summary_live_alert_os_settings">Android-Berechtigung für Live-Alerts öffnen</string>
     <string name="pref_manage_templates">Vorlagen für eigene Befehle</string>
     <string name="summary_manage_templates">Benutzerdefinierte yt-dlp-Argumentlisten hinzufügen, bearbeiten oder wählen</string>
     <string name="summary_theme_mode">Systemeinstellung folgen, immer hell oder immer dunkel</string>
@@ -443,8 +443,8 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="summary_components_updates">yt-dlp, FFmpeg, uBlock Origin und WebExtension prüfen oder aktualisieren</string>
     <string name="pref_ytdlp_channel">yt-dlp-Update-Kanal</string>
     <string name="summary_ytdlp_channel">Zwischen Stable- und Nightly-Releases wechseln</string>
-    <string name="summary_runtime_active">Zwischen Standard-yt-dlp und geprüften Forks wechseln</string>
-    <string name="summary_browser_engine">Verfügbarkeit der GeckoView-Laufzeit prüfen</string>
+    <string name="summary_runtime_active">Zwischen offiziellem yt-dlp und geprüften Custom-Builds wechseln</string>
+    <string name="summary_browser_engine">Bereitschaft des integrierten Browsers prüfen</string>
     <string name="summary_browser_session">Cookies, Websitedaten und erkannten Medien-Cache zurücksetzen</string>
     <string name="pref_storage_cleanup_recovery">Speicherbereinigung &amp; Wiederherstellung</string>
     <string name="summary_storage_cleanup_recovery">Fehlgeschlagene temporäre Bereinigungsaufgaben wiederholen</string>
@@ -482,7 +482,7 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="settings_label_recovery">Wiederherstellung</string>
     <string name="settings_label_components">Komponenten</string>
     <string name="settings_label_update_prefs">Update-Einstellungen</string>
-    <string name="settings_label_ytdlp_runtime">yt-dlp-Laufzeit</string>
+    <string name="settings_label_ytdlp_runtime">yt-dlp-Build</string>
     <string name="settings_label_runtime_subsystems">Browser-Subsysteme</string>
     <string name="settings_label_session">Private Sitzung</string>
     <string name="settings_label_custom_commands">Benutzerdefinierte Befehle</string>
@@ -501,7 +501,7 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="settings_action_delete_template">Ausgewählte Vorlage löschen</string>
     <string name="settings_template_none">Keine Vorlagen hinzugefügt</string>
     <string name="diagnostics_latest">Aktuellste</string>
-    <string name="runtime_untrusted_title">Nicht vertrauenswürdige Laufzeit</string>
+    <string name="runtime_untrusted_title">Nicht vertrauenswürdiger Custom-Build</string>
     <string name="notification_channel_live_alerts">Live-Benachrichtigungen</string>
     <string name="notification_channel_live_alerts_description">Statusleisten-Anzeige und Live-Fortschrittskarte für aktive Downloads</string>
     <string name="pref_notification_panel_style">Stil des Benachrichtigungsfelds</string>
@@ -512,4 +512,24 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="status_refreshing_link">Link wird aktualisiert…</string>
     <string name="notification_playlist_title">Playlist</string>
     <string name="notification_playlist_progress_title">%1$s · %2$d von %3$d</string>
+
+    <string name="about_hide">Ausblenden</string>
+    <string name="about_license_summary">Lizenziert unter GNU GPL-3.0</string>
+    <string name="about_row_components">Komponentenversionen</string>
+    <string name="about_row_components_summary">Integrierte und aktualisierte Komponentenversionen anzeigen</string>
+    <string name="about_row_license">Lizenz</string>
+    <string name="about_row_source_code">Quellcode</string>
+    <string name="about_row_version">Version</string>
+    <string name="about_show">Anzeigen</string>
+    <string name="component_installed_label">Installiert</string>
+    <string name="component_new_label">Neu</string>
+    <string name="component_verification_notice">Updates werden vor der Installation geprüft: yt-dlp nutzt OpenPGP-Signaturen, uBlock Origin feste SHA-256-Prüfsummen.</string>
+    <string name="desc_check_updates_frequency">Festlegen, wie oft VRKA nach App- und Komponenten-Updates sucht</string>
+    <string name="desc_update_wifi_only">Vor dem Herunterladen von Updates auf eine ungetaktete WLAN-Verbindung warten</string>
+    <string name="pref_check_updates_frequency">Nach Updates suchen</string>
+    <string name="pref_update_wifi_only">Updates nur über WLAN laden</string>
+    <string name="update_freq_daily">Einmal täglich</string>
+    <string name="update_freq_every_launch">Bei jedem Start</string>
+    <string name="update_freq_manual_only">Nur manuell</string>
+    <string name="update_freq_weekly">Einmal wöchentlich</string>
 </resources>

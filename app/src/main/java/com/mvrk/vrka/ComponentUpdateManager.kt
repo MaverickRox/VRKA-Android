@@ -2,7 +2,9 @@ package com.mvrk.vrka
 
 import android.content.Context
 import android.util.Log
+import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -176,9 +178,22 @@ class ComponentUpdateManager private constructor(private val context: Context) {
     private val _startupUpdateDialogData = MutableStateFlow<StartupUpdateDialogData?>(null)
     val startupUpdateDialogData: StateFlow<StartupUpdateDialogData?> = _startupUpdateDialogData.asStateFlow()
 
-    fun dismissStartupDialog() {
+    @Volatile
+    private var startupCheckedThisLaunch: Boolean = false
+
+    fun dismissStartupDialog(snooze: Boolean = true) {
+        val current = _startupUpdateDialogData.value
+        if (snooze && current != null && current.updates.isNotEmpty()) {
+            prefs.edit()
+                .putLong(KEY_STARTUP_DIALOG_DISMISSED_AT, System.currentTimeMillis())
+                .putString(KEY_STARTUP_DIALOG_DISMISSED_SIG, startupSignature(current.updates))
+                .apply()
+        }
         _startupUpdateDialogData.value = null
     }
+
+    private fun startupSignature(items: List<ComponentUpdateItem>): String =
+        items.sortedBy { it.id }.joinToString("|") { "${it.id}:${cleanVersionString(it.targetVersion)}" }
 
     @Volatile
     private var rateLimitCooldownUntil: Long = 0L
@@ -407,6 +422,7 @@ class ComponentUpdateManager private constructor(private val context: Context) {
                                 updateState(compId) {
                                     ComponentStatusTransitions.updateSucceeded(it, verifiedVer)
                                 }
+                                maybeAutoCloseStartupDialogAfterSuccess()
                             } else {
                                 updateState(compId) {
                                     it.copy(
@@ -700,14 +716,24 @@ class ComponentUpdateManager private constructor(private val context: Context) {
      * Persists timestamp ONLY upon successful check execution.
      * Non-blocking: emits dialog state if updates are available.
      */
-    fun performStartupCheckIfNeeded(channel: UpdatePreference = UpdatePreference.STABLE) {
+    fun performStartupCheckIfNeeded(
+        channel: UpdatePreference = UpdatePreference.STABLE,
+        frequency: UpdateCheckFrequency = UpdateCheckFrequency.DAILY,
+    ) {
         scope.launch {
             val lastSuccess = prefs.getLong(KEY_LAST_AUTO_CHECK_SUCCESS_TIMESTAMP, 0L)
             val now = System.currentTimeMillis()
-            if (now - lastSuccess < TWENTY_FOUR_HOURS_MS) {
-                Log.d(TAG, "Skipping automatic startup check; within 24h gate (${(now - lastSuccess) / 1000}s ago)")
+            if (!UpdateCheckSchedulePolicy.shouldRunAutomaticCheck(
+                    frequency = frequency,
+                    lastCheckMillis = lastSuccess,
+                    nowMillis = now,
+                    checkedThisLaunch = startupCheckedThisLaunch,
+                )
+            ) {
+                Log.d(TAG, "Skipping automatic startup check for frequency=${frequency.name}")
                 return@launch
             }
+            startupCheckedThisLaunch = true
 
             if (!batchMutex.tryLock()) return@launch
             try {
@@ -722,7 +748,7 @@ class ComponentUpdateManager private constructor(private val context: Context) {
                 val anyFailed = _components.value.values.any { it.checkState == ComponentCheckState.CHECK_FAILED }
                 if (!anyFailed) {
                     prefs.edit().putLong(KEY_LAST_AUTO_CHECK_SUCCESS_TIMESTAMP, System.currentTimeMillis()).apply()
-                    Log.i(TAG, "Automatic startup check succeeded; updated 24h timestamp")
+                    Log.i(TAG, "Automatic startup check succeeded; updated auto-check timestamp")
                 }
 
                 val available = _components.value.values
@@ -737,7 +763,19 @@ class ComponentUpdateManager private constructor(private val context: Context) {
                     }
 
                 if (available.isNotEmpty()) {
-                    _startupUpdateDialogData.value = StartupUpdateDialogData(available)
+                    val sig = startupSignature(available)
+                    val dismissedAt = prefs.getLong(KEY_STARTUP_DIALOG_DISMISSED_AT, 0L)
+                    val dismissedSig = prefs.getString(KEY_STARTUP_DIALOG_DISMISSED_SIG, "").orEmpty()
+                    if (UpdateCheckSchedulePolicy.shouldShowStartupDialog(
+                            frequency = frequency,
+                            dismissedTimestamp = dismissedAt,
+                            dismissedSignature = dismissedSig,
+                            currentSignature = sig,
+                            nowMillis = System.currentTimeMillis(),
+                        )
+                    ) {
+                        _startupUpdateDialogData.value = StartupUpdateDialogData(available)
+                    }
                 }
             } catch (te: kotlinx.coroutines.TimeoutCancellationException) {
                 Log.w(TAG, "Automatic startup update check timed out")
@@ -751,7 +789,21 @@ class ComponentUpdateManager private constructor(private val context: Context) {
         }
     }
 
-    fun applyUpdate(id: String, channel: UpdatePreference = UpdatePreference.STABLE) {
+    private fun maybeAutoCloseStartupDialogAfterSuccess() {
+        val dialog = _startupUpdateDialogData.value ?: return
+        val map = _components.value
+        val items = dialog.updates.mapNotNull { map[it.id] }
+        if (items.isNotEmpty() && items.all { !it.isUpdating && it.updateState == ComponentUpdateState.UPDATE_SUCCESS }) {
+            _startupUpdateDialogData.value = null
+            _batchState.value = BatchOperationState.COMPLETED
+        }
+    }
+
+    fun applyUpdate(
+        id: String,
+        channel: UpdatePreference = UpdatePreference.STABLE,
+        wifiOnly: Boolean = false,
+    ) {
         val current = _components.value[id] ?: return
         if (current.isUpdating) return
 
@@ -818,8 +870,12 @@ class ComponentUpdateManager private constructor(private val context: Context) {
                 ComponentUpdateWorker.KEY_DOWNLOAD_URL to downloadUrl,
                 ComponentUpdateWorker.KEY_EXPECTED_SHA256 to expectedSha256,
             )
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
+                .build()
             val workRequest = OneTimeWorkRequestBuilder<ComponentUpdateWorker>()
                 .setInputData(inputData)
+                .setConstraints(constraints)
                 .build()
 
             workManager.enqueueUniqueWork(
@@ -839,12 +895,18 @@ class ComponentUpdateManager private constructor(private val context: Context) {
         }
     }
 
-    fun applyAllUpdates(channel: UpdatePreference = UpdatePreference.STABLE) {
+    fun applyAllUpdates(
+        channel: UpdatePreference = UpdatePreference.STABLE,
+        wifiOnly: Boolean = false,
+        dismissDialog: Boolean = false,
+    ) {
         _batchState.value = BatchOperationState.UPDATING
-        dismissStartupDialog()
+        if (dismissDialog) {
+            dismissStartupDialog(snooze = false)
+        }
         _components.value.values.forEach { comp ->
             if (comp.checkState == ComponentCheckState.UPDATE_AVAILABLE) {
-                applyUpdate(comp.id, channel)
+                applyUpdate(comp.id, channel, wifiOnly = wifiOnly)
             }
         }
     }
@@ -970,6 +1032,8 @@ class ComponentUpdateManager private constructor(private val context: Context) {
         private const val LEGACY_PUEMOS_VERSION_KEY = "ver_puemos"
         private const val LEGACY_PUEMOS_WORK_NAME = "VRKA_COMPONENT_UPDATE_puemos"
         private const val KEY_LAST_AUTO_CHECK_SUCCESS_TIMESTAMP = "last_auto_check_success_timestamp"
+        private const val KEY_STARTUP_DIALOG_DISMISSED_AT = "startup_dialog_dismissed_at"
+        private const val KEY_STARTUP_DIALOG_DISMISSED_SIG = "startup_dialog_dismissed_sig"
 
         const val KEY_AMO_UBLOCK_ETAG = "amo_ublock_etag"
         const val KEY_AMO_UBLOCK_LAST_CHECK = "amo_ublock_last_check"

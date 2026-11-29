@@ -86,6 +86,7 @@ enum class FontPreference(val label: String) {
 }
 
 enum class ThemeMode(val label: String) {
+    SYSTEM("System default"),
     LIGHT("Light"),
     DARK("Dark"),
 }
@@ -93,6 +94,47 @@ enum class ThemeMode(val label: String) {
 enum class NotificationPanelStyle(val label: String) {
     CLASSIC("Classic (recommended)"),
     LIVE_ALERT_CARD("Live alert card"),
+}
+
+enum class UpdateCheckFrequency(val label: String) {
+    EVERY_LAUNCH("On every launch"),
+    DAILY("Once a day"),
+    WEEKLY("Once a week"),
+    MANUAL_ONLY("Manual only"),
+}
+
+internal object UpdateCheckSchedulePolicy {
+    const val DAY_MILLIS = 24L * 60L * 60L * 1000L
+    const val WEEK_MILLIS = 7L * DAY_MILLIS
+
+    fun shouldRunAutomaticCheck(
+        frequency: UpdateCheckFrequency,
+        lastCheckMillis: Long,
+        nowMillis: Long,
+        checkedThisLaunch: Boolean = false,
+    ): Boolean = when (frequency) {
+        UpdateCheckFrequency.MANUAL_ONLY -> false
+        UpdateCheckFrequency.EVERY_LAUNCH -> !checkedThisLaunch
+        UpdateCheckFrequency.DAILY -> lastCheckMillis <= 0L || (nowMillis - lastCheckMillis) >= DAY_MILLIS
+        UpdateCheckFrequency.WEEKLY -> lastCheckMillis <= 0L || (nowMillis - lastCheckMillis) >= WEEK_MILLIS
+    }
+
+    fun shouldShowStartupDialog(
+        frequency: UpdateCheckFrequency,
+        dismissedTimestamp: Long,
+        dismissedSignature: String,
+        currentSignature: String,
+        nowMillis: Long,
+        snoozeWindowMillis: Long = DAY_MILLIS,
+    ): Boolean = when (frequency) {
+        UpdateCheckFrequency.MANUAL_ONLY -> false
+        UpdateCheckFrequency.EVERY_LAUNCH -> true
+        UpdateCheckFrequency.DAILY, UpdateCheckFrequency.WEEKLY -> {
+            dismissedTimestamp <= 0L ||
+                dismissedSignature != currentSignature ||
+                (nowMillis - dismissedTimestamp) >= snoozeWindowMillis
+        }
+    }
 }
 
 enum class UpdatePreference(val label: String) {

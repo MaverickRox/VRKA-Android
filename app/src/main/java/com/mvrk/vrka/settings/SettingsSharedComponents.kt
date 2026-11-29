@@ -6,6 +6,7 @@ import android.content.ContextWrapper
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -80,6 +81,7 @@ internal fun SettingsGroupCard(
     Surface(
         shape = RoundedCornerShape(SettingsTokens.GroupCardCornerRadius),
         color = SettingsTokens.GroupCardSurface,
+        border = BorderStroke(1.dp, SettingsTokens.DividerColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
         modifier = modifier.fillMaxWidth(),
@@ -115,8 +117,6 @@ internal fun SettingsSectionLabel(
     Text(
         text = text,
         style = SettingsTokens.SectionLabelStyle,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
         modifier = modifier.padding(
             start = SettingsTokens.RowStartPadding,
             end = SettingsTokens.RowEndPadding,
@@ -134,7 +134,7 @@ internal fun SettingsHighlightableRowBox(
     content: @Composable () -> Unit,
 ) {
     val highlightBg by animateColorAsState(
-        targetValue = if (highlighted) SettingsTokens.RowHighlightTint else Color.Transparent,
+        targetValue = if (highlighted) SettingsTokens.RowHighlightTint else SettingsTokens.Transparent,
         animationSpec = tween(durationMillis = 250),
         label = "setting_row_highlight",
     )
@@ -188,8 +188,6 @@ internal fun SettingsHubRow(
             Text(
                 text = title,
                 style = SettingsTokens.RowTitleStyle,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             if (showAttentionDot) {
@@ -206,8 +204,6 @@ internal fun SettingsHubRow(
                 Text(
                     text = trailingText,
                     style = SettingsTokens.RowSummaryStyle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(Modifier.width(8.dp))
@@ -253,8 +249,6 @@ internal fun SettingsToggleRow(
                     Text(
                         text = summary,
                         style = SettingsTokens.RowSummaryStyle,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -301,17 +295,13 @@ internal fun SettingsChoiceRow(
                     Text(
                         text = summary,
                         style = SettingsTokens.RowSummaryStyle,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
             Text(
                 text = currentValue,
                 style = if (isValueMono) SettingsTokens.MonoValueStyle else SettingsTokens.RowSummaryStyle,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.widthIn(max = 140.dp),
+                modifier = Modifier.widthIn(max = 156.dp),
             )
             Spacer(Modifier.width(6.dp))
             Icon(
@@ -368,8 +358,6 @@ internal fun SettingsSliderRow(
                 Text(
                     text = summary,
                     style = SettingsTokens.RowSummaryStyle,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
             Spacer(Modifier.height(6.dp))
@@ -384,8 +372,8 @@ internal fun SettingsSliderRow(
                     thumbColor = SettingsTokens.Purple,
                     activeTrackColor = SettingsTokens.PurplePrimary,
                     inactiveTrackColor = SettingsTokens.SliderInactiveTrack,
-                    activeTickColor = Color.Transparent,
-                    inactiveTickColor = Color.Transparent,
+                    activeTickColor = SettingsTokens.Transparent,
+                    inactiveTickColor = SettingsTokens.Transparent,
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -433,8 +421,6 @@ internal fun SettingsActionRow(
                     Text(
                         text = summary,
                         style = SettingsTokens.RowSummaryStyle,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -442,8 +428,6 @@ internal fun SettingsActionRow(
                 Text(
                     text = trailingText,
                     style = SettingsTokens.RowSummaryStyle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -484,8 +468,6 @@ internal fun SettingsInfoRow(
                     Text(
                         text = summary,
                         style = if (isSummaryMono) SettingsTokens.MonoValueStyle else SettingsTokens.RowSummaryStyle,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -493,8 +475,7 @@ internal fun SettingsInfoRow(
                 Text(
                     text = value,
                     style = if (isValueMono) SettingsTokens.MonoValueStyle else SettingsTokens.RowSummaryStyle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = 176.dp),
                 )
             }
             if (statusDotColor != null) {
@@ -680,8 +661,6 @@ internal fun ComponentStatusRow(
                 Text(
                     text = versionLine,
                     style = SettingsTokens.MonoValueStyle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
                 presentation.secondaryText?.let { detail ->
                     Text(
@@ -689,16 +668,12 @@ internal fun ComponentStatusRow(
                         style = SettingsTokens.RowSummaryStyle.copy(
                             color = if (comp.error != null) SettingsTokens.StatusError else SettingsTokens.SummaryColor,
                         ),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
             Text(
                 text = presentation.label,
                 style = SettingsTokens.RowSummaryStyle,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.width(10.dp))
             Box(

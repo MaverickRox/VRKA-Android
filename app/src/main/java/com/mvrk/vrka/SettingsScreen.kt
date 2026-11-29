@@ -2,6 +2,7 @@ package com.mvrk.vrka
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,6 +36,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
@@ -126,6 +129,7 @@ internal fun SettingsScreen(
             .background(SettingsTokens.ScreenBackground),
     ) {
         if (activeCategory == null) {
+            val (hubIndex, hubOffset) = remember { settingsVm.readHubScroll() }
             SettingsHubScreen(
                 settings = settings,
                 componentMap = componentMap,
@@ -133,17 +137,26 @@ internal fun SettingsScreen(
                 diagnosticsCount = diagnostics.size,
                 deadLetterCount = deadLetterCleanupTasks.size,
                 searchQuery = searchQuery,
+                initialScrollIndex = hubIndex,
+                initialScrollOffset = hubOffset,
+                onSaveScroll = settingsVm::saveHubScroll,
                 onSearchQueryChange = settingsVm::setSearchQuery,
                 onClearSearch = settingsVm::clearSearch,
                 onOpenCategory = settingsVm::openCategory,
                 onSelectSearchResult = { result -> settingsVm.navigateToSetting(result.descriptor.id) },
             )
         } else {
+            val (catIndex, catOffset) = remember(activeCategory) {
+                settingsVm.readCategoryScroll(activeCategory)
+            }
             SettingsCategorySubPage(
                 category = activeCategory,
                 highlightedSettingId = highlightedSettingId,
                 onClearHighlight = settingsVm::clearHighlight,
                 onNavigateUp = { settingsVm.navigateUp() },
+                initialScrollIndex = catIndex,
+                initialScrollOffset = catOffset,
+                onSaveScroll = { idx, off -> settingsVm.saveCategoryScroll(activeCategory, idx, off) },
                 settings = settings,
                 repository = repository,
                 scope = scope,
@@ -177,6 +190,9 @@ private fun SettingsHubScreen(
     diagnosticsCount: Int,
     deadLetterCount: Int,
     searchQuery: String,
+    initialScrollIndex: Int,
+    initialScrollOffset: Int,
+    onSaveScroll: (Int, Int) -> Unit,
     onSearchQueryChange: (String) -> Unit,
     onClearSearch: () -> Unit,
     onOpenCategory: (SettingsCategoryId) -> Unit,
@@ -186,98 +202,104 @@ private fun SettingsHubScreen(
     val searchResults = remember(searchQuery, context) {
         SettingsRegistry.search(context, searchQuery)
     }
-    val hubGroups = remember { SettingsCategoryId.hubGroups() }
+    val allCategories = remember { SettingsCategoryId.entries }
+    val hubListState = remember {
+        LazyListState(
+            firstVisibleItemIndex = initialScrollIndex,
+            firstVisibleItemScrollOffset = initialScrollOffset,
+        )
+    }
+    LaunchedEffect(hubListState, searchQuery) {
+        if (searchQuery.isBlank()) {
+            snapshotFlow {
+                hubListState.firstVisibleItemIndex to hubListState.firstVisibleItemScrollOffset
+            }.collect { (idx, off) ->
+                onSaveScroll(idx, off)
+            }
+        }
+    }
 
-    Column(
+    LazyColumn(
+        state = hubListState,
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = SettingsTokens.ScreenHorizontalPadding),
+        verticalArrangement = Arrangement.spacedBy(SettingsTokens.GroupGap),
+        contentPadding = PaddingValues(top = 14.dp, bottom = SettingsTokens.BottomContentPadding),
     ) {
-        Spacer(Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.settings_title),
-            style = SettingsTokens.HubTitleStyle,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 4.dp),
-        )
-        Spacer(Modifier.height(14.dp))
-        SettingsSearchPill(
-            query = searchQuery,
-            onQueryChange = onSearchQueryChange,
-            onClear = onClearSearch,
-        )
-        Spacer(Modifier.height(SettingsTokens.GroupGap))
+        item(key = "hub_header") {
+            Text(
+                text = stringResource(R.string.settings_title),
+                style = SettingsTokens.HubTitleStyle,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        item(key = "hub_search_pill") {
+            SettingsSearchPill(
+                query = searchQuery,
+                onQueryChange = onSearchQueryChange,
+                onClear = onClearSearch,
+            )
+        }
 
         if (searchQuery.isNotBlank()) {
             if (searchResults.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 48.dp, horizontal = 16.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_search_empty, searchQuery.trim()),
-                        style = SettingsTokens.RowSummaryStyle.copy(fontSize = 15.sp),
-                        textAlign = TextAlign.Center,
-                    )
+                item(key = "search_empty") {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 48.dp, horizontal = 16.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_search_empty, searchQuery.trim()),
+                            style = SettingsTokens.RowSummaryStyle.copy(fontSize = 15.sp),
+                            textAlign = TextAlign.Center,
+                        )
+                    }
                 }
             } else {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = SettingsTokens.BottomContentPadding),
-                ) {
-                    item(key = "search_results_group") {
-                        SettingsGroupCard(hasLeadingIcon = true) {
-                            searchResults.forEach { result ->
-                                row {
-                                    SettingsSearchResultRow(
-                                        result = result,
-                                        onClick = { onSelectSearchResult(result) },
-                                    )
-                                }
+                item(key = "search_results_group") {
+                    SettingsGroupCard(hasLeadingIcon = true) {
+                        searchResults.forEach { result ->
+                            row {
+                                SettingsSearchResultRow(
+                                    result = result,
+                                    onClick = { onSelectSearchResult(result) },
+                                )
                             }
                         }
-                    }
-                    item(key = "search_nav_inset") {
-                        Spacer(Modifier.navigationBarsPadding())
                     }
                 }
             }
         } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(SettingsTokens.GroupGap),
-                contentPadding = PaddingValues(bottom = SettingsTokens.BottomContentPadding),
-            ) {
-                items(hubGroups, key = { group -> group.first().hubGroup }) { group ->
-                    SettingsGroupCard(hasLeadingIcon = true) {
-                        group.forEach { category ->
-                            row {
-                                val attention = hubRowAttention(
-                                    category = category,
-                                    settings = settings,
-                                    componentMap = componentMap,
-                                    appUpdateState = appUpdateState,
-                                    diagnosticsCount = diagnosticsCount,
-                                    deadLetterCount = deadLetterCount,
-                                )
-                                SettingsHubRow(
-                                    title = stringResource(category.titleRes),
-                                    iconRes = category.iconRes,
-                                    trailingText = attention.trailingText,
-                                    showAttentionDot = attention.showDot,
-                                    onClick = { onOpenCategory(category) },
-                                )
-                            }
+            item(key = "hub_continuous_card") {
+                SettingsGroupCard(hasLeadingIcon = true) {
+                    allCategories.forEach { category ->
+                        row {
+                            val attention = hubRowAttention(
+                                category = category,
+                                settings = settings,
+                                componentMap = componentMap,
+                                appUpdateState = appUpdateState,
+                                diagnosticsCount = diagnosticsCount,
+                                deadLetterCount = deadLetterCount,
+                            )
+                            SettingsHubRow(
+                                title = stringResource(category.titleRes),
+                                iconRes = category.iconRes,
+                                trailingText = attention.trailingText,
+                                showAttentionDot = attention.showDot,
+                                onClick = { onOpenCategory(category) },
+                            )
                         }
                     }
                 }
-                item(key = "hub_nav_inset") {
-                    Spacer(Modifier.navigationBarsPadding())
-                }
             }
+        }
+
+        item(key = "hub_nav_inset") {
+            Spacer(Modifier.navigationBarsPadding())
         }
     }
 }
@@ -291,6 +313,7 @@ private fun SettingsSearchPill(
     Surface(
         shape = RoundedCornerShape(SettingsTokens.SearchPillCornerRadius),
         color = SettingsTokens.GroupCardSurface,
+        border = BorderStroke(1.dp, SettingsTokens.DividerColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
         modifier = Modifier
@@ -301,14 +324,14 @@ private fun SettingsSearchPill(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = SettingsTokens.SearchPillHeight)
-                .padding(horizontal = 18.dp),
+                .padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_search),
                 contentDescription = stringResource(R.string.settings_search_hint),
-                tint = SettingsTokens.SummaryColor,
-                modifier = Modifier.size(20.dp),
+                tint = SettingsTokens.Purple,
+                modifier = Modifier.size(19.dp),
             )
             Spacer(Modifier.width(12.dp))
             Box(
@@ -319,18 +342,16 @@ private fun SettingsSearchPill(
                     Text(
                         text = stringResource(R.string.settings_search_hint),
                         style = SettingsTokens.RowTitleStyle.copy(
-                            fontSize = 16.sp,
-                            color = SettingsTokens.SummaryColor,
+                            fontSize = 15.sp,
+                            color = SettingsTokens.ChevronColor,
                         ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
                 BasicTextField(
                     value = query,
                     onValueChange = onQueryChange,
                     singleLine = true,
-                    textStyle = SettingsTokens.RowTitleStyle.copy(fontSize = 16.sp),
+                    textStyle = SettingsTokens.RowTitleStyle.copy(fontSize = 15.sp),
                     cursorBrush = SolidColor(SettingsTokens.Purple),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -467,6 +488,9 @@ private fun SettingsCategorySubPage(
     highlightedSettingId: String?,
     onClearHighlight: () -> Unit,
     onNavigateUp: () -> Unit,
+    initialScrollIndex: Int = 0,
+    initialScrollOffset: Int = 0,
+    onSaveScroll: (Int, Int) -> Unit = { _, _ -> },
     settings: AppSettings,
     repository: SettingsRepository,
     scope: CoroutineScope,
@@ -512,6 +536,7 @@ private fun SettingsCategorySubPage(
                 key = "notifications_live_alerts_group",
                 settingIds = setOf(
                     SettingsRegistry.ID_ANDROID16_LIVE_ALERTS,
+                    SettingsRegistry.ID_NOTIFICATION_PANEL_STYLE,
                     SettingsRegistry.ID_LIVE_ALERT_OS_SETTINGS,
                 ),
             ) {
@@ -625,6 +650,7 @@ private fun SettingsCategorySubPage(
                     SettingsRegistry.ID_COMPONENTS_UPDATES,
                     SettingsRegistry.ID_YTDLP_CHANNEL,
                     SettingsRegistry.ID_AUTO_CHECK_LAUNCH,
+                    SettingsRegistry.ID_UPDATE_WIFI_ONLY,
                 ),
             ) {
                 SettingsComponentsGroup(
@@ -696,6 +722,11 @@ private fun SettingsCategorySubPage(
                 ),
             ) {
                 SettingsAboutLinksGroup(
+                    settings = settings,
+                    repository = repository,
+                    scope = scope,
+                    componentMap = componentMap,
+                    runtimeManager = runtimeManager,
                     appUpdateManager = appUpdateManager,
                     appUpdateState = appUpdateState,
                     onManualCheckRequested = onManualCheckRequested,
@@ -705,64 +736,71 @@ private fun SettingsCategorySubPage(
         )
     }
 
-    val listState = rememberLazyListState()
+    val listState = remember(category) {
+        LazyListState(
+            firstVisibleItemIndex = initialScrollIndex,
+            firstVisibleItemScrollOffset = initialScrollOffset,
+        )
+    }
+    LaunchedEffect(category, listState) {
+        snapshotFlow {
+            listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
+        }.collect { (idx, off) ->
+            onSaveScroll(idx, off)
+        }
+    }
     LaunchedEffect(category, highlightedSettingId) {
         val target = highlightedSettingId ?: return@LaunchedEffect
         val targetIndex = slots.indexOfFirst { target in it.settingIds }
         if (targetIndex >= 0) {
-            listState.animateScrollToItem(targetIndex)
+            listState.animateScrollToItem(targetIndex + 1)
             delay(SettingsTokens.HIGHLIGHT_DURATION_MS)
             onClearHighlight()
         }
     }
 
-    Column(
+    LazyColumn(
+        state = listState,
+        verticalArrangement = Arrangement.spacedBy(SettingsTokens.GroupGap),
+        contentPadding = PaddingValues(top = 6.dp, bottom = SettingsTokens.BottomContentPadding),
         modifier = Modifier
             .fillMaxSize()
             .padding(horizontal = SettingsTokens.ScreenHorizontalPadding),
     ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 8.dp, bottom = 12.dp),
-        ) {
-            IconButton(
-                onClick = onNavigateUp,
-                modifier = Modifier.size(SettingsTokens.BackTouchTarget),
+        item(key = "subpage_header") {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_chevron_left),
-                    contentDescription = stringResource(R.string.settings_back),
-                    tint = SettingsTokens.Purple,
-                    modifier = Modifier.size(SettingsTokens.IconSize),
+                IconButton(
+                    onClick = onNavigateUp,
+                    modifier = Modifier.size(SettingsTokens.BackTouchTarget),
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_chevron_left),
+                        contentDescription = stringResource(R.string.settings_back),
+                        tint = SettingsTokens.Purple,
+                        modifier = Modifier.size(SettingsTokens.IconSize),
+                    )
+                }
+                Text(
+                    text = stringResource(category.titleRes),
+                    style = SettingsTokens.SubPageTitleStyle,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 4.dp),
                 )
             }
-            Text(
-                text = stringResource(category.titleRes),
-                style = SettingsTokens.SubPageTitleStyle,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 4.dp),
-            )
         }
-
-        LazyColumn(
-            state = listState,
-            verticalArrangement = Arrangement.spacedBy(SettingsTokens.GroupGap),
-            contentPadding = PaddingValues(bottom = SettingsTokens.BottomContentPadding),
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            items(slots, key = { it.key }) { slot ->
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    slot.content()
-                }
+        items(slots, key = { it.key }) { slot ->
+            Column(modifier = Modifier.fillMaxWidth()) {
+                slot.content()
             }
-            item(key = "subpage_nav_inset") {
-                Spacer(Modifier.navigationBarsPadding())
-            }
+        }
+        item(key = "subpage_nav_inset") {
+            Spacer(Modifier.navigationBarsPadding())
         }
     }
 }

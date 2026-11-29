@@ -6,8 +6,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -38,11 +41,16 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
+import com.mvrk.vrka.ComponentStatus
+import com.mvrk.vrka.ComponentUpdateState
+import com.mvrk.vrka.LocalVrkaFontFamily
 import com.mvrk.vrka.R
+import com.mvrk.vrka.worker.ComponentFailureFormatter
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.mvrk.vrka.VrkaMonoFamily
@@ -523,21 +531,28 @@ private fun formatPublishedDate(dateStr: String): String {
 @Composable
 fun ComponentStartupUpdateDialog(
     dialogData: com.mvrk.vrka.StartupUpdateDialogData,
+    componentStatuses: Map<String, ComponentStatus> = emptyMap(),
     onUpdateNow: () -> Unit,
+    onRetryComponent: (String) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
+    val activeStatuses = dialogData.updates.mapNotNull { componentStatuses[it.id] }
+    val anyUpdating = activeStatuses.any { it.isUpdating }
+    val bodyFont = LocalVrkaFontFamily.current
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
             dismissOnBackPress = true,
-            dismissOnClickOutside = true,
+            dismissOnClickOutside = !anyUpdating,
             usePlatformDefaultWidth = false,
         ),
     ) {
         Surface(
             modifier = Modifier
                 .fillMaxWidth(0.92f)
-                .padding(vertical = 24.dp),
+                .heightIn(max = 640.dp)
+                .padding(vertical = 20.dp),
             shape = RoundedCornerShape(22.dp),
             color = VrkaTokens.SurfaceCard,
             contentColor = VrkaTokens.TextPrimary,
@@ -549,101 +564,174 @@ fun ComponentStartupUpdateDialog(
                     .fillMaxWidth()
                     .padding(20.dp),
             ) {
-                // Header
                 Text(
                     text = stringResource(R.string.component_dialog_title),
                     style = MaterialTheme.typography.titleLarge.copy(
-                        fontFamily = VrkaMonoFamily,
+                        fontFamily = bodyFont,
                         fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.5.sp,
                     ),
                     color = VrkaTokens.TextPrimary,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = stringResource(R.string.component_dialog_subtitle),
-                    style = MaterialTheme.typography.bodySmall.copy(
-                        fontFamily = VrkaMonoFamily,
-                    ),
+                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = bodyFont),
                     color = VrkaTokens.TextSecondary,
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // List of components with update available
                 Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f, fill = false)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     dialogData.updates.forEach { item ->
+                        val live = componentStatuses[item.id]
+                        val currentClean = com.mvrk.vrka.ComponentUpdateManager
+                            .cleanVersionString(live?.installedVersion?.takeIf { it.isNotBlank() && !it.equals("Unknown", true) } ?: item.currentVersion)
+                        val targetClean = com.mvrk.vrka.ComponentUpdateManager
+                            .cleanVersionString(item.targetVersion)
+
                         Surface(
-                            shape = RoundedCornerShape(12.dp),
+                            shape = RoundedCornerShape(16.dp),
                             color = VrkaTokens.SurfaceElevated,
                             border = BorderStroke(1.dp, VrkaTokens.BorderSubtle),
                             modifier = Modifier.fillMaxWidth(),
                         ) {
-                            FlowRow(
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
-                                itemVerticalAlignment = Alignment.CenterVertically,
+                                    .padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
                             ) {
-                                Column {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
                                     Text(
                                         text = item.name,
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontFamily = VrkaMonoFamily,
+                                        style = MaterialTheme.typography.titleSmall.copy(
+                                            fontFamily = bodyFont,
                                             fontWeight = FontWeight.SemiBold,
                                         ),
                                         color = VrkaTokens.TextPrimary,
+                                        modifier = Modifier.weight(1f),
                                     )
-                                    val currentClean = com.mvrk.vrka.ComponentUpdateManager.cleanVersionString(item.currentVersion)
-                                    Text(
-                                        text = stringResource(R.string.status_installed, "v$currentClean"),
-                                        style = MaterialTheme.typography.bodySmall.copy(
-                                            fontFamily = VrkaMonoFamily,
-                                        ),
-                                        color = VrkaTokens.TextSecondary,
+                                    if (live?.updateState == ComponentUpdateState.UPDATE_SUCCESS) {
+                                        Text(
+                                            text = stringResource(R.string.comp_status_updated),
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                fontFamily = bodyFont,
+                                                fontWeight = FontWeight.SemiBold,
+                                            ),
+                                            color = VrkaTokens.Success,
+                                        )
+                                    }
+                                }
+
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(IntrinsicSize.Min),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    VersionComparisonBlock(
+                                        label = stringResource(R.string.component_installed_label),
+                                        version = "v$currentClean",
+                                        containerColor = VrkaTokens.SurfaceCard,
+                                        borderColor = VrkaTokens.BorderSubtle,
+                                        labelColor = VrkaTokens.TextSecondary,
+                                        valueColor = VrkaTokens.TextPrimary,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight(),
+                                    )
+                                    VersionComparisonBlock(
+                                        label = stringResource(R.string.component_new_label),
+                                        version = "v$targetClean",
+                                        containerColor = VrkaTokens.AccentContainer,
+                                        borderColor = VrkaTokens.Accent.copy(alpha = 0.45f),
+                                        labelColor = VrkaTokens.AccentLight,
+                                        valueColor = VrkaTokens.AccentLight,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .fillMaxHeight(),
                                     )
                                 }
 
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = VrkaTokens.AccentContainer,
-                                    border = BorderStroke(1.dp, VrkaTokens.Accent.copy(alpha = 0.4f)),
-                                ) {
-                                    val targetClean = com.mvrk.vrka.ComponentUpdateManager.cleanVersionString(item.targetVersion)
-                                    Text(
-                                        text = "v$targetClean",
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontFamily = VrkaMonoFamily,
-                                            fontWeight = FontWeight.Bold,
-                                        ),
+                                if (live?.isUpdating == true) {
+                                    LinearProgressIndicator(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(4.dp),
                                         color = VrkaTokens.Accent,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                        trackColor = VrkaTokens.SurfaceInset,
+                                        strokeCap = StrokeCap.Round,
                                     )
+                                    if (live.message.isNotBlank()) {
+                                        Text(
+                                            text = live.message,
+                                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = bodyFont),
+                                            color = VrkaTokens.TextSecondary,
+                                        )
+                                    }
+                                } else if (live?.updateState == ComponentUpdateState.UPDATE_FAILED && !live.error.isNullOrBlank()) {
+                                    Text(
+                                        text = ComponentFailureFormatter.formatStatusMessage(live.error),
+                                        style = MaterialTheme.typography.bodySmall.copy(fontFamily = bodyFont),
+                                        color = VrkaTokens.Error,
+                                    )
+                                    TextButton(
+                                        onClick = { onRetryComponent(item.id) },
+                                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp),
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.action_retry),
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                fontFamily = bodyFont,
+                                                fontWeight = FontWeight.SemiBold,
+                                            ),
+                                            color = VrkaTokens.AccentLight,
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
+
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = VrkaTokens.SurfaceInset,
+                        border = BorderStroke(1.dp, VrkaTokens.BorderSubtle),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.component_verification_notice),
+                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = bodyFont),
+                            color = VrkaTokens.TextSecondary,
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        )
+                    }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(18.dp))
 
-                // Action buttons: "Later" and "Update Now"
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(IntrinsicSize.Min),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     OutlinedButton(
                         onClick = onDismiss,
                         modifier = Modifier
                             .weight(1f)
-                            .height(44.dp),
+                            .fillMaxHeight()
+                            .heightIn(min = 48.dp),
                         shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(1.dp, VrkaTokens.BorderSubtle),
                         colors = ButtonDefaults.outlinedButtonColors(
@@ -652,34 +740,83 @@ fun ComponentStartupUpdateDialog(
                     ) {
                         Text(
                             text = stringResource(R.string.btn_later),
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontFamily = VrkaMonoFamily,
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontFamily = bodyFont,
                                 fontWeight = FontWeight.SemiBold,
                             ),
+                            textAlign = TextAlign.Center,
                         )
                     }
 
                     Button(
                         onClick = onUpdateNow,
+                        enabled = !anyUpdating,
                         modifier = Modifier
-                            .weight(1.3f)
-                            .height(44.dp),
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .heightIn(min = 48.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = VrkaTokens.Accent,
-                            contentColor = Color.White,
+                            contentColor = VrkaTokens.TextPrimary,
                         ),
                     ) {
                         Text(
-                            text = stringResource(R.string.btn_update_now),
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontFamily = VrkaMonoFamily,
+                            text = if (anyUpdating) {
+                                stringResource(R.string.btn_updating_components)
+                            } else {
+                                stringResource(R.string.btn_update_now)
+                            },
+                            style = MaterialTheme.typography.labelLarge.copy(
+                                fontFamily = bodyFont,
                                 fontWeight = FontWeight.Bold,
                             ),
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun VersionComparisonBlock(
+    label: String,
+    version: String,
+    containerColor: Color,
+    borderColor: Color,
+    labelColor: Color,
+    valueColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = containerColor,
+        border = BorderStroke(1.dp, borderColor),
+        modifier = modifier,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontFamily = LocalVrkaFontFamily.current,
+                ),
+                color = labelColor,
+            )
+            Text(
+                text = version,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontFamily = VrkaMonoFamily,
+                    fontWeight = FontWeight.SemiBold,
+                ),
+                color = valueColor,
+            )
         }
     }
 }

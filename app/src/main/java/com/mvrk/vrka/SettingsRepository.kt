@@ -33,6 +33,8 @@ data class AppSettings(
     val defaultAudioFormat: AudioFormat = AudioFormat.MP3,
     val defaultMp3Bitrate: Int = 320,
     val updatePreference: UpdatePreference = UpdatePreference.STABLE,
+    val updateCheckFrequency: UpdateCheckFrequency = UpdateCheckFrequency.DAILY,
+    val updateWifiOnly: Boolean = false,
     val concurrency: Int = 1,
     val concurrentDownloadsEnabled: Boolean = false,
     val maxConcurrentDownloads: Int = 2,
@@ -72,6 +74,8 @@ open class SettingsRepository internal constructor(
         val defaultAudio = stringPreferencesKey("default_audio")
         val defaultBitrate = intPreferencesKey("default_bitrate")
         val updatePreference = stringPreferencesKey("update_preference")
+        val updateCheckFrequency = stringPreferencesKey("update_check_frequency")
+        val updateWifiOnly = booleanPreferencesKey("update_wifi_only")
         val concurrency = intPreferencesKey("concurrency")
         val concurrentDownloadsEnabled = booleanPreferencesKey("concurrent_downloads_enabled")
         val maxConcurrentDownloads = intPreferencesKey("max_concurrent_downloads")
@@ -151,6 +155,15 @@ open class SettingsRepository internal constructor(
 
     suspend fun setUpdatePreference(value: UpdatePreference) =
         update(Keys.updatePreference, value.name)
+
+    suspend fun setUpdateCheckFrequency(value: UpdateCheckFrequency) =
+        update(Keys.updateCheckFrequency, value.name)
+
+    suspend fun setUpdateWifiOnly(value: Boolean) =
+        update(Keys.updateWifiOnly, value)
+
+    suspend fun awaitLatest(): AppSettings =
+        runCatching { mapSettings(context.vrkaDataStore.data.first()) }.getOrElse { settings.value }
 
     suspend fun setConcurrency(value: Int) =
         update(Keys.concurrency, value.coerceIn(1, 4))
@@ -259,6 +272,7 @@ open class SettingsRepository internal constructor(
     private fun mapSettings(preferences: Preferences): AppSettings {
         val storedTheme = preferences[Keys.themeMode]
         val themeMode = when {
+            storedTheme == ThemeMode.SYSTEM.name -> ThemeMode.SYSTEM
             storedTheme == ThemeMode.LIGHT.name -> ThemeMode.LIGHT
             storedTheme == ThemeMode.DARK.name -> ThemeMode.DARK
             storedTheme == "AMOLED" -> ThemeMode.DARK
@@ -314,6 +328,11 @@ open class SettingsRepository internal constructor(
                 preferences[Keys.updatePreference],
                 UpdatePreference.STABLE,
             ),
+            updateCheckFrequency = enumValue(
+                preferences[Keys.updateCheckFrequency],
+                UpdateCheckFrequency.DAILY,
+            ),
+            updateWifiOnly = preferences[Keys.updateWifiOnly] ?: false,
             concurrency = effectiveConcurrency,
             concurrentDownloadsEnabled = concurrentEnabled,
             maxConcurrentDownloads = maxConcurrent,

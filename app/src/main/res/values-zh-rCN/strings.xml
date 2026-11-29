@@ -96,7 +96,7 @@
     <string name="desc_concurrent_enabled">已启用 (最多 %1$d 个任务并行处理)</string>
     <string name="desc_custom_commands_disabled">已禁用 • 使用 VRKA 标准下载配置</string>
     <string name="desc_custom_commands_enabled">已启用 • 新下载将应用所选参数模板</string>
-    <string name="desc_custom_commands_helper">模板为参数列表而非系统 Shell 命令。VRKA 会严格校验并屏蔽不安全的输出路径与敏感凭据选项。</string>
+    <string name="desc_custom_commands_helper">模板是参数列表，而非 Shell 命令。临时下载目录由 VRKA 控制。若自定义尝试失败，浏览器回退仍可使用标准 yt-dlp 并忽略模板。不安全路径与敏感请求头会被拦截。</string>
     <string name="desc_h264_disabled">默认关闭；保留原始音视频编码</string>
     <string name="desc_h264_enabled">下载完成后将非 H.264 视频转码；原生 H.264 保持直接复制</string>
     <string name="desc_h264_helper">H.264 转码需要更多时间和系统资源。VRKA 会检测下载编码，如果已经是 H.264 则自动跳过转码。</string>
@@ -278,7 +278,7 @@
     <string name="readout_trim">已启用剪辑</string>
     <string name="readout_video">视频 · %1$s · 60 FPS %2$s</string>
     <string name="readout_wav">WAV · 无损 PCM</string>
-    <string name="runtime_active_title">当前运行时</string>
+    <string name="runtime_active_title">当前 yt-dlp 构建</string>
     <string name="runtime_add">添加自定义分支</string>
     <string name="runtime_add_desc">输入公开的 GitHub 仓库。VRKA 仅下载名为 \"yt-dlp\" 的 python zipapp 文件，记录其 SHA-256，并在激活前执行一次。其他发布资源会被忽略。</string>
     <string name="runtime_add_title">添加自定义 yt-dlp 分支</string>
@@ -286,9 +286,9 @@
     <string name="runtime_badge_stock">官方</string>
     <string name="runtime_badge_update">更新</string>
     <string name="runtime_badge_verified">已执行</string>
-    <string name="runtime_busy">运行时操作进行中…</string>
+    <string name="runtime_busy">正在更新 yt-dlp 构建…</string>
     <string name="runtime_custom_warning">自定义分支不在 yt-dlp 上游 OpenPGP 签名的覆盖范围内。记录的 SHA-256 只能检测文件变化，并不能证明发布者身份。VRKA 不会激活从未在此设备上成功执行的分支。</string>
-    <string name="runtime_untrusted_warning">Custom runtimes are native executables that run with this application\'s privileges. Argument validation blocks unsafe yt-dlp options but does not sandbox the executable. Recorded SHA-256 only detects changes; it does not prove publisher authenticity. Continue only if you trust the publisher.</string>
+    <string name="runtime_untrusted_warning">自定义 yt-dlp 构建是以本应用权限运行的可执行程序。参数规则会拦截危险选项，但不会沙盒隔离二进制文件。SHA-256 仅能检测变更，请仅在信任发布者时继续。</string>
     <string name="runtime_install">安装</string>
     <string name="runtime_install_failed">安装失败。</string>
     <string name="runtime_remove">移除</string>
@@ -317,7 +317,7 @@
     <string name="settings_heading_diagnostics">诊断日志</string>
     <string name="settings_heading_download_behavior">下载行为</string>
     <string name="settings_heading_download_location">下载保存位置</string>
-    <string name="settings_heading_runtime">yt-dlp 运行时</string>
+    <string name="settings_heading_runtime">yt-dlp 引擎</string>
     <string name="settings_title">设置</string>
     <string name="share_commands_none">未选择模板</string>
     <string name="share_commands_template">自定义命令：%1$s</string>
@@ -385,8 +385,8 @@
     <string name="diagnostics_export_warning">此导出可能泄露来源链接以及观看或下载活动。敏感凭据仍会被遮挡。</string>
     <string name="diagnostics_export_include_source">包含完整的原始来源 URL</string>
     <string name="label_template_needs_review">需要检查（更新前不会运行）：%1$s</string>
-    <string name="pref_developer_custom_runtimes">开发者：允许自定义运行时</string>
-    <string name="desc_developer_custom_runtimes">默认禁用。允许通过显式 SHA-256 校验安装自定义 yt-dlp 分支。</string>
+    <string name="pref_developer_custom_runtimes">自定义 yt-dlp 构建</string>
+    <string name="desc_developer_custom_runtimes">默认关闭。允许安装带 SHA-256 校验的自定义 yt-dlp 分支。</string>
     <string name="runtime_expected_sha256_hint">预期 SHA-256（64 个十六进制字符）</string>
     <string name="runtime_sha256_required">请输入有效的 64 位 SHA-256 校验和。</string>
     <string name="runtime_owner_label">仓库所有者：%1$s</string>
@@ -404,12 +404,12 @@
     <string name="desc_multi_connection_helper">仅适用于直接文件链接和浏览器渐进式捕获。若服务器不支持分段请求，将自动回退到 yt-dlp。</string>
     <string name="settings_heading_live_alerts">Android 16 实况提醒</string>
     <string name="pref_live_alerts">实况下载提醒</string>
-    <string name="desc_live_alerts_enabled_granted">已为正在进行的下载启用置顶进度胶囊</string>
-    <string name="desc_live_alerts_enabled_permission_needed">应用内已开启；请在 Android 通知设置中允许实时更新以固定状态胶囊</string>
+    <string name="desc_live_alerts_enabled_granted">已为活动下载启用状态栏胶囊提示</string>
+    <string name="desc_live_alerts_enabled_permission_needed">已在 VRKA 中启用；请在 Android 通知设置中允许实时更新以显示状态栏胶囊</string>
     <string name="desc_live_alerts_disabled">已禁用（使用标准通知栏进度条）</string>
     <string name="desc_live_alerts_unavailable">需要 Android 16 (API 36) 或更高版本；当前使用标准进度通知</string>
-    <string name="btn_live_alert_os_settings">打开 Android 置顶通知设置</string>
-    <string name="desc_live_alerts_helper">在 Android 16 状态栏胶囊和锁屏界面直接显示下载百分比。</string>
+    <string name="btn_live_alert_os_settings">实时提醒设置</string>
+    <string name="desc_live_alerts_helper">直接在 Android 16 状态栏胶囊和锁屏界面显示下载进度。</string>
     <string name="live_alert_short_prep">准备</string>
     <string name="live_alert_short_saving">保存</string>
     <string name="live_alert_short_web">网页</string>
@@ -421,13 +421,13 @@
     <string name="settings_cat_downloads">下载与存储</string>
     <string name="settings_cat_downloads_desc">保存文件夹、大小确认、缩略图、并发数、多线程连接</string>
     <string name="settings_cat_live_alerts">实时通知与提醒</string>
-    <string name="settings_cat_live_alerts_desc">Android 16 实时进度状态芯片与系统提升权限</string>
+    <string name="settings_cat_live_alerts_desc">通知面板样式、状态栏胶囊与 Android 16 权限</string>
     <string name="settings_cat_media_commands">媒体与自定义命令</string>
     <string name="settings_cat_media_commands_desc">H.264 兼容性转码与 yt-dlp 参数模板</string>
     <string name="settings_cat_appearance">外观</string>
     <string name="settings_cat_appearance_desc">主题模式、AMOLED 纯黑、字体、应用语言</string>
     <string name="settings_cat_engine_browser">引擎与浏览器</string>
-    <string name="settings_cat_engine_browser_desc">yt-dlp 更新通道、组件、自定义运行时、GeckoView、uBlock</string>
+    <string name="settings_cat_engine_browser_desc">yt-dlp 通道、组件、自定义构建、浏览器引擎、广告拦截</string>
     <string name="settings_cat_diagnostics_about">诊断与关于</string>
     <string name="settings_cat_diagnostics_about_desc">失败日志、存储恢复、应用更新、版本信息</string>
     <string name="pref_save_location_mode">保存位置行为</string>
@@ -435,7 +435,7 @@
     <string name="pref_default_embed_thumbnail">默认嵌入封面图</string>
     <string name="desc_default_embed_thumbnail_enabled">在下载面板中默认开启封面嵌入（音频与视频）</string>
     <string name="desc_default_embed_thumbnail_disabled">新建下载面板中默认关闭</string>
-    <string name="summary_live_alert_os_settings">检查 Android 通知提升权限</string>
+    <string name="summary_live_alert_os_settings">打开 Android 实时更新权限设置</string>
     <string name="pref_manage_templates">自定义命令模板</string>
     <string name="summary_manage_templates">添加、编辑或选择自定义 yt-dlp 参数列表</string>
     <string name="summary_theme_mode">跟随系统、始终浅色或始终深色</string>
@@ -443,8 +443,8 @@
     <string name="summary_components_updates">检查或更新 yt-dlp、FFmpeg、uBlock Origin 与扩展组件</string>
     <string name="pref_ytdlp_channel">yt-dlp 更新通道</string>
     <string name="summary_ytdlp_channel">在稳定版与每日构建版之间切换</string>
-    <string name="summary_runtime_active">在官方 yt-dlp 与已验证的自定义分支间切换</string>
-    <string name="summary_browser_engine">查看 GeckoView 运行时就绪状态</string>
+    <string name="summary_runtime_active">在官方 yt-dlp 与已验证的自定义构建之间切换</string>
+    <string name="summary_browser_engine">检查内置浏览器就绪状态</string>
     <string name="summary_browser_session">重置 Cookie、站点数据与已发现的媒体缓存</string>
     <string name="pref_storage_cleanup_recovery">存储清理与恢复</string>
     <string name="summary_storage_cleanup_recovery">重试失败的临时存储清理任务</string>
@@ -482,7 +482,7 @@
     <string name="settings_label_recovery">恢复</string>
     <string name="settings_label_components">组件</string>
     <string name="settings_label_update_prefs">更新偏好</string>
-    <string name="settings_label_ytdlp_runtime">yt-dlp 运行时</string>
+    <string name="settings_label_ytdlp_runtime">yt-dlp 构建</string>
     <string name="settings_label_runtime_subsystems">浏览器子系统</string>
     <string name="settings_label_session">隐私会话</string>
     <string name="settings_label_custom_commands">自定义命令</string>
@@ -501,7 +501,7 @@
     <string name="settings_action_delete_template">删除所选模板</string>
     <string name="settings_template_none">未添加模板</string>
     <string name="diagnostics_latest">最新</string>
-    <string name="runtime_untrusted_title">未受信任的自定义运行时</string>
+    <string name="runtime_untrusted_title">未受信任的自定义构建</string>
     <string name="notification_channel_live_alerts">实时提醒</string>
     <string name="notification_channel_live_alerts_description">正在下载任务的状态栏胶囊与实时进度卡片</string>
     <string name="pref_notification_panel_style">通知面板样式</string>
@@ -512,4 +512,24 @@
     <string name="status_refreshing_link">正在刷新链接…</string>
     <string name="notification_playlist_title">播放列表</string>
     <string name="notification_playlist_progress_title">%1$s · 第 %2$d / 共 %3$d</string>
+
+    <string name="about_hide">隐藏</string>
+    <string name="about_license_summary">基于 GNU GPL-3.0 协议授权</string>
+    <string name="about_row_components">组件版本</string>
+    <string name="about_row_components_summary">查看内置和已更新的组件版本</string>
+    <string name="about_row_license">许可证</string>
+    <string name="about_row_source_code">源代码</string>
+    <string name="about_row_version">版本</string>
+    <string name="about_show">显示</string>
+    <string name="component_installed_label">已安装</string>
+    <string name="component_new_label">新版本</string>
+    <string name="component_verification_notice">安装前会校验更新：yt-dlp 会验证 OpenPGP 签名，uBlock Origin 会验证固定 SHA-256 校验和。</string>
+    <string name="desc_check_updates_frequency">选择 VRKA 检查应用与组件更新的频率</string>
+    <string name="desc_update_wifi_only">下载更新前等待不计量 Wi-Fi 连接</string>
+    <string name="pref_check_updates_frequency">检查更新</string>
+    <string name="pref_update_wifi_only">仅在 Wi-Fi 下下载更新</string>
+    <string name="update_freq_daily">每天一次</string>
+    <string name="update_freq_every_launch">每次启动时</string>
+    <string name="update_freq_manual_only">仅手动</string>
+    <string name="update_freq_weekly">每周一次</string>
 </resources>

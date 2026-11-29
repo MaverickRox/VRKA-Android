@@ -51,6 +51,7 @@ internal fun SettingsComponentsGroup(
     highlightedSettingId: String?,
 ) {
     var showChannelDialog by remember { mutableStateOf(false) }
+    var showFrequencyDialog by remember { mutableStateOf(false) }
 
     val isBusy = batchState.isInProgress ||
         componentMap.values.any { it.isChecking || it.isUpdating }
@@ -68,6 +69,7 @@ internal fun SettingsComponentsGroup(
         UpdatePreference.STABLE -> stableLabel
         UpdatePreference.NIGHTLY -> nightlyLabel
     }
+    val frequencyLabel = updateCheckFrequencyLabel(settings.updateCheckFrequency)
 
     SettingsSectionLabel(stringResource(R.string.settings_label_components))
 
@@ -86,7 +88,11 @@ internal fun SettingsComponentsGroup(
                         trailingText = stringResource(R.string.action_retry),
                         onClick = {
                             if (comp.updateState == ComponentUpdateState.UPDATE_FAILED) {
-                                updateManager.applyUpdate(comp.id, settings.updatePreference)
+                                updateManager.applyUpdate(
+                                    comp.id,
+                                    settings.updatePreference,
+                                    wifiOnly = settings.updateWifiOnly,
+                                )
                             } else {
                                 updateManager.checkUpdate(comp.id, settings.updatePreference)
                             }
@@ -97,7 +103,13 @@ internal fun SettingsComponentsGroup(
                     SettingsActionRow(
                         title = stringResource(R.string.settings_action_update_component, comp.name),
                         trailingText = comp.latestVersion,
-                        onClick = { updateManager.applyUpdate(comp.id, settings.updatePreference) },
+                        onClick = {
+                            updateManager.applyUpdate(
+                                comp.id,
+                                settings.updatePreference,
+                                wifiOnly = settings.updateWifiOnly,
+                            )
+                        },
                     )
                 }
                 ComponentCardAction.NONE -> Unit
@@ -128,11 +140,23 @@ internal fun SettingsComponentsGroup(
             )
         }
         row {
-            SettingsInfoRow(
-                title = stringResource(R.string.pref_auto_check_launch),
-                value = stringResource(R.string.settings_status_always_on_launch),
-                summary = stringResource(R.string.desc_auto_check_launch),
+            SettingsChoiceRow(
+                title = stringResource(R.string.pref_check_updates_frequency),
+                currentValue = frequencyLabel,
+                summary = stringResource(R.string.desc_check_updates_frequency),
                 highlighted = highlightedSettingId == SettingsRegistry.ID_AUTO_CHECK_LAUNCH,
+                onClick = { showFrequencyDialog = true },
+            )
+        }
+        row {
+            SettingsToggleRow(
+                title = stringResource(R.string.pref_update_wifi_only),
+                summary = stringResource(R.string.desc_update_wifi_only),
+                checked = settings.updateWifiOnly,
+                highlighted = highlightedSettingId == SettingsRegistry.ID_UPDATE_WIFI_ONLY,
+                onCheckedChange = { wifiOnly ->
+                    scope.launch { repository.setUpdateWifiOnly(wifiOnly) }
+                },
             )
         }
     }
@@ -154,6 +178,42 @@ internal fun SettingsComponentsGroup(
             onDismiss = { showChannelDialog = false },
         )
     }
+
+    if (showFrequencyDialog) {
+        SettingsUpdateFrequencyDialog(
+            selected = settings.updateCheckFrequency,
+            onSelect = { freq -> scope.launch { repository.setUpdateCheckFrequency(freq) } },
+            onDismiss = { showFrequencyDialog = false },
+        )
+    }
+}
+
+@Composable
+internal fun updateCheckFrequencyLabel(frequency: UpdateCheckFrequency): String = when (frequency) {
+    UpdateCheckFrequency.EVERY_LAUNCH -> stringResource(R.string.update_freq_every_launch)
+    UpdateCheckFrequency.DAILY -> stringResource(R.string.update_freq_daily)
+    UpdateCheckFrequency.WEEKLY -> stringResource(R.string.update_freq_weekly)
+    UpdateCheckFrequency.MANUAL_ONLY -> stringResource(R.string.update_freq_manual_only)
+}
+
+@Composable
+internal fun SettingsUpdateFrequencyDialog(
+    selected: UpdateCheckFrequency,
+    onSelect: (UpdateCheckFrequency) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    SettingsRadioDialog(
+        title = stringResource(R.string.pref_check_updates_frequency),
+        options = listOf(
+            SettingsRadioOption(UpdateCheckFrequency.EVERY_LAUNCH, stringResource(R.string.update_freq_every_launch)),
+            SettingsRadioOption(UpdateCheckFrequency.DAILY, stringResource(R.string.update_freq_daily)),
+            SettingsRadioOption(UpdateCheckFrequency.WEEKLY, stringResource(R.string.update_freq_weekly)),
+            SettingsRadioOption(UpdateCheckFrequency.MANUAL_ONLY, stringResource(R.string.update_freq_manual_only)),
+        ),
+        selectedValue = selected,
+        onSelect = onSelect,
+        onDismiss = onDismiss,
+    )
 }
 
 @Composable
@@ -814,6 +874,7 @@ private fun browserSubsystemLabel(state: BrowserSubsystemState): String = when (
     BrowserSubsystemState.UNAVAILABLE -> stringResource(R.string.status_not_started)
 }
 
+@Composable
 private fun browserSubsystemDotColor(state: BrowserSubsystemState): Color = when (state) {
     BrowserSubsystemState.ACTIVE -> SettingsTokens.StatusOk
     BrowserSubsystemState.BUNDLED,
