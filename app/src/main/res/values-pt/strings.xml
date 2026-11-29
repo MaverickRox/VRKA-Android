@@ -543,4 +543,22 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="resume_reason_recoverable_preserved">Dados parciais mantidos para nova tentativa</string>
     <string name="resume_reason_ytdlp_part">Transferência parcial retomada</string>
     <string name="settings_label_resume_timings">Retomas recentes</string>
+    <string name="playlist_loading_items">A carregar itens da lista de reprodução…</string>
+    <string name="playlist_detected_title">Lista de reprodução detetada</string>
+    <string name="playlist_detected_message">Esta ligação pertence a uma lista de reprodução. Pretende transferir toda a lista ou apenas este vídeo?</string>
+    <string name="playlist_detected_entire">Toda a lista</string>
+    <string name="playlist_detected_single">Apenas este vídeo</string>
+    <string name="storage_preparing">A preparar armazenamento local</string>
+    <string name="storage_unavailable">O armazenamento local não está disponível</string>
+    <string name="storage_recovery_partial">Alguns registos de histórico requerem recuperação de armazenamento</string>
+    <string name="playlist_load_failed">Não foi possível carregar os itens da lista. Verifique a ligação de rede.</string>
+    <string name="history_record_retained_recovery">Registo de histórico mantido para recuperação de armazenamento</string>
+    <string name="history_delete_file_retained_recovery">Não foi possível eliminar o ficheiro; registo mantido para recuperação</string>
+    <string name="history_some_records_retained_recovery">Alguns registos de histórico foram mantidos para recuperação</string>
+    <string name="history_some_files_retained_recovery">Alguns ficheiros ou registos não puderam ser eliminados e foram mantidos para recuperação</string>
+    <string name="history_clear_partial_recovery">Eliminados %1$d registo(s); mantido(s) %2$d ficheiro(s) para recuperação</string>
+    <string name="history_records_pending_recovery">Registos de histórico mantidos para recuperação pendente</string>
+    <string name="cleanup_retry_failed">Não foi possível iniciar nova tentativa de limpeza</string>
+    <string name="fallback_capturing_streams">A capturar multimédia (%1$d transmissão(ões) observada(s))</string>
+    <string name="fallback_press_play_prompt">Selecione o servidor ou prima Reproduzir para capturar multimédia</string>
 </resources>

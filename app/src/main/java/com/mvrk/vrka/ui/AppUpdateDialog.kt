@@ -53,6 +53,9 @@ import com.mvrk.vrka.R
 import com.mvrk.vrka.worker.ComponentFailureFormatter
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.mvrk.vrka.LocalVrkaColors
+import com.mvrk.vrka.SpaceMono
+import com.mvrk.vrka.StandardDarkVrkaColors
 import com.mvrk.vrka.VrkaMonoFamily
 import com.mvrk.vrka.VrkaTokens
 import com.mvrk.vrka.update.AppReleaseInfo
@@ -167,9 +170,18 @@ fun AppUpdateDialog(
                     modifier = Modifier.padding(bottom = 6.dp),
                 )
 
+                val vrkaColors = LocalVrkaColors.current
+                val vrkaMono = VrkaMonoFamily
                 val scrollState = rememberScrollState()
-                val parsedNotes = remember(release.body) {
-                    parseMarkdownToAnnotatedString(release.body)
+                val markdownCodeBg = VrkaTokens.SurfaceElevated
+                val markdownLinkColor = if (vrkaColors.isLight) VrkaTokens.Accent else VrkaTokens.AccentLight
+                val parsedNotes = remember(release.body, markdownCodeBg, markdownLinkColor, vrkaMono) {
+                    parseMarkdownToAnnotatedString(
+                        markdown = release.body,
+                        codeBackground = markdownCodeBg,
+                        linkColor = markdownLinkColor,
+                        monoFontFamily = vrkaMono,
+                    )
                 }
 
                 Surface(
@@ -309,6 +321,11 @@ fun AppUpdateDialog(
                         Spacer(modifier = Modifier.width(8.dp))
                     }
 
+                    val onSuccessColor = if (vrkaColors.isLight) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.background
+                    }
                     when (downloadState) {
                         is AppUpdateDownloadState.Downloading -> {
                             Button(
@@ -317,7 +334,7 @@ fun AppUpdateDialog(
                                 shape = RoundedCornerShape(10.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     disabledContainerColor = VrkaTokens.Accent.copy(alpha = 0.4f),
-                                    disabledContentColor = Color.White.copy(alpha = 0.7f),
+                                    disabledContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.7f),
                                 ),
                             ) {
                                 Text(
@@ -335,7 +352,7 @@ fun AppUpdateDialog(
                                 shape = RoundedCornerShape(10.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = VrkaTokens.Success,
-                                    contentColor = Color.White,
+                                    contentColor = onSuccessColor,
                                 ),
                             ) {
                                 Text(
@@ -353,7 +370,7 @@ fun AppUpdateDialog(
                                 shape = RoundedCornerShape(10.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = VrkaTokens.Accent,
-                                    contentColor = Color.White,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary,
                                 ),
                             ) {
                                 Text(
@@ -371,7 +388,7 @@ fun AppUpdateDialog(
                                 shape = RoundedCornerShape(10.dp),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = VrkaTokens.Accent,
-                                    contentColor = Color.White,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary,
                                 ),
                             ) {
                                 Text(
@@ -395,7 +412,12 @@ fun AppUpdateDialog(
  * Supports headings (#, ##, ###), bullet lists (*, -), bold text (**bold**),
  * inline code (`code`), URLs, and line breaks without heavy external dependencies.
  */
-fun parseMarkdownToAnnotatedString(markdown: String): AnnotatedString {
+fun parseMarkdownToAnnotatedString(
+    markdown: String,
+    codeBackground: Color = StandardDarkVrkaColors.surfaceElevated,
+    linkColor: Color = StandardDarkVrkaColors.accentLight,
+    monoFontFamily: FontFamily = SpaceMono,
+): AnnotatedString {
     if (markdown.isBlank()) return AnnotatedString("")
 
     return buildAnnotatedString {
@@ -414,42 +436,47 @@ fun parseMarkdownToAnnotatedString(markdown: String): AnnotatedString {
                 trimmed.startsWith("### ") -> {
                     val content = trimmed.removePrefix("### ").trim()
                     pushStyle(SpanStyle(fontWeight = FontWeight.Bold, fontSize = 14.sp))
-                    appendInlineFormattedText(content)
+                    appendInlineFormattedText(content, codeBackground, linkColor, monoFontFamily)
                     pop()
                 }
                 trimmed.startsWith("## ") -> {
                     val content = trimmed.removePrefix("## ").trim()
                     pushStyle(SpanStyle(fontWeight = FontWeight.Bold, fontSize = 15.sp))
-                    appendInlineFormattedText(content)
+                    appendInlineFormattedText(content, codeBackground, linkColor, monoFontFamily)
                     pop()
                 }
                 trimmed.startsWith("# ") -> {
                     val content = trimmed.removePrefix("# ").trim()
                     pushStyle(SpanStyle(fontWeight = FontWeight.Bold, fontSize = 16.sp))
-                    appendInlineFormattedText(content)
+                    appendInlineFormattedText(content, codeBackground, linkColor, monoFontFamily)
                     pop()
                 }
                 trimmed.startsWith("- ") || trimmed.startsWith("* ") -> {
                     val bulletText = trimmed.substring(2).trim()
                     append("• ")
-                    appendInlineFormattedText(bulletText)
+                    appendInlineFormattedText(bulletText, codeBackground, linkColor, monoFontFamily)
                 }
                 trimmed.startsWith("> ") -> {
                     val quoteText = trimmed.removePrefix("> ").trim()
                     pushStyle(SpanStyle(fontStyle = FontStyle.Italic))
                     append("│ ")
-                    appendInlineFormattedText(quoteText)
+                    appendInlineFormattedText(quoteText, codeBackground, linkColor, monoFontFamily)
                     pop()
                 }
                 else -> {
-                    appendInlineFormattedText(trimmed)
+                    appendInlineFormattedText(trimmed, codeBackground, linkColor, monoFontFamily)
                 }
             }
         }
     }
 }
 
-private fun AnnotatedString.Builder.appendInlineFormattedText(text: String) {
+private fun AnnotatedString.Builder.appendInlineFormattedText(
+    text: String,
+    codeBackground: Color,
+    linkColor: Color,
+    monoFontFamily: FontFamily,
+) {
     var cursor = 0
     val length = text.length
 
@@ -474,8 +501,8 @@ private fun AnnotatedString.Builder.appendInlineFormattedText(text: String) {
                 val codeContent = text.substring(cursor + 1, end)
                 pushStyle(
                     SpanStyle(
-                        fontFamily = FontFamily.Monospace,
-                        background = Color(0x22FFFFFF),
+                        fontFamily = monoFontFamily,
+                        background = codeBackground,
                     ),
                 )
                 append(" $codeContent ")
@@ -494,7 +521,7 @@ private fun AnnotatedString.Builder.appendInlineFormattedText(text: String) {
                     val linkText = text.substring(cursor + 1, closingBracket)
                     pushStyle(
                         SpanStyle(
-                            color = Color(0xFF64B5F6),
+                            color = linkColor,
                             textDecoration = TextDecoration.Underline,
                         ),
                     )

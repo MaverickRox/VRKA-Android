@@ -543,4 +543,22 @@
     <string name="resume_reason_recoverable_preserved">मैन्युअल प्रयास के लिए आंशिक फ़ाइल सुरक्षित है</string>
     <string name="resume_reason_ytdlp_part">आंशिक फ़ाइल डाउनलोड फिर शुरू हुआ</string>
     <string name="settings_label_resume_timings">हालिया रिज़्यूमे समय</string>
+    <string name="playlist_loading_items">प्लेलिस्ट आइटम लोड हो रहे हैं…</string>
+    <string name="playlist_detected_title">प्लेलिस्ट पहचानी गई</string>
+    <string name="playlist_detected_message">यह वीडियो लिंक किसी प्लेलिस्ट का हिस्सा है। क्या आप पूरी प्लेलिस्ट डाउनलोड करना चाहते हैं या केवल यह वीडियो?</string>
+    <string name="playlist_detected_entire">पूरी प्लेलिस्ट</string>
+    <string name="playlist_detected_single">केवल यह वीडियो</string>
+    <string name="storage_preparing">स्थानीय स्टोरेज तैयार किया जा रहा है</string>
+    <string name="storage_unavailable">स्थानीय स्टोरेज उपलब्ध नहीं है</string>
+    <string name="storage_recovery_partial">कुछ इतिहास रिकॉर्ड के लिए स्टोरेज पुनर्प्राप्ति आवश्यक है</string>
+    <string name="playlist_load_failed">प्लेलिस्ट आइटम लोड नहीं किए जा सके। कृपया नेटवर्क कनेक्शन जांचें।</string>
+    <string name="history_record_retained_recovery">स्टोरेज पुनर्प्राप्ति के लिए इतिहास रिकॉर्ड रखा गया है</string>
+    <string name="history_delete_file_retained_recovery">फ़ाइल हटाई नहीं जा सकी; पुनर्प्राप्ति के लिए रिकॉर्ड रखा गया है</string>
+    <string name="history_some_records_retained_recovery">स्टोरेज पुनर्प्राप्ति के लिए कुछ इतिहास रिकॉर्ड रखे गए हैं</string>
+    <string name="history_some_files_retained_recovery">कुछ फ़ाइलें या रिकॉर्ड हटाए नहीं जा सके और पुनर्प्राप्ति के लिए रखे गए हैं</string>
+    <string name="history_clear_partial_recovery">%1$d रिकॉर्ड हटाए गए; पुनर्प्राप्ति के लिए %2$d फ़ाइलें रखी गईं</string>
+    <string name="history_records_pending_recovery">लंबित स्टोरेज पुनर्प्राप्ति के लिए इतिहास रिकॉर्ड रखे गए हैं</string>
+    <string name="cleanup_retry_failed">सफाई का पुनः प्रयास शुरू नहीं किया जा सका</string>
+    <string name="fallback_capturing_streams">मीडिया कैप्चर हो रहा है (%1$d स्ट्रीम दिखीं)</string>
+    <string name="fallback_press_play_prompt">सर्वर चुनें या मीडिया कैप्चर करने के लिए प्ले दबाएं</string>
 </resources>

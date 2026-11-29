@@ -543,4 +543,22 @@
     <string name="resume_reason_recoverable_preserved">మళ్లీ ప్రయత్నించడానికి పాక్షిక డేటా ఉంచబడింది</string>
     <string name="resume_reason_ytdlp_part">పాక్షిక ఫైల్ బదిలీ కొనసాగించబడింది</string>
     <string name="settings_label_resume_timings">ఇటీవలి రెస్యూమ్‌లు</string>
+    <string name="playlist_loading_items">ప్లేలిస్ట్ అంశాలు లోడ్ అవుతున్నాయి…</string>
+    <string name="playlist_detected_title">ప్లేలిస్ట్ గుర్తించబడింది</string>
+    <string name="playlist_detected_message">ఈ వీడియో లింక్ ప్లేలిస్ట్‌కు చెందినది. మీరు మొత్తం ప్లేలిస్ట్‌ను డౌన్‌లోడ్ చేయాలనుకుంటున్నారా లేదా ఈ వీడియోను మాత్రమేనా?</string>
+    <string name="playlist_detected_entire">మొత్తం ప్లేలిస్ట్</string>
+    <string name="playlist_detected_single">ఈ వీడియో మాత్రమే</string>
+    <string name="storage_preparing">స్థానిక నిల్వ సిద్ధమవుతోంది</string>
+    <string name="storage_unavailable">స్థానిక నిల్వ అందుబాటులో లేదు</string>
+    <string name="storage_recovery_partial">కొన్ని చరిత్ర రికార్డులకు నిల్వ పునరుద్ధరణ అవసరం</string>
+    <string name="playlist_load_failed">ప్లేలిస్ట్ అంశాలను లోడ్ చేయడం సాధ్యం కాలేదు. దయచేసి నెట్‌వర్క్ కనెక్షన్‌ను తనిఖీ చేయండి.</string>
+    <string name="history_record_retained_recovery">నిల్వ పునరుద్ధరణ కోసం చరిత్ర రికార్డు ఉంచబడింది</string>
+    <string name="history_delete_file_retained_recovery">ఫైల్‌ను తొలగించలేకపోయాము; పునరుద్ధరణ కోసం రికార్డు ఉంచబడింది</string>
+    <string name="history_some_records_retained_recovery">నిల్వ పునరుద్ధరణ కోసం కొన్ని చరిత్ర రికార్డులు ఉంచబడ్డాయి</string>
+    <string name="history_some_files_retained_recovery">కొన్ని ఫైళ్లు లేదా రికార్డులను తొలగించలేకపోయాము మరియు పునరుద్ధరణ కోసం ఉంచబడ్డాయి</string>
+    <string name="history_clear_partial_recovery">%1$d రికార్డు(లు) తొలగించబడ్డాయి; పునరుద్ధరణ కోసం %2$d ఫైల్(లు) ఉంచబడ్డాయి</string>
+    <string name="history_records_pending_recovery">పెండింగ్ నిల్వ పునరుద్ధరణ కోసం చరిత్ర రికార్డులు ఉంచబడ్డాయి</string>
+    <string name="cleanup_retry_failed">శుభ్రపరిచే మళ్ళీ ప్రయత్నం ప్రారంభం కాలేదు</string>
+    <string name="fallback_capturing_streams">మీడియా క్యాప్చర్ అవుతోంది (%1$d స్ట్రీమ్(లు) గమనించబడ్డాయి)</string>
+    <string name="fallback_press_play_prompt">సర్వర్ ఎంచుకోండి లేదా మీడియా క్యాప్చర్ చేయడానికి ప్లే నొక్కండి</string>
 </resources>

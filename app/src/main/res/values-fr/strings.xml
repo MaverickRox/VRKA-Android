@@ -543,4 +543,22 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="resume_reason_recoverable_preserved">Données partielles conservées pour réessai</string>
     <string name="resume_reason_ytdlp_part">Transfert partiel repris</string>
     <string name="settings_label_resume_timings">Reprises récentes</string>
+    <string name="playlist_loading_items">Chargement des éléments de la playlist…</string>
+    <string name="playlist_detected_title">Playlist détectée</string>
+    <string name="playlist_detected_message">Ce lien vidéo appartient à une playlist. Voulez-vous télécharger toute la playlist ou uniquement cette vidéo ?</string>
+    <string name="playlist_detected_entire">Toute la playlist</string>
+    <string name="playlist_detected_single">Cette vidéo uniquement</string>
+    <string name="storage_preparing">Préparation du stockage local</string>
+    <string name="storage_unavailable">Le stockage local est indisponible</string>
+    <string name="storage_recovery_partial">Certains éléments d’historique nécessitent une récupération du stockage</string>
+    <string name="playlist_load_failed">Impossible de charger la playlist. Vérifiez votre connexion réseau.</string>
+    <string name="history_record_retained_recovery">Élément d’historique conservé pour récupération du stockage</string>
+    <string name="history_delete_file_retained_recovery">Impossible de supprimer le fichier ; élément conservé pour récupération</string>
+    <string name="history_some_records_retained_recovery">Certains éléments d’historique ont été conservés pour récupération</string>
+    <string name="history_some_files_retained_recovery">Certains fichiers ou éléments n’ont pas pu être supprimés et ont été conservés pour récupération</string>
+    <string name="history_clear_partial_recovery">%1$d élément(s) supprimé(s) ; %2$d fichier(s) conservé(s) pour récupération</string>
+    <string name="history_records_pending_recovery">Éléments d’historique conservés pour une récupération en attente</string>
+    <string name="cleanup_retry_failed">Impossible de relancer le nettoyage</string>
+    <string name="fallback_capturing_streams">Capture du média (%1$d flux observé(s))</string>
+    <string name="fallback_press_play_prompt">Choisissez un serveur ou appuyez sur Lecture pour capturer le média</string>
 </resources>

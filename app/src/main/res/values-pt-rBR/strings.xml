@@ -543,4 +543,22 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="resume_reason_recoverable_preserved">Dados parciais mantidos para nova tentativa</string>
     <string name="resume_reason_ytdlp_part">Transferência parcial retomada</string>
     <string name="settings_label_resume_timings">Retomadas recentes</string>
+    <string name="playlist_loading_items">Carregando itens da playlist…</string>
+    <string name="playlist_detected_title">Playlist detectada</string>
+    <string name="playlist_detected_message">Este link pertence a uma playlist. Deseja baixar a playlist inteira ou apenas este vídeo?</string>
+    <string name="playlist_detected_entire">Playlist inteira</string>
+    <string name="playlist_detected_single">Apenas este vídeo</string>
+    <string name="storage_preparing">Preparando armazenamento local</string>
+    <string name="storage_unavailable">O armazenamento local está indisponível</string>
+    <string name="storage_recovery_partial">Alguns registros do histórico exigem recuperação de armazenamento</string>
+    <string name="playlist_load_failed">Não foi possível carregar os itens da playlist. Verifique sua conexão.</string>
+    <string name="history_record_retained_recovery">Registro do histórico mantido para recuperação de armazenamento</string>
+    <string name="history_delete_file_retained_recovery">Não foi possível excluir o arquivo; registro mantido para recuperação</string>
+    <string name="history_some_records_retained_recovery">Alguns registros do histórico foram mantidos para recuperação</string>
+    <string name="history_some_files_retained_recovery">Alguns arquivos ou registros não puderam ser excluídos e foram mantidos para recuperação</string>
+    <string name="history_clear_partial_recovery">%1$d registro(s) excluído(s); %2$d arquivo(s) mantido(s) para recuperação</string>
+    <string name="history_records_pending_recovery">Registros do histórico mantidos para recuperação pendente</string>
+    <string name="cleanup_retry_failed">Não foi possível iniciar a nova tentativa de limpeza</string>
+    <string name="fallback_capturing_streams">Capturando mídia (%1$d fluxo(s) observado(s))</string>
+    <string name="fallback_press_play_prompt">Selecione um servidor ou pressione Reproduzir para capturar a mídia</string>
 </resources>

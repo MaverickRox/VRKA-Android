@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -127,7 +128,8 @@ internal fun SettingsScreen(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(SettingsTokens.ScreenBackground),
+            .background(SettingsTokens.ScreenBackground)
+            .imePadding(),
     ) {
         if (activeCategory == null) {
             val (hubIndex, hubOffset) = remember { settingsVm.readHubScroll() }
@@ -361,7 +363,7 @@ private fun SettingsSearchPill(
             if (query.isNotEmpty()) {
                 IconButton(
                     onClick = onClear,
-                    modifier = Modifier.size(36.dp),
+                    modifier = Modifier.size(48.dp),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_close),

@@ -543,4 +543,22 @@
     <string name="resume_reason_recoverable_preserved">ಮರುಪ್ರಯತ್ನಕ್ಕಾಗಿ ಭಾಗಶಃ ಡೇಟಾ ಉಳಿಸಲಾಗಿದೆ</string>
     <string name="resume_reason_ytdlp_part">ಭಾಗಶಃ ಫೈಲ್ ವರ್ಗಾವಣೆ ಮುಂದುವರಿಸಲಾಗಿದೆ</string>
     <string name="settings_label_resume_timings">ಇತ್ತೀಚಿನ ಪುನರಾರಂಭಗಳು</string>
+    <string name="playlist_loading_items">ಪ್ಲೇಲಿಸ್ಟ್ ಐಟಂಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…</string>
+    <string name="playlist_detected_title">ಪ್ಲೇಲಿಸ್ಟ್ ಪತ್ತೆಯಾಗಿದೆ</string>
+    <string name="playlist_detected_message">ಈ ವೀಡಿಯೊ ಲಿಂಕ್ ಪ್ಲೇಲಿಸ್ಟ್‌ಗೆ ಸೇರಿದೆ. ನೀವು ಸಂಪೂರ್ಣ ಪ್ಲೇಲಿಸ್ಟ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಬಯಸುವಿರಾ ಅಥವಾ ಈ ವೀಡಿಯೊವನ್ನು ಮಾತ್ರವೇ?</string>
+    <string name="playlist_detected_entire">ಸಂಪೂರ್ಣ ಪ್ಲೇಲಿಸ್ಟ್</string>
+    <string name="playlist_detected_single">ಈ ವೀಡಿಯೊ ಮಾತ್ರ</string>
+    <string name="storage_preparing">ಸ್ಥಳೀಯ ಸಂಗ್ರಹವನ್ನು ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ</string>
+    <string name="storage_unavailable">ಸ್ಥಳೀಯ ಸಂಗ್ರಹ ಲಭ್ಯವಿಲ್ಲ</string>
+    <string name="storage_recovery_partial">ಕೆಲವು ಇತಿಹಾಸ ದಾಖಲೆಗಳಿಗೆ ಸಂಗ್ರಹ ಮರುಪಡೆಯುವಿಕೆ ಅಗತ್ಯವಿದೆ</string>
+    <string name="playlist_load_failed">ಪ್ಲೇಲಿಸ್ಟ್ ಐಟಂಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ನೆಟ್‌ವರ್ಕ್ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ.</string>
+    <string name="history_record_retained_recovery">ಸಂಗ್ರಹ ಮರುಪಡೆಯುವಿಕೆಗಾಗಿ ಇತಿಹಾಸ ದಾಖಲೆಯನ್ನು ಉಳಿಸಲಾಗಿದೆ</string>
+    <string name="history_delete_file_retained_recovery">ಫೈಲ್ ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ; ಮರುಪಡೆಯುವಿಕೆಗಾಗಿ ದಾಖಲೆಯನ್ನು ಉಳಿಸಲಾಗಿದೆ</string>
+    <string name="history_some_records_retained_recovery">ಸಂಗ್ರಹ ಮರುಪಡೆಯುವಿಕೆಗಾಗಿ ಕೆಲವು ಇತಿಹಾಸ ದಾಖಲೆಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ</string>
+    <string name="history_some_files_retained_recovery">ಕೆಲವು ಫೈಲ್‌ಗಳು ಅಥವಾ ದಾಖಲೆಗಳನ್ನು ಅಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ ಮತ್ತು ಮರುಪಡೆಯುವಿಕೆಗಾಗಿ ಉಳಿಸಲಾಗಿದೆ</string>
+    <string name="history_clear_partial_recovery">%1$d ದಾಖಲೆ ಅಳಿಸಲಾಗಿದೆ; ಮರುಪಡೆಯುವಿಕೆಗಾಗಿ %2$d ಫೈಲ್ ಉಳಿಸಲಾಗಿದೆ</string>
+    <string name="history_records_pending_recovery">ಬಾಕಿ ಇರುವ ಸಂಗ್ರಹ ಮರುಪಡೆಯುವಿಕೆಗಾಗಿ ಇತಿಹಾಸ ದಾಖಲೆಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ</string>
+    <string name="cleanup_retry_failed">ಸ್ವಚ್ಛಗೊಳಿಸುವ ಮರುಪ್ರಯತ್ನವನ್ನು ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ</string>
+    <string name="fallback_capturing_streams">ಮಾಧ್ಯಮ ಸೆರೆಹಿಡಿಯಲಾಗುತ್ತಿದೆ (%1$d ಸ್ಟ್ರೀಮ್ ಗಮನಿಸಲಾಗಿದೆ)</string>
+    <string name="fallback_press_play_prompt">ಸರ್ವರ್ ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಮಾಧ್ಯಮ ಸೆರೆಹಿಡಿಯಲು ಪ್ಲೇ ಒತ್ತಿರಿ</string>
 </resources>

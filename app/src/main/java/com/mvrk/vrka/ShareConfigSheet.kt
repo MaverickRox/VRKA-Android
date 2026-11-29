@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -257,6 +258,7 @@ internal fun ShareConfigSheet(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .windowInsetsPadding(WindowInsets.navigationBars)
+                        .imePadding()
                         .padding(bottom = 16.dp),
                 ) {
                     Surface(
@@ -539,7 +541,7 @@ private fun ShareOptionToggle(
             onCheckedChange = onCheckedChange,
             colors = androidx.compose.material3.CheckboxDefaults.colors(
                 checkedColor = VrkaTokens.Accent,
-                checkmarkColor = androidx.compose.ui.graphics.Color.White,
+                checkmarkColor = MaterialTheme.colorScheme.onPrimary,
             ),
         )
         Spacer(Modifier.width(8.dp))

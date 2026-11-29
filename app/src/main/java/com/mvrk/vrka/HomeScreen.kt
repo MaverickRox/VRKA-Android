@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -313,6 +314,7 @@ internal fun HomeScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .verticalScroll(rememberScrollState())
+            .imePadding()
             .padding(horizontal = 20.dp, vertical = 16.dp),
     ) {
         Row(
@@ -381,7 +383,7 @@ internal fun HomeScreen(
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = VrkaTokens.TextTertiary,
                                 maxLines = 1,
-                                softWrap = false,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             )
                         }
                         innerTextField()
@@ -389,23 +391,30 @@ internal fun HomeScreen(
                 )
                 Spacer(Modifier.width(8.dp))
                 if (url.isNotEmpty()) {
-                    Surface(
-                        onClick = {
-                            url = ""
-                            validation = ""
-                        },
-                        shape = CircleShape,
-                        color = VrkaTokens.SurfaceElevated,
-                        border = BorderStroke(1.dp, VrkaTokens.BorderSubtle),
-                        modifier = Modifier.size(28.dp),
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .clickable {
+                                url = ""
+                                validation = ""
+                            },
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_close),
-                                contentDescription = stringResource(R.string.btn_clear),
-                                tint = VrkaTokens.TextSecondary,
-                                modifier = Modifier.size(13.dp),
-                            )
+                        Surface(
+                            shape = CircleShape,
+                            color = VrkaTokens.SurfaceElevated,
+                            border = BorderStroke(1.dp, VrkaTokens.BorderSubtle),
+                            modifier = Modifier.size(28.dp),
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_close),
+                                    contentDescription = stringResource(R.string.btn_clear),
+                                    tint = VrkaTokens.TextSecondary,
+                                    modifier = Modifier.size(13.dp),
+                                )
+                            }
                         }
                     }
                 } else {
@@ -697,7 +706,7 @@ internal fun HomeScreen(
                     if (playlist) {
                         if (PlaylistRouting.isPurePlaylistUrl(url) && metadata == null) {
                             Text(
-                                "Loading playlist items...",
+                                stringResource(R.string.playlist_loading_items),
                                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = VrkaMonoFamily),
                                 color = VrkaTokens.AccentLight,
                                 modifier = Modifier.padding(top = 4.dp, bottom = 4.dp),
@@ -1063,7 +1072,7 @@ internal fun PlaylistChoiceDialog(
         shape = RoundedCornerShape(20.dp),
         title = {
             Text(
-                "Playlist Detected",
+                stringResource(R.string.playlist_detected_title),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = VrkaTokens.TextPrimary,
@@ -1075,7 +1084,7 @@ internal fun PlaylistChoiceDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(
-                    "This video link belongs to a playlist. Would you like to download the entire playlist or only this specific video?",
+                    stringResource(R.string.playlist_detected_message),
                     style = MaterialTheme.typography.bodyMedium,
                     color = VrkaTokens.TextSecondary,
                 )
@@ -1086,12 +1095,12 @@ internal fun PlaylistChoiceDialog(
                 onClick = onSelectPlaylist,
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                     containerColor = VrkaTokens.Accent,
-                    contentColor = Color.White,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                 ),
                 shape = RoundedCornerShape(12.dp),
             ) {
                 Text(
-                    "Entire Playlist",
+                    stringResource(R.string.playlist_detected_entire),
                     fontWeight = FontWeight.Bold,
                 )
             }
@@ -1103,7 +1112,7 @@ internal fun PlaylistChoiceDialog(
                 shape = RoundedCornerShape(12.dp),
             ) {
                 Text(
-                    "This Video Only",
+                    stringResource(R.string.playlist_detected_single),
                     color = VrkaTokens.TextPrimary,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -1179,7 +1188,7 @@ private fun OptionToggle(label: String, checked: Boolean, onChange: (Boolean) ->
             onCheckedChange = onChange,
             colors = androidx.compose.material3.CheckboxDefaults.colors(
                 checkedColor = VrkaTokens.Accent,
-                checkmarkColor = Color.White,
+                checkmarkColor = MaterialTheme.colorScheme.onPrimary,
             ),
         )
     }
@@ -1465,7 +1474,7 @@ internal fun DownloadConfirmationDialog(
                     OutputPublisher.isDestinationValid(context, destinationUri),
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                     containerColor = VrkaTokens.Accent,
-                    contentColor = Color.White,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                 ),
                 shape = RoundedCornerShape(12.dp),
             ) {

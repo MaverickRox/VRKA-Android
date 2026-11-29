@@ -543,4 +543,22 @@
     <string name="resume_reason_recoverable_preserved">تم حفظ البيانات الجزئية لإعادة المحاولة يدويا</string>
     <string name="resume_reason_ytdlp_part">تم استئناف نقل الملف الجزئي</string>
     <string name="settings_label_resume_timings">سجل الاستئناف الأخير</string>
+    <string name="playlist_loading_items">جارٍ تحميل عناصر قائمة التشغيل…</string>
+    <string name="playlist_detected_title">تم اكتشاف قائمة تشغيل</string>
+    <string name="playlist_detected_message">ينتمي رابط الفيديو هذا إلى قائمة تشغيل. هل تريد تنزيل قائمة التشغيل بالكامل أم هذا الفيديو فقط؟</string>
+    <string name="playlist_detected_entire">قائمة التشغيل بالكامل</string>
+    <string name="playlist_detected_single">هذا الفيديو فقط</string>
+    <string name="storage_preparing">جارٍ تحضير وحدة التخزين المحلية</string>
+    <string name="storage_unavailable">وحدة التخزين المحلية غير متاحة</string>
+    <string name="storage_recovery_partial">تتطلب بعض سجلات السجل استعادة وحدة التخزين</string>
+    <string name="playlist_load_failed">تعذر تحميل عناصر قائمة التشغيل. يُرجى التحقق من اتصال الشبكة.</string>
+    <string name="history_record_retained_recovery">تم الاحتفاظ بسجل التنزيل لاستعادة وحدة التخزين</string>
+    <string name="history_delete_file_retained_recovery">تعذر حذف الملف؛ تم الاحتفاظ بسجل التنزيل للاستعادة</string>
+    <string name="history_some_records_retained_recovery">تم الاحتفاظ ببعض سجلات السجل لاستعادة وحدة التخزين</string>
+    <string name="history_some_files_retained_recovery">تعذر حذف بعض الملفات أو السجلات وتم الاحتفاظ بها للاستعادة</string>
+    <string name="history_clear_partial_recovery">تم حذف %1$d سجل؛ وتم الاحتفاظ بـ %2$d ملف للاستعادة</string>
+    <string name="history_records_pending_recovery">تم الاحتفاظ بسجلات السجل لاستعادة وحدة التخزين المعلقة</string>
+    <string name="cleanup_retry_failed">تعذر بدء إعادة محاولة التنظيف</string>
+    <string name="fallback_capturing_streams">جارٍ التقاط الوسائط (تم رصد %1$d بث)</string>
+    <string name="fallback_press_play_prompt">اختر خادمًا أو اضغط تشغيل لالتقاط الوسائط</string>
 </resources>

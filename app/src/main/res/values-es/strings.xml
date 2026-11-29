@@ -543,4 +543,22 @@
     <string name="resume_reason_recoverable_preserved">Bytes parciales conservados para reintentar</string>
     <string name="resume_reason_ytdlp_part">Transferencia parcial reanudada</string>
     <string name="settings_label_resume_timings">Reanudaciones recientes</string>
+    <string name="playlist_loading_items">Cargando elementos de la lista de reproducción…</string>
+    <string name="playlist_detected_title">Lista de reproducción detectada</string>
+    <string name="playlist_detected_message">Este enlace de video pertenece a una lista de reproducción. ¿Deseas descargar toda la lista o solo este video?</string>
+    <string name="playlist_detected_entire">Toda la lista</string>
+    <string name="playlist_detected_single">Solo este video</string>
+    <string name="storage_preparing">Preparando almacenamiento local</string>
+    <string name="storage_unavailable">El almacenamiento local no está disponible</string>
+    <string name="storage_recovery_partial">Algunos registros del historial requieren recuperación de almacenamiento</string>
+    <string name="playlist_load_failed">No se pudieron cargar los elementos de la lista. Verifica tu conexión de red.</string>
+    <string name="history_record_retained_recovery">Registro del historial conservado para recuperación de almacenamiento</string>
+    <string name="history_delete_file_retained_recovery">No se pudo eliminar el archivo; registro conservado para recuperación</string>
+    <string name="history_some_records_retained_recovery">Algunos registros del historial se conservaron para recuperación</string>
+    <string name="history_some_files_retained_recovery">Algunos archivos o registros no se pudieron eliminar y se conservaron para recuperación</string>
+    <string name="history_clear_partial_recovery">Se eliminaron %1$d registro(s); se conservaron %2$d archivo(s) para recuperación</string>
+    <string name="history_records_pending_recovery">Registros del historial conservados para recuperación pendiente</string>
+    <string name="cleanup_retry_failed">No se pudo iniciar el reintento de limpieza</string>
+    <string name="fallback_capturing_streams">Capturando medios (%1$d flujo(s) detectado(s))</string>
+    <string name="fallback_press_play_prompt">Selecciona un servidor o pulsa Reproducir para capturar medios</string>
 </resources>

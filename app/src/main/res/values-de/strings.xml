@@ -543,4 +543,22 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="resume_reason_recoverable_preserved">Teilbytes für manuellen Neuversuch behalten</string>
     <string name="resume_reason_ytdlp_part">Teilweise geladene Datei fortgesetzt</string>
     <string name="settings_label_resume_timings">Letzte Fortsetzungen</string>
+    <string name="playlist_loading_items">Wiedergabelistenelemente werden geladen…</string>
+    <string name="playlist_detected_title">Wiedergabeliste erkannt</string>
+    <string name="playlist_detected_message">Dieser Videolink gehört zu einer Wiedergabeliste. Möchtest du die gesamte Wiedergabeliste oder nur dieses Video herunterladen?</string>
+    <string name="playlist_detected_entire">Gesamte Wiedergabeliste</string>
+    <string name="playlist_detected_single">Nur dieses Video</string>
+    <string name="storage_preparing">Lokaler Speicher wird vorbereitet</string>
+    <string name="storage_unavailable">Lokaler Speicher ist nicht verfügbar</string>
+    <string name="storage_recovery_partial">Einige Verlaufseinträge erfordern eine Speicherwiederherstellung</string>
+    <string name="playlist_load_failed">Wiedergabelistenelemente konnten nicht geladen werden. Bitte prüfe die Netzwerkverbindung.</string>
+    <string name="history_record_retained_recovery">Verlaufseintrag zur Speicherwiederherstellung behalten</string>
+    <string name="history_delete_file_retained_recovery">Datei konnte nicht gelöscht werden; Verlaufseintrag zur Wiederherstellung behalten</string>
+    <string name="history_some_records_retained_recovery">Einige Verlaufseinträge wurden zur Speicherwiederherstellung behalten</string>
+    <string name="history_some_files_retained_recovery">Einige Dateien oder Einträge konnten nicht gelöscht werden und wurden zur Wiederherstellung behalten</string>
+    <string name="history_clear_partial_recovery">%1$d Einträge gelöscht; %2$d Dateien zur Wiederherstellung behalten</string>
+    <string name="history_records_pending_recovery">Verlaufseinträge für ausstehende Speicherwiederherstellung behalten</string>
+    <string name="cleanup_retry_failed">Bereinigungsversuch konnte nicht gestartet werden</string>
+    <string name="fallback_capturing_streams">Medien werden erfasst (%1$d Stream(s) erkannt)</string>
+    <string name="fallback_press_play_prompt">Server wählen oder Wiedergabe drücken, um Medien zu erfassen</string>
 </resources>

@@ -444,6 +444,7 @@ fun VrkaChip(
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
             color = textColor,
             maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
         )
     }
@@ -468,9 +469,9 @@ fun VrkaPrimaryButton(
         shape = RoundedCornerShape(VrkaTokens.RadiusMedium),
         colors = androidx.compose.material3.ButtonDefaults.buttonColors(
             containerColor = VrkaTokens.Accent,
-            contentColor = Color.White,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
             disabledContainerColor = VrkaTokens.Accent.copy(alpha = 0.22f),
-            disabledContentColor = Color.White.copy(alpha = 0.35f),
+            disabledContentColor = MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.35f),
         ),
         modifier = modifier.fillMaxWidth().height(height),
     ) {

@@ -543,4 +543,22 @@
     <string name="resume_reason_recoverable_preserved">ફરી પ્રયાસ માટે અપૂર્ણ ડેટા સાચવેલ છે</string>
     <string name="resume_reason_ytdlp_part">અપૂર્ણ ફાઇલ ટ્રાન્સફર ફરી શરૂ થયું</string>
     <string name="settings_label_resume_timings">તાજેતરના રિઝ્યુમ</string>
+    <string name="playlist_loading_items">પ્લેલિસ્ટ આઇટમ્સ લોડ થઈ રહી છે…</string>
+    <string name="playlist_detected_title">પ્લેલિસ્ટ મળ્યું</string>
+    <string name="playlist_detected_message">આ વિડિઓ લિંક પ્લેલિસ્ટનો ભાગ છે. શું તમે આખું પ્લેલિસ્ટ ડાઉનલોડ કરવા માંગો છો કે ફક્ત આ વિડિઓ?</string>
+    <string name="playlist_detected_entire">આખું પ્લેલિસ્ટ</string>
+    <string name="playlist_detected_single">ફક્ત આ વિડિઓ</string>
+    <string name="storage_preparing">સ્થાનિક સ્ટોરેજ તૈયાર થઈ રહ્યું છે</string>
+    <string name="storage_unavailable">સ્થાનિક સ્ટોરેજ ઉપલબ્ધ નથી</string>
+    <string name="storage_recovery_partial">કેટલાક ઇતિહાસ રેકોર્ડ માટે સ્ટોરેજ પુનઃપ્રાપ્તિ જરૂરી છે</string>
+    <string name="playlist_load_failed">પ્લેલિસ્ટ આઇટમ્સ લોડ કરી શકાઈ નથી. કૃપા કરીને નેટવર્ક કનેક્શન તપાસો.</string>
+    <string name="history_record_retained_recovery">સ્ટોરેજ પુનઃપ્રાપ્તિ માટે ઇતિહાસ રેકોર્ડ જાળવવામાં આવ્યો છે</string>
+    <string name="history_delete_file_retained_recovery">ફાઇલ કાઢી શકાઈ નથી; પુનઃપ્રાપ્તિ માટે રેકોર્ડ જાળવવામાં આવ્યો છે</string>
+    <string name="history_some_records_retained_recovery">સ્ટોરેજ પુનઃપ્રાપ્તિ માટે કેટલાક ઇતિહાસ રેકોર્ડ જાળવવામાં આવ્યા છે</string>
+    <string name="history_some_files_retained_recovery">કેટલીક ફાઇલો અથવા રેકોર્ડ કાઢી શકાયા નથી અને પુનઃપ્રાપ્તિ માટે જાળવવામાં આવ્યા છે</string>
+    <string name="history_clear_partial_recovery">%1$d રેકોર્ડ કાઢ્યા; પુનઃપ્રાપ્તિ માટે %2$d ફાઇલ જાળવી રાખી</string>
+    <string name="history_records_pending_recovery">બાકી સ્ટોરેજ પુનઃપ્રાપ્તિ માટે ઇતિહાસ રેકોર્ડ જાળવવામાં આવ્યા છે</string>
+    <string name="cleanup_retry_failed">સફાઈનો ફરી પ્રયાસ શરૂ કરી શકાયો નથી</string>
+    <string name="fallback_capturing_streams">મીડિયા કૅપ્ચર થઈ રહ્યું છે (%1$d સ્ટ્રીમ મળ્યા)</string>
+    <string name="fallback_press_play_prompt">સર્વર પસંદ કરો અથવા મીડિયા કૅપ્ચર કરવા પ્લે દબાવો</string>
 </resources>

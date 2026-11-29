@@ -543,4 +543,22 @@
     <string name="resume_reason_recoverable_preserved">ম্যানুয়াল রিট্রাইয়ের জন্য আংশিক ফাইল রাখা হয়েছে</string>
     <string name="resume_reason_ytdlp_part">আংশিক ফাইল স্থানান্তর পুনরায় শুরু হয়েছে</string>
     <string name="settings_label_resume_timings">সাম্প্রতিক রিজিউম তথ্য</string>
+    <string name="playlist_loading_items">প্লেলিস্টের আইটেম লোড হচ্ছে…</string>
+    <string name="playlist_detected_title">প্লেলিস্ট শনাক্ত হয়েছে</string>
+    <string name="playlist_detected_message">এই ভিডিও লিঙ্কটি একটি প্লেলিস্টের অংশ। আপনি কি পুরো প্লেলিস্ট ডাউনলোড করতে চান নাকি কেবল এই ভিডিওটি?</string>
+    <string name="playlist_detected_entire">পুরো প্লেলিস্ট</string>
+    <string name="playlist_detected_single">শুধু এই ভিডিওটি</string>
+    <string name="storage_preparing">স্থানীয় স্টোরেজ প্রস্তুত করা হচ্ছে</string>
+    <string name="storage_unavailable">স্থানীয় স্টোরেজ উপলব্ধ নয়</string>
+    <string name="storage_recovery_partial">কিছু ইতিহাস রেকর্ডের জন্য স্টোরেজ পুনরুদ্ধার প্রয়োজন</string>
+    <string name="playlist_load_failed">প্লেলিস্ট আইটেম লোড করা যায়নি। অনুগ্রহ করে নেটওয়ার্ক সংযোগ পরীক্ষা করুন।</string>
+    <string name="history_record_retained_recovery">স্টোরেজ পুনরুদ্ধারের জন্য ইতিহাস রেকর্ড রাখা হয়েছে</string>
+    <string name="history_delete_file_retained_recovery">ফাইল মুছে ফেলা যায়নি; পুনরুদ্ধারের জন্য ইতিহাস রেকর্ড রাখা হয়েছে</string>
+    <string name="history_some_records_retained_recovery">স্টোরেজ পুনরুদ্ধারের জন্য কিছু ইতিহাস রেকর্ড রাখা হয়েছে</string>
+    <string name="history_some_files_retained_recovery">কিছু ফাইল বা রেকর্ড মুছে ফেলা যায়নি এবং পুনরুদ্ধারের জন্য রাখা হয়েছে</string>
+    <string name="history_clear_partial_recovery">%1$dটি রেকর্ড মুছে ফেলা হয়েছে; পুনরুদ্ধারের জন্য %2$dটি ফাইল রাখা হয়েছে</string>
+    <string name="history_records_pending_recovery">অপেক্ষমান স্টোরেজ পুনরুদ্ধারের জন্য ইতিহাস রেকর্ড রাখা হয়েছে</string>
+    <string name="cleanup_retry_failed">পরিষ্কারের পুনরায় চেষ্টা শুরু করা যায়নি</string>
+    <string name="fallback_capturing_streams">মিডিয়া ধারণ করা হচ্ছে (%1$dটি স্ট্রিম পর্যবেক্ষিত)</string>
+    <string name="fallback_press_play_prompt">সার্ভার নির্বাচন করুন বা মিডিয়া ধরতে প্লে চাপুন</string>
 </resources>

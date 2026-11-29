@@ -110,14 +110,14 @@ fun VrkaRoot(
     val snackbar = remember { SnackbarHostState() }
     LaunchedEffect(storageStatus) {
         when (storageStatus.readiness.name) {
-            "INITIALIZING", "MIGRATING" -> snackbar.showSnackbar("Preparing local storage")
+            "INITIALIZING", "MIGRATING" -> snackbar.showSnackbar(context.getString(R.string.storage_preparing))
             "MIGRATION_FAILED", "STORAGE_FAILED" -> snackbar.showSnackbar(
-                storageStatus.message.ifBlank { "Local storage is unavailable" },
+                storageStatus.message.ifBlank { context.getString(R.string.storage_unavailable) },
             )
             else -> {
                 if (storageStatus.partialReadiness) {
                     snackbar.showSnackbar(
-                        storageStatus.message.ifBlank { "Some history records require storage recovery" },
+                        storageStatus.message.ifBlank { context.getString(R.string.storage_recovery_partial) },
                     )
                 }
             }
@@ -166,7 +166,7 @@ fun VrkaRoot(
                 }
                 return
             } else {
-                snackbar.showSnackbar("Unable to load playlist items. Please check network connection.")
+                snackbar.showSnackbar(context.getString(R.string.playlist_load_failed))
                 return
             }
         }
@@ -258,11 +258,11 @@ fun VrkaRoot(
                     val activeJobs = remember(jobs) { jobs.filterNot { it.state.isTerminal } }
                     val historyJobs = remember(jobs) { jobs.filter { it.state.isTerminal } }
 
-                    val handleEnqueue = remember(scope, snackbar) {
+                    val handleEnqueue = remember(scope, snackbar, enqueueFailedMessage) {
                         { request: DownloadRequest, estimate: SizeEstimate? ->
                             runCatching { enqueue(request, estimate) }.onFailure { error ->
                                 pendingDownload = null
-                                val message = error.message ?: "Could not add download"
+                                val message = error.message ?: enqueueFailedMessage
                                 scope.launch { snackbar.showSnackbar(message) }
                             }
                             Unit
@@ -372,7 +372,7 @@ fun VrkaRoot(
                                         scope.launch {
                                             val result = manager.deleteHistoryRecordWithResult(id)
                                             if (result.deletedRecordsCount == 0) {
-                                                snackbar.showSnackbar("History record retained for storage recovery")
+                                                snackbar.showSnackbar(context.getString(R.string.history_record_retained_recovery))
                                             }
                                         }
                                     },
@@ -380,7 +380,7 @@ fun VrkaRoot(
                                         scope.launch {
                                             val result = manager.deleteJobWithFiles(id)
                                             if (result.failedFilesCount > 0 || result.deletedRecordsCount == 0) {
-                                                snackbar.showSnackbar("Could not delete file; History record retained for recovery")
+                                                snackbar.showSnackbar(context.getString(R.string.history_delete_file_retained_recovery))
                                             }
                                         }
                                     },
@@ -388,7 +388,7 @@ fun VrkaRoot(
                                         scope.launch {
                                             val result = manager.deleteHistoryRecordsWithResult(ids)
                                             if (result.deletedRecordsCount < ids.size) {
-                                                snackbar.showSnackbar("Some History records were retained for storage recovery")
+                                                snackbar.showSnackbar(context.getString(R.string.history_some_records_retained_recovery))
                                             }
                                         }
                                     },
@@ -396,7 +396,7 @@ fun VrkaRoot(
                                         scope.launch {
                                             val result = manager.deleteJobsWithFiles(ids)
                                             if (result.failedFilesCount > 0 || result.deletedRecordsCount < ids.size) {
-                                                snackbar.showSnackbar("Some files or records could not be deleted and were retained for recovery")
+                                                snackbar.showSnackbar(context.getString(R.string.history_some_files_retained_recovery))
                                             }
                                         }
                                     },
@@ -405,10 +405,14 @@ fun VrkaRoot(
                                             val result = manager.clearAllHistory(deleteFiles)
                                             if (result.failedFilesCount > 0) {
                                                 snackbar.showSnackbar(
-                                                    "Deleted ${result.deletedRecordsCount} record(s); ${result.failedFilesCount} file(s) retained for recovery",
+                                                    context.getString(
+                                                        R.string.history_clear_partial_recovery,
+                                                        result.deletedRecordsCount,
+                                                        result.failedFilesCount,
+                                                    ),
                                                 )
                                             } else if (result.deletedRecordsCount == 0 && historyTotal > 0) {
-                                                snackbar.showSnackbar("History records retained for pending storage recovery")
+                                                snackbar.showSnackbar(context.getString(R.string.history_records_pending_recovery))
                                             }
                                         }
                                     },
@@ -429,7 +433,7 @@ fun VrkaRoot(
                                     onRetryCleanupTask = { taskId ->
                                         scope.launch {
                                             if (!manager.retryDeadLetterCleanup(taskId)) {
-                                                snackbar.showSnackbar("The cleanup retry could not be started")
+                                                snackbar.showSnackbar(context.getString(R.string.cleanup_retry_failed))
                                             }
                                         }
                                     },
@@ -627,7 +631,7 @@ private fun FallbackInteractionOverlay(
                                     vertical = 4.dp,
                                 ),
                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
-                                modifier = Modifier.height(34.dp),
+                                modifier = Modifier.heightIn(min = 40.dp),
                             ) {
                                 Text(stringResource(R.string.fallback_minimize), style = MaterialTheme.typography.labelMedium)
                             }
@@ -639,7 +643,7 @@ private fun FallbackInteractionOverlay(
                                     vertical = 4.dp,
                                 ),
                                 shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
-                                modifier = Modifier.height(34.dp),
+                                modifier = Modifier.heightIn(min = 40.dp),
                             ) {
                                 Text(stringResource(R.string.fallback_cancel), style = MaterialTheme.typography.labelMedium)
                             }
@@ -647,8 +651,8 @@ private fun FallbackInteractionOverlay(
                     }
 
                     val statusMessage = when {
-                        candidateCount > 0 -> "Capturing media ($candidateCount stream(s) observed)"
-                        else -> "Select server / Press Play to initiate media stream"
+                        candidateCount > 0 -> stringResource(R.string.fallback_capturing_streams, candidateCount)
+                        else -> stringResource(R.string.fallback_press_play_prompt)
                     }
                     Text(
                         text = statusMessage,

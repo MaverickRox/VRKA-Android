@@ -543,4 +543,22 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="resume_reason_recoverable_preserved">Saved partial bytes for manual retry</string>
     <string name="resume_reason_ytdlp_part">Resumed partial file transfer</string>
     <string name="settings_label_resume_timings">Recent Resume Events</string>
+    <string name="playlist_loading_items">Loading playlist items…</string>
+    <string name="playlist_detected_title">Playlist Detected</string>
+    <string name="playlist_detected_message">This video link belongs to a playlist. Would you like to download the entire playlist or only this specific video?</string>
+    <string name="playlist_detected_entire">Entire Playlist</string>
+    <string name="playlist_detected_single">This Video Only</string>
+    <string name="storage_preparing">Preparing local storage</string>
+    <string name="storage_unavailable">Local storage is unavailable</string>
+    <string name="storage_recovery_partial">Some history records require storage recovery</string>
+    <string name="playlist_load_failed">Unable to load playlist items. Please check your network connection.</string>
+    <string name="history_record_retained_recovery">History record retained for storage recovery</string>
+    <string name="history_delete_file_retained_recovery">Could not delete file; history record retained for recovery</string>
+    <string name="history_some_records_retained_recovery">Some history records were retained for storage recovery</string>
+    <string name="history_some_files_retained_recovery">Some files or records could not be deleted and were retained for recovery</string>
+    <string name="history_clear_partial_recovery">Deleted %1$d record(s); %2$d file(s) retained for recovery</string>
+    <string name="history_records_pending_recovery">History records retained for pending storage recovery</string>
+    <string name="cleanup_retry_failed">The cleanup retry could not be started</string>
+    <string name="fallback_capturing_streams">Capturing media (%1$d stream(s) observed)</string>
+    <string name="fallback_press_play_prompt">Select server or press Play to capture media</string>
 </resources>

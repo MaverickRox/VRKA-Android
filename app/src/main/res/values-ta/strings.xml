@@ -543,4 +543,22 @@
     <string name="resume_reason_recoverable_preserved">மீண்டும் முயல பகுதி தரவு சேமிக்கப்பட்டது</string>
     <string name="resume_reason_ytdlp_part">பகுதி கோப்பு பரிமாற்றம் தொடரப்பட்டது</string>
     <string name="settings_label_resume_timings">சமீபத்திய தொடர்ச்சிகள்</string>
+    <string name="playlist_loading_items">பிளேலிஸ்ட் உருப்படிகள் ஏற்றப்படுகின்றன…</string>
+    <string name="playlist_detected_title">பிளேலிஸ்ட் கண்டறியப்பட்டது</string>
+    <string name="playlist_detected_message">இந்த வீடியோ இணைப்பு ஒரு பிளேலிஸ்ட்டிற்குச் சொந்தமானது. முழு பிளேலிஸ்ட்டையும் பதிவிறக்கவா அல்லது இந்த வீடியோவை மட்டும் பதிவிறக்கவா?</string>
+    <string name="playlist_detected_entire">முழு பிளேலிஸ்ட்</string>
+    <string name="playlist_detected_single">இந்த வீடியோ மட்டும்</string>
+    <string name="storage_preparing">உள்ளூர் சேமிப்பகம் தயாராகிறது</string>
+    <string name="storage_unavailable">உள்ளூர் சேமிப்பகம் கிடைக்கவில்லை</string>
+    <string name="storage_recovery_partial">சில வரலாற்றுப் பதிவுகளுக்கு சேமிப்பக மீட்பு தேவை</string>
+    <string name="playlist_load_failed">பிளேலிஸ்ட் உருப்படிகளை ஏற்ற முடியவில்லை. பிணைய இணைப்பைச் சரிபார்க்கவும்.</string>
+    <string name="history_record_retained_recovery">சேமிப்பக மீட்புக்காக வரலாற்றுப் பதிவு தக்கவைக்கப்பட்டது</string>
+    <string name="history_delete_file_retained_recovery">கோப்பை நீக்க முடியவில்லை; மீட்புக்காகப் பதிவு தக்கவைக்கப்பட்டது</string>
+    <string name="history_some_records_retained_recovery">சேமிப்பக மீட்புக்காகச் சில வரலாற்றுப் பதிவுகள் தக்கவைக்கப்பட்டன</string>
+    <string name="history_some_files_retained_recovery">சில கோப்புகள் அல்லது பதிவுகளை நீக்க முடியவில்லை; மீட்புக்காக தக்கவைக்கப்பட்டன</string>
+    <string name="history_clear_partial_recovery">%1$d பதிவு(கள்) நீக்கப்பட்டது; மீட்புக்காக %2$d கோப்பு(கள்) தக்கவைக்கப்பட்டது</string>
+    <string name="history_records_pending_recovery">நிலுவையில் உள்ள சேமிப்பக மீட்புக்காகப் பதிவுகள் தக்கவைக்கப்பட்டன</string>
+    <string name="cleanup_retry_failed">சுத்திகரிப்பு மறுமுயற்சியைத் தொடங்க முடியவில்லை</string>
+    <string name="fallback_capturing_streams">ஊடகத்தைப் பிடிக்கிறது (%1$d ஸ்ட்ரீம் கண்டறியப்பட்டது)</string>
+    <string name="fallback_press_play_prompt">சேவையகத்தைத் தேர்ந்தெடுக்கவும் அல்லது ஊடகத்தைப் பிடிக்க Play ஐ அழுத்தவும்</string>
 </resources>

@@ -40,12 +40,8 @@ internal fun ActiveDownloadStrip(
     modifier: Modifier = Modifier,
 ) {
     val colors = LocalVrkaColors.current
-    val stripGlassTint = when {
-        colors.isLight -> Color(0xEEFFFFFF)
-        colors.background == Color.Black -> Color(0xF2000000)
-        else -> Color(0xDC14141E)
-    }
-    val stripBorder = if (colors.isLight) Color(0x356F30D5) else VrkaTokens.BorderActive.copy(alpha = 0.5f)
+    val stripGlassTint = VrkaTokens.SurfaceFloatingNav
+    val stripBorder = VrkaTokens.BorderActive.copy(alpha = 0.5f)
 
     Box(
         modifier = modifier
