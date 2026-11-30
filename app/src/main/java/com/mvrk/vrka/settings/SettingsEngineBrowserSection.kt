@@ -17,15 +17,18 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,6 +38,7 @@ import com.mvrk.vrka.runtime.YtDlpRuntimeManager
 import com.mvrk.vrka.settings.SettingsRegistry
 import com.mvrk.vrka.settings.SettingsTokens
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 private sealed interface RuntimeConfirmation {
@@ -226,6 +230,7 @@ internal fun SettingsRuntimeSection(
     runtimeManager: YtDlpRuntimeManager,
     updateManager: ComponentUpdateManager,
     componentMap: Map<String, ComponentStatus>,
+    lastAutoCheckTimestamp: Long = 0L,
     scope: CoroutineScope,
     highlightedSettingId: String?,
 ) {
@@ -242,15 +247,15 @@ internal fun SettingsRuntimeSection(
     val customActive = runtimeManager.isCustomActive()
     val stockVersion = runtimeManager.stockVersion().ifBlank { stringResource(R.string.status_unavailable) }
     val ytdlpComponent = componentMap[ComponentUpdateManager.ID_YTDLP]
-    val ytdlpChecking = ytdlpComponent?.isChecking == true
+    val ytdlpChecking = ytdlpComponent?.isChecking == true || ytdlpComponent?.isUpdating == true
     val ytdlpStatusText = when {
         ytdlpChecking -> stringResource(R.string.comp_status_checking)
         ytdlpComponent?.updateState == ComponentUpdateState.UPDATE_FAILED ||
             ytdlpComponent?.checkState == ComponentCheckState.CHECK_FAILED ->
             stringResource(R.string.comp_status_failed)
-        customActive -> stringResource(R.string.ytdlp_build_source_custom)
+        customActive -> stringResource(R.string.ytdlp_source_custom)
         ytdlpComponent?.checkState == ComponentCheckState.UPDATE_AVAILABLE ->
-            stringResource(R.string.comp_status_update_available)
+            stringResource(R.string.comp_status_update_short)
         else -> stringResource(R.string.ytdlp_status_up_to_date)
     }
     val ytdlpStatusKind = when {
@@ -266,43 +271,55 @@ internal fun SettingsRuntimeSection(
     val activeVersion = ytdlpComponent?.installedVersion
         ?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }
         ?.let(ComponentUpdateManager::cleanVersionString)
+        ?.let { "v$it" }
         ?: stockVersion
+    val lastCheckedTimestamp = maxOf(ytdlpComponent?.lastChecked ?: 0L, lastAutoCheckTimestamp)
+
+    Spacer(Modifier.height(SettingsTokens.SectionGapBeforeLabel - SettingsTokens.GroupGap))
 
     SettingsSectionLabel(stringResource(R.string.settings_label_ytdlp_runtime))
 
     SettingsGroupCard {
         row {
-            SettingsInfoRow(
-                title = stringResource(R.string.ytdlp_build_title),
-                summary = if (customActive) {
-                    stringResource(R.string.ytdlp_build_source_custom)
-                } else {
-                    stringResource(R.string.runtime_stock_desc)
-                },
-                leading = {
+            SettingsHighlightableRowBox(
+                highlighted = highlightedSettingId == SettingsRegistry.ID_RUNTIME_ACTIVE,
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(SettingsTokens.RowChildGap),
+                ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_terminal),
                         contentDescription = null,
                         tint = SettingsTokens.Purple,
-                        modifier = Modifier.size(SettingsTokens.ChevronSize),
+                        modifier = Modifier
+                            .align(Alignment.Top)
+                            .padding(top = 2.dp)
+                            .size(SettingsTokens.IconSize),
                     )
-                },
-                trailing = {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.ytdlp_build_title),
+                            style = SettingsTokens.RowTitleStyle,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = activeVersion,
+                            style = SettingsTokens.MonoValueStyle,
+                        )
+                    }
                     SettingsStatusChip(text = ytdlpStatusText, kind = ytdlpStatusKind)
-                },
-                highlighted = highlightedSettingId == SettingsRegistry.ID_RUNTIME_ACTIVE,
-            )
+                }
+            }
         }
         row {
             SettingsInfoRow(
-                title = stringResource(R.string.ytdlp_build_version_row),
-                value = activeVersion,
-                isValueMono = true,
-            )
-        }
-        row {
-            SettingsInfoRow(
-                title = stringResource(R.string.pref_ytdlp_channel),
+                title = stringResource(R.string.ytdlp_build_channel_row),
                 value = when (settings.updatePreference) {
                     UpdatePreference.STABLE -> stringResource(R.string.channel_stable)
                     UpdatePreference.NIGHTLY -> stringResource(R.string.channel_nightly)
@@ -313,9 +330,9 @@ internal fun SettingsRuntimeSection(
             SettingsInfoRow(
                 title = stringResource(R.string.ytdlp_build_source_row),
                 value = if (customActive) {
-                    stringResource(R.string.ytdlp_build_source_custom)
+                    stringResource(R.string.ytdlp_source_custom)
                 } else {
-                    stringResource(R.string.ytdlp_build_source_official)
+                    stringResource(R.string.ytdlp_source_official)
                 },
             )
         }
@@ -325,10 +342,21 @@ internal fun SettingsRuntimeSection(
                 value = if (customActive) {
                     stringResource(R.string.ytdlp_build_sha_pinned)
                 } else {
-                    stringResource(R.string.ytdlp_build_signature_verified)
+                    stringResource(R.string.ytdlp_build_verified)
                 },
                 valueColor = if (customActive) SettingsTokens.StatusWarning else SettingsTokens.StatusOk,
             )
+        }
+        if (lastCheckedTimestamp > 0L) {
+            row {
+                val relative = remember(lastCheckedTimestamp) {
+                    formatRelativeTime(lastCheckedTimestamp)
+                }
+                SettingsInfoRow(
+                    title = stringResource(R.string.ytdlp_build_last_checked_row),
+                    value = relative,
+                )
+            }
         }
         if (customActive) {
             row {
@@ -835,74 +863,130 @@ internal fun SettingsBrowserFallbackSection(
     geckoReady: Boolean,
     uBlockActive: Boolean,
     uBlockInstalledVersion: String?,
+    uBlockComponent: ComponentStatus? = null,
     mediaDetectorActive: Boolean,
     mediaDetectorBundled: Boolean,
-    browserSessionActive: Boolean,
     scope: CoroutineScope,
     highlightedSettingId: String?,
 ) {
     val context = LocalContext.current
     var showClearDialog by remember { mutableStateOf(false) }
     var isClearingSession by remember { mutableStateOf(false) }
+    var sessionClearedCheck by remember { mutableStateOf(false) }
     var clearSessionMessage by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(sessionClearedCheck) {
+        if (sessionClearedCheck) {
+            delay(2_000L)
+            sessionClearedCheck = false
+        }
+    }
 
     SettingsSectionLabel(stringResource(R.string.settings_label_runtime_subsystems))
 
     SettingsGroupCard {
         row {
             val engineState = BrowserSubsystemStatus.engine(geckoReady)
-            SettingsInfoRow(
+            val shortVer = remember { BrowserSubsystemStatus.shortGeckoVersion(BuildConfig.GECKOVIEW_VERSION) }
+            BrowserComponentStatusRow(
                 title = stringResource(R.string.pref_browser_engine),
-                value = browserSubsystemLabel(engineState),
-                summary = "GeckoView ${BuildConfig.GECKOVIEW_VERSION} \u00B7 arm64-v8a",
+                summary = "GeckoView $shortVer \u00B7 arm64-v8a",
                 isSummaryMono = true,
-                statusDotColor = browserSubsystemDotColor(engineState),
+                chipText = browserSubsystemChipLabel(engineState),
+                chipKind = browserSubsystemChipKind(engineState),
                 highlighted = highlightedSettingId == SettingsRegistry.ID_BROWSER_ENGINE,
             )
         }
         row {
-            val adState = BrowserSubsystemStatus.adBlocker(uBlockActive, uBlockInstalledVersion)
-            val versionSuffix = uBlockInstalledVersion?.takeIf { it.isNotBlank() }?.let { "v$it" }
-            SettingsInfoRow(
+            val adState = BrowserSubsystemStatus.adBlocker(uBlockActive, uBlockInstalledVersion, uBlockComponent)
+            val versionSuffix = uBlockInstalledVersion
+                ?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }
+                ?.let { ComponentStatusPresentation.versionLabel(it) }
+            val adError = uBlockComponent?.error?.takeIf { it.isNotBlank() }
+            val adSummary = when {
+                adState == BrowserSubsystemState.FAILED ->
+                    adError ?: stringResource(R.string.browser_ublock_unavailable)
+                adState == BrowserSubsystemState.UPDATE_AVAILABLE && uBlockComponent?.latestVersion != null -> {
+                    val installed = versionSuffix?.let { "uBlock Origin $it" } ?: "uBlock Origin"
+                    val latest = ComponentStatusPresentation.versionLabel(uBlockComponent.latestVersion)
+                    "$installed \u00B7 ${stringResource(R.string.comp_status_update_available)}: $latest"
+                }
+                versionSuffix != null -> "uBlock Origin $versionSuffix"
+                else -> stringResource(R.string.desc_ad_blocking)
+            }
+            BrowserComponentStatusRow(
                 title = stringResource(R.string.pref_ad_blocking),
-                value = browserSubsystemLabel(adState),
-                summary = versionSuffix ?: stringResource(R.string.desc_ad_blocking),
-                isSummaryMono = versionSuffix != null,
-                statusDotColor = browserSubsystemDotColor(adState),
+                summary = adSummary,
+                isErrorSummary = adState == BrowserSubsystemState.FAILED,
+                chipText = browserSubsystemChipLabel(adState),
+                chipKind = browserSubsystemChipKind(adState),
                 highlighted = highlightedSettingId == SettingsRegistry.ID_AD_BLOCKING,
             )
         }
         row {
             val detectorState = BrowserSubsystemStatus.mediaDetection(mediaDetectorActive, mediaDetectorBundled)
-            SettingsInfoRow(
+            BrowserComponentStatusRow(
                 title = stringResource(R.string.pref_media_detection),
-                value = browserSubsystemLabel(detectorState),
                 summary = stringResource(R.string.desc_media_detection),
-                statusDotColor = browserSubsystemDotColor(detectorState),
+                chipText = browserSubsystemChipLabel(detectorState),
+                chipKind = browserSubsystemChipKind(detectorState),
                 highlighted = highlightedSettingId == SettingsRegistry.ID_MEDIA_DETECTION,
             )
         }
     }
 
-    Spacer(Modifier.height(SettingsTokens.GroupGap))
+    Spacer(Modifier.height(SettingsTokens.SectionGapBeforeLabel))
 
     SettingsSectionLabel(stringResource(R.string.settings_label_session))
 
     SettingsGroupCard {
         row {
-            val sessionState = BrowserSubsystemStatus.session(browserSessionActive)
-            SettingsActionRow(
-                title = if (isClearingSession) {
-                    stringResource(R.string.btn_clearing)
-                } else {
-                    stringResource(R.string.btn_clear_session)
-                },
-                summary = clearSessionMessage ?: stringResource(R.string.desc_browser_session_default),
-                trailingText = browserSubsystemLabel(sessionState),
-                enabled = !isClearingSession,
+            SettingsHighlightableRowBox(
                 highlighted = highlightedSettingId == SettingsRegistry.ID_BROWSER_SESSION,
+                enabled = !isClearingSession,
                 onClick = { showClearDialog = true },
-            )
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(SettingsTokens.RowChildGap),
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Text(
+                            text = if (isClearingSession) {
+                                stringResource(R.string.btn_clearing)
+                            } else {
+                                stringResource(R.string.btn_clear_session)
+                            },
+                            style = SettingsTokens.RowTitleStyle.copy(
+                                color = if (isClearingSession) SettingsTokens.SummaryColor else SettingsTokens.Purple,
+                            ),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = clearSessionMessage ?: stringResource(R.string.desc_browser_session_default),
+                            style = SettingsTokens.RowSummaryStyle,
+                        )
+                    }
+                    when {
+                        isClearingSession -> androidx.compose.material3.CircularProgressIndicator(
+                            modifier = Modifier.size(SettingsTokens.ChevronSize),
+                            strokeWidth = 2.dp,
+                            color = SettingsTokens.Purple,
+                        )
+                        sessionClearedCheck -> Icon(
+                            painter = painterResource(R.drawable.ic_check),
+                            contentDescription = null,
+                            tint = SettingsTokens.StatusOk,
+                            modifier = Modifier.size(SettingsTokens.ChevronSize),
+                        )
+                    }
+                }
+            }
         }
     }
 
@@ -928,13 +1012,15 @@ internal fun SettingsBrowserFallbackSection(
                     onClick = {
                         showClearDialog = false
                         isClearingSession = true
+                        sessionClearedCheck = false
                         scope.launch {
                             val success = GeckoRuntimeManager.getInstance(context).clearBrowserSession()
                             isClearingSession = false
-                            clearSessionMessage = if (success) {
-                                context.resources.getString(R.string.msg_session_cleared)
+                            if (success) {
+                                sessionClearedCheck = true
+                                clearSessionMessage = null
                             } else {
-                                context.resources.getString(R.string.msg_session_clear_failed)
+                                clearSessionMessage = context.resources.getString(R.string.msg_session_clear_failed)
                             }
                         }
                     },
@@ -961,23 +1047,62 @@ internal fun SettingsBrowserFallbackSection(
 }
 
 @Composable
-private fun browserSubsystemLabel(state: BrowserSubsystemState): String = when (state) {
-    BrowserSubsystemState.BUNDLED -> stringResource(R.string.status_bundled)
-    BrowserSubsystemState.ACTIVE -> stringResource(R.string.status_active)
-    BrowserSubsystemState.INSTALLED_IDLE -> stringResource(R.string.status_installed_idle)
-    BrowserSubsystemState.READY -> stringResource(R.string.comp_status_ready)
-    BrowserSubsystemState.IDLE -> stringResource(R.string.status_idle)
-    BrowserSubsystemState.UNAVAILABLE -> stringResource(R.string.status_not_started)
+private fun BrowserComponentStatusRow(
+    title: String,
+    summary: String,
+    isSummaryMono: Boolean = false,
+    isErrorSummary: Boolean = false,
+    chipText: String,
+    chipKind: SettingsStatusChipKind,
+    highlighted: Boolean,
+) {
+    SettingsHighlightableRowBox(highlighted = highlighted) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SettingsTokens.RowChildGap),
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text(
+                    text = title,
+                    style = SettingsTokens.RowTitleStyle,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = summary,
+                    style = when {
+                        isErrorSummary -> SettingsTokens.RowSummaryStyle.copy(color = SettingsTokens.StatusError)
+                        isSummaryMono -> SettingsTokens.MonoValueStyle
+                        else -> SettingsTokens.RowSummaryStyle
+                    },
+                )
+            }
+            SettingsStatusChip(text = chipText, kind = chipKind)
+        }
+    }
 }
 
 @Composable
-private fun browserSubsystemDotColor(state: BrowserSubsystemState): Color = when (state) {
-    BrowserSubsystemState.ACTIVE -> SettingsTokens.StatusOk
-    BrowserSubsystemState.BUNDLED,
-    BrowserSubsystemState.READY -> SettingsTokens.Purple
-    BrowserSubsystemState.INSTALLED_IDLE,
-    BrowserSubsystemState.IDLE -> SettingsTokens.StatusIdle
-    BrowserSubsystemState.UNAVAILABLE -> SettingsTokens.StatusError
+private fun browserSubsystemChipLabel(state: BrowserSubsystemState): String = when (state) {
+    BrowserSubsystemState.BUNDLED -> stringResource(R.string.status_bundled)
+    BrowserSubsystemState.ACTIVE -> stringResource(R.string.status_active)
+    BrowserSubsystemState.READY -> stringResource(R.string.comp_status_ready)
+    BrowserSubsystemState.UPDATING -> stringResource(R.string.status_updating_ellipsis)
+    BrowserSubsystemState.UPDATE_AVAILABLE -> stringResource(R.string.comp_status_update_short)
+    BrowserSubsystemState.FAILED -> stringResource(R.string.comp_status_failed)
+}
+
+private fun browserSubsystemChipKind(state: BrowserSubsystemState): SettingsStatusChipKind = when (state) {
+    BrowserSubsystemState.BUNDLED -> SettingsStatusChipKind.Neutral
+    BrowserSubsystemState.ACTIVE,
+    BrowserSubsystemState.READY -> SettingsStatusChipKind.Ok
+    BrowserSubsystemState.UPDATING -> SettingsStatusChipKind.Info
+    BrowserSubsystemState.UPDATE_AVAILABLE -> SettingsStatusChipKind.Warning
+    BrowserSubsystemState.FAILED -> SettingsStatusChipKind.Error
 }
 
 private fun installFailedMessageFallback(context: Context): String =

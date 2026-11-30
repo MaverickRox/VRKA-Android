@@ -82,7 +82,16 @@ internal fun SettingsCustomCommandsGroup(
         }
         if (settings.customCommandMode) {
             row {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            start = SettingsTokens.RowStartPadding,
+                            end = SettingsTokens.RowEndPadding,
+                            top = SettingsTokens.RowVerticalPadding,
+                            bottom = SettingsTokens.RowVerticalPadding,
+                        ),
+                ) {
                     Text(
                         text = stringResource(R.string.custom_commands_helper_short),
                         style = SettingsTokens.RowSummaryStyle,
@@ -258,6 +267,7 @@ internal fun SettingsCustomCommandsGroup(
                         label = { Text(stringResource(R.string.label_template_name), style = SettingsTokens.RowSummaryStyle) },
                         textStyle = SettingsTokens.RowTitleStyle.copy(fontSize = 15.sp),
                         singleLine = true,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     OutlinedTextField(
                         value = templateArgumentText,
@@ -267,6 +277,7 @@ internal fun SettingsCustomCommandsGroup(
                         textStyle = SettingsTokens.MonoValueStyle.copy(color = SettingsTokens.TitleColor),
                         minLines = 3,
                         maxLines = 7,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                     if (templateError.isNotBlank()) {
                         Text(

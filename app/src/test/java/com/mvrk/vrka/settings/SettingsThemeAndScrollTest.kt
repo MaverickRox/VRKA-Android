@@ -113,7 +113,11 @@ class SettingsThemeAndScrollTest {
             "about_release_notes_summary",
             "about_report_issue_title",
             "about_report_issue_summary",
-            "about_footer_disclaimer",
+            "about_action_check_now",
+            "about_auto_checks_summary",
+            "about_status_app_update_available",
+            "ytdlp_build_channel_row",
+            "ytdlp_build_last_checked_row",
             "about_unknown",
         )
 
@@ -125,6 +129,10 @@ class SettingsThemeAndScrollTest {
                     text.contains(marker, ignoreCase = true),
                 )
             }
+            assertFalse(
+                "${dir.name}/strings.xml must not contain deleted about_footer_disclaimer",
+                text.contains("about_footer_disclaimer"),
+            )
             newRequiredKeys.forEach { key ->
                 assertTrue(
                     "${dir.name}/strings.xml missing key $key",
@@ -138,6 +146,9 @@ class SettingsThemeAndScrollTest {
         assertFalse("English strings must not use 'status chip'", enText.contains("status chip", ignoreCase = true))
         assertFalse("English strings must not use 'promotion settings'", enText.contains("promotion settings", ignoreCase = true))
         assertFalse("English strings must not use 'staging path'", enText.contains("staging path", ignoreCase = true))
+        assertFalse("English strings must not expose 'Installed · Idle'", enText.contains("Installed · Idle"))
+        assertFalse("English strings must not expose 'Browser subsystems'", enText.contains("Browser subsystems"))
+        assertFalse("English strings must not include disclaimer", enText.contains("right to save", ignoreCase = true))
     }
 
     @Test

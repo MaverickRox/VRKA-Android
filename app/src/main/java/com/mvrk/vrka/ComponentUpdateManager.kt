@@ -175,6 +175,9 @@ class ComponentUpdateManager private constructor(private val context: Context) {
     private val _batchState = MutableStateFlow(BatchOperationState.IDLE)
     val batchState: StateFlow<BatchOperationState> = _batchState.asStateFlow()
 
+    private val _lastAutoCheckTimestamp = MutableStateFlow(prefs.getLong(KEY_LAST_AUTO_CHECK_SUCCESS_TIMESTAMP, 0L))
+    val lastAutoCheckTimestamp: StateFlow<Long> = _lastAutoCheckTimestamp.asStateFlow()
+
     private val _startupUpdateDialogData = MutableStateFlow<StartupUpdateDialogData?>(null)
     val startupUpdateDialogData: StateFlow<StartupUpdateDialogData?> = _startupUpdateDialogData.asStateFlow()
 
@@ -683,6 +686,11 @@ class ComponentUpdateManager private constructor(private val context: Context) {
                     }
                 }
                 val anyFailed = _components.value.values.any { it.checkState == ComponentCheckState.CHECK_FAILED }
+                if (!anyFailed) {
+                    val checkedNow = System.currentTimeMillis()
+                    prefs.edit().putLong(KEY_LAST_AUTO_CHECK_SUCCESS_TIMESTAMP, checkedNow).apply()
+                    _lastAutoCheckTimestamp.value = checkedNow
+                }
                 _batchState.value = if (anyFailed) BatchOperationState.FAILED else BatchOperationState.COMPLETED
             } catch (te: kotlinx.coroutines.TimeoutCancellationException) {
                 Log.w(TAG, "Check All Updates exceeded its total deadline")
@@ -741,7 +749,9 @@ class ComponentUpdateManager private constructor(private val context: Context) {
 
                 val anyFailed = _components.value.values.any { it.checkState == ComponentCheckState.CHECK_FAILED }
                 if (!anyFailed) {
-                    prefs.edit().putLong(KEY_LAST_AUTO_CHECK_SUCCESS_TIMESTAMP, System.currentTimeMillis()).apply()
+                    val checkedNow = System.currentTimeMillis()
+                    prefs.edit().putLong(KEY_LAST_AUTO_CHECK_SUCCESS_TIMESTAMP, checkedNow).apply()
+                    _lastAutoCheckTimestamp.value = checkedNow
                 }
 
                 val available = _components.value.values

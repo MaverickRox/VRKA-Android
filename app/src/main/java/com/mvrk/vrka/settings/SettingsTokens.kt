@@ -52,7 +52,7 @@ internal object SettingsTokens {
     val MaxTrailingTextWidth = 110.dp
     const val MAX_TRAILING_TEXT_CHARS = 12
     val InfoLabelMaxWidth = 140.dp
-    val InfoValueMaxWidth = 140.dp
+    val InfoValueMaxWidth = 180.dp
 
     /** Section rhythm: 24dp from a card to the next label, 8dp from a label to its card. */
     val SectionGapBeforeLabel = 24.dp

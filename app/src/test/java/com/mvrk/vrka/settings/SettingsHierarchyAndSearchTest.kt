@@ -91,7 +91,6 @@ class SettingsHierarchyAndSearchTest {
             SettingsRegistry.ID_STORAGE_CLEANUP_RECOVERY,
             SettingsRegistry.ID_DIAGNOSTIC_LOGS,
             SettingsRegistry.ID_ABOUT_VRKA,
-            SettingsRegistry.ID_APP_UPDATES,
         )
         assertTrue(
             "All expected settings must be present in SettingsRegistry",

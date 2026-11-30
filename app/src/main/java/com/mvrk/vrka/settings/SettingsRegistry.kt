@@ -155,7 +155,6 @@ internal object SettingsRegistry {
 
     const val ID_DIAGNOSTIC_LOGS = "diagnostic_logs"
     const val ID_ABOUT_VRKA = "about_vrka"
-    const val ID_APP_UPDATES = "app_updates"
 
     val ALL_SETTINGS: List<SettingDescriptor> = listOf(
         // Appearance and language (4)
@@ -310,7 +309,7 @@ internal object SettingsRegistry {
             category = SettingsCategoryId.BROWSER_FALLBACK,
             titleRes = R.string.pref_media_detection,
             summaryRes = R.string.desc_media_detection,
-            keywords = listOf("webextension", "hls", "dash", "m3u8", "sniff", "media"),
+            keywords = listOf("hls", "dash", "m3u8", "sniff", "media", "detection"),
         ),
         SettingDescriptor(
             id = ID_BROWSER_SESSION,
@@ -340,7 +339,7 @@ internal object SettingsRegistry {
             category = SettingsCategoryId.COMPONENTS_UPDATES,
             titleRes = R.string.pref_check_updates_frequency,
             summaryRes = R.string.desc_check_updates_frequency,
-            keywords = listOf("startup", "launch", "daily", "weekly", "manual", "automatic", "components", "update"),
+            keywords = listOf("startup", "launch", "daily", "weekly", "manual", "automatic", "components", "update", "app", "check for updates"),
         ),
         SettingDescriptor(
             id = ID_UPDATE_WIFI_ONLY,
@@ -369,7 +368,7 @@ internal object SettingsRegistry {
             id = ID_RUNTIME_ACTIVE,
             category = SettingsCategoryId.ADVANCED,
             titleRes = R.string.ytdlp_build_title,
-            summaryRes = R.string.runtime_stock_desc,
+            summaryRes = R.string.summary_ytdlp_build,
             keywords = listOf("stock", "version", "fork", "yt-dlp", "binary", "zipapp"),
         ),
         SettingDescriptor(
@@ -389,20 +388,13 @@ internal object SettingsRegistry {
             keywords = listOf("failure", "error", "logs", "export", "copy", "clear", "diagnostics", "bug"),
         ),
 
-        // About (2)
+        // About (1)
         SettingDescriptor(
             id = ID_ABOUT_VRKA,
             category = SettingsCategoryId.ABOUT,
             titleRes = R.string.pref_about_vrka,
             summaryRes = R.string.summary_about_vrka,
-            keywords = listOf("version", "5.2.0", "github", "license", "gpl", "mvrk", "about"),
-        ),
-        SettingDescriptor(
-            id = ID_APP_UPDATES,
-            category = SettingsCategoryId.ABOUT,
-            titleRes = R.string.pref_app_updates,
-            summaryRes = R.string.desc_auto_app_updates,
-            keywords = listOf("release", "apk", "update", "auto check", "github"),
+            keywords = listOf("version", "5.2.0", "github", "license", "gpl", "mvrk", "about", "release"),
         ),
     )
 

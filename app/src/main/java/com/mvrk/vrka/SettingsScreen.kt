@@ -89,11 +89,12 @@ internal fun SettingsScreen(
     val geckoReady by geckoManager.isReady.collectAsStateWithLifecycle()
     val uBlockActive by geckoManager.uBlockActive.collectAsStateWithLifecycle()
     val mediaDetectorActive by geckoManager.mediaDetectorActive.collectAsStateWithLifecycle()
-    val browserSessionActive by geckoManager.browserSessionActive.collectAsStateWithLifecycle()
     val uBlockInstalledVersion = componentMap[ComponentUpdateManager.ID_UBLOCK]?.installedVersion
     val mediaDetectorBundled = remember(geckoManager) { geckoManager.hasBundledMediaDetector() }
     val appUpdateManager = remember { AppUpdateManager.getInstance(context, repository) }
     val appUpdateState by appUpdateManager.checkState.collectAsStateWithLifecycle()
+    val appDownloadState by appUpdateManager.downloadState.collectAsStateWithLifecycle()
+    val componentLastAutoCheck by updateManager.lastAutoCheckTimestamp.collectAsStateWithLifecycle()
     var manualCheckRequested by remember { mutableStateOf(false) }
 
     LaunchedEffect(appUpdateState) {
@@ -171,13 +172,15 @@ internal fun SettingsScreen(
                 uBlockInstalledVersion = uBlockInstalledVersion,
                 mediaDetectorActive = mediaDetectorActive,
                 mediaDetectorBundled = mediaDetectorBundled,
-                browserSessionActive = browserSessionActive,
                 diagnostics = diagnostics,
                 onClearDiagnostics = onClearDiagnostics,
                 deadLetterCleanupTasks = deadLetterCleanupTasks,
                 onRetryCleanupTask = onRetryCleanupTask,
                 appUpdateManager = appUpdateManager,
                 appUpdateState = appUpdateState,
+                appDownloadState = appDownloadState,
+                componentLastAutoCheckTimestamp = componentLastAutoCheck,
+                onOpenCategory = settingsVm::openCategory,
                 onManualCheckRequested = { manualCheckRequested = true },
             )
         }
@@ -506,13 +509,15 @@ private fun SettingsCategorySubPage(
     uBlockInstalledVersion: String?,
     mediaDetectorActive: Boolean,
     mediaDetectorBundled: Boolean,
-    browserSessionActive: Boolean,
     diagnostics: List<DiagnosticEntry>,
     onClearDiagnostics: () -> Unit,
     deadLetterCleanupTasks: List<CleanupTaskSummary>,
     onRetryCleanupTask: (String) -> Unit,
     appUpdateManager: AppUpdateManager,
     appUpdateState: AppUpdateCheckState,
+    appDownloadState: com.mvrk.vrka.update.AppUpdateDownloadState = com.mvrk.vrka.update.AppUpdateDownloadState.Idle,
+    componentLastAutoCheckTimestamp: Long = 0L,
+    onOpenCategory: (SettingsCategoryId) -> Unit = {},
     onManualCheckRequested: () -> Unit,
 ) {
     val slots: List<SubPageGroupSlot> = when (category) {
@@ -637,9 +642,9 @@ private fun SettingsCategorySubPage(
                     geckoReady = geckoReady,
                     uBlockActive = uBlockActive,
                     uBlockInstalledVersion = uBlockInstalledVersion,
+                    uBlockComponent = componentMap[ComponentUpdateManager.ID_UBLOCK],
                     mediaDetectorActive = mediaDetectorActive,
                     mediaDetectorBundled = mediaDetectorBundled,
-                    browserSessionActive = browserSessionActive,
                     scope = scope,
                     highlightedSettingId = highlightedSettingId,
                 )
@@ -694,6 +699,7 @@ private fun SettingsCategorySubPage(
                     runtimeManager = runtimeManager,
                     updateManager = updateManager,
                     componentMap = componentMap,
+                    lastAutoCheckTimestamp = componentLastAutoCheckTimestamp,
                     scope = scope,
                     highlightedSettingId = highlightedSettingId,
                 )
@@ -720,19 +726,21 @@ private fun SettingsCategorySubPage(
             },
             SubPageGroupSlot(
                 key = "about_links_group",
-                settingIds = setOf(
-                    SettingsRegistry.ID_ABOUT_VRKA,
-                    SettingsRegistry.ID_APP_UPDATES,
-                ),
+                settingIds = setOf(SettingsRegistry.ID_ABOUT_VRKA),
             ) {
                 SettingsAboutLinksGroup(
                     settings = settings,
                     repository = repository,
                     scope = scope,
                     componentMap = componentMap,
+                    componentLastAutoCheckTimestamp = componentLastAutoCheckTimestamp,
                     runtimeManager = runtimeManager,
                     appUpdateManager = appUpdateManager,
                     appUpdateState = appUpdateState,
+                    appDownloadState = appDownloadState,
+                    componentUpdateManager = updateManager,
+                    batchState = batchState,
+                    onViewComponentUpdates = { onOpenCategory(SettingsCategoryId.COMPONENTS_UPDATES) },
                     onManualCheckRequested = onManualCheckRequested,
                     highlightedSettingId = highlightedSettingId,
                 )

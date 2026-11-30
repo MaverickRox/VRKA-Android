@@ -43,7 +43,7 @@
     <string name="btn_clear">સાફ કરો</string>
     <string name="btn_clear_all">બધું સાફ કરો</string>
     <string name="btn_clear_history">ઇતિહાસ સાફ કરો</string>
-    <string name="btn_clear_session">સેશન સાફ કરો</string>
+    <string name="btn_clear_session">બ્રાઉઝર સત્ર સાફ કરો</string>
     <string name="btn_clearing">સાફ કરી રહ્યું છે...</string>
     <string name="btn_copy_details">વિગતો કૉપિ કરો</string>
     <string name="btn_delete_download">ડાઉનલોડ કાઢી નાખો</string>
@@ -81,13 +81,10 @@
     <string name="component_dialog_subtitle">તમારા પૃષ્ઠભૂમિ ઘટકો માટે નવા અપડેટ્સ ઉપલબ્ધ છે:</string>
     <string name="component_dialog_title">ઘટક અપડેટ્સ</string>
     <string name="default_download_title">શીર્ષક વગરનું ડાઉનલોડ</string>
-    <string name="desc_ad_blocking">uBlock Origin • બ્રાઉઝર ફૉલબૅક પ્રાઇવસી ફિલ્ટર</string>
+    <string name="desc_ad_blocking">uBlock Origin</string>
     <string name="desc_amoled">જ્યારે ડાર્ક મોડ સક્રિય હોય ત્યારે સંપૂર્ણ બ્લેક બેકગ્રાઉન્ડ વાપરો</string>
-    <string name="desc_auto_app_updates">એપ શરૂ થતાં VRKA અપડેટ તપાસો</string>
     <string name="desc_auto_check_launch">એપ શરૂ થાય ત્યારે yt-dlp ઘટક અપડેટ્સ માટે તપાસો</string>
-    <string name="desc_browser_session_default">ટાસ્ક-આધારિત ખાનગી બ્રાઉઝર સેશન. GeckoView કૂકીઝ, સાઇટ સ્ટોરેજ, લૉગિન સેશન, કૅશ અને શોધાયેલ મીડિયા લિંક્સ સાફ કરો.</string>
-    <string name="desc_check_releases">નવા વર્ઝન માટે GitHub તપાસો</string>
-    <string name="desc_checking_updates">અપડેટ્સ ચકાસી રહ્યું છે...</string>
+    <string name="desc_browser_session_default">ફૉલબેક બ્રાઉઝરમાંથી કૂકીઝ, સાઇટ ડેટા અને સાચવેલા લૉગિન દૂર કરે છે.</string>
     <string name="desc_concurrency_warning">એકસાથે ઘણા ડાઉનલોડ ચલાવવાથી વધુ CPU, મેમરી, નેટવર્ક બૅન્ડવિડ્થ, સ્ટોરેજ અને બૅટરી વપરાય છે. સ્થિરતા માટે ડિફૉલ્ટ રીતે બંધ રાખેલ છે.</string>
     <string name="desc_concurrent_disabled">બંધ (ડાઉનલોડ એક પછી એક ક્રમમાં થશે)</string>
     <string name="desc_concurrent_enabled">ચાલુ (એકસાથે %1$d સુધી ડાઉનલોડ થશે)</string>
@@ -99,11 +96,10 @@
     <string name="desc_h264_helper">H.264 કન્વર્ઝન વધુ સમય લઈ શકે છે અને વધારાની બૅટરી, CPU અને કામચલાઉ સ્ટોરેજ વાપરી શકે છે. જો ડાઉનલોડ થયેલ મીડિયા પહેલેથી જ H.264 હોય, તો કન્વર્ઝન આપમેળે છોડી દેવાશે.</string>
     <string name="desc_location_prompt">દરેક ડાઉનલોડ માટે સ્થાન પસંદ કરવા તમને પૂછવામાં આવશે.</string>
     <string name="desc_location_selected">ડાઉનલોડ સીધા પસંદ કરેલા સ્થાન પર સાચવવામાં આવશે.</string>
-    <string name="desc_media_detection">WebExtension • ડાયરેક્ટ મીડિયા, HLS અને DASH શોધ</string>
+    <string name="desc_media_detection">વેબ પૃષ્ઠો પર ડાયરેક્ટ, HLS અને DASH મીડિયા શોધે છે</string>
     <string name="desc_size_confirmation_disabled">ડાઉનલોડ પહેલાં કદના અંદાજો છોડી દેવામાં આવે છે</string>
     <string name="desc_size_confirmation_enabled">દરેક ડાઉનલોડ પહેલાં મેટાડેટામાંથી ડાઉનલોડનું કદ અંદાજો</string>
     <string name="desc_size_confirmation_helper">ફક્ત yt-dlp મેટાડેટાનો ઉપયોગ કરે છે; કદ ગણતરી માટે કંઈપણ ડાઉનલોડ થતું નથી. અંદાજિત મૂલ્યોને અંદાજિત તરીકે લેબલ કરવામાં આવે છે.</string>
-    <string name="desc_up_to_date">VRKA અપ-ટૂ-ડેટ છે</string>
     <string name="download_size_calculating">કદ ગણવામાં આવી રહ્યું છે</string>
     <string name="download_size_calculating_with_bytes">%1$s ડાઉનલોડ થયું / કદ ગણવામાં આવી રહ્યું છે</string>
     <string name="download_size_completed">પૂર્ણ · %1$s</string>
@@ -119,7 +115,7 @@
     <string name="dialog_bulk_remove_title">ઇતિહાસમાંથી રેકોર્ડ્સ દૂર કરો</string>
     <string name="dialog_clear_all_desc">શું તમે ખરેખર તમારો ડાઉનલોડ ઇતિહાસ (%1$d આઇટમ્સ) સાફ કરવા માંગો છો?</string>
     <string name="dialog_clear_all_title">બધો ઇતિહાસ સાફ કરો</string>
-    <string name="dialog_clear_browser_desc">GeckoView કૂકીઝ, DOM સ્ટોરેજ, લૉગિન સેશન, સાઇટ ડેટા અને કૅશ સાફ થશે. આનાથી ચાલુ ડાઉનલોડ, ઇતિહાસ, કતાર કે સેટિંગ્સને કોઈ અસર થશે નહીં.</string>
+    <string name="dialog_clear_browser_desc">ફૉલબેક બ્રાઉઝરમાંથી કૂકીઝ, સાઇટ ડેટા, લૉગિન, કૅશ અને મળેલી મીડિયા લિંક્સ સાફ કરે છે. સક્રિય સત્ર, ઇતિહાસ, કતાર કે સેટિંગ્સ પર અસર થતી નથી.</string>
     <string name="dialog_clear_browser_title">બ્રાઉઝર ડેટા સાફ કરીએ?</string>
     <string name="dialog_concurrency_desc">એકસાથે ઘણા ડાઉનલોડ ચલાવવાથી વધુ CPU, મેમરી, ઇન્ટરનેટ અને બૅટરી વપરાય છે.
 
@@ -245,13 +241,12 @@
     <string name="pref_amoled">AMOLED બ્લેક</string>
     <string name="pref_app_language">એપ ભાષા</string>
     <string name="pref_app_language_desc">VRKA માટે તમારી પસંદગીની ભાષા પસંદ કરો</string>
-    <string name="pref_app_updates">એપ અપડેટ્સ</string>
     <string name="pref_auto_app_updates">આપમેળે એપ અપડેટ તપાસો</string>
     <string name="pref_auto_check_launch">એપ શરૂ થતાં આપમેળે તપાસો</string>
     <string name="pref_browser_engine">બ્રાઉઝર એન્જિન</string>
     <string name="pref_browser_session">બ્રાઉઝર સેશન</string>
     <string name="pref_concurrent_downloads">એકસાથે ડાઉનલોડ્સ</string>
-    <string name="pref_custom_commands">કસ્ટમ yt-dlp આદેશો</string>
+    <string name="pref_custom_commands">કસ્ટમ આદેશો વાપરો</string>
     <string name="pref_destination_title">સ્થાન</string>
     <string name="pref_font">ફોન્ટ</string>
     <string name="pref_h264_title">H.264 સુસંગતતા મોડ</string>
@@ -290,7 +285,6 @@
     <string name="runtime_remove">દૂર કરો</string>
     <string name="runtime_repo_hint">owner/repo</string>
     <string name="runtime_repo_required">GitHub રિપોઝિટરી દાખલ કરો.</string>
-    <string name="runtime_stock_desc">અપસ્ટ્રીમ OpenPGP સહી ચકાસણી સાથે ઘટક અપડેટર દ્વારા સંચાલિત.</string>
     <string name="runtime_stock_name">સ્ટોક yt-dlp</string>
     <string name="runtime_stock_version">yt-dlp %1$s</string>
     <string name="runtime_update">અપડેટ કરો</string>
@@ -335,9 +329,7 @@
     <string name="status_failed">નિષ્ફળ થયું</string>
     <string name="status_finishing">સમાપ્ત કરી રહ્યું છે</string>
     <string name="status_initialized">પ્રારંભ થયેલ</string>
-    <string name="status_idle">નિષ્ક્રિય</string>
     <string name="status_installed">ઇન્સ્ટોલ કરેલ: %1$s</string>
-    <string name="status_installed_idle">ઇન્સ્ટોલ કરેલ · નિષ્ક્રિય</string>
     <string name="status_merging">મર્જ કરી રહ્યું છે</string>
     <string name="status_not_started">શરૂ થયેલ નથી</string>
     <string name="status_preparing">તૈયારી કરી રહ્યું છે</string>
@@ -469,7 +461,7 @@
     <string name="settings_label_components">ઘટકો</string>
     <string name="settings_label_update_prefs">અપડેટ પસંદગીઓ</string>
     <string name="settings_label_ytdlp_runtime">yt-dlp બિલ્ડ</string>
-    <string name="settings_label_runtime_subsystems">બ્રાઉઝર સબસિસ્ટમ</string>
+    <string name="settings_label_runtime_subsystems">બ્રાઉઝર ઘટકો</string>
     <string name="settings_label_session">ખાનગી સત્ર</string>
     <string name="settings_label_custom_commands">કસ્ટમ આદેશો</string>
     <string name="settings_label_failure_logs">નિષ્ફળતા લોગ</string>
@@ -504,7 +496,7 @@
     <string name="component_verification_notice">ઇન્સ્ટોલ પહેલાં અપડેટ્સ ચકાસવામાં આવે છે: yt-dlp OpenPGP સહી અને uBlock Origin પિન કરેલ SHA-256 ચેકસમ ચકાસે છે.</string>
     <string name="desc_check_updates_frequency">VRKA કેટલી વાર એપ અને ઘટકોના અપડેટ તપાસે તે પસંદ કરો</string>
     <string name="desc_update_wifi_only">અપડેટ ડાઉનલોડ કરતાં પહેલાં અનમીટર્ડ Wi-Fi કનેક્શનની રાહ જુઓ</string>
-    <string name="pref_check_updates_frequency">અપડેટ્સ તપાસો</string>
+    <string name="pref_check_updates_frequency">આપોઆપ તપાસ</string>
     <string name="pref_update_wifi_only">ફક્ત Wi-Fi પર જ અપડેટ ડાઉનલોડ કરો</string>
     <string name="update_freq_daily">દિવસમાં એકવાર</string>
     <string name="update_freq_every_launch">દરેક લોન્ચ પર</string>
@@ -550,15 +542,10 @@
     <string name="about_release_notes_summary">શું બદલાયું તે જુઓ</string>
     <string name="about_report_issue_title">સમસ્યા જણાવો</string>
     <string name="about_report_issue_summary">GitHub Issues ખોલો</string>
-    <string name="about_footer_disclaimer">તમને સાચવવાનો હક હોય તે જ ડાઉનલોડ કરો.</string>
     <string name="about_unknown">અજ્ઞાત</string>
     <string name="ytdlp_build_title">yt-dlp</string>
-    <string name="ytdlp_build_version_row">આવૃત્તિ</string>
     <string name="ytdlp_build_source_row">સ્રોત</string>
     <string name="ytdlp_build_verification_row">ચકાસણી</string>
-    <string name="ytdlp_build_source_official">સત્તાવાર રિલીઝ</string>
-    <string name="ytdlp_build_source_custom">કસ્ટમ બિલ્ડ</string>
-    <string name="ytdlp_build_signature_verified">હસ્તાક્ષર ચકાસાયેલ</string>
     <string name="ytdlp_build_sha_pinned">SHA-256 પિન કરેલ</string>
     <string name="ytdlp_status_up_to_date">અદ્યતન</string>
     <string name="desc_custom_commands_off">બંધ. VRKA તેના સામાન્ય ડાઉનલોડ વિકલ્પો વાપરે છે.</string>
@@ -570,4 +557,23 @@
     <string name="menu_template_actions">ટેમ્પલેટ ક્રિયાઓ</string>
     <string name="settings_label_custom_builds">કસ્ટમ બિલ્ડ</string>
     <string name="custom_builds_trust_warning">કસ્ટમ બિલ્ડ VRKA ની પરવાનગીઓ સાથે ચાલે છે. ફક્ત વિશ્વસનીય બિલ્ડ ઇન્સ્ટોલ કરો.</string>
+    <string name="about_action_check_now">હમણાં તપાસો</string>
+    <string name="about_action_update">અપડેટ</string>
+    <string name="about_action_view">જુઓ</string>
+    <string name="about_auto_checks_summary">ઍપ અને ઘટકો</string>
+    <string name="about_status_app_update_available">ઍપ અપડેટ ઉપલબ્ધ</string>
+    <string name="about_status_component_update_single">1 ઘટક અપડેટ ઉપલબ્ધ</string>
+    <string name="about_status_component_updates_plural">%1$d ઘટક અપડેટ્સ ઉપલબ્ધ</string>
+    <string name="about_status_update_failed">અપડેટ તપાસ નિષ્ફળ ગઈ</string>
+    <string name="about_version_last_checked">આવૃત્તિ v%1$s · છેલ્લી તપાસ %2$s</string>
+    <string name="about_version_only">આવૃત્તિ v%1$s</string>
+    <string name="browser_ublock_unavailable">જાહેરાત બ્લૉકર ઉપલબ્ધ નથી અથવા ચકાસણી નિષ્ફળ ગઈ</string>
+    <string name="comp_status_update_short">અપડેટ</string>
+    <string name="status_updating_ellipsis">અપડેટ થાય છે…</string>
+    <string name="summary_ytdlp_build">સક્રિય આવૃત્તિ, અપડેટ સ્થિતિ અને ચકાસણી</string>
+    <string name="ytdlp_build_channel_row">ચૅનલ</string>
+    <string name="ytdlp_build_last_checked_row">છેલ્લી તપાસ</string>
+    <string name="ytdlp_build_verified">ચકાસાયેલ</string>
+    <string name="ytdlp_source_custom">કસ્ટમ</string>
+    <string name="ytdlp_source_official">સત્તાવાર</string>
 </resources>

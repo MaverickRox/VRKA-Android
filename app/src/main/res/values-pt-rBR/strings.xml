@@ -43,7 +43,7 @@
     <string name="btn_clear">Limpar</string>
     <string name="btn_clear_all">Limpar tudo</string>
     <string name="btn_clear_history">Limpar histórico</string>
-    <string name="btn_clear_session">Limpar sessão</string>
+    <string name="btn_clear_session">Limpar sessão do navegador</string>
     <string name="btn_clearing">Limpando...</string>
     <string name="btn_copy_details">Copiar detalhes</string>
     <string name="btn_delete_download">Excluir download</string>
@@ -81,13 +81,10 @@
     <string name="component_dialog_subtitle">Novas atualizações estão disponíveis para seus componentes de segundo plano:</string>
     <string name="component_dialog_title">Atualizações de componentes</string>
     <string name="default_download_title">Download sem título</string>
-    <string name="desc_ad_blocking">uBlock Origin • Filtro de privacidade do navegador de fallback</string>
+    <string name="desc_ad_blocking">uBlock Origin</string>
     <string name="desc_amoled">Usar fundos pretos puros quando o modo escuro estiver ativo</string>
-    <string name="desc_auto_app_updates">Verificar atualizações do VRKA ao iniciar</string>
     <string name="desc_auto_check_launch">Verificar atualizações do yt-dlp ao iniciar o aplicativo</string>
-    <string name="desc_browser_session_default">Sessão privada de fallback. Limpa cookies do GeckoView, armazenamento do site, sessões e caches.</string>
-    <string name="desc_check_releases">Verificar novos lançamentos no GitHub</string>
-    <string name="desc_checking_updates">Verificando atualizações...</string>
+    <string name="desc_browser_session_default">Exclui cookies, dados de sites e logins salvos no navegador integrado.</string>
     <string name="desc_concurrency_warning">Executar vários downloads simultaneamente consome mais recursos do dispositivo. Desativado por padrão para estabilidade.</string>
     <string name="desc_concurrent_disabled">Desativado (downloads processados sequencialmente um a um)</string>
     <string name="desc_concurrent_enabled">Ativado (até %1$d downloads processados em paralelo)</string>
@@ -99,11 +96,10 @@
     <string name="desc_h264_helper">A conversão para H.264 pode levar mais tempo. O VRKA verifica o codec baixado e pula a conversão se já for H.264.</string>
     <string name="desc_location_prompt">Você será solicitado a escolher um local para cada download.</string>
     <string name="desc_location_selected">Os downloads serão salvos diretamente no local selecionado.</string>
-    <string name="desc_media_detection">WebExtension • Detecção direta de mídia, HLS e DASH</string>
+    <string name="desc_media_detection">Encontra mídia direta, HLS e DASH em páginas da web</string>
     <string name="desc_size_confirmation_disabled">As estimativas de tamanho são ignoradas antes dos downloads</string>
     <string name="desc_size_confirmation_enabled">Estimar o tamanho do download a partir dos metadados antes de cada download</string>
     <string name="desc_size_confirmation_helper">Usa apenas os metadados do yt-dlp; nada é baixado para calcular o tamanho. Os valores aproximados são marcados como aproximados.</string>
-    <string name="desc_up_to_date">O VRKA está atualizado</string>
     <string name="download_size_calculating">Calculando tamanho</string>
     <string name="download_size_calculating_with_bytes">%1$s baixados / calculando tamanho</string>
     <string name="download_size_completed">Concluído · %1$s</string>
@@ -119,7 +115,7 @@
     <string name="dialog_bulk_remove_title">Remover registros do histórico</string>
     <string name="dialog_clear_all_desc">Tem certeza de que deseja limpar seu histórico de downloads (%1$d itens)?</string>
     <string name="dialog_clear_all_title">Limpar todo o histórico</string>
-    <string name="dialog_clear_browser_desc">Limpa cookies do GeckoView, armazenamento DOM, sessões e caches. Histórico de downloads e configurações não são afetados.</string>
+    <string name="dialog_clear_browser_desc">Limpa cookies, dados de sites, logins salvos, caches e links de mídia detectados no navegador integrado. Não cancela uma sessão ativa nem afeta histórico ou configurações.</string>
     <string name="dialog_clear_browser_title">Limpar dados do navegador?</string>
     <string name="dialog_concurrency_desc">Executar vários downloads simultaneamente consome mais bateria e recursos.
 
@@ -245,13 +241,12 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="pref_amoled">Preto AMOLED</string>
     <string name="pref_app_language">Idioma do aplicativo</string>
     <string name="pref_app_language_desc">Escolha o idioma preferido para o VRKA</string>
-    <string name="pref_app_updates">Atualizações do aplicativo</string>
     <string name="pref_auto_app_updates">Verificação automática do aplicativo</string>
     <string name="pref_auto_check_launch">Verificação automática ao iniciar</string>
     <string name="pref_browser_engine">Motor do navegador</string>
     <string name="pref_browser_session">Sessão do navegador</string>
     <string name="pref_concurrent_downloads">Downloads simultâneos</string>
-    <string name="pref_custom_commands">Comandos yt-dlp personalizados</string>
+    <string name="pref_custom_commands">Usar comandos personalizados</string>
     <string name="pref_destination_title">Destino</string>
     <string name="pref_font">Fonte</string>
     <string name="pref_h264_title">Modo de compatibilidade H.264</string>
@@ -290,7 +285,6 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="runtime_remove">Remover</string>
     <string name="runtime_repo_hint">owner/repo</string>
     <string name="runtime_repo_required">Insira um repositório do GitHub.</string>
-    <string name="runtime_stock_desc">Gerenciado pelo atualizador de componentes com verificação de assinatura OpenPGP da origem.</string>
     <string name="runtime_stock_name">yt-dlp oficial</string>
     <string name="runtime_stock_version">yt-dlp %1$s</string>
     <string name="runtime_update">Atualizar</string>
@@ -335,9 +329,7 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="status_failed">Falhou</string>
     <string name="status_finishing">Finalizando</string>
     <string name="status_initialized">Inicializado</string>
-    <string name="status_idle">Inativo</string>
     <string name="status_installed">Instalado: %1$s</string>
-    <string name="status_installed_idle">Instalado · Inativo</string>
     <string name="status_merging">Mesclando</string>
     <string name="status_not_started">Não iniciado</string>
     <string name="status_preparing">Preparando</string>
@@ -469,7 +461,7 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="settings_label_components">Componentes</string>
     <string name="settings_label_update_prefs">Preferências de atualização</string>
     <string name="settings_label_ytdlp_runtime">Compilação do yt-dlp</string>
-    <string name="settings_label_runtime_subsystems">Subsistemas do navegador</string>
+    <string name="settings_label_runtime_subsystems">Componentes do navegador</string>
     <string name="settings_label_session">Sessão privada</string>
     <string name="settings_label_custom_commands">Comandos personalizados</string>
     <string name="settings_label_failure_logs">Registros de falhas</string>
@@ -504,7 +496,7 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="component_verification_notice">As atualizações são verificadas antes da instalação: o yt-dlp verifica assinaturas OpenPGP e o uBlock Origin verifica checksums SHA-256 fixados.</string>
     <string name="desc_check_updates_frequency">Escolha com que frequência o VRKA verifica atualizações do app e dos componentes</string>
     <string name="desc_update_wifi_only">Aguardar uma conexão Wi-Fi ilimitada antes de baixar atualizações</string>
-    <string name="pref_check_updates_frequency">Verificar atualizações</string>
+    <string name="pref_check_updates_frequency">Verificações automáticas</string>
     <string name="pref_update_wifi_only">Baixar atualizações apenas no Wi-Fi</string>
     <string name="update_freq_daily">Uma vez por dia</string>
     <string name="update_freq_every_launch">Ao iniciar o app</string>
@@ -550,15 +542,10 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="about_release_notes_summary">Veja o que mudou</string>
     <string name="about_report_issue_title">Relatar um problema</string>
     <string name="about_report_issue_summary">Abrir as issues do GitHub</string>
-    <string name="about_footer_disclaimer">Baixe apenas o que você tem o direito de salvar.</string>
     <string name="about_unknown">Desconhecido</string>
     <string name="ytdlp_build_title">yt-dlp</string>
-    <string name="ytdlp_build_version_row">Versão</string>
     <string name="ytdlp_build_source_row">Origem</string>
     <string name="ytdlp_build_verification_row">Verificação</string>
-    <string name="ytdlp_build_source_official">Versão oficial</string>
-    <string name="ytdlp_build_source_custom">Compilação personalizada</string>
-    <string name="ytdlp_build_signature_verified">Assinatura verificada</string>
     <string name="ytdlp_build_sha_pinned">SHA-256 fixado</string>
     <string name="ytdlp_status_up_to_date">Atualizado</string>
     <string name="desc_custom_commands_off">Desativado. O VRKA usa as opções normais de download.</string>
@@ -570,4 +557,23 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="menu_template_actions">Ações do modelo</string>
     <string name="settings_label_custom_builds">Compilações personalizadas</string>
     <string name="custom_builds_trust_warning">As compilações personalizadas rodam com as permissões do VRKA. Instale apenas compilações confiáveis.</string>
+    <string name="about_action_check_now">Verificar</string>
+    <string name="about_action_update">Atualizar</string>
+    <string name="about_action_view">Ver</string>
+    <string name="about_auto_checks_summary">Aplicativo e componentes</string>
+    <string name="about_status_app_update_available">Atualização disponível</string>
+    <string name="about_status_component_update_single">1 atualização de componente disponível</string>
+    <string name="about_status_component_updates_plural">%1$d atualizações de componentes disponíveis</string>
+    <string name="about_status_update_failed">Falha ao verificar atualizações</string>
+    <string name="about_version_last_checked">Versão v%1$s · Verificado %2$s</string>
+    <string name="about_version_only">Versão v%1$s</string>
+    <string name="browser_ublock_unavailable">Bloqueador indisponível ou falha na verificação</string>
+    <string name="comp_status_update_short">Atualizar</string>
+    <string name="status_updating_ellipsis">Atualizando…</string>
+    <string name="summary_ytdlp_build">Versão ativa, status e verificação</string>
+    <string name="ytdlp_build_channel_row">Canal</string>
+    <string name="ytdlp_build_last_checked_row">Última verificação</string>
+    <string name="ytdlp_build_verified">Verificado</string>
+    <string name="ytdlp_source_custom">Personalizado</string>
+    <string name="ytdlp_source_official">Oficial</string>
 </resources>

@@ -43,7 +43,7 @@
     <string name="btn_clear">清除</string>
     <string name="btn_clear_all">全部清空</string>
     <string name="btn_clear_history">清空历史</string>
-    <string name="btn_clear_session">清理会话</string>
+    <string name="btn_clear_session">清除浏览器会话</string>
     <string name="btn_clearing">正在清理...</string>
     <string name="btn_copy_details">复制详情</string>
     <string name="btn_delete_download">删除下载项</string>
@@ -81,13 +81,10 @@
     <string name="component_dialog_subtitle">后台核心组件有新版本可供升级：</string>
     <string name="component_dialog_title">组件更新</string>
     <string name="default_download_title">未命名下载</string>
-    <string name="desc_ad_blocking">uBlock Origin • 浏览器后备模式专属隐私防护</string>
+    <string name="desc_ad_blocking">uBlock Origin</string>
     <string name="desc_amoled">深色模式下使用纯黑背景以节省屏幕功耗</string>
-    <string name="desc_auto_app_updates">应用打开时自动检测 VRKA 新版本</string>
     <string name="desc_auto_check_launch">应用启动时自动检查 yt-dlp 等组件更新</string>
-    <string name="desc_browser_session_default">任务级私密浏览会话。清理 GeckoView Cookie、网站存储、认证会话、缓存以及已嗅探的数据。</string>
-    <string name="desc_check_releases">前往 GitHub 检查新发布版本</string>
-    <string name="desc_checking_updates">正在检查新版本...</string>
+    <string name="desc_browser_session_default">清除内置浏览器中的 Cookie、网站数据和已保存的登录信息。</string>
     <string name="desc_concurrency_warning">同时执行多个下载将消耗更多 CPU、内存、网络带宽和电池电量。为确保稳定性，默认保持禁用状态。</string>
     <string name="desc_concurrent_disabled">已禁用 (任务按顺序依次下载)</string>
     <string name="desc_concurrent_enabled">已启用 (最多 %1$d 个任务并行处理)</string>
@@ -99,11 +96,10 @@
     <string name="desc_h264_helper">H.264 转码需要更多时间和系统资源。VRKA 会检测下载编码，如果已经是 H.264 则自动跳过转码。</string>
     <string name="desc_location_prompt">每次下载时都会提示您选择保存位置。</string>
     <string name="desc_location_selected">下载内容将直接保存到所选目录。</string>
-    <string name="desc_media_detection">WebExtension • 原生直链、HLS 和 DASH 流媒体自动发现</string>
+    <string name="desc_media_detection">在网页中查找直链、HLS 和 DASH 媒体</string>
     <string name="desc_size_confirmation_disabled">下载前将跳过大小估算</string>
     <string name="desc_size_confirmation_enabled">每次下载前根据元数据估算下载大小</string>
     <string name="desc_size_confirmation_helper">仅使用 yt-dlp 元数据；计算大小时不会下载任何内容。近似值会标注为近似。</string>
-    <string name="desc_up_to_date">当前已是最新版本</string>
     <string name="download_size_calculating">正在计算大小</string>
     <string name="download_size_calculating_with_bytes">已下载 %1$s / 正在计算大小</string>
     <string name="download_size_completed">已完成 · %1$s</string>
@@ -119,7 +115,7 @@
     <string name="dialog_bulk_remove_title">从历史中批量移除</string>
     <string name="dialog_clear_all_desc">您确定要清空全部下载历史 (%1$d 项) 吗？</string>
     <string name="dialog_clear_all_title">清空全部历史记录</string>
-    <string name="dialog_clear_browser_desc">将彻底清除 GeckoView Cookie、DOM 存储、登录态、站点缓存以及内存中的抓取数据。不会影响已下载文件和应用设置。</string>
+    <string name="dialog_clear_browser_desc">清除内置浏览器中的 Cookie、网站数据、已保存登录、缓存和已发现的媒体链接。不会取消活动会话，也不会影响下载历史、队列和设置。</string>
     <string name="dialog_clear_browser_title">清理浏览器数据？</string>
     <string name="dialog_concurrency_desc">同时执行多个下载将显著增加设备资源消耗与发热。
 
@@ -245,13 +241,12 @@
     <string name="pref_amoled">AMOLED 纯黑</string>
     <string name="pref_app_language">应用语言</string>
     <string name="pref_app_language_desc">选择 VRKA 的显示语言</string>
-    <string name="pref_app_updates">应用程序更新</string>
     <string name="pref_auto_app_updates">启动时自动检查应用更新</string>
     <string name="pref_auto_check_launch">启动时自动检查</string>
     <string name="pref_browser_engine">浏览器核心引擎</string>
     <string name="pref_browser_session">后备浏览器会话</string>
     <string name="pref_concurrent_downloads">多任务并行下载</string>
-    <string name="pref_custom_commands">自定义 yt-dlp 命令</string>
+    <string name="pref_custom_commands">使用自定义命令</string>
     <string name="pref_destination_title">目标保存目录</string>
     <string name="pref_font">字体选择</string>
     <string name="pref_h264_title">H.264 兼容模式</string>
@@ -290,7 +285,6 @@
     <string name="runtime_remove">移除</string>
     <string name="runtime_repo_hint">owner/repo</string>
     <string name="runtime_repo_required">请输入 GitHub 仓库。</string>
-    <string name="runtime_stock_desc">由组件更新器管理，并验证上游 OpenPGP 签名。</string>
     <string name="runtime_stock_name">官方 yt-dlp</string>
     <string name="runtime_stock_version">yt-dlp %1$s</string>
     <string name="runtime_update">更新</string>
@@ -335,9 +329,7 @@
     <string name="status_failed">已失败</string>
     <string name="status_finishing">正在完成</string>
     <string name="status_initialized">已就绪</string>
-    <string name="status_idle">空闲</string>
     <string name="status_installed">已安装: %1$s</string>
-    <string name="status_installed_idle">已安装 · 空闲</string>
     <string name="status_merging">正在合并</string>
     <string name="status_not_started">未启动</string>
     <string name="status_preparing">正在准备</string>
@@ -469,7 +461,7 @@
     <string name="settings_label_components">组件</string>
     <string name="settings_label_update_prefs">更新偏好</string>
     <string name="settings_label_ytdlp_runtime">yt-dlp 版本</string>
-    <string name="settings_label_runtime_subsystems">浏览器子系统</string>
+    <string name="settings_label_runtime_subsystems">浏览器组件</string>
     <string name="settings_label_session">隐私会话</string>
     <string name="settings_label_custom_commands">自定义命令</string>
     <string name="settings_label_failure_logs">失败日志</string>
@@ -504,7 +496,7 @@
     <string name="component_verification_notice">安装前会校验更新：yt-dlp 会验证 OpenPGP 签名，uBlock Origin 会验证固定 SHA-256 校验和。</string>
     <string name="desc_check_updates_frequency">选择 VRKA 检查应用与组件更新的频率</string>
     <string name="desc_update_wifi_only">下载更新前等待不计量 Wi-Fi 连接</string>
-    <string name="pref_check_updates_frequency">检查更新</string>
+    <string name="pref_check_updates_frequency">自动检查</string>
     <string name="pref_update_wifi_only">仅在 Wi-Fi 下下载更新</string>
     <string name="update_freq_daily">每天一次</string>
     <string name="update_freq_every_launch">每次启动时</string>
@@ -550,15 +542,10 @@
     <string name="about_release_notes_summary">查看更新内容</string>
     <string name="about_report_issue_title">报告问题</string>
     <string name="about_report_issue_summary">打开 GitHub Issues</string>
-    <string name="about_footer_disclaimer">仅下载你有权保存的内容。</string>
     <string name="about_unknown">未知</string>
     <string name="ytdlp_build_title">yt-dlp</string>
-    <string name="ytdlp_build_version_row">版本</string>
     <string name="ytdlp_build_source_row">来源</string>
     <string name="ytdlp_build_verification_row">验证</string>
-    <string name="ytdlp_build_source_official">官方版本</string>
-    <string name="ytdlp_build_source_custom">自定义版本</string>
-    <string name="ytdlp_build_signature_verified">签名已验证</string>
     <string name="ytdlp_build_sha_pinned">SHA-256 已固定</string>
     <string name="ytdlp_status_up_to_date">已是最新</string>
     <string name="desc_custom_commands_off">已关闭。VRKA 使用常规下载选项。</string>
@@ -570,4 +557,23 @@
     <string name="menu_template_actions">模板操作</string>
     <string name="settings_label_custom_builds">自定义版本</string>
     <string name="custom_builds_trust_warning">自定义版本以 VRKA 的权限运行。只安装你信任的版本。</string>
+    <string name="about_action_check_now">立即检查</string>
+    <string name="about_action_update">更新</string>
+    <string name="about_action_view">查看</string>
+    <string name="about_auto_checks_summary">应用和组件</string>
+    <string name="about_status_app_update_available">有应用更新可用</string>
+    <string name="about_status_component_update_single">有 1 项组件更新可用</string>
+    <string name="about_status_component_updates_plural">有 %1$d 项组件更新可用</string>
+    <string name="about_status_update_failed">更新检查失败</string>
+    <string name="about_version_last_checked">版本 v%1$s · 上次检查 %2$s</string>
+    <string name="about_version_only">版本 v%1$s</string>
+    <string name="browser_ublock_unavailable">广告拦截器不可用或验证失败</string>
+    <string name="comp_status_update_short">有更新</string>
+    <string name="status_updating_ellipsis">更新中…</string>
+    <string name="summary_ytdlp_build">当前版本、更新状态和验证信息</string>
+    <string name="ytdlp_build_channel_row">渠道</string>
+    <string name="ytdlp_build_last_checked_row">上次检查</string>
+    <string name="ytdlp_build_verified">已验证</string>
+    <string name="ytdlp_source_custom">自定义</string>
+    <string name="ytdlp_source_official">官方</string>
 </resources>

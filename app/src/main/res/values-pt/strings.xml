@@ -43,7 +43,7 @@
     <string name="btn_clear">Limpar</string>
     <string name="btn_clear_all">Limpar tudo</string>
     <string name="btn_clear_history">Limpar histórico</string>
-    <string name="btn_clear_session">Limpar sessão</string>
+    <string name="btn_clear_session">Limpar sessão do navegador</string>
     <string name="btn_clearing">A limpar...</string>
     <string name="btn_copy_details">Copiar detalhes</string>
     <string name="btn_delete_download">Eliminar transferência</string>
@@ -81,13 +81,10 @@
     <string name="component_dialog_subtitle">Estão disponíveis novas atualizações para os seus componentes de segundo plano:</string>
     <string name="component_dialog_title">Atualizações de componentes</string>
     <string name="default_download_title">Transferência sem título</string>
-    <string name="desc_ad_blocking">uBlock Origin • Filtro de privacidade do navegador de recurso</string>
+    <string name="desc_ad_blocking">uBlock Origin</string>
     <string name="desc_amoled">Utilizar fundos pretos puros quando o modo escuro estiver ativo</string>
-    <string name="desc_auto_app_updates">Procurar atualizações do VRKA ao iniciar</string>
     <string name="desc_auto_check_launch">Verificar atualizações do componente yt-dlp ao iniciar</string>
-    <string name="desc_browser_session_default">Sessão privada de recurso. Limpa cookies do GeckoView, armazenamento do site, sessões e memórias transitórias.</string>
-    <string name="desc_check_releases">Verificar novos lançamentos no GitHub</string>
-    <string name="desc_checking_updates">A verificar atualizações...</string>
+    <string name="desc_browser_session_default">Elimina cookies, dados de sites e sessões iniciadas guardadas no navegador integrado.</string>
     <string name="desc_concurrency_warning">Executar várias transferências simultaneamente utiliza mais recursos do dispositivo. Desativado por predefinição para estabilidade.</string>
     <string name="desc_concurrent_disabled">Desativado (transferências processadas sequencialmente uma a uma)</string>
     <string name="desc_concurrent_enabled">Ativado (até %1$d transferências processadas em paralelo)</string>
@@ -99,11 +96,10 @@
     <string name="desc_h264_helper">A conversão para H.264 pode demorar mais tempo. O VRKA verifica o codec transferido e ignora a conversão se já for H.264.</string>
     <string name="desc_location_prompt">Ser-lhe-á solicitado que escolha uma localização para cada transferência.</string>
     <string name="desc_location_selected">As transferências serão guardadas diretamente na localização selecionada.</string>
-    <string name="desc_media_detection">WebExtension • Deteção direta de multimédia, HLS e DASH</string>
+    <string name="desc_media_detection">Deteta multimédia direta, HLS e DASH em páginas Web</string>
     <string name="desc_size_confirmation_disabled">As estimativas de tamanho são ignoradas antes das transferências</string>
     <string name="desc_size_confirmation_enabled">Estimar o tamanho da transferência a partir dos metadados antes de cada transferência</string>
     <string name="desc_size_confirmation_helper">Usa apenas os metadados do yt-dlp; nada é transferido para calcular o tamanho. Os valores aproximados são identificados como aproximados.</string>
-    <string name="desc_up_to_date">O VRKA está atualizado</string>
     <string name="download_size_calculating">A calcular o tamanho</string>
     <string name="download_size_calculating_with_bytes">%1$s transferidos / a calcular o tamanho</string>
     <string name="download_size_completed">Concluído · %1$s</string>
@@ -119,7 +115,7 @@
     <string name="dialog_bulk_remove_title">Remover registos do histórico</string>
     <string name="dialog_clear_all_desc">Tem a certeza de que pretende limpar o histórico de transferências (%1$d itens)?</string>
     <string name="dialog_clear_all_title">Limpar todo o histórico</string>
-    <string name="dialog_clear_browser_desc">Limpa cookies do GeckoView, armazenamento DOM, sessões e memórias transitórias. O histórico e as definições não são afetados.</string>
+    <string name="dialog_clear_browser_desc">Limpa cookies, dados de sites, sessões guardadas, caches e ligações detetadas no navegador integrado. Não cancela uma sessão ativa nem afeta o histórico ou definições.</string>
     <string name="dialog_clear_browser_title">Limpar dados do navegador?</string>
     <string name="dialog_concurrency_desc">Executar várias transferências simultaneamente consome mais recursos.
 
@@ -245,13 +241,12 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="pref_amoled">Preto AMOLED</string>
     <string name="pref_app_language">Idioma da aplicação</string>
     <string name="pref_app_language_desc">Escolha o seu idioma preferido para o VRKA</string>
-    <string name="pref_app_updates">Atualizações da aplicação</string>
     <string name="pref_auto_app_updates">Verificação automática de atualizações</string>
     <string name="pref_auto_check_launch">Verificação automática ao iniciar</string>
     <string name="pref_browser_engine">Motor do navegador</string>
     <string name="pref_browser_session">Sessão do navegador</string>
     <string name="pref_concurrent_downloads">Transferências simultâneas</string>
-    <string name="pref_custom_commands">Comandos yt-dlp personalizados</string>
+    <string name="pref_custom_commands">Usar comandos personalizados</string>
     <string name="pref_destination_title">Destino</string>
     <string name="pref_font">Tipo de letra</string>
     <string name="pref_h264_title">Modo de compatibilidade H.264</string>
@@ -290,7 +285,6 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="runtime_remove">Remover</string>
     <string name="runtime_repo_hint">owner/repo</string>
     <string name="runtime_repo_required">Introduza um repositório GitHub.</string>
-    <string name="runtime_stock_desc">Gerido pelo atualizador de componentes com verificação da assinatura OpenPGP da origem.</string>
     <string name="runtime_stock_name">yt-dlp oficial</string>
     <string name="runtime_stock_version">yt-dlp %1$s</string>
     <string name="runtime_update">Atualizar</string>
@@ -335,9 +329,7 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="status_failed">Falhou</string>
     <string name="status_finishing">A concluir</string>
     <string name="status_initialized">Inicializado</string>
-    <string name="status_idle">Inativo</string>
     <string name="status_installed">Instalado: %1$s</string>
-    <string name="status_installed_idle">Instalado · Inativo</string>
     <string name="status_merging">A intercalar</string>
     <string name="status_not_started">Não iniciado</string>
     <string name="status_preparing">A preparar</string>
@@ -469,7 +461,7 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="settings_label_components">Componentes</string>
     <string name="settings_label_update_prefs">Preferências de atualização</string>
     <string name="settings_label_ytdlp_runtime">Compilação do yt-dlp</string>
-    <string name="settings_label_runtime_subsystems">Subsistemas do navegador</string>
+    <string name="settings_label_runtime_subsystems">Componentes do navegador</string>
     <string name="settings_label_session">Sessão privada</string>
     <string name="settings_label_custom_commands">Comandos personalizados</string>
     <string name="settings_label_failure_logs">Registos de falhas</string>
@@ -504,7 +496,7 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="component_verification_notice">As atualizações são verificadas antes da instalação: o yt-dlp verifica assinaturas OpenPGP e o uBlock Origin verifica somas SHA-256 fixadas.</string>
     <string name="desc_check_updates_frequency">Escolha a frequência com que o VRKA procura atualizações da app e dos componentes</string>
     <string name="desc_update_wifi_only">Aguardar por uma ligação Wi-Fi ilimitada antes de transferir atualizações</string>
-    <string name="pref_check_updates_frequency">Procurar atualizações</string>
+    <string name="pref_check_updates_frequency">Verificações automáticas</string>
     <string name="pref_update_wifi_only">Transferir atualizações apenas por Wi-Fi</string>
     <string name="update_freq_daily">Uma vez por dia</string>
     <string name="update_freq_every_launch">Ao iniciar</string>
@@ -550,15 +542,10 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="about_release_notes_summary">Ver o que mudou</string>
     <string name="about_report_issue_title">Comunicar um problema</string>
     <string name="about_report_issue_summary">Abrir os problemas no GitHub</string>
-    <string name="about_footer_disclaimer">Transfira apenas o que tem o direito de guardar.</string>
     <string name="about_unknown">Desconhecido</string>
     <string name="ytdlp_build_title">yt-dlp</string>
-    <string name="ytdlp_build_version_row">Versão</string>
     <string name="ytdlp_build_source_row">Origem</string>
     <string name="ytdlp_build_verification_row">Verificação</string>
-    <string name="ytdlp_build_source_official">Versão oficial</string>
-    <string name="ytdlp_build_source_custom">Compilação personalizada</string>
-    <string name="ytdlp_build_signature_verified">Assinatura verificada</string>
     <string name="ytdlp_build_sha_pinned">SHA-256 fixado</string>
     <string name="ytdlp_status_up_to_date">Atualizado</string>
     <string name="desc_custom_commands_off">Desligado. O VRKA usa as suas opções de transferência normais.</string>
@@ -570,4 +557,23 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="menu_template_actions">Ações do modelo</string>
     <string name="settings_label_custom_builds">Compilações personalizadas</string>
     <string name="custom_builds_trust_warning">As compilações personalizadas correm com as permissões do VRKA. Instale apenas compilações de confiança.</string>
+    <string name="about_action_check_now">Verificar</string>
+    <string name="about_action_update">Atualizar</string>
+    <string name="about_action_view">Ver</string>
+    <string name="about_auto_checks_summary">Aplicação e componentes</string>
+    <string name="about_status_app_update_available">Atualização disponível</string>
+    <string name="about_status_component_update_single">1 atualização de componente disponível</string>
+    <string name="about_status_component_updates_plural">%1$d atualizações de componentes disponíveis</string>
+    <string name="about_status_update_failed">Falha ao verificar atualizações</string>
+    <string name="about_version_last_checked">Versão v%1$s · Verificado %2$s</string>
+    <string name="about_version_only">Versão v%1$s</string>
+    <string name="browser_ublock_unavailable">Bloqueador indisponível ou falha na verificação</string>
+    <string name="comp_status_update_short">Atualizar</string>
+    <string name="status_updating_ellipsis">A atualizar…</string>
+    <string name="summary_ytdlp_build">Versão ativa, estado de atualização e verificação</string>
+    <string name="ytdlp_build_channel_row">Canal</string>
+    <string name="ytdlp_build_last_checked_row">Última verificação</string>
+    <string name="ytdlp_build_verified">Verificado</string>
+    <string name="ytdlp_source_custom">Personalizado</string>
+    <string name="ytdlp_source_official">Oficial</string>
 </resources>

@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -22,10 +24,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,19 +55,25 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.mvrk.vrka.AppSettings
+import com.mvrk.vrka.BatchOperationState
 import com.mvrk.vrka.BuildConfig
+import com.mvrk.vrka.ComponentCheckState
 import com.mvrk.vrka.ComponentStatus
 import com.mvrk.vrka.ComponentUpdateManager
+import com.mvrk.vrka.ComponentUpdateState
 import com.mvrk.vrka.R
 import com.mvrk.vrka.SettingsRepository
-import com.mvrk.vrka.AppSettings
 import com.mvrk.vrka.VrkaTokens
 import com.mvrk.vrka.engine.MediaAssembly
 import com.mvrk.vrka.runtime.YtDlpRuntimeManager
 import com.mvrk.vrka.settings.SettingsRegistry
 import com.mvrk.vrka.settings.SettingsTokens
+import com.mvrk.vrka.update.AppReleaseInfo
 import com.mvrk.vrka.update.AppUpdateCheckState
+import com.mvrk.vrka.update.AppUpdateDownloadState
 import com.mvrk.vrka.update.AppUpdateManager
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -352,32 +364,94 @@ internal fun SettingsAboutHeader() {
     }
 }
 
+internal enum class AboutUpdateSeverity {
+    APP_UPDATE_AVAILABLE,
+    COMPONENT_UPDATES_AVAILABLE,
+    CHECKING,
+    ERROR,
+    UP_TO_DATE,
+}
+
+internal data class AboutUpdateResolution(
+    val severity: AboutUpdateSeverity,
+    val componentUpdatesCount: Int = 0,
+    val errorMessage: String? = null,
+    val availableRelease: AppReleaseInfo? = null,
+    val readyApkFile: File? = null,
+)
+
+internal fun resolveAboutUpdateStatus(
+    appUpdateState: AppUpdateCheckState,
+    appDownloadState: AppUpdateDownloadState = AppUpdateDownloadState.Idle,
+    componentMap: Map<String, ComponentStatus>,
+    batchState: BatchOperationState = BatchOperationState.IDLE,
+): AboutUpdateResolution {
+    val readyFile = (appDownloadState as? AppUpdateDownloadState.ReadyToInstall)?.file
+    val appRelease = (appUpdateState as? AppUpdateCheckState.UpdateAvailable)?.release
+    if (readyFile != null || appRelease != null) {
+        return AboutUpdateResolution(
+            severity = AboutUpdateSeverity.APP_UPDATE_AVAILABLE,
+            availableRelease = appRelease,
+            readyApkFile = readyFile,
+        )
+    }
+
+    val componentUpdatesCount = componentMap.values.count {
+        it.checkState == ComponentCheckState.UPDATE_AVAILABLE
+    }
+    if (componentUpdatesCount > 0) {
+        return AboutUpdateResolution(
+            severity = AboutUpdateSeverity.COMPONENT_UPDATES_AVAILABLE,
+            componentUpdatesCount = componentUpdatesCount,
+        )
+    }
+
+    val isChecking = appUpdateState is AppUpdateCheckState.Checking ||
+        appDownloadState is AppUpdateDownloadState.Downloading ||
+        batchState.isInProgress ||
+        componentMap.values.any { it.isChecking || it.isUpdating }
+    if (isChecking) {
+        return AboutUpdateResolution(severity = AboutUpdateSeverity.CHECKING)
+    }
+
+    val errorMsg = (appUpdateState as? AppUpdateCheckState.Error)?.message
+        ?: (appDownloadState as? AppUpdateDownloadState.Error)?.message
+        ?: componentMap.values.firstOrNull {
+            it.checkState == ComponentCheckState.CHECK_FAILED ||
+                it.updateState == ComponentUpdateState.UPDATE_FAILED
+        }?.let { comp -> comp.error?.takeIf { it.isNotBlank() } ?: comp.message.takeIf { it.isNotBlank() } }
+    if (!errorMsg.isNullOrBlank()) {
+        return AboutUpdateResolution(
+            severity = AboutUpdateSeverity.ERROR,
+            errorMessage = errorMsg,
+        )
+    }
+
+    return AboutUpdateResolution(severity = AboutUpdateSeverity.UP_TO_DATE)
+}
+
 @Composable
 internal fun SettingsAboutLinksGroup(
     settings: AppSettings,
     repository: SettingsRepository,
     scope: CoroutineScope,
     componentMap: Map<String, ComponentStatus>,
+    componentLastAutoCheckTimestamp: Long = 0L,
     runtimeManager: YtDlpRuntimeManager,
     appUpdateManager: AppUpdateManager,
     appUpdateState: AppUpdateCheckState,
+    appDownloadState: AppUpdateDownloadState = AppUpdateDownloadState.Idle,
+    componentUpdateManager: ComponentUpdateManager? = null,
+    batchState: BatchOperationState = BatchOperationState.IDLE,
+    onViewComponentUpdates: () -> Unit = {},
     onManualCheckRequested: () -> Unit,
     highlightedSettingId: String?,
 ) {
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
     var componentVersionsExpanded by remember { mutableStateOf(false) }
-
-    val updateSummary = when (appUpdateState) {
-        is AppUpdateCheckState.Checking -> stringResource(R.string.desc_checking_updates)
-        is AppUpdateCheckState.UpdateAvailable -> stringResource(
-            R.string.status_update_available_version,
-            appUpdateState.release.version,
-        )
-        is AppUpdateCheckState.UpToDate -> stringResource(R.string.desc_up_to_date)
-        is AppUpdateCheckState.Error -> appUpdateState.message
-        else -> stringResource(R.string.desc_check_releases)
-    }
+    var showFrequencyDialog by remember { mutableStateOf(false) }
+    val cleanVersion = remember { BuildConfig.VERSION_NAME.removeSuffix("-debug") }
     val unknownText = stringResource(R.string.about_unknown)
 
     val ytdlpVer = componentMap[ComponentUpdateManager.ID_YTDLP]?.installedVersion
@@ -397,21 +471,194 @@ internal fun SettingsAboutLinksGroup(
         }
     }
     val geckoVer = remember { BuildConfig.GECKOVIEW_VERSION }
+    val resolvedStatus = resolveAboutUpdateStatus(
+        appUpdateState = appUpdateState,
+        appDownloadState = appDownloadState,
+        componentMap = componentMap,
+        batchState = batchState,
+    )
+    val lastCheckedTs = maxOf(
+        settings.lastAppUpdateCheckTimestamp,
+        componentLastAutoCheckTimestamp,
+        componentMap.values.maxOfOrNull { it.lastChecked } ?: 0L,
+    )
+    val versionLine = if (lastCheckedTs > 0L) {
+        val rel = remember(lastCheckedTs) { formatRelativeTime(lastCheckedTs) }
+        stringResource(R.string.about_version_last_checked, cleanVersion, rel)
+    } else {
+        stringResource(R.string.about_version_only, cleanVersion)
+    }
+    val statusHeadline = when (resolvedStatus.severity) {
+        AboutUpdateSeverity.APP_UPDATE_AVAILABLE -> stringResource(R.string.about_status_app_update_available)
+        AboutUpdateSeverity.COMPONENT_UPDATES_AVAILABLE -> if (resolvedStatus.componentUpdatesCount == 1) {
+            stringResource(R.string.about_status_component_update_single)
+        } else {
+            stringResource(R.string.about_status_component_updates_plural, resolvedStatus.componentUpdatesCount)
+        }
+        AboutUpdateSeverity.CHECKING -> stringResource(R.string.btn_checking_updates)
+        AboutUpdateSeverity.ERROR -> stringResource(R.string.about_status_update_failed)
+        AboutUpdateSeverity.UP_TO_DATE -> stringResource(R.string.ytdlp_status_up_to_date)
+    }
+    val statusSubtitle = when (resolvedStatus.severity) {
+        AboutUpdateSeverity.ERROR -> resolvedStatus.errorMessage ?: versionLine
+        else -> versionLine
+    }
+    val runUnifiedCheck: () -> Unit = {
+        onManualCheckRequested()
+        appUpdateManager.checkForUpdate(isManual = true)
+        componentUpdateManager?.checkAllUpdates(settings.updatePreference)
+        Unit
+    }
+    val frequencyLabel = updateCheckFrequencyLabel(settings.updateCheckFrequency)
 
     Column(modifier = Modifier.fillMaxWidth()) {
         SettingsGroupCard {
             row {
-                SettingsActionRow(
-                    title = stringResource(R.string.about_check_updates_title),
-                    summary = updateSummary,
-                    trailingIconRes = R.drawable.ic_chevron_right,
-                    showProgress = appUpdateState is AppUpdateCheckState.Checking,
-                    enabled = appUpdateState !is AppUpdateCheckState.Checking,
-                    highlighted = highlightedSettingId == SettingsRegistry.ID_APP_UPDATES,
-                    onClick = {
-                        onManualCheckRequested()
-                        appUpdateManager.checkForUpdate(isManual = true)
-                    },
+                SettingsHighlightableRowBox(highlighted = highlightedSettingId == SettingsRegistry.ID_ABOUT_VRKA) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(SettingsTokens.RowChildGap),
+                    ) {
+                        val iconModifier = Modifier
+                            .align(Alignment.Top)
+                            .padding(top = 2.dp)
+                            .size(SettingsTokens.IconSize)
+                        when (resolvedStatus.severity) {
+                            AboutUpdateSeverity.UP_TO_DATE -> Icon(
+                                painter = painterResource(R.drawable.ic_check_circle),
+                                contentDescription = null,
+                                tint = SettingsTokens.StatusOk,
+                                modifier = iconModifier,
+                            )
+                            AboutUpdateSeverity.APP_UPDATE_AVAILABLE,
+                            AboutUpdateSeverity.COMPONENT_UPDATES_AVAILABLE -> Icon(
+                                painter = painterResource(R.drawable.ic_update_arrow),
+                                contentDescription = null,
+                                tint = SettingsTokens.StatusWarning,
+                                modifier = iconModifier,
+                            )
+                            AboutUpdateSeverity.CHECKING -> Icon(
+                                painter = painterResource(R.drawable.ic_update_arrow),
+                                contentDescription = null,
+                                tint = SettingsTokens.Purple,
+                                modifier = iconModifier,
+                            )
+                            AboutUpdateSeverity.ERROR -> Icon(
+                                painter = painterResource(R.drawable.ic_error_outline),
+                                contentDescription = null,
+                                tint = SettingsTokens.StatusError,
+                                modifier = iconModifier,
+                            )
+                        }
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                text = statusHeadline,
+                                style = SettingsTokens.RowTitleStyle,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = statusSubtitle,
+                                style = if (resolvedStatus.severity == AboutUpdateSeverity.ERROR) {
+                                    SettingsTokens.RowSummaryStyle.copy(color = SettingsTokens.StatusError)
+                                } else {
+                                    SettingsTokens.RowSummaryStyle
+                                },
+                                maxLines = 3,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        when (resolvedStatus.severity) {
+                            AboutUpdateSeverity.APP_UPDATE_AVAILABLE -> Button(
+                                onClick = {
+                                    val apkFile = resolvedStatus.readyApkFile
+                                    val release = resolvedStatus.availableRelease
+                                    when {
+                                        apkFile != null -> appUpdateManager.installApk(apkFile)
+                                        release != null -> appUpdateManager.downloadAndInstall(
+                                            release = release,
+                                            wifiOnly = settings.updateWifiOnly,
+                                        )
+                                        else -> runUnifiedCheck()
+                                    }
+                                },
+                                shape = CircleShape,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = SettingsTokens.PurplePrimary,
+                                    contentColor = SettingsTokens.TitleColor,
+                                ),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                modifier = Modifier.defaultMinSize(minHeight = 36.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.about_action_update),
+                                    style = SettingsTokens.RowTitleStyle.copy(
+                                        fontSize = 14.sp,
+                                        color = SettingsTokens.TitleColor,
+                                    ),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            }
+                            AboutUpdateSeverity.COMPONENT_UPDATES_AVAILABLE -> OutlinedButton(
+                                onClick = onViewComponentUpdates,
+                                shape = CircleShape,
+                                border = BorderStroke(1.dp, SettingsTokens.Purple),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                modifier = Modifier.defaultMinSize(minHeight = 36.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.about_action_view),
+                                    style = SettingsTokens.RowTitleStyle.copy(
+                                        fontSize = 14.sp,
+                                        color = SettingsTokens.Purple,
+                                    ),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            }
+                            AboutUpdateSeverity.CHECKING -> Box(
+                                modifier = Modifier.defaultMinSize(minWidth = 36.dp, minHeight = 36.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp,
+                                    color = SettingsTokens.Purple,
+                                )
+                            }
+                            AboutUpdateSeverity.ERROR,
+                            AboutUpdateSeverity.UP_TO_DATE -> OutlinedButton(
+                                onClick = runUnifiedCheck,
+                                shape = CircleShape,
+                                border = BorderStroke(1.dp, SettingsTokens.Purple),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                modifier = Modifier.defaultMinSize(minHeight = 36.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.about_action_check_now),
+                                    style = SettingsTokens.RowTitleStyle.copy(
+                                        fontSize = 14.sp,
+                                        color = SettingsTokens.Purple,
+                                    ),
+                                    maxLines = 1,
+                                    softWrap = false,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            row {
+                SettingsChoiceRow(
+                    title = stringResource(R.string.pref_check_updates_frequency),
+                    currentValue = frequencyLabel,
+                    summary = stringResource(R.string.about_auto_checks_summary),
+                    onClick = { showFrequencyDialog = true },
                 )
             }
             row {
@@ -500,12 +747,13 @@ internal fun SettingsAboutLinksGroup(
                 )
             }
         }
-        Spacer(Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.about_footer_disclaimer),
-            style = SettingsTokens.RowSummaryStyle.copy(fontSize = 12.sp),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
+    }
+
+    if (showFrequencyDialog) {
+        SettingsUpdateFrequencyDialog(
+            selected = settings.updateCheckFrequency,
+            onSelect = { freq -> scope.launch { repository.setUpdateCheckFrequency(freq) } },
+            onDismiss = { showFrequencyDialog = false },
         )
     }
 }

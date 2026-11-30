@@ -43,7 +43,7 @@
     <string name="btn_clear">ತೆರವುಗೊಳಿಸು</string>
     <string name="btn_clear_all">ಎಲ್ಲವನ್ನೂ ತೆರವುಗೊಳಿಸಿ</string>
     <string name="btn_clear_history">ಇತಿಹಾಸ ತೆರವುಗೊಳಿಸಿ</string>
-    <string name="btn_clear_session">ಸೆಷನ್ ತೆರವುಗೊಳಿಸಿ</string>
+    <string name="btn_clear_session">ಬ್ರೌಸರ್ ಸೆಷನ್ ತೆರವುಗೊಳಿಸಿ</string>
     <string name="btn_clearing">ತೆರವುಗೊಳಿಸಲಾಗುತ್ತಿದೆ...</string>
     <string name="btn_copy_details">ವಿವರಗಳನ್ನು ನಕಲಿಸಿ</string>
     <string name="btn_delete_download">ಡೌನ್‌ಲೋಡ್ ಅಳಿಸಿ</string>
@@ -81,13 +81,10 @@
     <string name="component_dialog_subtitle">ನಿಮ್ಮ ಹಿನ್ನೆಲೆ ಘಟಕಗಳಿಗೆ ಹೊಸ ನವೀಕರಣಗಳು ಲಭ್ಯವಿದೆ:</string>
     <string name="component_dialog_title">ಘಟಕ ನವೀಕರಣಗಳು</string>
     <string name="default_download_title">ಶೀರ್ಷಿಕೆಯಿಲ್ಲದ ಡೌನ್‌ಲೋಡ್</string>
-    <string name="desc_ad_blocking">uBlock Origin • ಬ್ರೌಸರ್ ಫಾಲ್‌ಬ್ಯಾಕ್ ಗೌಪ್ಯತೆ ಫಿಲ್ಟರ್</string>
+    <string name="desc_ad_blocking">uBlock Origin</string>
     <string name="desc_amoled">ಡಾರ್ಕ್ ಮೋಡ್ ಸಕ್ರಿಯವಾಗಿರುವಾಗ ಶುದ್ಧ ಕಪ್ಪು ಹಿನ್ನೆಲೆ ಬಳಸಿ</string>
-    <string name="desc_auto_app_updates">ಪ್ರಾರಂಭದಲ್ಲಿ VRKA ಅಪ್ಲಿಕೇಶನ್ ನವೀಕರಣಗಳನ್ನು ಪರಿಶೀಲಿಸಿ</string>
     <string name="desc_auto_check_launch">ಅಪ್ಲಿಕೇಶನ್ ಪ್ರಾರಂಭವಾದಾಗ yt-dlp ನವೀಕರಣಗಳಿಗಾಗಿ ಪರಿಶೀಲಿಸಿ</string>
-    <string name="desc_browser_session_default">ಖಾಸಗಿ ಫಾಲ್‌ಬ್ಯಾಕ್ ಸೆಷನ್. ಕುಕೀಗಳು, ಸಂಗ್ರಹಣೆ, ಸೆಷನ್‌ಗಳು ಮತ್ತು ಕ್ಯಾಶ್ ತೆರವುಗೊಳಿಸಿ.</string>
-    <string name="desc_check_releases">ಹೊಸ ಬಿಡುಗಡೆಗಳಿಗಾಗಿ GitHub ಪರಿಶೀಲಿಸಿ</string>
-    <string name="desc_checking_updates">ನವೀಕರಣಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...</string>
+    <string name="desc_browser_session_default">ಫಾಲ್‌ಬ್ಯಾಕ್ ಬ್ರೌಸರ್‌ನಿಂದ ಕುಕೀಗಳು, ಸೈಟ್ ಡೇಟಾ ಮತ್ತು ಉಳಿಸಿದ ಲಾಗಿನ್‌ಗಳನ್ನು ಅಳಿಸುತ್ತದೆ.</string>
     <string name="desc_concurrency_warning">ಏಕಕಾಲದಲ್ಲಿ ಅನೇಕ ಡೌನ್‌ಲೋಡ್‌ಗಳನ್ನು ನಡೆಸುವುದು ಹೆಚ್ಚು ಸಂಪನ್ಮೂಲಗಳನ್ನು ಬಳಸುತ್ತದೆ. ಸ್ಥಿರತೆಗಾಗಿ ಡೀಫಾಲ್ಟ್ ಆಗಿ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ.</string>
     <string name="desc_concurrent_disabled">ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ (ಡೌನ್‌ಲೋಡ್‌ಗಳು ಒಂದರ ನಂತರ ಒಂದರಂತೆ ನಡೆಯುತ್ತವೆ)</string>
     <string name="desc_concurrent_enabled">ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ (%1$d ವರೆಗೆ ಸಮಾನಾಂತರವಾಗಿ ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತವೆ)</string>
@@ -99,11 +96,10 @@
     <string name="desc_h264_helper">H.264 ಪರಿವರ್ತನೆಯು ಹೆಚ್ಚು ಸಮಯ ತೆಗೆದುಕೊಳ್ಳಬಹುದು. VRKA ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಕೋಡೆಕ್ ಪರಿಶೀಲಿಸಿ ಈಗಾಗಲೇ H.264 ಆಗಿದ್ದರೆ ಪರಿವರ್ತನೆಯನ್ನು ಬಿಟ್ಟುಬಿಡುತ್ತದೆ.</string>
     <string name="desc_location_prompt">ಪ್ರತಿ ಡೌನ್‌ಲೋಡ್‌ಗಾಗಿ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆ ಮಾಡಲು ನಿಮ್ಮನ್ನು ಕೇಳಲಾಗುತ್ತದೆ.</string>
     <string name="desc_location_selected">ಡೌನ್‌ಲೋಡ್‌ಗಳನ್ನು ನೇರವಾಗಿ ಆಯ್ಕೆಮಾಡಿದ ಸ್ಥಳಕ್ಕೆ ಉಳಿಸಲಾಗುತ್ತದೆ.</string>
-    <string name="desc_media_detection">WebExtension • ನೇರ ಮಾಧ್ಯಮ, HLS ಮತ್ತು DASH ಪತ್ತೆ</string>
+    <string name="desc_media_detection">ವೆಬ್ ಪುಟಗಳಲ್ಲಿ ಡೈರೆಕ್ಟ್, HLS ಮತ್ತು DASH ಮಾಧ್ಯಮವನ್ನು ಹುಡುಕುತ್ತದೆ</string>
     <string name="desc_size_confirmation_disabled">ಡೌನ್ಲೋಡ್ಗಳ ಮೊದಲು ಗಾತ್ರದ ಅಂದಾಜುಗಳನ್ನು ಬಿಟ್ಟುಬಿಡಲಾಗುತ್ತದೆ</string>
     <string name="desc_size_confirmation_enabled">ಪ್ರತಿ ಡೌನ್ಲೋಡ್ಗೆ ಮೊದಲು ಮೆಟಾಡೇಟಾದಿಂದ ಡೌನ್ಲೋಡ್ ಗಾತ್ರವನ್ನು ಅಂದಾಜಿಸಿ</string>
     <string name="desc_size_confirmation_helper">yt-dlp ಮೆಟಾಡೇಟಾವನ್ನು ಮಾತ್ರ ಬಳಸುತ್ತದೆ; ಗಾತ್ರ ಲೆಕ್ಕಹಾಕಲು ಏನನ್ನೂ ಡೌನ್ಲೋಡ್ ಮಾಡಲಾಗುವುದಿಲ್ಲ. ಅಂದಾಜು ಮೌಲ್ಯಗಳನ್ನು ಅಂದಾಜು ಎಂದು ಗುರುತಿಸಲಾಗುತ್ತದೆ.</string>
-    <string name="desc_up_to_date">VRKA ಅಪ್-ಟು-ಡೇಟ್ ಆಗಿದೆ</string>
     <string name="download_size_calculating">ಗಾತ್ರ ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತಿದೆ</string>
     <string name="download_size_calculating_with_bytes">%1$s ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ / ಗಾತ್ರ ಲೆಕ್ಕ ಹಾಕಲಾಗುತ್ತಿದೆ</string>
     <string name="download_size_completed">ಪೂರ್ಣಗೊಂಡಿದೆ · %1$s</string>
@@ -119,7 +115,7 @@
     <string name="dialog_bulk_remove_title">ಇತಿಹಾಸದಿಂದ ದಾಖಲೆಗಳನ್ನು ತೆಗೆದುಹಾಕಿ</string>
     <string name="dialog_clear_all_desc">ನಿಮ್ಮ ಡೌನ್‌ಲೋಡ್ ಇತಿಹಾಸವನ್ನು (%1$d ಅಂಶಗಳು) ತೆರವುಗೊಳಿಸಲು ನೀವು ಖಚಿತವಾಗಿ ಬಯಸುವಿರಾ?</string>
     <string name="dialog_clear_all_title">ಎಲ್ಲಾ ಇತಿಹಾಸವನ್ನು ತೆರವುಗೊಳಿಸಿ</string>
-    <string name="dialog_clear_browser_desc">ಕುಕೀಗಳು, ಸಂಗ್ರಹಣೆ, ಸೈಟ್ ಡೇಟಾ ಮತ್ತು ಕ್ಯಾಶ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸುತ್ತದೆ. ಡೌನ್‌ಲೋಡ್ ಇತಿಹಾಸ ಮತ್ತು ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಗೆ ಧಕ್ಕೆಯಾಗುವುದಿಲ್ಲ.</string>
+    <string name="dialog_clear_browser_desc">ಫಾಲ್‌ಬ್ಯಾಕ್ ಬ್ರೌಸರ್‌ನಿಂದ ಕುಕೀಗಳು, ಸೈಟ್ ಡೇಟಾ, ಉಳಿಸಿದ ಲಾಗಿನ್‌ಗಳು, ಕ್ಯಾಶ್ ಮತ್ತು ಪತ್ತೆಯಾದ ಮಾಧ್ಯಮ ಲಿಂಕ್‌ಗಳನ್ನು ಅಳಿಸುತ್ತದೆ. ಸಕ್ರಿಯ ಸೆಷನ್, ಇತಿಹಾಸ, ಸರತಿ ಅಥವಾ ಸೆಟ್ಟಿಂಗ್‌ಗಳಿಗೆ ಧಕ್ಕೆಯಾಗುವುದಿಲ್ಲ.</string>
     <string name="dialog_clear_browser_title">ಬ್ರೌಸರ್ ಡೇಟಾ ತೆರವುಗೊಳಿಸಬೇಕೆ?</string>
     <string name="dialog_concurrency_desc">ಏಕಕಾಲದಲ್ಲಿ ಅನೇಕ ಡೌನ್‌ಲೋಡ್‌ಗಳನ್ನು ನಡೆಸುವುದು ಹೆಚ್ಚಿನ ಬ್ಯಾಟರಿ ಮತ್ತು ಸಂಪನ್ಮೂಲಗಳನ್ನು ಬಳಸುತ್ತದೆ.
 
@@ -245,13 +241,12 @@
     <string name="pref_amoled">AMOLED ಕಪ್ಪು</string>
     <string name="pref_app_language">ಅಪ್ಲಿಕೇಶನ್ ಭಾಷೆ</string>
     <string name="pref_app_language_desc">VRKA ಗಾಗಿ ನಿಮ್ಮ ಆದ್ಯತೆಯ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ</string>
-    <string name="pref_app_updates">ಅಪ್ಲಿಕೇಶನ್ ನವೀಕರಣಗಳು</string>
     <string name="pref_auto_app_updates">ಸ್ವಯಂಚಾಲಿತ ಅಪ್ಲಿಕೇಶನ್ ನವೀಕರಣ ಪರಿಶೀಲನೆಗಳು</string>
     <string name="pref_auto_check_launch">ಪ್ರಾರಂಭದಲ್ಲಿ ಸ್ವಯಂಚಾಲಿತ ಪರಿಶೀಲನೆ</string>
     <string name="pref_browser_engine">ಬ್ರೌಸರ್ ಎಂಜಿನ್</string>
     <string name="pref_browser_session">ಬ್ರೌಸರ್ ಸೆಷನ್</string>
     <string name="pref_concurrent_downloads">ಏಕಕಾಲೀನ ಡೌನ್‌ಲೋಡ್‌ಗಳು</string>
-    <string name="pref_custom_commands">ಕಸ್ಟಮ್ yt-dlp ಆಜ್ಞೆಗಳು</string>
+    <string name="pref_custom_commands">ಕಸ್ಟಮ್ ಆಜ್ಞೆಗಳನ್ನು ಬಳಸಿ</string>
     <string name="pref_destination_title">ಗಮ್ಯಸ್ಥಾನ</string>
     <string name="pref_font">ಫಾಂಟ್</string>
     <string name="pref_h264_title">H.264 ಹೊಂದಾಣಿಕೆ ಮೋಡ್</string>
@@ -290,7 +285,6 @@
     <string name="runtime_remove">ತೆಗೆದುಹಾಕಿ</string>
     <string name="runtime_repo_hint">owner/repo</string>
     <string name="runtime_repo_required">GitHub ರಿಪೊಸಿಟರಿ ನಮೂದಿಸಿ.</string>
-    <string name="runtime_stock_desc">ಅಪ್ಸ್ಟ್ರೀಮ್ OpenPGP ಸಹಿ ಪರಿಶೀಲನೆಯೊಂದಿಗೆ ಘಟಕ ಅಪ್ಡೇಟರ್ನಿಂದ ನಿರ್ವಹಿಸಲ್ಪಡುತ್ತದೆ.</string>
     <string name="runtime_stock_name">ಸ್ಟಾಕ್ yt-dlp</string>
     <string name="runtime_stock_version">yt-dlp %1$s</string>
     <string name="runtime_update">ಅಪ್ಡೇಟ್ ಮಾಡಿ</string>
@@ -335,9 +329,7 @@
     <string name="status_failed">ವಿಫಲವಾಗಿದೆ</string>
     <string name="status_finishing">ಮುಕ್ತಾಯಗೊಳಿಸಲಾಗುತ್ತಿದೆ</string>
     <string name="status_initialized">ಪ್ರಾರಂಭಿಸಲಾಗಿದೆ</string>
-    <string name="status_idle">ನಿಷ್ಕ್ರಿಯ</string>
     <string name="status_installed">ಸ್ಥಾಪಿಸಲಾಗಿದೆ: %1$s</string>
-    <string name="status_installed_idle">ಸ್ಥಾಪಿಸಲಾಗಿದೆ · ನಿಷ್ಕ್ರಿಯ</string>
     <string name="status_merging">ವಿಲೀನಗೊಳಿಸಲಾಗುತ್ತಿದೆ</string>
     <string name="status_not_started">ಪ್ರಾರಂಭಿಸಲಾಗಿಲ್ಲ</string>
     <string name="status_preparing">ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ</string>
@@ -469,7 +461,7 @@
     <string name="settings_label_components">ಘಟಕಗಳು</string>
     <string name="settings_label_update_prefs">ನವೀಕರಣ ಆದ್ಯತೆಗಳು</string>
     <string name="settings_label_ytdlp_runtime">yt-dlp ಬಿಲ್ಡ್</string>
-    <string name="settings_label_runtime_subsystems">ಬ್ರೌಸರ್ ಉಪವ್ಯವಸ್ಥೆಗಳು</string>
+    <string name="settings_label_runtime_subsystems">ಬ್ರೌಸರ್ ಘಟಕಗಳು</string>
     <string name="settings_label_session">ಖಾಸಗಿ ಸೆಷನ್</string>
     <string name="settings_label_custom_commands">ಕಸ್ಟಮ್ ಆಜ್ಞೆಗಳು</string>
     <string name="settings_label_failure_logs">ವೈಫಲ್ಯ ಲಾಗ್‌ಗಳು</string>
@@ -504,7 +496,7 @@
     <string name="component_verification_notice">ಸ್ಥಾಪಿಸುವ ಮೊದಲು ನವೀಕರಣಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ: yt-dlp OpenPGP ಸಹಿಗಳನ್ನು ಮತ್ತು uBlock Origin ಪಿನ್ ಮಾಡಿದ SHA-256 ಚೆಕ್‌ಸಮ್ ಅನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ.</string>
     <string name="desc_check_updates_frequency">VRKA ಎಷ್ಟು ಬಾರಿ ಆ್ಯಪ್ ಮತ್ತು ಘಟಕಗಳ ನವೀಕರಣಗಳನ್ನು ಪರಿಶೀಲಿಸಬೇಕು ಎಂಬುದನ್ನು ಆರಿಸಿ</string>
     <string name="desc_update_wifi_only">ನವೀಕರಣಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡುವ ಮೊದಲು ಅನ್‌ಮೀಟರ್ಡ್ Wi-Fi ಸಂಪರ್ಕಕ್ಕಾಗಿ ನಿರೀಕ್ಷಿಸಿ</string>
-    <string name="pref_check_updates_frequency">ನವೀಕರಣಗಳಿಗಾಗಿ ಪರಿಶೀಲಿಸಿ</string>
+    <string name="pref_check_updates_frequency">ಸ್ವಯಂಚಾಲಿತ ಪರಿಶೀಲನೆ</string>
     <string name="pref_update_wifi_only">Wi-Fi ನಲ್ಲಿ ಮಾತ್ರ ನವೀಕರಣಗಳನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ</string>
     <string name="update_freq_daily">ದಿನಕ್ಕೊಮ್ಮೆ</string>
     <string name="update_freq_every_launch">ಪ್ರತಿ ಬಾರಿ ತೆರೆದಾಗ</string>
@@ -550,15 +542,10 @@
     <string name="about_release_notes_summary">ಏನು ಬದಲಾಗಿದೆ ಎಂದು ನೋಡಿ</string>
     <string name="about_report_issue_title">ಸಮಸ್ಯೆ ವರದಿ ಮಾಡಿ</string>
     <string name="about_report_issue_summary">GitHub Issues ತೆರೆಯಿರಿ</string>
-    <string name="about_footer_disclaimer">ಉಳಿಸುವ ಹಕ್ಕು ನಿಮಗಿರುವುದನ್ನು ಮಾತ್ರ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ.</string>
     <string name="about_unknown">ತಿಳಿದಿಲ್ಲ</string>
     <string name="ytdlp_build_title">yt-dlp</string>
-    <string name="ytdlp_build_version_row">ಆವೃತ್ತಿ</string>
     <string name="ytdlp_build_source_row">ಮೂಲ</string>
     <string name="ytdlp_build_verification_row">ಪರಿಶೀಲನೆ</string>
-    <string name="ytdlp_build_source_official">ಅಧಿಕೃತ ಬಿಡುಗಡೆ</string>
-    <string name="ytdlp_build_source_custom">ಕಸ್ಟಮ್ ಬಿಲ್ಡ್</string>
-    <string name="ytdlp_build_signature_verified">ಸಹಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ</string>
     <string name="ytdlp_build_sha_pinned">SHA-256 ಪಿನ್ ಮಾಡಲಾಗಿದೆ</string>
     <string name="ytdlp_status_up_to_date">ನವೀಕೃತ</string>
     <string name="desc_custom_commands_off">ಆಫ್. VRKA ತನ್ನ ಸಾಮಾನ್ಯ ಡೌನ್‌ಲೋಡ್ ಆಯ್ಕೆಗಳನ್ನು ಬಳಸುತ್ತದೆ.</string>
@@ -570,4 +557,23 @@
     <string name="menu_template_actions">ಟೆಂಪ್ಲೇಟ್ ಕ್ರಿಯೆಗಳು</string>
     <string name="settings_label_custom_builds">ಕಸ್ಟಮ್ ಬಿಲ್ಡ್‌ಗಳು</string>
     <string name="custom_builds_trust_warning">ಕಸ್ಟಮ್ ಬಿಲ್ಡ್‌ಗಳು VRKA ಅನುಮತಿಗಳೊಂದಿಗೆ ಚಲಿಸುತ್ತವೆ. ನೀವು ನಂಬುವ ಬಿಲ್ಡ್‌ಗಳನ್ನು ಮಾತ್ರ ಸ್ಥಾಪಿಸಿ.</string>
+    <string name="about_action_check_now">ಈಗ ಪರಿಶೀಲಿಸಿ</string>
+    <string name="about_action_update">ಅಪ್‌ಡೇಟ್</string>
+    <string name="about_action_view">ನೋಡಿ</string>
+    <string name="about_auto_checks_summary">ಆ್ಯಪ್ ಮತ್ತು ಘಟಕಗಳು</string>
+    <string name="about_status_app_update_available">ಆ್ಯಪ್ ಅಪ್‌ಡೇಟ್ ಲಭ್ಯವಿದೆ</string>
+    <string name="about_status_component_update_single">1 ಘಟಕ ಅಪ್‌ಡೇಟ್ ಲಭ್ಯವಿದೆ</string>
+    <string name="about_status_component_updates_plural">%1$d ಘಟಕ ಅಪ್‌ಡೇಟ್‌ಗಳು ಲಭ್ಯವಿವೆ</string>
+    <string name="about_status_update_failed">ಅಪ್‌ಡೇಟ್ ಪರಿಶೀಲನೆ ವಿಫಲವಾಗಿದೆ</string>
+    <string name="about_version_last_checked">ಆವೃತ್ತಿ v%1$s · ಕೊನೆಯ ಪರಿಶೀಲನೆ %2$s</string>
+    <string name="about_version_only">ಆವೃತ್ತಿ v%1$s</string>
+    <string name="browser_ublock_unavailable">ಜಾಹೀರಾತು ತಡೆ ಲಭ್ಯವಿಲ್ಲ ಅಥವಾ ಪರಿಶೀಲನೆ ವಿಫಲವಾಗಿದೆ</string>
+    <string name="comp_status_update_short">ಅಪ್‌ಡೇಟ್</string>
+    <string name="status_updating_ellipsis">ನವೀಕರಿಸಲಾಗುತ್ತಿದೆ…</string>
+    <string name="summary_ytdlp_build">ಸಕ್ರಿಯ ಆವೃತ್ತಿ, ಅಪ್‌ಡೇಟ್ ಸ್ಥಿತಿ ಮತ್ತು ಪರಿಶೀಲನೆ</string>
+    <string name="ytdlp_build_channel_row">ಚಾನೆಲ್</string>
+    <string name="ytdlp_build_last_checked_row">ಕೊನೆಯ ಪರಿಶೀಲನೆ</string>
+    <string name="ytdlp_build_verified">ಪರಿಶೀಲಿತ</string>
+    <string name="ytdlp_source_custom">ಕಸ್ಟಮ್</string>
+    <string name="ytdlp_source_official">ಅಧಿಕೃತ</string>
 </resources>

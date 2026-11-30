@@ -43,7 +43,7 @@
     <string name="btn_clear">அழி</string>
     <string name="btn_clear_all">அனைத்தையும் அழி</string>
     <string name="btn_clear_history">வரலாற்றை அழி</string>
-    <string name="btn_clear_session">அமர்வை அழி</string>
+    <string name="btn_clear_session">உலாவி அமர்வை அழி</string>
     <string name="btn_clearing">அழிக்கிறது...</string>
     <string name="btn_copy_details">விவரங்களை நகலெடு</string>
     <string name="btn_delete_download">பதிவிறக்கத்தை நீக்கு</string>
@@ -81,13 +81,10 @@
     <string name="component_dialog_subtitle">உங்கள் பின்னணிக் கூறுகளுக்கு புதிய புதுப்பிப்புகள் கிடைக்கின்றன:</string>
     <string name="component_dialog_title">கூறு புதுப்பிப்புகள்</string>
     <string name="default_download_title">தலைப்பில்லாப் பதிவிறக்கம்</string>
-    <string name="desc_ad_blocking">uBlock Origin • உலாவி ஃபால்பேக் தனியுரிமை வடிப்பான்</string>
+    <string name="desc_ad_blocking">uBlock Origin</string>
     <string name="desc_amoled">இருண்ட பயன்முறை செயலில் இருக்கும்போது தூய கருப்பு பின்னணியைப் பயன்படுத்தவும்</string>
-    <string name="desc_auto_app_updates">தொடங்கும்போது VRKA பயன்பாட்டுப் புதுப்பிப்புகளைச் சரிபார்க்கவும்</string>
     <string name="desc_auto_check_launch">பயன்பாடு தொடங்கும் போது yt-dlp கூறு புதுப்பிப்புகளைச் சரிபார்க்கவும்</string>
-    <string name="desc_browser_session_default">தனியார் ஃபால்பேக் அமர்வு. குக்கீகள், தள சேமிப்பகம், தற்காலிக சேமிப்பு ஆகியவற்றை அழிக்கவும்.</string>
-    <string name="desc_check_releases">புதிய வெளியீடுகளுக்கு GitHub-ஐப் பார்க்கவும்</string>
-    <string name="desc_checking_updates">புதுப்பிப்புகளைச் சரிபார்க்கிறது...</string>
+    <string name="desc_browser_session_default">மாற்று உலாவியிலிருந்து குக்கீகள், தள தரவு மற்றும் சேமித்த உள்நுழைவுகளை நீக்குகிறது.</string>
     <string name="desc_concurrency_warning">ஒரே நேரத்தில் பல பதிவிறக்கங்களை இயக்குவது அதிக CPU, நினைவகம், நெட்வொர்க் அலைவரிசை, சேமிப்பக I/O மற்றும் பேட்டரியைப் பயன்படுத்துகிறது. நிலைத்தன்மைக்காக இயல்புநிலையாக முடக்கப்பட்டுள்ளது.</string>
     <string name="desc_concurrent_disabled">முடக்கப்பட்டது (பதிவிறக்கங்கள் வரிசையாக ஒவ்வொன்றாகச் செயல்படுத்தப்படும்)</string>
     <string name="desc_concurrent_enabled">இயக்கப்பட்டது (%1$d பதிவிறக்கங்கள் வரை ஒரே நேரத்தில் செயல்படுத்தப்படும்)</string>
@@ -99,11 +96,10 @@
     <string name="desc_h264_helper">H.264 மாற்றம் அதிக நேரம் எடுக்கலாம் மற்றும் கூடுதல் பேட்டரி மற்றும் CPU-ஐப் பயன்படுத்தலாம். VRKA பதிவிறக்கம் செய்யப்பட்ட கோடெக்கைச் சரிபார்த்து ஏற்கனவே H.264 ஆக இருந்தால் மாற்றத்தைத் தவிர்க்கிறது.</string>
     <string name="desc_location_prompt">ஒவ்வொரு பதிவிறக்கத்திற்கும் ஒரு இருப்பிடத்தைத் தேர்ந்தெடுக்க நீங்கள் கேட்கப்படுவீர்கள்.</string>
     <string name="desc_location_selected">பதிவிறக்கங்கள் நேரடியாகத் தேர்ந்தெடுக்கப்பட்ட இடத்தில் சேமிக்கப்படும்.</string>
-    <string name="desc_media_detection">WebExtension • நேரடி ஊடகம், HLS மற்றும் DASH கண்டறிதல்</string>
+    <string name="desc_media_detection">வலைப்பக்கங்களில் நேரடி, HLS மற்றும் DASH ஊடகங்களைக் கண்டறியும்</string>
     <string name="desc_size_confirmation_disabled">பதிவிறக்கங்களுக்கு முன் அளவு மதிப்பீடுகள் தவிர்க்கப்படும்</string>
     <string name="desc_size_confirmation_enabled">ஒவ்வொரு பதிவிறக்கத்திற்கும் முன் மெட்டாடேட்டாவிலிருந்து பதிவிறக்க அளவை மதிப்பிடு</string>
     <string name="desc_size_confirmation_helper">yt-dlp மெட்டாடேட்டாவை மட்டுமே பயன்படுத்துகிறது; அளவைக் கணக்கிட எதுவும் பதிவிறக்கப்படாது. தோராயமான மதிப்புகள் தோராயமானவை எனக் குறிக்கப்படும்.</string>
-    <string name="desc_up_to_date">VRKA புதுப்பித்த நிலையில் உள்ளது</string>
     <string name="download_size_calculating">அளவு கணக்கிடப்படுகிறது</string>
     <string name="download_size_calculating_with_bytes">%1$s பதிவிறக்கப்பட்டது / அளவு கணக்கிடப்படுகிறது</string>
     <string name="download_size_completed">முடிந்தது · %1$s</string>
@@ -119,7 +115,7 @@
     <string name="dialog_bulk_remove_title">வரலாற்றிலிருந்து பதிவுகளை அகற்று</string>
     <string name="dialog_clear_all_desc">உங்கள் பதிவிறக்க வரலாற்றை (%1$d உருப்படிகள்) அழிக்க நிச்சயமாக விரும்புகிறீர்களா?</string>
     <string name="dialog_clear_all_title">அனைத்து வரலாற்றையும் அழி</string>
-    <string name="dialog_clear_browser_desc">குக்கீகள், DOM சேமிப்பகம், தளத் தரவு, அனைத்து தற்காலிக சேமிப்புகளையும் அழிக்கிறது. பதிவிறக்க வரலாறு மற்றும் அமைப்புகள் பாதிக்கப்படாது.</string>
+    <string name="dialog_clear_browser_desc">மாற்று உலாவியிலிருந்து குக்கீகள், தள தரவு, சேமித்த உள்நுழைவுகள், தற்காலிக சேமிப்பு மற்றும் கண்டறியப்பட்ட ஊடக இணைப்புகளை நீக்கும். செயலில் உள்ள அமர்வு, வரலாறு அல்லது அமைப்புகளைப் பாதிக்காது.</string>
     <string name="dialog_clear_browser_title">உலாவித் தரவை அழிக்கவா?</string>
     <string name="dialog_concurrency_desc">ஒரே நேரத்தில் பல பதிவிறக்கங்களை இயக்குவது அதிக வளங்களைப் பயன்படுத்துகிறது.
 
@@ -245,13 +241,12 @@
     <string name="pref_amoled">AMOLED கருப்பு</string>
     <string name="pref_app_language">பயன்பாட்டு மொழி</string>
     <string name="pref_app_language_desc">VRKA-விற்கான உங்கள் விருப்ப மொழியைத் தேர்வுசெய்யவும்</string>
-    <string name="pref_app_updates">பயன்பாட்டுப் புதுப்பிப்புகள்</string>
     <string name="pref_auto_app_updates">தானியங்கி பயன்பாட்டுப் புதுப்பிப்புச் சரிபார்ப்பு</string>
     <string name="pref_auto_check_launch">தொடங்கும்போது தானியங்கிச் சரிபார்ப்பு</string>
     <string name="pref_browser_engine">உலாவி என்ஜின்</string>
     <string name="pref_browser_session">உலாவி அமர்வு</string>
     <string name="pref_concurrent_downloads">ஒரே நேரத்தில் பதிவிறக்கங்கள்</string>
-    <string name="pref_custom_commands">தனிப்பயன் yt-dlp கட்டளைகள்</string>
+    <string name="pref_custom_commands">தனிப்பயன் கட்டளைகளைப் பயன்படுத்து</string>
     <string name="pref_destination_title">இலக்கு</string>
     <string name="pref_font">எழுத்துரு</string>
     <string name="pref_h264_title">H.264 இணக்கத்தன்மை பயன்முறை</string>
@@ -290,7 +285,6 @@
     <string name="runtime_remove">நீக்கு</string>
     <string name="runtime_repo_hint">owner/repo</string>
     <string name="runtime_repo_required">GitHub களஞ்சியத்தை உள்ளிடவும்.</string>
-    <string name="runtime_stock_desc">மேல்நிலை OpenPGP கையொப்ப சரிபார்ப்புடன் கூறு புதுப்பிப்பான் மூலம் நிர்வகிக்கப்படுகிறது.</string>
     <string name="runtime_stock_name">இயல்புநிலை yt-dlp</string>
     <string name="runtime_stock_version">yt-dlp %1$s</string>
     <string name="runtime_update">புதுப்பி</string>
@@ -335,9 +329,7 @@
     <string name="status_failed">தோல்வியடைந்தது</string>
     <string name="status_finishing">முடிக்கிறது</string>
     <string name="status_initialized">துவக்கப்பட்டது</string>
-    <string name="status_idle">செயலற்றது</string>
     <string name="status_installed">நிறுவப்பட்டது: %1$s</string>
-    <string name="status_installed_idle">நிறுவப்பட்டது · செயலற்றது</string>
     <string name="status_merging">இணைக்கிறது</string>
     <string name="status_not_started">தொடங்கப்படவில்லை</string>
     <string name="status_preparing">தயாராகிறது</string>
@@ -469,7 +461,7 @@
     <string name="settings_label_components">கூறுகள்</string>
     <string name="settings_label_update_prefs">புதுப்பிப்பு விருப்பங்கள்</string>
     <string name="settings_label_ytdlp_runtime">yt-dlp கட்டுமானம்</string>
-    <string name="settings_label_runtime_subsystems">உலாவி துணை அமைப்பு</string>
+    <string name="settings_label_runtime_subsystems">உலாவி கூறுகள்</string>
     <string name="settings_label_session">தனிப்பட்ட அமர்வு</string>
     <string name="settings_label_custom_commands">தனிப்பயன் கட்டளைகள்</string>
     <string name="settings_label_failure_logs">தோல்வி பதிவுகள்</string>
@@ -504,7 +496,7 @@
     <string name="component_verification_notice">நிறுவுவதற்கு முன் புதுப்பிப்புகள் சரிபார்க்கப்படும்: yt-dlp OpenPGP கையொப்பங்களையும் uBlock Origin பின் செய்யப்பட்ட SHA-256 சரிபார்ப்புத் தொகைகளையும் சரிபார்க்கின்றன.</string>
     <string name="desc_check_updates_frequency">VRKA எவ்வளவு அடிக்கடி செயலி மற்றும் கூறு புதுப்பிப்புகளைச் சரிபார்க்க வேண்டும் என்பதைத் தேர்ந்தெடுக்கவும்</string>
     <string name="desc_update_wifi_only">புதுப்பிப்புகளைப் பதிவிறக்கும் முன் அளவிடப்படாத Wi-Fi இணைப்பிற்காகக் காத்திருக்கவும்</string>
-    <string name="pref_check_updates_frequency">புதுப்பிப்புகளைச் சரிபார்</string>
+    <string name="pref_check_updates_frequency">தானியங்கி சோதனை</string>
     <string name="pref_update_wifi_only">Wi-Fi-இல் மட்டும் புதுப்பிப்புகளைப் பதிவிறக்குக</string>
     <string name="update_freq_daily">தினமும் ஒருமுறை</string>
     <string name="update_freq_every_launch">ஒவ்வொரு தொடக்கத்திலும்</string>
@@ -550,15 +542,10 @@
     <string name="about_release_notes_summary">என்ன மாறியது என்பதைப் பார்</string>
     <string name="about_report_issue_title">சிக்கலைப் புகாரளி</string>
     <string name="about_report_issue_summary">GitHub Issues திற</string>
-    <string name="about_footer_disclaimer">சேமிக்க உரிமை உள்ளதை மட்டும் பதிவிறக்கவும்.</string>
     <string name="about_unknown">தெரியவில்லை</string>
     <string name="ytdlp_build_title">yt-dlp</string>
-    <string name="ytdlp_build_version_row">பதிப்பு</string>
     <string name="ytdlp_build_source_row">மூலம்</string>
     <string name="ytdlp_build_verification_row">சரிபார்ப்பு</string>
-    <string name="ytdlp_build_source_official">அதிகாரப்பூர்வ வெளியீடு</string>
-    <string name="ytdlp_build_source_custom">தனிப்பயன் கட்டுமானம்</string>
-    <string name="ytdlp_build_signature_verified">கையொப்பம் சரிபார்க்கப்பட்டது</string>
     <string name="ytdlp_build_sha_pinned">SHA-256 பின்செய்யப்பட்டது</string>
     <string name="ytdlp_status_up_to_date">புதுப்பித்த நிலையில்</string>
     <string name="desc_custom_commands_off">முடக்கப்பட்டது. VRKA அதன் சாதாரண பதிவிறக்க விருப்பங்களைப் பயன்படுத்தும்.</string>
@@ -570,4 +557,23 @@
     <string name="menu_template_actions">டெம்ப்ளேட் செயல்கள்</string>
     <string name="settings_label_custom_builds">தனிப்பயன் கட்டுமானங்கள்</string>
     <string name="custom_builds_trust_warning">தனிப்பயன் கட்டுமானங்கள் VRKA அனுமதிகளுடன் இயங்கும். நீங்கள் நம்பும் கட்டுமானங்களை மட்டும் நிறுவுங்கள்.</string>
+    <string name="about_action_check_now">இப்போது சோதனை</string>
+    <string name="about_action_update">புதுப்பி</string>
+    <string name="about_action_view">பார்</string>
+    <string name="about_auto_checks_summary">செயலி மற்றும் கூறுகள்</string>
+    <string name="about_status_app_update_available">செயலி புதுப்பிப்பு உள்ளது</string>
+    <string name="about_status_component_update_single">1 கூறு புதுப்பிப்பு உள்ளது</string>
+    <string name="about_status_component_updates_plural">%1$d கூறு புதுப்பிப்புகள் உள்ளன</string>
+    <string name="about_status_update_failed">புதுப்பிப்பு சோதனை தோல்வியடைந்தது</string>
+    <string name="about_version_last_checked">பதிப்பு v%1$s · கடைசி சோதனை %2$s</string>
+    <string name="about_version_only">பதிப்பு v%1$s</string>
+    <string name="browser_ublock_unavailable">விளம்பரத் தடுப்பான் கிடைக்கவில்லை அல்லது சரிபார்ப்பு தோல்வியடைந்தது</string>
+    <string name="comp_status_update_short">புதுப்பிப்பு</string>
+    <string name="status_updating_ellipsis">புதுப்பிக்கிறது…</string>
+    <string name="summary_ytdlp_build">செயலில் உள்ள பதிப்பு, புதுப்பிப்பு நிலை மற்றும் சரிபார்ப்பு</string>
+    <string name="ytdlp_build_channel_row">சேனல்</string>
+    <string name="ytdlp_build_last_checked_row">கடைசி சோதனை</string>
+    <string name="ytdlp_build_verified">சரிபார்க்கப்பட்டது</string>
+    <string name="ytdlp_source_custom">தனிப்பயன்</string>
+    <string name="ytdlp_source_official">அதிகாரப்பூர்வ</string>
 </resources>

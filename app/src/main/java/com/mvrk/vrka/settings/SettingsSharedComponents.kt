@@ -634,6 +634,7 @@ internal fun SettingsStatusChip(
                 color = SettingsTokens.TitleColor,
             ),
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -856,12 +857,12 @@ internal fun ComponentStatusRow(
 ) {
     val context = LocalContext.current
     val presentation = ComponentStatusPresentation.from(context, comp)
-    val dotColor = when (presentation.tone) {
-        ComponentStatusTone.SUCCESS -> SettingsTokens.StatusOk
-        ComponentStatusTone.WARNING -> SettingsTokens.StatusWarning
-        ComponentStatusTone.ERROR -> SettingsTokens.StatusError
-        ComponentStatusTone.ACCENT -> SettingsTokens.Purple
-        ComponentStatusTone.NEUTRAL -> SettingsTokens.StatusIdle
+    val chipKind = when (presentation.tone) {
+        ComponentStatusTone.SUCCESS -> SettingsStatusChipKind.Ok
+        ComponentStatusTone.WARNING -> SettingsStatusChipKind.Warning
+        ComponentStatusTone.ERROR -> SettingsStatusChipKind.Error
+        ComponentStatusTone.ACCENT -> SettingsStatusChipKind.Info
+        ComponentStatusTone.NEUTRAL -> SettingsStatusChipKind.Neutral
     }
     val versionLine = when {
         comp.installedVersion.isBlank() && comp.isResolvingInstalledVersion ->
@@ -875,11 +876,10 @@ internal fun ComponentStatusRow(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SettingsTokens.RowChildGap),
         ) {
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 12.dp),
+                modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
@@ -899,16 +899,9 @@ internal fun ComponentStatusRow(
                     )
                 }
             }
-            Text(
+            SettingsStatusChip(
                 text = presentation.label,
-                style = SettingsTokens.RowSummaryStyle,
-            )
-            Spacer(Modifier.width(10.dp))
-            Box(
-                modifier = Modifier
-                    .size(SettingsTokens.StatusDotSize)
-                    .clip(CircleShape)
-                    .background(dotColor),
+                kind = chipKind,
             )
         }
     }
