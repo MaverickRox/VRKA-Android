@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -39,8 +40,8 @@ class DownloadService : Service() {
     private val manager by lazy { applicationContext.vrkaApplication.downloads }
     private val notificationManager by lazy { getSystemService(NotificationManager::class.java) }
     private val postedJobNotifications = mutableSetOf<Int>()
-    private val postedPausedJobIds = mutableSetOf<String>()
     private var foregroundNotificationId: Int? = null
+    private var pausedDemoteJob: kotlinx.coroutines.Job? = null
     private val notificationThrottle = NotificationUpdateThrottle(NOTIFICATION_THROTTLE_MS)
     private var foregroundTimedOut = false
     private var handingOffToTransferJob = false
@@ -48,22 +49,16 @@ class DownloadService : Service() {
     override fun onCreate() {
         super.onCreate()
         DownloadNotifications.ensureChannel(this)
-        val initialActive = manager.jobs.value.filter { it.state.isForegroundWork }
-        showForegroundForActive(
-            initialActive,
-            manager.settingsRepository.settings.value.android16LiveAlertsEnabled,
-            manager.settingsRepository.settings.value.notificationPanelStyle,
-        )
+        val initialActive = manager.jobs.value.filter { it.state.isForegroundWork || it.state == JobState.PAUSED }
+        syncNotifications(initialActive, force = true)
         serviceScope.launch {
             manager.jobs.collectLatest { syncNotifications(it) }
         }
         serviceScope.launch {
-            var lastLive = manager.settingsRepository.settings.value.android16LiveAlertsEnabled
-            var lastStyle = manager.settingsRepository.settings.value.notificationPanelStyle
+            var lastStyle = manager.settingsRepository.settings.value.downloadAlertStyle
             manager.settingsRepository.settings.collect { next ->
-                if (next.android16LiveAlertsEnabled != lastLive || next.notificationPanelStyle != lastStyle) {
-                    lastLive = next.android16LiveAlertsEnabled
-                    lastStyle = next.notificationPanelStyle
+                if (next.downloadAlertStyle != lastStyle) {
+                    lastStyle = next.downloadAlertStyle
                     syncNotifications(manager.jobs.value, force = true)
                 }
             }
@@ -92,11 +87,25 @@ class DownloadService : Service() {
                 }
                 syncNotifications(manager.jobs.value, force = true)
             }
+            ACTION_PAUSE_ALL -> {
+                manager.pauseAll()
+                syncNotifications(manager.jobs.value, force = true)
+            }
+            ACTION_RESUME_ALL -> {
+                manager.resumeAll()
+                syncNotifications(manager.jobs.value, force = true)
+            }
+            ACTION_CANCEL_ALL -> {
+                manager.jobs.value
+                    .filter { it.state.isForegroundWork || it.state == JobState.PAUSED }
+                    .forEach { manager.cancel(it.id) }
+                syncNotifications(manager.jobs.value, force = true)
+            }
             ACTION_STOP_IF_IDLE -> {
                 if (manager.storageStatus.value.readiness != com.mvrk.vrka.storage.StorageReadiness.READY) {
                     return START_NOT_STICKY
                 }
-                if (manager.jobs.value.none { it.state.isForegroundWork }) {
+                if (manager.jobs.value.none { it.state.isForegroundWork || it.state == JobState.PAUSED }) {
                     stopForeground(STOP_FOREGROUND_REMOVE)
                     clearJobNotifications()
                     stopSelf()
@@ -105,11 +114,7 @@ class DownloadService : Service() {
                 }
                 return START_NOT_STICKY
             }
-            else -> showForegroundForActive(
-                manager.jobs.value.filter { it.state.isForegroundWork },
-                manager.settingsRepository.settings.value.android16LiveAlertsEnabled,
-                manager.settingsRepository.settings.value.notificationPanelStyle,
-            )
+            else -> syncNotifications(manager.jobs.value, force = true)
         }
         return START_NOT_STICKY
     }
@@ -134,18 +139,12 @@ class DownloadService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     private fun syncNotifications(jobs: List<DownloadJob>, force: Boolean = false) {
-        val paused = jobs.filter { it.state == JobState.PAUSED }
-        val currentPausedIds = paused.mapTo(mutableSetOf()) { it.id }
-        postedPausedJobIds.filterNot(currentPausedIds::contains).forEach { id ->
-            DownloadNotifications.cancelPaused(this, id)
-        }
-        paused.forEach { DownloadNotifications.notifyPaused(this, it) }
-        postedPausedJobIds.clear()
-        postedPausedJobIds.addAll(currentPausedIds)
-
         if (foregroundTimedOut) return
-        val active = jobs.filter { it.state.isForegroundWork }
-        if (active.isEmpty()) {
+        val running = jobs.filter { it.state.isForegroundWork }
+        val paused = jobs.filter { it.state == JobState.PAUSED }
+        val visible = running + paused
+        if (visible.isEmpty()) {
+            pausedDemoteJob?.cancel()
             stopForeground(STOP_FOREGROUND_REMOVE)
             clearJobNotifications()
             notificationThrottle.reset()
@@ -153,16 +152,15 @@ class DownloadService : Service() {
             return
         }
         val now = SystemClock.elapsedRealtime()
-        if (!notificationThrottle.shouldPost(active, now, force = force)) {
+        if (!notificationThrottle.shouldPost(visible, now, force = force)) {
             return
         }
 
-        val currentSettings = manager.settingsRepository.settings.value
+        val style = manager.settingsRepository.settings.value.downloadAlertStyle
         val plan = DownloadNotifications.planNotifications(
             context = this,
-            activeJobs = active,
-            liveAlertsEnabled = currentSettings.android16LiveAlertsEnabled,
-            panelStyle = currentSettings.notificationPanelStyle,
+            jobs = visible,
+            style = style,
         )
         applyPlanAsForeground(plan)
         plan.classicNotifications.forEach { (id, notification) ->
@@ -171,6 +169,39 @@ class DownloadService : Service() {
         postedJobNotifications.filterNot(plan.activeIds::contains).forEach(notificationManager::cancel)
         postedJobNotifications.clear()
         postedJobNotifications.addAll(plan.activeIds)
+        if (running.isEmpty()) {
+            schedulePausedDemotion()
+        } else {
+            pausedDemoteJob?.cancel()
+            pausedDemoteJob = null
+        }
+    }
+
+    /**
+     * Round 3 Part B4: a queue that stays paused for more than fifteen minutes stops showing a
+     * status bar pill. The same notification IDs are re-posted as classic, non-promoted records and
+     * the foreground session ends; resuming promotes them again through the normal path.
+     */
+    private fun schedulePausedDemotion() {
+        if (pausedDemoteJob?.isActive == true) return
+        pausedDemoteJob = serviceScope.launch {
+            delay(PAUSED_DEMOTE_AFTER_MS)
+            val stillPaused = manager.jobs.value.filter { it.state == JobState.PAUSED }
+            if (stillPaused.isEmpty() || manager.jobs.value.any { it.state.isForegroundWork }) return@launch
+            val demoted = DownloadNotifications.planNotifications(
+                context = this@DownloadService,
+                jobs = stillPaused,
+                style = DownloadAlertStyle.CLASSIC,
+            )
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            notificationManager.notify(demoted.foregroundId, demoted.foregroundNotification)
+            demoted.classicNotifications.forEach { (id, notification) ->
+                notificationManager.notify(id, notification)
+            }
+            postedJobNotifications.clear()
+            postedJobNotifications.addAll(demoted.activeIds)
+            stopSelf()
+        }
     }
 
     private fun clearJobNotifications() {
@@ -201,20 +232,6 @@ class DownloadService : Service() {
         stopSelf()
     }
 
-    private fun showForegroundForActive(
-        active: List<DownloadJob>,
-        liveAlertsEnabled: Boolean,
-        panelStyle: NotificationPanelStyle = NotificationPanelStyle.CLASSIC,
-    ) {
-        val plan = DownloadNotifications.planNotifications(
-            context = this,
-            activeJobs = active,
-            liveAlertsEnabled = liveAlertsEnabled,
-            panelStyle = panelStyle,
-        )
-        applyPlanAsForeground(plan)
-    }
-
     private fun applyPlanAsForeground(plan: DownloadNotificationPlan) {
         val id = plan.foregroundId
         if (foregroundNotificationId != null && foregroundNotificationId != id) {
@@ -231,9 +248,15 @@ class DownloadService : Service() {
 
     companion object {
         private const val NOTIFICATION_THROTTLE_MS = NotificationUpdateThrottle.DEFAULT_INTERVAL_MS
+
+        /** Round 3 Part B4: how long a paused queue may keep its promoted status bar pill. */
+        internal const val PAUSED_DEMOTE_AFTER_MS = 15L * 60L * 1000L
         const val ACTION_PAUSE = "com.mvrk.vrka.PAUSE"
         const val ACTION_RESUME = "com.mvrk.vrka.RESUME"
         const val ACTION_CANCEL = "com.mvrk.vrka.CANCEL"
+        const val ACTION_PAUSE_ALL = "com.mvrk.vrka.PAUSE_ALL"
+        const val ACTION_RESUME_ALL = "com.mvrk.vrka.RESUME_ALL"
+        const val ACTION_CANCEL_ALL = "com.mvrk.vrka.CANCEL_ALL"
         const val ACTION_STOP_IF_IDLE = "com.mvrk.vrka.STOP_IF_IDLE"
         const val EXTRA_JOB_ID = "job_id"
 

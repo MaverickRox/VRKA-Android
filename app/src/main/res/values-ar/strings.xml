@@ -561,4 +561,6 @@
     <string name="cleanup_retry_failed">تعذر بدء إعادة محاولة التنظيف</string>
     <string name="fallback_capturing_streams">جارٍ التقاط الوسائط (تم رصد %1$d بث)</string>
     <string name="fallback_press_play_prompt">اختر خادمًا أو اضغط تشغيل لالتقاط الوسائط</string>
+    <string name="notification_queue_title">%1$d تنزيلات</string>
+    <string name="btn_cancel_all">إلغاء الكل</string>
 </resources>

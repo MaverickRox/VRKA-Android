@@ -41,9 +41,9 @@ internal fun SettingsLiveAlertsSection(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val panelStyleLabel = when (settings.notificationPanelStyle) {
-        NotificationPanelStyle.CLASSIC -> stringResource(R.string.notification_panel_style_classic)
-        NotificationPanelStyle.LIVE_ALERT_CARD -> stringResource(R.string.notification_panel_style_live_card)
+    val alertStyleLabel = when (settings.downloadAlertStyle) {
+        DownloadAlertStyle.CLASSIC -> stringResource(R.string.notification_panel_style_classic)
+        DownloadAlertStyle.LIVE -> stringResource(R.string.notification_panel_style_live_card)
     }
 
     SettingsSectionLabel(stringResource(R.string.settings_label_notifications))
@@ -52,19 +52,19 @@ internal fun SettingsLiveAlertsSection(
         row {
             val summaryText = when {
                 !supportsLiveAlerts -> stringResource(R.string.desc_live_alerts_unavailable)
-                !settings.android16LiveAlertsEnabled -> stringResource(R.string.desc_live_alerts_disabled)
+                settings.downloadAlertStyle == DownloadAlertStyle.CLASSIC -> stringResource(R.string.desc_live_alerts_disabled)
                 canPromote -> stringResource(R.string.desc_live_alerts_enabled_granted)
                 else -> stringResource(R.string.desc_live_alerts_enabled_permission_needed)
             }
             SettingsToggleRow(
                 title = stringResource(R.string.pref_live_alerts),
                 summary = summaryText,
-                checked = supportsLiveAlerts && settings.android16LiveAlertsEnabled,
+                checked = supportsLiveAlerts && settings.downloadAlertStyle == DownloadAlertStyle.LIVE,
                 enabled = supportsLiveAlerts,
                 highlighted = highlightedSettingId == SettingsRegistry.ID_ANDROID16_LIVE_ALERTS,
                 onCheckedChange = { enabled ->
                     if (supportsLiveAlerts) {
-                        scope.launch { repository.setAndroid16LiveAlertsEnabled(enabled) }
+                        scope.launch { repository.setDownloadAlertStyle(if (enabled) DownloadAlertStyle.LIVE else DownloadAlertStyle.CLASSIC) }
                     }
                 },
             )
@@ -73,8 +73,8 @@ internal fun SettingsLiveAlertsSection(
             SettingsChoiceRow(
                 title = stringResource(R.string.pref_notification_panel_style),
                 summary = stringResource(R.string.desc_notification_panel_style),
-                currentValue = panelStyleLabel,
-                enabled = supportsLiveAlerts && settings.android16LiveAlertsEnabled,
+                currentValue = alertStyleLabel,
+                enabled = supportsLiveAlerts,
                 highlighted = highlightedSettingId == SettingsRegistry.ID_NOTIFICATION_PANEL_STYLE,
                 onClick = { showPanelStyleDialog = true },
             )
@@ -112,16 +112,16 @@ internal fun SettingsLiveAlertsSection(
             title = stringResource(R.string.pref_notification_panel_style),
             options = listOf(
                 SettingsRadioOption(
-                    NotificationPanelStyle.CLASSIC,
+                    DownloadAlertStyle.CLASSIC,
                     stringResource(R.string.notification_panel_style_classic),
                 ),
                 SettingsRadioOption(
-                    NotificationPanelStyle.LIVE_ALERT_CARD,
+                    DownloadAlertStyle.LIVE,
                     stringResource(R.string.notification_panel_style_live_card),
                 ),
             ),
-            selectedValue = settings.notificationPanelStyle,
-            onSelect = { style -> scope.launch { repository.setNotificationPanelStyle(style) } },
+            selectedValue = settings.downloadAlertStyle,
+            onSelect = { style -> scope.launch { repository.setDownloadAlertStyle(style) } },
             onDismiss = { showPanelStyleDialog = false },
         )
     }

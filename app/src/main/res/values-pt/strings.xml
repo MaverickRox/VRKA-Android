@@ -561,4 +561,6 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="cleanup_retry_failed">Não foi possível iniciar nova tentativa de limpeza</string>
     <string name="fallback_capturing_streams">A capturar multimédia (%1$d transmissão(ões) observada(s))</string>
     <string name="fallback_press_play_prompt">Selecione o servidor ou prima Reproduzir para capturar multimédia</string>
+    <string name="notification_queue_title">%1$d transferências</string>
+    <string name="btn_cancel_all">Cancelar tudo</string>
 </resources>

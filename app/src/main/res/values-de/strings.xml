@@ -561,4 +561,6 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="cleanup_retry_failed">Bereinigungsversuch konnte nicht gestartet werden</string>
     <string name="fallback_capturing_streams">Medien werden erfasst (%1$d Stream(s) erkannt)</string>
     <string name="fallback_press_play_prompt">Server wählen oder Wiedergabe drücken, um Medien zu erfassen</string>
+    <string name="notification_queue_title">%1$d Downloads</string>
+    <string name="btn_cancel_all">Alle abbrechen</string>
 </resources>

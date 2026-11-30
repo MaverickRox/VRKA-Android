@@ -561,4 +561,6 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="cleanup_retry_failed">The cleanup retry could not be started</string>
     <string name="fallback_capturing_streams">Capturing media (%1$d stream(s) observed)</string>
     <string name="fallback_press_play_prompt">Select server or press Play to capture media</string>
+    <string name="notification_queue_title">%1$d downloads</string>
+    <string name="btn_cancel_all">Cancel all</string>
 </resources>

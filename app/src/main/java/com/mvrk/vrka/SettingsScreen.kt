@@ -439,13 +439,14 @@ private fun hubRowAttention(
 ): HubRowAttention = when (category) {
     SettingsCategoryId.NOTIFICATIONS_LIVE_ALERTS -> {
         val context = LocalContext.current
-        if (DownloadNotifications.supportsLiveAlerts() &&
-            (!settings.android16LiveAlertsEnabled || !DownloadNotifications.canPostPromotedNotifications(context))
+        val effectiveStyle = DownloadNotifications.effectiveAlertStyle(
+            style = settings.downloadAlertStyle,
+            systemAllowsPromotion = DownloadNotifications.canPostPromotedNotifications(context),
+        )
+        if (settings.downloadAlertStyle == DownloadAlertStyle.LIVE &&
+            effectiveStyle != DownloadAlertStyle.LIVE
         ) {
-            HubRowAttention(
-                showDot = !settings.android16LiveAlertsEnabled,
-                trailingText = if (!settings.android16LiveAlertsEnabled) stringResource(R.string.settings_status_off) else null,
-            )
+            HubRowAttention(showDot = true, trailingText = stringResource(R.string.settings_status_off))
         } else {
             HubRowAttention()
         }

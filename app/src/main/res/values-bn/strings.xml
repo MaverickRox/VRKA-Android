@@ -561,4 +561,6 @@
     <string name="cleanup_retry_failed">পরিষ্কারের পুনরায় চেষ্টা শুরু করা যায়নি</string>
     <string name="fallback_capturing_streams">মিডিয়া ধারণ করা হচ্ছে (%1$dটি স্ট্রিম পর্যবেক্ষিত)</string>
     <string name="fallback_press_play_prompt">সার্ভার নির্বাচন করুন বা মিডিয়া ধরতে প্লে চাপুন</string>
+    <string name="notification_queue_title">%1$dটি ডাউনলোড</string>
+    <string name="btn_cancel_all">সব বাতিল করুন</string>
 </resources>

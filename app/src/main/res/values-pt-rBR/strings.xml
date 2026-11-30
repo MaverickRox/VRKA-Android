@@ -561,4 +561,6 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="cleanup_retry_failed">Não foi possível iniciar a nova tentativa de limpeza</string>
     <string name="fallback_capturing_streams">Capturando mídia (%1$d fluxo(s) observado(s))</string>
     <string name="fallback_press_play_prompt">Selecione um servidor ou pressione Reproduzir para capturar a mídia</string>
+    <string name="notification_queue_title">%1$d downloads</string>
+    <string name="btn_cancel_all">Cancelar tudo</string>
 </resources>

@@ -561,4 +561,6 @@
     <string name="cleanup_retry_failed">No se pudo iniciar el reintento de limpieza</string>
     <string name="fallback_capturing_streams">Capturando medios (%1$d flujo(s) detectado(s))</string>
     <string name="fallback_press_play_prompt">Selecciona un servidor o pulsa Reproducir para capturar medios</string>
+    <string name="notification_queue_title">%1$d descargas</string>
+    <string name="btn_cancel_all">Cancelar todo</string>
 </resources>

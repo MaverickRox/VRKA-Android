@@ -104,46 +104,60 @@ class Android16LiveAlertTest {
 
     @Test
     @Config(sdk = [36])
-    fun `two-role notification planner separates classic per-job shade items from promoted live alert by panel style`() {
+    fun `planner posts exactly one promoted notification in live style and only classic ones in classic style`() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val job1 = downloadingJob(progress = 42f).copy(id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1")
         val job2 = downloadingJob(progress = 80f).copy(id = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2")
 
-        // Default Classic (recommended) mode posts 1 promoted live alert + classic v5.1.5 notification per job
-        val classicPlanSingle = DownloadNotifications.planNotifications(
+        val liveSingle = DownloadNotifications.planNotifications(
             context = app,
-            activeJobs = listOf(job1),
-            liveAlertsEnabled = true,
-            panelStyle = NotificationPanelStyle.CLASSIC,
+            jobs = listOf(job1),
+            style = DownloadAlertStyle.LIVE,
+            sdkInt = 36,
+            systemAllowsPromotion = true,
         )
-        assertEquals(PENDING_NOTIFICATION_ID, classicPlanSingle.foregroundId)
-        assertEquals(DownloadNotifications.LIVE_ALERT_CHANNEL_ID, classicPlanSingle.foregroundNotification.channelId)
-        assertTrue(classicPlanSingle.foregroundNotification.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, false))
-        assertEquals(1, classicPlanSingle.classicNotifications.size)
-        val classicChild = classicPlanSingle.classicNotifications[notificationIdFor(job1.id)]!!
-        assertEquals(DownloadNotifications.CHANNEL_ID, classicChild.channelId)
-        assertFalse(classicChild.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, false))
-        assertEquals(Notification.BigTextStyle::class.java.name, classicChild.extras.getString(Notification.EXTRA_TEMPLATE))
+        assertEquals(PENDING_NOTIFICATION_ID, liveSingle.foregroundId)
+        assertEquals(DownloadNotifications.LIVE_ALERT_CHANNEL_ID, liveSingle.foregroundNotification.channelId)
+        assertTrue(liveSingle.foregroundNotification.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, false))
+        assertTrue("Live style must not post a second classic notification", liveSingle.classicNotifications.isEmpty())
+        assertEquals(setOf(PENDING_NOTIFICATION_ID), liveSingle.activeIds)
 
-        // Live alert card mode avoids duplicate classic notification for a single active download
-        val liveCardSingle = DownloadNotifications.planNotifications(
+        val liveMulti = DownloadNotifications.planNotifications(
             context = app,
-            activeJobs = listOf(job1),
-            liveAlertsEnabled = true,
-            panelStyle = NotificationPanelStyle.LIVE_ALERT_CARD,
+            jobs = listOf(job1, job2),
+            style = DownloadAlertStyle.LIVE,
+            sdkInt = 36,
+            systemAllowsPromotion = true,
         )
-        assertEquals(PENDING_NOTIFICATION_ID, liveCardSingle.foregroundId)
-        assertTrue(liveCardSingle.classicNotifications.isEmpty())
+        assertEquals(PENDING_NOTIFICATION_ID, liveMulti.foregroundId)
+        assertTrue(liveMulti.classicNotifications.isEmpty())
+        assertEquals(setOf(PENDING_NOTIFICATION_ID), liveMulti.activeIds)
 
-        // Multi-download always shows one promoted queue summary + per-job classic notifications
-        val multiPlan = DownloadNotifications.planNotifications(
+        val classicSingle = DownloadNotifications.planNotifications(
             context = app,
-            activeJobs = listOf(job1, job2),
-            liveAlertsEnabled = true,
-            panelStyle = NotificationPanelStyle.LIVE_ALERT_CARD,
+            jobs = listOf(job1),
+            style = DownloadAlertStyle.CLASSIC,
+            sdkInt = 36,
+            systemAllowsPromotion = true,
         )
-        assertEquals(PENDING_NOTIFICATION_ID, multiPlan.foregroundId)
-        assertEquals(2, multiPlan.classicNotifications.size)
+        assertEquals(notificationIdFor(job1.id), classicSingle.foregroundId)
+        assertEquals(DownloadNotifications.CHANNEL_ID, classicSingle.foregroundNotification.channelId)
+        assertFalse(classicSingle.foregroundNotification.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, false))
+        assertTrue(classicSingle.classicNotifications.isEmpty())
+
+        val classicMulti = DownloadNotifications.planNotifications(
+            context = app,
+            jobs = listOf(job1, job2),
+            style = DownloadAlertStyle.CLASSIC,
+            sdkInt = 36,
+            systemAllowsPromotion = true,
+        )
+        assertEquals(2, classicMulti.activeIds.size)
+        assertEquals(1, classicMulti.classicNotifications.size)
+        classicMulti.classicNotifications.values.forEach { notification ->
+            assertFalse(notification.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, false))
+            assertEquals(DownloadNotifications.CHANNEL_ID, notification.channelId)
+        }
     }
 
     @Test
@@ -241,22 +255,39 @@ class Android16LiveAlertTest {
 
     @Test
     @Config(sdk = [36])
-    fun `multi-download summary promotes queue count and aggregate percentage while keeping per-job details`() {
+    fun `multi-download summary shows a queue title and aggregate percentage`() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val job1 = downloadingJob(progress = 40f).copy(id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1")
         val job2 = downloadingJob(progress = 44f).copy(id = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2")
-
-        assertTrue(DownloadNotifications.shouldUsePromotedQueueSummary(activeCount = 2, liveAlertsEnabled = true))
-        assertFalse(DownloadNotifications.shouldUsePromotedQueueSummary(activeCount = 1, liveAlertsEnabled = true))
-        assertFalse(DownloadNotifications.shouldUsePromotedQueueSummary(activeCount = 2, liveAlertsEnabled = false))
 
         val summary = DownloadNotifications.buildQueueSummary(app, listOf(job1, job2))
         assertTrue(summary.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, false))
         assertFalse((summary.flags and Notification.FLAG_GROUP_SUMMARY) != 0)
         assertEquals("42%", summary.shortCriticalText)
-        assertEquals("2 downloads \u00B7 42%", summary.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+        assertEquals(app.getString(R.string.notification_queue_title, 2), summary.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
         assertEquals(R.drawable.ic_notification, summary.smallIcon.resId)
         assertNotNull(summary.contentIntent)
+        val actionTitles = summary.actions?.map { it.title.toString() }.orEmpty()
+        assertEquals(
+            listOf(app.getString(R.string.btn_pause_all), app.getString(R.string.btn_cancel_all)),
+            actionTitles,
+        )
+    }
+
+    @Test
+    @Config(sdk = [36])
+    fun `paused queue summary offers resume all and cancel all`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val job1 = downloadingJob(progress = 40f).copy(id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa1", state = JobState.PAUSED)
+        val job2 = downloadingJob(progress = 44f).copy(id = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2", state = JobState.PAUSED)
+
+        val summary = DownloadNotifications.buildQueueSummary(app, listOf(job1, job2))
+        assertEquals(app.getString(R.string.live_alert_short_paused), summary.shortCriticalText)
+        val actionTitles = summary.actions?.map { it.title.toString() }.orEmpty()
+        assertEquals(
+            listOf(app.getString(R.string.btn_resume_all), app.getString(R.string.btn_cancel_all)),
+            actionTitles,
+        )
     }
 
     @Test
@@ -295,25 +326,129 @@ class Android16LiveAlertTest {
 
     @Test
     @Config(sdk = [36])
-    fun `live alert toggle defaults to true and persists updates in SettingsRepository`() = runBlocking {
+    fun `download alert style defaults to live on android 16 and persists updates in SettingsRepository`() = runBlocking {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
         val repo = SettingsRepository(app, scope)
         try {
-            assertTrue(AppSettings().android16LiveAlertsEnabled)
-            assertEquals(NotificationPanelStyle.CLASSIC, AppSettings().notificationPanelStyle)
-            repo.setAndroid16LiveAlertsEnabled(false)
-            repo.setNotificationPanelStyle(NotificationPanelStyle.LIVE_ALERT_CARD)
+            assertEquals(DownloadAlertStyle.LIVE, AppSettings().downloadAlertStyle)
+            repo.setDownloadAlertStyle(DownloadAlertStyle.CLASSIC)
             delay(100)
-            assertFalse(repo.settings.value.android16LiveAlertsEnabled)
-            assertEquals(NotificationPanelStyle.LIVE_ALERT_CARD, repo.settings.value.notificationPanelStyle)
-            repo.setAndroid16LiveAlertsEnabled(true)
-            repo.setNotificationPanelStyle(NotificationPanelStyle.CLASSIC)
+            assertEquals(DownloadAlertStyle.CLASSIC, repo.settings.value.downloadAlertStyle)
+            repo.setDownloadAlertStyle(DownloadAlertStyle.LIVE)
             delay(100)
-            assertTrue(repo.settings.value.android16LiveAlertsEnabled)
-            assertEquals(NotificationPanelStyle.CLASSIC, repo.settings.value.notificationPanelStyle)
+            assertEquals(DownloadAlertStyle.LIVE, repo.settings.value.downloadAlertStyle)
         } finally {
             scope.coroutineContext[Job]?.cancelAndJoin()
+        }
+    }
+
+    @Test
+    fun `alert style migration maps the old toggle to one style and fresh installs follow the platform`() {
+        // Old Live Alerts toggle OFF -> CLASSIC, whatever the old panel style was.
+        assertEquals(
+            DownloadAlertStyle.CLASSIC,
+            DownloadAlertStylePolicy.migrate(storedStyle = null, legacyLiveAlertsEnabled = false, sdkInt = 36),
+        )
+        // Old Live Alerts toggle ON (any panel style) -> LIVE.
+        assertEquals(
+            DownloadAlertStyle.LIVE,
+            DownloadAlertStylePolicy.migrate(storedStyle = null, legacyLiveAlertsEnabled = true, sdkInt = 35),
+        )
+        // A stored Round 3 value always wins over the legacy keys.
+        assertEquals(
+            DownloadAlertStyle.CLASSIC,
+            DownloadAlertStylePolicy.migrate(storedStyle = "CLASSIC", legacyLiveAlertsEnabled = true, sdkInt = 36),
+        )
+        assertEquals(
+            DownloadAlertStyle.LIVE,
+            DownloadAlertStylePolicy.migrate(storedStyle = "LIVE", legacyLiveAlertsEnabled = false, sdkInt = 36),
+        )
+        // Fresh installs: Android 16 or newer starts with Live, older Android starts with Classic.
+        assertEquals(
+            DownloadAlertStyle.LIVE,
+            DownloadAlertStylePolicy.migrate(storedStyle = null, legacyLiveAlertsEnabled = null, sdkInt = 36),
+        )
+        assertEquals(
+            DownloadAlertStyle.CLASSIC,
+            DownloadAlertStylePolicy.migrate(storedStyle = null, legacyLiveAlertsEnabled = null, sdkInt = 35),
+        )
+        assertEquals(DownloadAlertStyle.LIVE, DownloadAlertStylePolicy.freshInstallDefault(36))
+        assertEquals(DownloadAlertStyle.CLASSIC, DownloadAlertStylePolicy.freshInstallDefault(35))
+    }
+
+    @Test
+    fun `effective alert style needs live plus android 16 plus system permission`() {
+        assertEquals(
+            DownloadAlertStyle.LIVE,
+            DownloadAlertStylePolicy.effective(DownloadAlertStyle.LIVE, sdkInt = 36, systemAllowsPromotion = true),
+        )
+        assertEquals(
+            DownloadAlertStyle.CLASSIC,
+            DownloadAlertStylePolicy.effective(DownloadAlertStyle.LIVE, sdkInt = 36, systemAllowsPromotion = false),
+        )
+        assertEquals(
+            DownloadAlertStyle.CLASSIC,
+            DownloadAlertStylePolicy.effective(DownloadAlertStyle.LIVE, sdkInt = 35, systemAllowsPromotion = true),
+        )
+        assertEquals(
+            DownloadAlertStyle.CLASSIC,
+            DownloadAlertStylePolicy.effective(DownloadAlertStyle.CLASSIC, sdkInt = 36, systemAllowsPromotion = true),
+        )
+    }
+
+    @Test
+    @Config(sdk = [36])
+    fun `every style sdk permission and state combination posts exactly one ongoing notification`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val states = listOf(
+            "downloading" to downloadingJob(progress = 42f).copy(speed = "6.81MiB/s", etaSeconds = 588L),
+            "paused" to downloadingJob(progress = 92f).copy(state = JobState.PAUSED, speed = ""),
+            "resuming" to downloadingJob(progress = 92f).copy(detail = "Resuming…", speed = "", etaSeconds = null),
+            "two jobs" to downloadingJob(progress = 30f).copy(id = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbb2"),
+        )
+
+        for (style in DownloadAlertStyle.entries) {
+            for (sdkInt in listOf(35, 36)) {
+                for (allows in listOf(true, false)) {
+                    for ((label, job) in states) {
+                        val jobs = if (label == "two jobs") {
+                            listOf(downloadingJob(progress = 42f), job)
+                        } else {
+                            listOf(job)
+                        }
+                        val plan = DownloadNotifications.planNotifications(
+                            context = app,
+                            jobs = jobs,
+                            style = style,
+                            sdkInt = sdkInt,
+                            systemAllowsPromotion = allows,
+                        )
+                        val effective = DownloadAlertStylePolicy.effective(style, sdkInt, allows)
+                        val ongoingCount = plan.classicNotifications.size + 1
+                        if (effective == DownloadAlertStyle.LIVE) {
+                            assertEquals(
+                                "Live style must be a single promoted notification ($label, sdk=$sdkInt, allows=$allows)",
+                                setOf(PENDING_NOTIFICATION_ID),
+                                plan.activeIds,
+                            )
+                            assertEquals(DownloadNotifications.LIVE_ALERT_CHANNEL_ID, plan.foregroundNotification.channelId)
+                            assertTrue(
+                                "Promoted flag only for the effective live style ($label, sdk=$sdkInt, allows=$allows)",
+                                plan.foregroundNotification.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, false),
+                            )
+                        } else {
+                            assertFalse(
+                                "Classic style must never request promotion ($label, sdk=$sdkInt, allows=$allows)",
+                                plan.foregroundNotification.extras.getBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, false),
+                            )
+                            assertEquals(DownloadNotifications.CHANNEL_ID, plan.foregroundNotification.channelId)
+                            assertEquals("One classic notification per job ($label)", jobs.size, plan.activeIds.size)
+                        }
+                        assertTrue(ongoingCount >= 1)
+                    }
+                }
+            }
         }
     }
 }

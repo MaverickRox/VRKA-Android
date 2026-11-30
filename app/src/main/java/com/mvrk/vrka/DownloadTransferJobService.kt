@@ -56,7 +56,10 @@ class DownloadTransferJobService : JobService() {
                 DownloadNotifications.build(
                     this,
                     null,
-                    liveAlertsEnabled = manager.settingsRepository.settings.value.android16LiveAlertsEnabled,
+                    liveAlertsEnabled = DownloadNotifications.effectiveAlertStyle(
+                        manager.settingsRepository.settings.value.downloadAlertStyle,
+                        systemAllowsPromotion = DownloadNotifications.canPostPromotedNotifications(this),
+                    ) == DownloadAlertStyle.LIVE,
                 ),
                 JOB_END_NOTIFICATION_POLICY_REMOVE,
             )
@@ -71,7 +74,7 @@ class DownloadTransferJobService : JobService() {
         scope.launch {
             manager.jobs.collectLatest { jobs ->
                 if (Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) return@collectLatest
-                if (jobs.none { it.state.isForegroundWork }) {
+                if (jobs.none { it.state.isForegroundWork || it.state == JobState.PAUSED }) {
                     finish(params, jobs)
                     return@collectLatest
                 }
@@ -86,12 +89,10 @@ class DownloadTransferJobService : JobService() {
             }
         }
         scope.launch {
-            var lastLive = manager.settingsRepository.settings.value.android16LiveAlertsEnabled
-            var lastStyle = manager.settingsRepository.settings.value.notificationPanelStyle
+            var lastStyle = manager.settingsRepository.settings.value.downloadAlertStyle
             manager.settingsRepository.settings.collect { next ->
-                if (next.android16LiveAlertsEnabled != lastLive || next.notificationPanelStyle != lastStyle) {
-                    lastLive = next.android16LiveAlertsEnabled
-                    lastStyle = next.notificationPanelStyle
+                if (next.downloadAlertStyle != lastStyle) {
+                    lastStyle = next.downloadAlertStyle
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                         postNotification(params, manager.jobs.value, force = true)
                     }
@@ -132,17 +133,16 @@ class DownloadTransferJobService : JobService() {
         jobs: List<DownloadJob>,
         force: Boolean,
     ) {
-        val active = jobs.filter { it.state.isForegroundWork }
-        if (active.isEmpty()) return
+        val visible = jobs.filter { it.state.isForegroundWork || it.state == JobState.PAUSED }
+        if (visible.isEmpty()) return
         val now = SystemClock.elapsedRealtime()
-        if (!notificationThrottle.shouldPost(active, now, force = force)) return
+        if (!notificationThrottle.shouldPost(visible, now, force = force)) return
 
         val currentSettings = applicationContext.vrkaApplication.downloads.settingsRepository.settings.value
         val plan = DownloadNotifications.planNotifications(
             context = this,
-            activeJobs = active,
-            liveAlertsEnabled = currentSettings.android16LiveAlertsEnabled,
-            panelStyle = currentSettings.notificationPanelStyle,
+            jobs = visible,
+            style = currentSettings.downloadAlertStyle,
         )
         runCatching {
             setNotification(
@@ -175,10 +175,18 @@ class DownloadTransferJobService : JobService() {
         releaseWakeLock()
         DownloadTransferRuntime.setTransferJobRunning(false)
         val notificationManager = getSystemService(NotificationManager::class.java)
+        val paused = jobs.filter { it.state == JobState.PAUSED }
         (jobs.map { notificationIdFor(it.id) } + PENDING_NOTIFICATION_ID).forEach {
             notificationManager?.cancel(it)
         }
+        // A paused queue keeps one classic record per paused job so Resume stays reachable.
+        paused.forEach { job ->
+            runCatching {
+                notificationManager?.notify(notificationIdFor(job.id), DownloadNotifications.buildPaused(this, job))
+            }
+        }
         postedNotificationIds.clear()
+        postedNotificationIds.addAll(paused.map { notificationIdFor(it.id) })
         activeNotificationIds = emptyList()
         notificationThrottle.reset()
         jobFinished(params, false)

@@ -561,4 +561,6 @@
     <string name="cleanup_retry_failed">சுத்திகரிப்பு மறுமுயற்சியைத் தொடங்க முடியவில்லை</string>
     <string name="fallback_capturing_streams">ஊடகத்தைப் பிடிக்கிறது (%1$d ஸ்ட்ரீம் கண்டறியப்பட்டது)</string>
     <string name="fallback_press_play_prompt">சேவையகத்தைத் தேர்ந்தெடுக்கவும் அல்லது ஊடகத்தைப் பிடிக்க Play ஐ அழுத்தவும்</string>
+    <string name="notification_queue_title">%1$d பதிவிறக்கங்கள்</string>
+    <string name="btn_cancel_all">அனைத்தையும் ரத்துசெய்</string>
 </resources>

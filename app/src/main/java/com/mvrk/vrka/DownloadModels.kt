@@ -91,9 +91,54 @@ enum class ThemeMode(val label: String) {
     DARK("Dark"),
 }
 
-enum class NotificationPanelStyle(val label: String) {
-    CLASSIC("Classic (recommended)"),
-    LIVE_ALERT_CARD("Live alert card"),
+/**
+ * Round 3 Part B2: one setting replaces the old Live Alerts toggle plus the old panel-style
+ * choice. The app posts exactly one notification per download, either the Android 16 Live alert
+ * (status bar pill plus one card) or the classic progress notification.
+ */
+enum class DownloadAlertStyle {
+    LIVE,
+    CLASSIC,
+}
+
+internal object DownloadAlertStylePolicy {
+    private const val ANDROID_16_SDK = 36
+
+    fun freshInstallDefault(sdkInt: Int): DownloadAlertStyle =
+        if (sdkInt >= ANDROID_16_SDK) DownloadAlertStyle.LIVE else DownloadAlertStyle.CLASSIC
+
+    /**
+     * Pure migration from the two Round 2 settings:
+     * old Live Alerts toggle OFF -> CLASSIC, old toggle ON (any panel style) -> LIVE.
+     * A stored Round 3 value wins; a fresh install follows the platform default.
+     */
+    fun migrate(
+        storedStyle: String?,
+        legacyLiveAlertsEnabled: Boolean?,
+        sdkInt: Int,
+    ): DownloadAlertStyle {
+        DownloadAlertStyle.entries.firstOrNull { it.name == storedStyle }?.let { return it }
+        return when (legacyLiveAlertsEnabled) {
+            false -> DownloadAlertStyle.CLASSIC
+            true -> DownloadAlertStyle.LIVE
+            null -> freshInstallDefault(sdkInt)
+        }
+    }
+
+    /** LIVE only when the user picked it, the platform is Android 16+ and Android allows it. */
+    fun effective(
+        style: DownloadAlertStyle,
+        sdkInt: Int,
+        systemAllowsPromotion: Boolean,
+    ): DownloadAlertStyle = if (
+        style == DownloadAlertStyle.LIVE &&
+        sdkInt >= ANDROID_16_SDK &&
+        systemAllowsPromotion
+    ) {
+        DownloadAlertStyle.LIVE
+    } else {
+        DownloadAlertStyle.CLASSIC
+    }
 }
 
 enum class UpdateCheckFrequency(val label: String) {
