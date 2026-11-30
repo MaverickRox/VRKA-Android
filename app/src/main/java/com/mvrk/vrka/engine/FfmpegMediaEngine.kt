@@ -308,7 +308,6 @@ class FfmpegMediaEngine(private val context: Context) : MediaDownloadEngine {
             val proc = pb.start()
             val finished = proc.waitFor(60, TimeUnit.SECONDS)
             if (finished && proc.exitValue() == 0) {
-                Log.i(TAG, "Successfully remuxed ${inputFile.name} to ${outputFile.name}")
                 true
             } else {
                 destroyProcessSafely(proc)

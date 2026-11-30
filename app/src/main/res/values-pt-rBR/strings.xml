@@ -110,7 +110,7 @@
     <string name="download_size_downloaded">%1$s baixados</string>
     <string name="download_size_downloaded_of">%1$s baixados / %2$s</string>
     <string name="download_size_total">Total %1$s</string>
-    <string name="diagnostics_empty">Nenhuma entrada de diagnóstico registrada.</string>
+    <string name="diagnostics_empty">Se um download falhar, os detalhes aparecerão aqui.</string>
     <string name="diagnostics_failure_plural">%1$d falhas registradas</string>
     <string name="diagnostics_failure_single">1 falha registrada</string>
     <string name="dialog_bulk_delete_desc">Excluir permanentemente %1$d arquivos baixados do seu dispositivo e remover seus registros do histórico? Esta ação não pode ser desfeita.</string>
@@ -510,17 +510,6 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="update_freq_every_launch">Ao iniciar o app</string>
     <string name="update_freq_manual_only">Somente manual</string>
     <string name="update_freq_weekly">Uma vez por semana</string>
-    <string name="diagnostics_resume_empty">Nenhuma retomada registrada ainda. Os últimos 20 tempos aparecem aqui sem links ou tokens.</string>
-    <string name="resume_reason_browser_reacquired">Novo link obtido via navegador</string>
-    <string name="resume_reason_hls_segments">Segmentos concluídos pulados na retomada</string>
-    <string name="resume_reason_info_json">Retomado usando informações salvas</string>
-    <string name="resume_reason_info_json_expired">Link expirado; extração atualizada uma vez</string>
-    <string name="resume_reason_link_refreshed">Link expirado; link do stream atualizado uma vez</string>
-    <string name="resume_reason_overlap_mismatch">Bytes alterados; segmento reiniciado do zero</string>
-    <string name="resume_reason_range_overlap">Sobreposição de 64 KiB verificada antes de retomar</string>
-    <string name="resume_reason_recoverable_preserved">Dados parciais mantidos para nova tentativa</string>
-    <string name="resume_reason_ytdlp_part">Transferência parcial retomada</string>
-    <string name="settings_label_resume_timings">Retomadas recentes</string>
     <string name="playlist_loading_items">Carregando itens da playlist…</string>
     <string name="playlist_detected_title">Playlist detectada</string>
     <string name="playlist_detected_message">Este link pertence a uma playlist. Deseja baixar a playlist inteira ou apenas este vídeo?</string>

@@ -110,7 +110,7 @@
     <string name="download_size_downloaded">%1$s heruntergeladen</string>
     <string name="download_size_downloaded_of">%1$s heruntergeladen / %2$s</string>
     <string name="download_size_total">Gesamt %1$s</string>
-    <string name="diagnostics_empty">Keine Diagnoseeinträge erfasst.</string>
+    <string name="diagnostics_empty">Wenn ein Download fehlschlägt, erscheinen die Details hier.</string>
     <string name="diagnostics_failure_plural">%1$d erfasste Fehler</string>
     <string name="diagnostics_failure_single">1 erfasster Fehler</string>
     <string name="dialog_bulk_delete_desc">%1$d heruntergeladene Dateien dauerhaft vom Gerätespeicher löschen und deren Verlaufseinträge entfernen? Diese Aktion kann nicht rückgängig gemacht werden.</string>
@@ -477,7 +477,7 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="settings_status_always_on_launch">Immer beim Start</string>
     <string name="settings_status_no_pending_cleanup">Keine ausstehenden Bereinigungen</string>
     <string name="settings_status_cleanup_pending">%1$d ausstehende Bereinigungsaufgabe(n)</string>
-    <string name="settings_status_no_failures">Keine aufgezeichneten Fehler</string>
+    <string name="settings_status_no_failures">Keine Fehler erfasst</string>
     <string name="settings_action_reset_downloads">Auf Downloads zurücksetzen</string>
     <string name="settings_action_retry_component">%1$s erneut versuchen</string>
     <string name="settings_action_update_component">%1$s aktualisieren</string>
@@ -510,17 +510,6 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="update_freq_every_launch">Bei jedem Start</string>
     <string name="update_freq_manual_only">Nur manuell</string>
     <string name="update_freq_weekly">Einmal wöchentlich</string>
-    <string name="diagnostics_resume_empty">Noch keine Fortsetzungen erfasst. Die letzten 20 Zeiten erscheinen hier ohne Links oder Token.</string>
-    <string name="resume_reason_browser_reacquired">Frischen Stream-Link über den Browser geholt</string>
-    <string name="resume_reason_hls_segments">Bereits geladene Segmente beim Fortsetzen übersprungen</string>
-    <string name="resume_reason_info_json">Mit gespeicherten Mediendaten fortgesetzt</string>
-    <string name="resume_reason_info_json_expired">Link abgelaufen; einmal neu abgerufen</string>
-    <string name="resume_reason_link_refreshed">Link abgelaufen; Stream-Link einmal aktualisiert</string>
-    <string name="resume_reason_overlap_mismatch">Prüfdaten geändert; Segment sauber neu gestartet</string>
-    <string name="resume_reason_range_overlap">64-KiB-Überlappung vor Fortsetzung geprüft</string>
-    <string name="resume_reason_recoverable_preserved">Teilbytes für manuellen Neuversuch behalten</string>
-    <string name="resume_reason_ytdlp_part">Teilweise geladene Datei fortgesetzt</string>
-    <string name="settings_label_resume_timings">Letzte Fortsetzungen</string>
     <string name="playlist_loading_items">Wiedergabelistenelemente werden geladen…</string>
     <string name="playlist_detected_title">Wiedergabeliste erkannt</string>
     <string name="playlist_detected_message">Dieser Videolink gehört zu einer Wiedergabeliste. Möchtest du die gesamte Wiedergabeliste oder nur dieses Video herunterladen?</string>

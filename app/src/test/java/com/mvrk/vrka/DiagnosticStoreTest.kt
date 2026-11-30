@@ -12,6 +12,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.File
 
 class DiagnosticStoreTest {
 
@@ -420,5 +421,27 @@ class DiagnosticStoreTest {
 
         reloadedStore.clear()
         assertEquals(0, reloadedStore.entries.value.size)
+    }
+
+    @Test
+    fun startupLoadDeletesLegacyResumeEventsFiles() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val dir = tempFolder.root
+        val legacyFile = File(dir, "resume_events.json").apply {
+            writeText("""[{"jobId":"j1","strategy":"INFO_JSON_FAST_PATH"}]""", Charsets.UTF_8)
+        }
+        val legacyTmp = File(dir, "resume_events.json.tmp").apply {
+            writeText("""[]""", Charsets.UTF_8)
+        }
+
+        val store = DiagnosticStore(dir, scope)
+        val deadline = System.currentTimeMillis() + 3_000L
+        while ((legacyFile.exists() || legacyTmp.exists()) && System.currentTimeMillis() < deadline) {
+            kotlinx.coroutines.delay(25)
+        }
+
+        assertFalse("Startup load must delete legacy resume_events.json", legacyFile.exists())
+        assertFalse("Startup load must delete legacy resume_events.json.tmp", legacyTmp.exists())
+        assertTrue(store.entries.value.isEmpty())
     }
 }

@@ -103,7 +103,6 @@ class ComponentUpdateWorker(
         val updater = SecureComponentUpdater(applicationContext)
 
         try {
-            Log.i(TAG, "Starting persistent update for $componentId to v$targetVersion...")
             setProgress(workDataOf(KEY_PROGRESS_STATE to STATE_DOWNLOADING))
 
             val verifiedVersion: String = if (componentId == ComponentUpdateManager.ID_YTDLP) {
@@ -125,7 +124,6 @@ class ComponentUpdateWorker(
                 res.getOrThrow()
             }
 
-            Log.i(TAG, "Component $componentId successfully updated to v$verifiedVersion")
             prefs.edit()
                 .putString("$componentId.state", STATE_COMPLETED)
                 .putString("$componentId.installedVersion", verifiedVersion)

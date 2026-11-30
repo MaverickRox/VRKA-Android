@@ -244,7 +244,6 @@ class GeckoWebExecutorTransport(
             throw GeckoTransportException.Cancelled()
         }
 
-        val start = System.currentTimeMillis()
         val response = fetch(request)
         val body = response.body ?: throw IOException("Empty response body from ${sanitizeUrlForLogging(request.url)}")
         val totalExpected = response.contentLength
@@ -272,8 +271,6 @@ class GeckoWebExecutorTransport(
                 }
             }
             output.flush()
-            val elapsed = System.currentTimeMillis() - start
-            Log.i(TAG, "Stream completed: host=${sanitizeUrlForLogging(request.url)}, bytes=$bytesWritten, elapsed=${elapsed}ms")
             return bytesWritten
         } finally {
             body.close()

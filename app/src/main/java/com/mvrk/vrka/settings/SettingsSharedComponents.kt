@@ -3,6 +3,7 @@ package com.mvrk.vrka
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.text.format.DateUtils
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -911,6 +912,16 @@ internal fun ComponentStatusRow(
             )
         }
     }
+}
+
+internal fun formatRelativeTime(timestampMs: Long, nowMs: Long = System.currentTimeMillis()): String {
+    val safeTimestamp = timestampMs.coerceAtMost(nowMs)
+    return DateUtils.getRelativeTimeSpanString(
+        safeTimestamp,
+        nowMs,
+        DateUtils.MINUTE_IN_MILLIS,
+        DateUtils.FORMAT_ABBREV_RELATIVE,
+    ).toString()
 }
 
 internal tailrec fun Context.findActivity(): Activity? = when (this) {

@@ -169,11 +169,6 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
                     dataCollectionPermissions = dataCollectionPermissions,
                 )
                 val decision = evaluation.response
-                Log.i(
-                    TAG,
-                    "onInstallPromptRequest ext=${extension.id} granted=${decision.isPermissionsGranted} " +
-                        "private=${decision.isPrivateModeGranted} reason=${evaluation.reason}",
-                )
                 return GeckoResult.fromValue(decision)
             }
 
@@ -188,10 +183,6 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
                     permissions = permissions,
                     origins = origins,
                     dataCollectionPermissions = dataCollectionPermissions,
-                )
-                Log.i(
-                    TAG,
-                    "onUpdatePrompt ext=${extension.id} decision=${evaluation.allowOrDeny} reason=${evaluation.reason}",
                 )
                 return GeckoResult.fromValue(evaluation.allowOrDeny)
             }
@@ -208,7 +199,6 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
                     origins = origins,
                     dataCollectionPermissions = dataCollectionPermissions,
                 )
-                Log.i(TAG, "onOptionalPrompt ext=${extension.id} decision=$decision (optional prompts denied)")
                 return GeckoResult.fromValue(decision)
             }
         }
@@ -273,9 +263,6 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
             )
         }
         _startupSelfCheck.value = result
-        if (result.healthy) {
-            Log.i(TAG, "uBlock startup self-check PASS: ${result.detail}")
-        }
         result
     }
 
@@ -317,7 +304,6 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
 
                         // 1. Install & Register Media Detector WebExtension (internal bridge)
                         if (!_mediaDetectorActive.value) {
-                            Log.i(TAG, "Installing Media Detector extension...")
                             val detector = runCatching {
                                 controller.ensureBuiltIn(
                                     "resource://android/assets/extensions/media-detector/",
@@ -333,10 +319,6 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
                             detector.setMessageDelegate(mediaBridge, "browser")
                             effectiveDetector.setMessageDelegate(mediaBridge, "browser")
                             mediaDetector = effectiveDetector
-                            Log.i(
-                                TAG,
-                                "Media Detector active and allowedInPrivateBrowsing=${effectiveDetector.metaData.allowedInPrivateBrowsing}: ${effectiveDetector.id}",
-                            )
                             _mediaDetectorActive.value = true
                         }
 
@@ -345,7 +327,6 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
                             if (!ublockXpi.exists() || ublockXpi.length() == 0L) {
                                 throw java.io.FileNotFoundException("uBlock XPI missing before Browser Fallback readiness")
                             }
-                            Log.i(TAG, "Installing uBlock Origin extension from intact XPI...")
                             ensurePromptDelegate(controller)
                             ExtensionPermissionPolicy.clearApprovedGrantsForVerifiedInstall(UBLOCK_ID)
                             val ublock = installExtensionInternal(controller, "file://${ublockXpi.absolutePath}", UBLOCK_ID)
@@ -355,11 +336,7 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
                                 throw SecurityException("uBlock Origin rejected: ${metaCheck.reason}")
                             }
 
-                            val privateUblock = ensureAllowedInPrivateBrowsing(controller, ublock, UBLOCK_ID)
-                            Log.i(
-                                TAG,
-                                "uBlock Origin active v${privateUblock.metaData.version} allowedInPrivateBrowsing=${privateUblock.metaData.allowedInPrivateBrowsing}",
-                            )
+                            ensureAllowedInPrivateBrowsing(controller, ublock, UBLOCK_ID)
                             _uBlockActive.value = true
                         }
 
@@ -384,9 +361,7 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
             }.onFailure { error ->
                 Log.w(TAG, "Could not uninstall a retired browser extension: ${error.message}")
             }.getOrDefault(false)
-            if (removed) {
-                Log.i(TAG, "Removed a retired browser extension")
-            } else {
+            if (!removed) {
                 Log.w(TAG, "A retired browser extension remains in the GeckoView profile")
             }
         }
@@ -454,7 +429,6 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
             ensurePromptDelegate(controller)
             ExtensionPermissionPolicy.clearApprovedGrantsForVerifiedInstall(expectedId)
             val fileUri = "file://${xpiFile.absolutePath}"
-            Log.i(TAG, "Installing WebExtension $expectedId from $fileUri...")
 
             val extension = installExtensionInternal(controller, fileUri, expectedId)
                 ?: throw IllegalStateException("GeckoView WebExtensionController returned null for $expectedId")
@@ -482,10 +456,6 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
             if (expectedId == UBLOCK_ID) {
                 _uBlockActive.value = true
             }
-            Log.i(
-                TAG,
-                "WebExtension verified active in GeckoView: $actualId v$actualVersion allowedInPrivateBrowsing=${confirmedExt.metaData.allowedInPrivateBrowsing}",
-            )
             confirmedExt
         }
     }
@@ -613,7 +583,6 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
                 tmpXpi.copyTo(targetXpi, overwrite = true)
                 tmpXpi.delete()
             }
-            Log.i(TAG, "Seeded and cryptographically verified bundled $assetName (${targetXpi.length()} bytes)")
         }.onFailure { err ->
             if (tmpXpi.exists()) tmpXpi.delete()
             Log.e(TAG, "Failed to verify/seed bundled $assetName: ${err.message}", err)
@@ -645,7 +614,6 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
                 StorageController.ClearFlags.ALL_CACHES
             runtime.storageController.clearData(flags).awaitResult()
             mediaBridge.clear()
-            Log.i(TAG, "Browser session cleared successfully")
             true
         }.getOrElse { error ->
             Log.e(TAG, "Failed to clear browser session: ${error.message}", error)

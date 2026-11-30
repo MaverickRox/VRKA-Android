@@ -110,7 +110,7 @@
     <string name="download_size_downloaded">%1$s பதிவிறக்கப்பட்டது</string>
     <string name="download_size_downloaded_of">%1$s பதிவிறக்கப்பட்டது / %2$s</string>
     <string name="download_size_total">மொத்தம் %1$s</string>
-    <string name="diagnostics_empty">கண்டறியும் உள்ளீடுகள் எதுவும் பதிவு செய்யப்படவில்லை.</string>
+    <string name="diagnostics_empty">பதிவிறக்கம் தோல்வியடைந்தால், விவரங்கள் இங்கே தோன்றும்.</string>
     <string name="diagnostics_failure_plural">%1$d பதிவுசெய்யப்பட்ட தோல்விகள்</string>
     <string name="diagnostics_failure_single">1 பதிவுசெய்யப்பட்ட தோல்வி</string>
     <string name="dialog_bulk_delete_desc">சாதன சேமிப்பகத்திலிருந்து %1$d பதிவிறக்கம் செய்யப்பட்ட கோப்புகளை நிரந்தரமாக நீக்கி, அவற்றின் வரலாற்றுப் பதிவுகளை அகற்றவா? இந்தச் செயலைத் செயல்தவிர்க்க முடியாது.</string>
@@ -477,7 +477,7 @@
     <string name="settings_status_always_on_launch">துவக்கத்தில் எப்போதும்</string>
     <string name="settings_status_no_pending_cleanup">நிலுவை சுத்தம் இல்லை</string>
     <string name="settings_status_cleanup_pending">%1$d பணி(கள்) நிலுவையில்</string>
-    <string name="settings_status_no_failures">தோல்வி ஏதும் இல்லை</string>
+    <string name="settings_status_no_failures">தோல்விகள் எதுவும் பதிவாகவில்லை</string>
     <string name="settings_action_reset_downloads">Downloads ஆக மீட்க</string>
     <string name="settings_action_retry_component">%1$s மீண்டும் முயற்சி</string>
     <string name="settings_action_update_component">%1$s புதுப்பி</string>
@@ -510,17 +510,6 @@
     <string name="update_freq_every_launch">ஒவ்வொரு தொடக்கத்திலும்</string>
     <string name="update_freq_manual_only">கைமுறையாக மட்டும்</string>
     <string name="update_freq_weekly">வாரம் ஒருமுறை</string>
-    <string name="diagnostics_resume_empty">தொடர்ச்சிகள் இன்னும் பதிவு செய்யப்படவில்லை. இணைப்புகள் இன்றி கடைசி 20 பதிவுகள் இங்கே காட்டப்படும்.</string>
-    <string name="resume_reason_browser_reacquired">உலாவி மூலம் புதிய இணைப்பு பெறப்பட்டது</string>
-    <string name="resume_reason_hls_segments">முடிந்த பகுதிகள் தவிர்த்து தொடரப்பட்டது</string>
-    <string name="resume_reason_info_json">சேமித்த தகவலைப் பயன்படுத்தி தொடரப்பட்டது</string>
-    <string name="resume_reason_info_json_expired">இணைப்பு காலாவதியானது; ஒருமுறை புதுப்பிக்கப்பட்டது</string>
-    <string name="resume_reason_link_refreshed">இணைப்பு காலாவதியானது; ஸ்ட்ரீம் இணைப்பு ஒருமுறை புதுப்பிக்கப்பட்டது</string>
-    <string name="resume_reason_overlap_mismatch">பைட்டுகள் மாறின; பகுதி புதிதாகத் தொடங்கப்பட்டது</string>
-    <string name="resume_reason_range_overlap">தொடரும் முன் 64 KiB ஒத்திசைவு சரிபார்க்கப்பட்டது</string>
-    <string name="resume_reason_recoverable_preserved">மீண்டும் முயல பகுதி தரவு சேமிக்கப்பட்டது</string>
-    <string name="resume_reason_ytdlp_part">பகுதி கோப்பு பரிமாற்றம் தொடரப்பட்டது</string>
-    <string name="settings_label_resume_timings">சமீபத்திய தொடர்ச்சிகள்</string>
     <string name="playlist_loading_items">பிளேலிஸ்ட் உருப்படிகள் ஏற்றப்படுகின்றன…</string>
     <string name="playlist_detected_title">பிளேலிஸ்ட் கண்டறியப்பட்டது</string>
     <string name="playlist_detected_message">இந்த வீடியோ இணைப்பு ஒரு பிளேலிஸ்ட்டிற்குச் சொந்தமானது. முழு பிளேலிஸ்ட்டையும் பதிவிறக்கவா அல்லது இந்த வீடியோவை மட்டும் பதிவிறக்கவா?</string>

@@ -7,41 +7,41 @@ import java.net.URI
 import java.net.URLDecoder
 import java.util.Locale
 
-internal enum class ResumeStrategy(val code: String) {
-    FRESH_START("FRESH_START"),
-    INFO_JSON_FAST_PATH("INFO_JSON_FAST_PATH"),
-    YTDLP_PART_CONTINUE("YTDLP_PART_CONTINUE"),
-    MULTI_CONN_RANGE_OVERLAP("MULTI_CONN_RANGE_OVERLAP"),
-    HLS_SEGMENT_RESUME("HLS_SEGMENT_RESUME"),
-    BROWSER_SILENT_REACQUIRE("BROWSER_SILENT_REACQUIRE"),
-    BROWSER_INTERACTIVE_REACQUIRE("BROWSER_INTERACTIVE_REACQUIRE"),
+internal object ResumeFailureFormatter {
+    fun formatSummary(rawMessage: String, isResumeContext: Boolean): String {
+        val trimmed = rawMessage.trim()
+        val lower = trimmed.lowercase(Locale.ROOT)
+        return when {
+            lower.contains("expired") ||
+                lower.contains("linkexpiredexception") ||
+                (isResumeContext && Regex("""\b(401|403|410)\b""").containsMatchIn(lower)) ->
+                "Expired link"
+            lower.contains("does not support byte-range") ||
+                lower.contains("does not support resuming") ||
+                lower.contains("accept-ranges") ||
+                lower.contains("http 416") ||
+                Regex("""\b416\b""").containsMatchIn(lower) ->
+                "Server does not support resuming"
+            lower.contains("file changed") ||
+                lower.contains("overlap") ||
+                lower.contains("etag") ||
+                lower.contains("last-modified") ||
+                lower.contains("content-range") ||
+                (isResumeContext && Regex("""\b412\b""").containsMatchIn(lower)) ->
+                "File changed"
+            lower.contains("no playable media") ||
+                lower.contains("no longer offers") ||
+                lower.contains("requested media did not appear") ||
+                (isResumeContext && (Regex("""\b404\b""").containsMatchIn(lower) || lower.contains("could not find a media stream"))) ->
+                "Page no longer offers the media"
+            lower.contains("partial file missing") ||
+                lower.contains("part file missing") ||
+                (isResumeContext && (lower.contains(".part") || lower.contains("nosuchfile") || lower.contains("filenotfound"))) ->
+                "Partial file missing"
+            else -> trimmed
+        }
+    }
 }
-
-internal enum class ResumeReasonCode(
-    val code: String,
-    val labelResId: Int,
-) {
-    INFO_JSON_FAST_PATH("INFO_JSON_FAST_PATH", R.string.resume_reason_info_json),
-    INFO_JSON_EXPIRED_REFRESHED("INFO_JSON_EXPIRED_REFRESHED", R.string.resume_reason_info_json_expired),
-    YTDLP_PART_RESUMED("YTDLP_PART_RESUMED", R.string.resume_reason_ytdlp_part),
-    RANGE_OVERLAP_VERIFIED("RANGE_OVERLAP_VERIFIED", R.string.resume_reason_range_overlap),
-    OVERLAP_MISMATCH_RESTART("OVERLAP_MISMATCH_RESTART", R.string.resume_reason_overlap_mismatch),
-    LINK_EXPIRED_REFRESHED("LINK_EXPIRED_REFRESHED", R.string.resume_reason_link_refreshed),
-    BROWSER_REACQUIRED("BROWSER_REACQUIRED", R.string.resume_reason_browser_reacquired),
-    HLS_SEGMENTS_RESUMED("HLS_SEGMENTS_RESUMED", R.string.resume_reason_hls_segments),
-    RECOVERABLE_PART_PRESERVED("RECOVERABLE_PART_PRESERVED", R.string.resume_reason_recoverable_preserved),
-}
-
-internal data class ResumeEvent(
-    val timestamp: Long = System.currentTimeMillis(),
-    val jobId: String,
-    val backend: String,
-    val strategy: String,
-    val reasonCode: String,
-    val resumeMs: Long = 0L,
-    val preservedBytes: Long = 0L,
-    val totalBytes: Long = 0L,
-)
 
 /**
  * Parses URL expiration query parameters (`expire`, `exp`, `expires`) and HTTP link expiry codes

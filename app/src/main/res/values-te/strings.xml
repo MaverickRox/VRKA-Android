@@ -110,7 +110,7 @@
     <string name="download_size_downloaded">%1$s డౌన్‌లోడ్ అయింది</string>
     <string name="download_size_downloaded_of">%1$s డౌన్‌లోడ్ అయింది / %2$s</string>
     <string name="download_size_total">మొత్తం %1$s</string>
-    <string name="diagnostics_empty">డయాగ్నస్టిక్ ఎంట్రీలు ఏవీ నమోదు కాలేదు.</string>
+    <string name="diagnostics_empty">డౌన్‌లోడ్ విఫలమైతే, వివరాలు ఇక్కడ కనిపిస్తాయి.</string>
     <string name="diagnostics_failure_plural">%1$d నమోదైన వైఫల్యాలు</string>
     <string name="diagnostics_failure_single">1 నమోదైన వైఫల్యం</string>
     <string name="dialog_bulk_delete_desc">పరికర నిల్వ నుండి %1$d డౌన్‌లోడ్ చేయబడిన ఫైళ్ళను శాశ్వతంగా తొలగించి వాటి చరిత్ర రికార్డులను తీసివేయాలా? ఈ చర్యను రద్దు చేయలేము.</string>
@@ -477,7 +477,7 @@
     <string name="settings_status_always_on_launch">ప్రారంభంలో ఎల్లప్పుడూ</string>
     <string name="settings_status_no_pending_cleanup">బాకీ శుభ్రత లేదు</string>
     <string name="settings_status_cleanup_pending">%1$d పనులు బాకీ ఉన్నాయి</string>
-    <string name="settings_status_no_failures">వైఫల్యాలు నమోదు కాలేదు</string>
+    <string name="settings_status_no_failures">వైఫಲ್ಯాలు ఏవీ నమోదు కాలేదు</string>
     <string name="settings_action_reset_downloads">Downloadsకు రీసెట్ చేయండి</string>
     <string name="settings_action_retry_component">%1$s మళ్ళీ ప్రయత్నించండి</string>
     <string name="settings_action_update_component">%1$s అప్‌డేట్ చేయండి</string>
@@ -510,17 +510,6 @@
     <string name="update_freq_every_launch">ప్రతి ప్రారంభంలో</string>
     <string name="update_freq_manual_only">మాన్యువల్ మాత్రమే</string>
     <string name="update_freq_weekly">వారానికి ఒకసారి</string>
-    <string name="diagnostics_resume_empty">రెస్యూమ్ వివరాలు ఇంకా నమోదు కాలేదు. చివరి 20 సమయాలు లింక్‌లు లేకుండా ఇక్కడ కనిపిస్తాయి.</string>
-    <string name="resume_reason_browser_reacquired">బ్రౌజర్ ద్వారా కొత్త స్ట్రీమ్ లింక్ పొందబడింది</string>
-    <string name="resume_reason_hls_segments">పూర్తయిన భాగాలను దాటివేసి కొనసాగించబడింది</string>
-    <string name="resume_reason_info_json">సేవ్ చేసిన సమాచారంతో కొనసాగించబడింది</string>
-    <string name="resume_reason_info_json_expired">లింక్ గడువు ముగిసింది; ఒకసారి రిఫ్రెష్ చేయబడింది</string>
-    <string name="resume_reason_link_refreshed">లింక్ గడువు ముగిసింది; స్ట్రీమ్ లింక్ ఒకసారి రిఫ్రెష్ చేయబడింది</string>
-    <string name="resume_reason_overlap_mismatch">బైట్లు మారాయి; భాగం మళ్లీ ప్రారంభించబడింది</string>
-    <string name="resume_reason_range_overlap">కొనసాగించే ముందు 64 KiB సరిపోలిక ధృవీకరించబడింది</string>
-    <string name="resume_reason_recoverable_preserved">మళ్లీ ప్రయత్నించడానికి పాక్షిక డేటా ఉంచబడింది</string>
-    <string name="resume_reason_ytdlp_part">పాక్షిక ఫైల్ బదిలీ కొనసాగించబడింది</string>
-    <string name="settings_label_resume_timings">ఇటీవలి రెస్యూమ్‌లు</string>
     <string name="playlist_loading_items">ప్లేలిస్ట్ అంశాలు లోడ్ అవుతున్నాయి…</string>
     <string name="playlist_detected_title">ప్లేలిస్ట్ గుర్తించబడింది</string>
     <string name="playlist_detected_message">ఈ వీడియో లింక్ ప్లేలిస్ట్‌కు చెందినది. మీరు మొత్తం ప్లేలిస్ట్‌ను డౌన్‌లోడ్ చేయాలనుకుంటున్నారా లేదా ఈ వీడియోను మాత్రమేనా?</string>

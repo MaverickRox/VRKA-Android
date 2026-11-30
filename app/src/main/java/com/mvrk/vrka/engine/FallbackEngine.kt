@@ -111,7 +111,6 @@ class FallbackEngine(
 
     private suspend fun doExecute(): FallbackResult {
         checkCancelled()
-        val fallbackStartMs = SystemClock.elapsedRealtime()
 
         // Phase 1: Initialize GeckoView and verify extensions via deterministic readiness gate
         transition(EngineDownloadState.BROWSER_STARTING)
@@ -120,9 +119,7 @@ class FallbackEngine(
         // Semantic readiness gate: Fallback must NOT navigate to the target URL until the
         // required uBlock and Media Detector initialization has completed and permissions
         // in private browsing are active.
-        val extensionGateStartMs = SystemClock.elapsedRealtime()
         val extensionsReady = runtimeManager.ensureExtensionsReady(timeoutMs = 15000L)
-        Log.i(TAG, "Fallback extension gate completed in ${SystemClock.elapsedRealtime() - extensionGateStartMs}ms (ready=$extensionsReady)")
         if (!extensionsReady || !runtimeManager.uBlockActive.value) {
             transition(EngineDownloadState.FAILED)
             return FallbackResult.Failed(
@@ -132,7 +129,6 @@ class FallbackEngine(
         checkCancelled()
 
         // Phase 2: Create task-scoped session and navigate
-        val sessionOpenStartMs = SystemClock.elapsedRealtime()
         val geckoSession = withContext(Dispatchers.Main) {
             val newSession = GeckoSession(
                 GeckoSessionSettings.Builder()
@@ -148,7 +144,6 @@ class FallbackEngine(
             sessionRegistered.set(true)
             newSession
         }
-        Log.i(TAG, "Fallback GeckoSession opened in ${SystemClock.elapsedRealtime() - sessionOpenStartMs}ms")
         checkCancelled()
 
         transition(EngineDownloadState.BROWSER_WAITING_FOR_MEDIA)
@@ -157,7 +152,6 @@ class FallbackEngine(
         withContext(Dispatchers.Main) {
             geckoSession.loadUri(targetUrl)
         }
-        Log.i(TAG, "Fallback navigation dispatched at +${SystemClock.elapsedRealtime() - fallbackStartMs}ms")
 
         // Phase 3: Bounded observation loop
         val observationStart = System.nanoTime() / 1_000_000_000.0
@@ -188,7 +182,6 @@ class FallbackEngine(
 
             if (firstCandidateSeen == null) {
                 firstCandidateSeen = now
-                Log.i(TAG, "First media candidate observed at +${SystemClock.elapsedRealtime() - fallbackStartMs}ms")
             }
 
             // Desktop parity guard: if the store only contains sidebar live-widget media (numeric stream ID cams),
@@ -210,12 +203,9 @@ class FallbackEngine(
 
             val stabilizationElapsed = now - firstCandidateSeen
 
-            Log.d(TAG, "[AUDIT] Fallback Session ID: $taskId | Candidates: ${candidates.size} | Decision: ${decision.selectedCandidateId} | Wait: ${decision.waitSeconds}s | Elapsed: ${"%.1f".format(elapsed2)}s (stabilization: ${"%.1f".format(stabilizationElapsed)}s) | Best score: ${decision.ranked.firstOrNull()?.score}")
-
             if (decision.selectedCandidateId != null) {
                 // Clear winner — proceed to handoff
-                Log.i(TAG, "Selected candidate ${decision.selectedCandidateId}: ${decision.explanation}")
-                return attemptHandoff(decision.selectedCandidateId, now, fallbackStartMs)
+                return attemptHandoff(decision.selectedCandidateId, now)
             }
 
             if (decision.waitSeconds > 0 && stabilizationElapsed < config.stabilizationWaitSeconds && elapsed2 < maxWaitSeconds) {
@@ -227,8 +217,7 @@ class FallbackEngine(
             val viableCandidates = decision.ranked.filter { it.score >= 20.0 }
             if (viableCandidates.isNotEmpty() && stabilizationElapsed >= config.stabilizationWaitSeconds) {
                 val bestId = viableCandidates[0].candidateId
-                Log.i(TAG, "Stabilization window completed (${"%.1f".format(stabilizationElapsed)}s); selecting top ranked candidate $bestId (score ${viableCandidates[0].score})")
-                return attemptHandoff(bestId, now, fallbackStartMs)
+                return attemptHandoff(bestId, now)
             }
 
             if (elapsed2 > maxWaitSeconds) {
@@ -252,7 +241,6 @@ class FallbackEngine(
     private suspend fun attemptHandoff(
         initialCandidateId: String,
         now: Double,
-        fallbackStartMs: Long,
     ): FallbackResult {
         checkCancelled()
 
@@ -271,34 +259,16 @@ class FallbackEngine(
             val candidate = store.get(candidateId) ?: continue
             store.select(candidateId)
 
-            val candidateHost = runCatching { java.net.URI(candidate.currentUrl).host }.getOrNull().orEmpty()
-            Log.i(TAG, """
-                [AUDIT] Candidate Handoff Attempt ${attempt + 1}:
-                - Task ID: $taskId
-                - Candidate ID: $candidateId
-                - Host: $candidateHost
-                - Kind: ${candidate.kind}
-                - Content Type: ${candidate.contentType}
-                - Dimensions: ${candidate.width ?: "?"}x${candidate.height ?: "?"}
-                - Primary Player: ${candidate.primaryPlayer}
-                - User Started: ${candidate.userStarted}
-                - Playing: ${candidate.playing}
-                - Score: ${candidate.rankScore}
-            """.trimIndent())
-
             transition(EngineDownloadState.HANDOFF_PREPARING)
             val bundle = buildHandoffBundle(candidate)
-            Log.i(TAG, "Browser candidate handoff prepared at +${SystemClock.elapsedRealtime() - fallbackStartMs}ms (origin=${HeaderValidation.originOf(bundle.mediaUrl).orEmpty()})")
 
             transition(EngineDownloadState.HANDOFF_VALIDATING)
 
             // Probe candidate with yt-dlp --simulate (getInfo)
             val probeOk = validateCandidateProbe(bundle)
-            Log.i(TAG, "Browser candidate handoff probe completed at +${SystemClock.elapsedRealtime() - fallbackStartMs}ms (ok=$probeOk)")
             if (probeOk) {
                 store.markHandoff(candidateId, success = true)
                 transition(EngineDownloadState.DOWNLOADER_RESUMED)
-                Log.i(TAG, "[AUDIT] Validation Result: SUCCESS for candidate $candidateId. Transfer context created (${bundle.headers.size} headers). Transitioning to DOWNLOADER_RESUMED.")
                 return FallbackResult.Success(bundle)
             }
 
@@ -386,9 +356,6 @@ class FallbackEngine(
         val withheldHeaderCount = candidate.requiredHeaders.keys.count { name ->
             !HeaderValidation.isAllowedSessionHeader(name) &&
                 (HeaderValidation.isSensitiveHeader(name) || name.startsWith("x-", ignoreCase = true))
-        }
-        if (withheldHeaderCount > 0) {
-            Log.i(TAG, "Withheld $withheldHeaderCount browser credential/custom header(s) that cannot be safely scoped by yt-dlp")
         }
 
         val scopedTransferHeaders = buildMap {

@@ -110,7 +110,7 @@
     <string name="download_size_downloaded">%1$s ડાઉનલોડ થયું</string>
     <string name="download_size_downloaded_of">%1$s ડાઉનલોડ થયું / %2$s</string>
     <string name="download_size_total">કુલ %1$s</string>
-    <string name="diagnostics_empty">કોઈ ડાયગ્નોસ્ટિક એન્ટ્રી નથી. ડાઉનલોડમાં સમસ્યા આવે ત્યારે અહીં લૉગ્સ સાચવવામાં આવે છે.</string>
+    <string name="diagnostics_empty">જો કોઈ ડાઉનલોડ નિષ્ફળ જાય, તો તેની વિગતો અહીં દેખાશે.</string>
     <string name="diagnostics_failure_plural">%1$d નોંધાયેલ નિષ્ફળતાઓ</string>
     <string name="diagnostics_failure_single">1 નોંધાયેલ નિષ્ફળતા</string>
     <string name="dialog_bulk_delete_desc">ઉપકરણ સંગ્રહમાંથી %1$d ડાઉનલોડ કરેલી ફાઇલો કાયમ માટે કાઢી નાખો અને તેના ઇતિહાસ રેકોર્ડ્સ દૂર કરો? આ ક્રિયા પૂર્વવત્ કરી શકાતી નથી.</string>
@@ -477,7 +477,7 @@
     <string name="settings_status_always_on_launch">શરૂ થતાં હંમેશા</string>
     <string name="settings_status_no_pending_cleanup">કોઈ બાકી સફાઈ કાર્ય નથી</string>
     <string name="settings_status_cleanup_pending">%1$d સફાઈ કાર્ય(ઓ) બાકી</string>
-    <string name="settings_status_no_failures">કોઈ નિષ્ફળતા નોંધાઇ નથી</string>
+    <string name="settings_status_no_failures">કોઈ નિષ્ફળતા નોંધાયેલ નથી</string>
     <string name="settings_action_reset_downloads">Downloads પર રીસેટ કરો</string>
     <string name="settings_action_retry_component">%1$s ફરી પ્રયાસ કરો</string>
     <string name="settings_action_update_component">%1$s અપડેટ કરો</string>
@@ -510,17 +510,6 @@
     <string name="update_freq_every_launch">દરેક લોન્ચ પર</string>
     <string name="update_freq_manual_only">ફક્ત મેન્યુઅલ</string>
     <string name="update_freq_weekly">અઠવાડિયામાં એકવાર</string>
-    <string name="diagnostics_resume_empty">હજુ સુધી કોઈ રિઝ્યુમ નોંધાયા નથી. છેલ્લા 20 સમય લિંક કે ટોકન વિના અહીં દેખાશે.</string>
-    <string name="resume_reason_browser_reacquired">બ્રાઉઝર દ્વારા નવી સ્ટ્રીમ લિંક મળી</string>
-    <string name="resume_reason_hls_segments">પૂર્ણ થયેલા વિડિયો ભાગો છોડી દીધા</string>
-    <string name="resume_reason_info_json">સાચવેલી મીડિયા માહિતીથી ફરી શરૂ થયું</string>
-    <string name="resume_reason_info_json_expired">લિંક પૂર્ણ થઈ; એકવાર ફરીથી મેળવી</string>
-    <string name="resume_reason_link_refreshed">લિંક પૂર્ણ થઈ; સ્ટ્રીમ લિંક એકવાર અપડેટ થઈ</string>
-    <string name="resume_reason_overlap_mismatch">બાઇટ્સ બદલાયા; ભાગ નવેસરથી શરૂ થયો</string>
-    <string name="resume_reason_range_overlap">ફરી શરૂ કરતા પહેલા 64 KiB તપાસ સફળ</string>
-    <string name="resume_reason_recoverable_preserved">ફરી પ્રયાસ માટે અપૂર્ણ ડેટા સાચવેલ છે</string>
-    <string name="resume_reason_ytdlp_part">અપૂર્ણ ફાઇલ ટ્રાન્સફર ફરી શરૂ થયું</string>
-    <string name="settings_label_resume_timings">તાજેતરના રિઝ્યુમ</string>
     <string name="playlist_loading_items">પ્લેલિસ્ટ આઇટમ્સ લોડ થઈ રહી છે…</string>
     <string name="playlist_detected_title">પ્લેલિસ્ટ મળ્યું</string>
     <string name="playlist_detected_message">આ વિડિઓ લિંક પ્લેલિસ્ટનો ભાગ છે. શું તમે આખું પ્લેલિસ્ટ ડાઉનલોડ કરવા માંગો છો કે ફક્ત આ વિડિઓ?</string>

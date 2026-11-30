@@ -18,7 +18,7 @@ import com.mvrk.vrka.PublicationJournalRecoveryTest
 import com.mvrk.vrka.ResumeCipherProvider
 import com.mvrk.vrka.ResumeCredentialBundle
 import com.mvrk.vrka.ResumeCredentialStore
-import com.mvrk.vrka.ResumeEvent
+import com.mvrk.vrka.ResumeFailureFormatter
 import com.mvrk.vrka.SaveLocationMode
 import com.mvrk.vrka.SettingsRepository
 import com.mvrk.vrka.UrlExpirationPolicy
@@ -783,25 +783,30 @@ class ResumeEngineV2IntegrationTest {
             delay(200)
             assertNull(credStore.load(cancelJobId))
 
-            // Verify DiagnosticStore resume events cap = 20 & contain no URLs/tokens
-            repeat(25) { i ->
-                diag.recordResumeEvent(
-                    ResumeEvent(
-                        jobId = jobId,
-                        backend = "MULTI_CONN_HTTP",
-                        strategy = "MULTI_CONN_RANGE_OVERLAP",
-                        reasonCode = "RANGE_OVERLAP_VERIFIED",
-                        resumeMs = i.toLong(),
-                        preservedBytes = 8192L,
-                    )
-                )
-            }
+            // Verify no resume_events telemetry file is created and genuine resume failures format clearly
             delay(100)
-            assertEquals(20, diag.resumeEvents.value.size)
-            diag.resumeEvents.value.forEach { ev ->
-                assertFalse(ev.strategy.contains("http"))
-                assertFalse(ev.reasonCode.contains("tok="))
-            }
+            assertFalse(File(context.filesDir, "resume_events.json").exists())
+            assertFalse(File(context.filesDir, "resume_events.json.tmp").exists())
+            assertEquals(
+                "Expired link",
+                ResumeFailureFormatter.formatSummary("HTTP 403 link expired", isResumeContext = true),
+            )
+            assertEquals(
+                "Server does not support resuming",
+                ResumeFailureFormatter.formatSummary("Server does not support byte-range requests", isResumeContext = true),
+            )
+            assertEquals(
+                "File changed",
+                ResumeFailureFormatter.formatSummary("64 KiB overlap mismatch", isResumeContext = true),
+            )
+            assertEquals(
+                "Page no longer offers the media",
+                ResumeFailureFormatter.formatSummary("No playable media was observed", isResumeContext = true),
+            )
+            assertEquals(
+                "Partial file missing",
+                ResumeFailureFormatter.formatSummary("Partial file missing in staging", isResumeContext = true),
+            )
         } finally {
             runCatching { scope.coroutineContext[Job]?.cancelAndJoin() }
             runCatching { db.close() }

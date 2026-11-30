@@ -497,7 +497,6 @@ class ComponentUpdateManager private constructor(private val context: Context) {
         // Single-flight check: if already checking this component, don't restart or create request storm
         val existingJob = activeCheckJobs[id]
         if (existingJob != null && existingJob.isActive) {
-            Log.d(TAG, "Check already in flight for $id; reusing existing request")
             return
         }
 
@@ -560,7 +559,6 @@ class ComponentUpdateManager private constructor(private val context: Context) {
                         val cachedSha = prefs.getString(KEY_AMO_UBLOCK_CACHED_SHA256, null)
 
                         if (isAutomaticCheck && (now - lastCheck < SIX_HOURS_MS) && cachedVer != null) {
-                            Log.d(TAG, "Skipping AMO check within 6h cooldown; reusing cached v$cachedVer")
                             Triple(cachedVer, cachedUrl, cachedSha)
                         } else {
                             val cachedETag = prefs.getString(KEY_AMO_UBLOCK_ETAG, null)
@@ -626,7 +624,6 @@ class ComponentUpdateManager private constructor(private val context: Context) {
             if (checkGenerations[id] == generation) {
                 updateState(id, ComponentStatusTransitions::checkCancelled)
             }
-            Log.d(TAG, "Check cancelled for $id (gen $generation)")
             throw ce
         } catch (e: Exception) {
             if (checkGenerations[id] == generation) {
@@ -663,14 +660,12 @@ class ComponentUpdateManager private constructor(private val context: Context) {
      */
     fun checkAllUpdates(channel: UpdatePreference = UpdatePreference.STABLE) {
         if (!batchMutex.tryLock()) {
-            Log.d(TAG, "checkAllUpdates already in flight; ignoring spam invocation")
             return
         }
 
         val now = System.currentTimeMillis()
         val last = lastCheckAllTimestamp.get()
         if (now - last < DEBOUNCE_INTERVAL_MS) {
-            Log.d(TAG, "checkAllUpdates debounced (${now - last}ms since last call)")
             batchMutex.unlock()
             return
         }
@@ -730,7 +725,6 @@ class ComponentUpdateManager private constructor(private val context: Context) {
                     checkedThisLaunch = startupCheckedThisLaunch,
                 )
             ) {
-                Log.d(TAG, "Skipping automatic startup check for frequency=${frequency.name}")
                 return@launch
             }
             startupCheckedThisLaunch = true
@@ -748,7 +742,6 @@ class ComponentUpdateManager private constructor(private val context: Context) {
                 val anyFailed = _components.value.values.any { it.checkState == ComponentCheckState.CHECK_FAILED }
                 if (!anyFailed) {
                     prefs.edit().putLong(KEY_LAST_AUTO_CHECK_SUCCESS_TIMESTAMP, System.currentTimeMillis()).apply()
-                    Log.i(TAG, "Automatic startup check succeeded; updated auto-check timestamp")
                 }
 
                 val available = _components.value.values
@@ -918,7 +911,6 @@ class ComponentUpdateManager private constructor(private val context: Context) {
         val cached = releaseCache[cacheKey]
         val now = System.currentTimeMillis()
         if (cached != null && (now - cached.timestamp) < CACHE_TTL_MS) {
-            Log.d(TAG, "Using cached release for $cacheKey: ${cached.tag}")
             return cached.tag
         }
 

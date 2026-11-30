@@ -110,7 +110,7 @@
     <string name="download_size_downloaded">%1$s descargados</string>
     <string name="download_size_downloaded_of">%1$s descargados / %2$s</string>
     <string name="download_size_total">Total %1$s</string>
-    <string name="diagnostics_empty">No hay entradas de diagnóstico registradas.</string>
+    <string name="diagnostics_empty">Si una descarga falla, los detalles aparecerán aquí.</string>
     <string name="diagnostics_failure_plural">%1$d errores registrados</string>
     <string name="diagnostics_failure_single">1 error registrado</string>
     <string name="dialog_bulk_delete_desc">¿Eliminar permanentemente %1$d archivos descargados del almacenamiento de tu dispositivo y quitar sus registros del historial? Esta acción no se puede deshacer.</string>
@@ -510,17 +510,6 @@
     <string name="update_freq_every_launch">Al iniciar la app</string>
     <string name="update_freq_manual_only">Solo manual</string>
     <string name="update_freq_weekly">Una vez a la semana</string>
-    <string name="diagnostics_resume_empty">Aún no hay reanudaciones registradas. Aquí se muestran las últimas 20 sin enlaces ni tokens.</string>
-    <string name="resume_reason_browser_reacquired">Enlace nuevo obtenido mediante el navegador</string>
-    <string name="resume_reason_hls_segments">Segmentos completos omitidos al reanudar</string>
-    <string name="resume_reason_info_json">Reanudado usando información guardada</string>
-    <string name="resume_reason_info_json_expired">Enlace caducado; extracción renovada una vez</string>
-    <string name="resume_reason_link_refreshed">Enlace caducado; enlace renovado una vez</string>
-    <string name="resume_reason_overlap_mismatch">Los bytes cambiaron; segmento reiniciado</string>
-    <string name="resume_reason_range_overlap">Superposición de 64 KiB verificada al reanudar</string>
-    <string name="resume_reason_recoverable_preserved">Bytes parciales conservados para reintentar</string>
-    <string name="resume_reason_ytdlp_part">Transferencia parcial reanudada</string>
-    <string name="settings_label_resume_timings">Reanudaciones recientes</string>
     <string name="playlist_loading_items">Cargando elementos de la lista de reproducción…</string>
     <string name="playlist_detected_title">Lista de reproducción detectada</string>
     <string name="playlist_detected_message">Este enlace de video pertenece a una lista de reproducción. ¿Deseas descargar toda la lista o solo este video?</string>

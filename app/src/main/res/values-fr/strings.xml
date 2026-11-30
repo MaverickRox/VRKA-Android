@@ -110,7 +110,7 @@
     <string name="download_size_downloaded">%1$s téléchargés</string>
     <string name="download_size_downloaded_of">%1$s téléchargés / %2$s</string>
     <string name="download_size_total">Total %1$s</string>
-    <string name="diagnostics_empty">Aucune entrée de diagnostic enregistrée.</string>
+    <string name="diagnostics_empty">Si un téléchargement échoue, les détails s’afficheront ici.</string>
     <string name="diagnostics_failure_plural">%1$d défaillances enregistrées</string>
     <string name="diagnostics_failure_single">1 défaillance enregistrée</string>
     <string name="dialog_bulk_delete_desc">Supprimer définitivement %1$d fichiers téléchargés et retirer leurs enregistrements ? Cette action est irréversible.</string>
@@ -477,7 +477,7 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="settings_status_always_on_launch">Toujours au lancement</string>
     <string name="settings_status_no_pending_cleanup">Aucune tâche de nettoyage en attente</string>
     <string name="settings_status_cleanup_pending">%1$d tâche(s) en attente</string>
-    <string name="settings_status_no_failures">Aucune erreur enregistrée</string>
+    <string name="settings_status_no_failures">Aucun échec enregistré</string>
     <string name="settings_action_reset_downloads">Réinitialiser vers Téléchargements</string>
     <string name="settings_action_retry_component">Réessayer %1$s</string>
     <string name="settings_action_update_component">Mettre à jour %1$s</string>
@@ -510,17 +510,6 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="update_freq_every_launch">À chaque lancement</string>
     <string name="update_freq_manual_only">Manuellement uniquement</string>
     <string name="update_freq_weekly">Une fois par semaine</string>
-    <string name="diagnostics_resume_empty">Aucune reprise enregistrée. Les 20 dernières mesures apparaissent ici sans liens ni jetons.</string>
-    <string name="resume_reason_browser_reacquired">Nouveau lien récupéré via le navigateur</string>
-    <string name="resume_reason_hls_segments">Segments terminés ignorés lors de la reprise</string>
-    <string name="resume_reason_info_json">Reprise avec les métadonnées enregistrées</string>
-    <string name="resume_reason_info_json_expired">Lien expiré ; extraction actualisée une fois</string>
-    <string name="resume_reason_link_refreshed">Lien expiré ; flux actualisé une fois</string>
-    <string name="resume_reason_overlap_mismatch">Octets modifiés ; segment relancé proprement</string>
-    <string name="resume_reason_range_overlap">Chevauchement de 64 Kio vérifié avant reprise</string>
-    <string name="resume_reason_recoverable_preserved">Données partielles conservées pour réessai</string>
-    <string name="resume_reason_ytdlp_part">Transfert partiel repris</string>
-    <string name="settings_label_resume_timings">Reprises récentes</string>
     <string name="playlist_loading_items">Chargement des éléments de la playlist…</string>
     <string name="playlist_detected_title">Playlist détectée</string>
     <string name="playlist_detected_message">Ce lien vidéo appartient à une playlist. Voulez-vous télécharger toute la playlist ou uniquement cette vidéo ?</string>

@@ -46,18 +46,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mvrk.vrka.BuildConfig
 import com.mvrk.vrka.ComponentStatus
 import com.mvrk.vrka.ComponentUpdateManager
 import com.mvrk.vrka.R
-import com.mvrk.vrka.ResumeEvent
-import com.mvrk.vrka.ResumeReasonCode
 import com.mvrk.vrka.SettingsRepository
 import com.mvrk.vrka.AppSettings
 import com.mvrk.vrka.VrkaTokens
-import com.mvrk.vrka.engine.UnifiedProgressSnapshot
 import com.mvrk.vrka.engine.MediaAssembly
 import com.mvrk.vrka.runtime.YtDlpRuntimeManager
 import com.mvrk.vrka.settings.SettingsRegistry
@@ -68,14 +66,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 internal fun SettingsDiagnosticsSection(
     diagnostics: List<DiagnosticEntry>,
-    resumeEvents: List<ResumeEvent> = emptyList(),
     onClearDiagnostics: () -> Unit,
     highlighted: Boolean,
 ) {
@@ -83,7 +77,6 @@ internal fun SettingsDiagnosticsSection(
     @Suppress("DEPRECATION")
     val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
     var expandedDiagnosticId by remember { mutableStateOf<String?>(null) }
-    var showResumeTimings by remember { mutableStateOf(false) }
     var diagnosticExportEntry by remember { mutableStateOf<DiagnosticEntry?>(null) }
     var includeSourceUrl by remember { mutableStateOf(false) }
 
@@ -92,20 +85,42 @@ internal fun SettingsDiagnosticsSection(
     SettingsGroupCard {
         if (diagnostics.isEmpty()) {
             row {
-                SettingsInfoRow(
-                    title = stringResource(R.string.settings_status_no_failures),
-                    summary = stringResource(R.string.diagnostics_empty),
-                    statusDotColor = SettingsTokens.StatusOk,
-                    highlighted = highlighted,
-                )
+                SettingsHighlightableRowBox(highlighted = highlighted) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_check_circle),
+                            contentDescription = null,
+                            tint = SettingsTokens.StatusOk,
+                            modifier = Modifier.size(24.dp),
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.settings_status_no_failures),
+                                style = SettingsTokens.RowTitleStyle,
+                            )
+                            Text(
+                                text = stringResource(R.string.diagnostics_empty),
+                                style = SettingsTokens.RowSummaryStyle,
+                            )
+                        }
+                    }
+                }
             }
         } else {
             diagnostics.forEach { entry ->
                 row {
                     val isExpanded = expandedDiagnosticId == entry.id
-                    val timeStr = remember(entry.timestamp) {
-                        SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(Date(entry.timestamp))
+                    val relativeTime = remember(entry.timestamp) {
+                        formatRelativeTime(entry.timestamp)
                     }
+                    val reasonSummary = entry.summary.ifBlank { entry.failureCategory }
                     SettingsHighlightableRowBox(
                         highlighted = highlighted,
                         onClick = {
@@ -126,16 +141,18 @@ internal fun SettingsDiagnosticsSection(
                                     Text(
                                         text = entry.title.ifBlank { entry.url },
                                         style = SettingsTokens.RowTitleStyle,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                     Text(
-                                        text = buildString {
-                                            append(timeStr)
-                                            append(" \u00B7 ")
-                                            append(entry.failureCategory)
-                                            append(" \u00B7 ")
-                                            append(entry.stage)
-                                        },
+                                        text = reasonSummary,
                                         style = SettingsTokens.RowSummaryStyle,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = relativeTime,
+                                        style = SettingsTokens.MonoValueStyle,
                                     )
                                 }
                                 Box(
@@ -283,61 +300,6 @@ internal fun SettingsDiagnosticsSection(
                 }
             },
         )
-    }
-
-    Spacer(Modifier.height(SettingsTokens.GroupGap))
-    SettingsSectionLabel(stringResource(R.string.settings_label_resume_timings))
-    SettingsGroupCard {
-        row {
-            SettingsActionRow(
-                title = stringResource(R.string.settings_label_resume_timings),
-                summary = if (resumeEvents.isEmpty()) {
-                    stringResource(R.string.diagnostics_resume_empty)
-                } else {
-                    "${resumeEvents.size} / 20"
-                },
-                trailingText = stringResource(if (showResumeTimings) R.string.about_hide else R.string.about_show),
-                onClick = { showResumeTimings = !showResumeTimings },
-            )
-        }
-        if (showResumeTimings && resumeEvents.isNotEmpty()) {
-            resumeEvents.take(20).forEach { event ->
-                row {
-                    val timeStr = remember(event.timestamp) {
-                        SimpleDateFormat("MM-dd HH:mm", Locale.US).format(Date(event.timestamp))
-                    }
-                    val matchedReason = remember(event.reasonCode) {
-                        ResumeReasonCode.entries.firstOrNull { it.code == event.reasonCode }
-                    }
-                    val reasonLabel = matchedReason?.let { stringResource(it.labelResId) } ?: event.reasonCode
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(
-                                start = SettingsTokens.RowStartPadding,
-                                end = SettingsTokens.RowEndPadding,
-                                top = 10.dp,
-                                bottom = 10.dp,
-                            ),
-                        verticalArrangement = Arrangement.spacedBy(2.dp),
-                    ) {
-                        Text(
-                            text = "$reasonLabel · ${event.resumeMs} ms",
-                            style = SettingsTokens.RowTitleStyle.copy(fontSize = 14.sp),
-                        )
-                        val bytesLabel = if (event.preservedBytes > 0L) {
-                            UnifiedProgressSnapshot.formatBytes(event.preservedBytes)
-                        } else {
-                            "0 B"
-                        }
-                        Text(
-                            text = "$timeStr · ${event.backend} · $bytesLabel",
-                            style = SettingsTokens.MonoValueStyle,
-                        )
-                    }
-                }
-            }
-        }
     }
 }
 

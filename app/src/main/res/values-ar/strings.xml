@@ -110,7 +110,7 @@
     <string name="download_size_downloaded">تم تنزيل %1$s</string>
     <string name="download_size_downloaded_of">تم تنزيل %1$s / %2$s</string>
     <string name="download_size_total">الإجمالي %1$s</string>
-    <string name="diagnostics_empty">لم يتم تسجيل أي إدخالات تشخيصية.</string>
+    <string name="diagnostics_empty">إذا فشل التنزيل، ستظهر التفاصيل هنا.</string>
     <string name="diagnostics_failure_plural">%1$d حالات فشل مسجلة</string>
     <string name="diagnostics_failure_single">فشل 1 مسجل</string>
     <string name="dialog_bulk_delete_desc">هل تريد حذف %1$d من الملفات المنزلة نهائياً وإزالة سجلاتها؟ لا يمكن التراجع عن هذا الإجراء.</string>
@@ -477,7 +477,7 @@
     <string name="settings_status_always_on_launch">دائمًا عند التشغيل</string>
     <string name="settings_status_no_pending_cleanup">لا توجد مهام تنظيف معلقة</string>
     <string name="settings_status_cleanup_pending">%1$d مهام تنظيف معلقة</string>
-    <string name="settings_status_no_failures">لا توجد أخطاء مسجلة</string>
+    <string name="settings_status_no_failures">لم يتم تسجيل أي أخطاء</string>
     <string name="settings_action_reset_downloads">إعادة إلى التنزيلات</string>
     <string name="settings_action_retry_component">إعادة محاولة %1$s</string>
     <string name="settings_action_update_component">تحديث %1$s</string>
@@ -510,17 +510,6 @@
     <string name="update_freq_every_launch">عند كل تشغيل</string>
     <string name="update_freq_manual_only">يدويًا فقط</string>
     <string name="update_freq_weekly">مرة واحدة أسبوعيًا</string>
-    <string name="diagnostics_resume_empty">لا توجد أحداث استئناف مسجلة بعد. تظهر آخر 20 عملية هنا دون روابط أو رموز.</string>
-    <string name="resume_reason_browser_reacquired">تم جلب رابط بث جديد عبر المتصفح</string>
-    <string name="resume_reason_hls_segments">تم تخطي المقاطع المكتملة عند الاستئناف</string>
-    <string name="resume_reason_info_json">تم الاستئناف باستخدام معلومات الوسائط المحفوظة</string>
-    <string name="resume_reason_info_json_expired">انتهت صلاحية الرابط؛ تم التحديث مرة واحدة</string>
-    <string name="resume_reason_link_refreshed">انتهت صلاحية الرابط؛ تم تحديث البث مرة واحدة</string>
-    <string name="resume_reason_overlap_mismatch">تغيرت البيانات؛ أعيد الجزء بشكل نظيف</string>
-    <string name="resume_reason_range_overlap">تم التحقق من تطابق 64 KiB قبل الاستئناف</string>
-    <string name="resume_reason_recoverable_preserved">تم حفظ البيانات الجزئية لإعادة المحاولة يدويا</string>
-    <string name="resume_reason_ytdlp_part">تم استئناف نقل الملف الجزئي</string>
-    <string name="settings_label_resume_timings">سجل الاستئناف الأخير</string>
     <string name="playlist_loading_items">جارٍ تحميل عناصر قائمة التشغيل…</string>
     <string name="playlist_detected_title">تم اكتشاف قائمة تشغيل</string>
     <string name="playlist_detected_message">ينتمي رابط الفيديو هذا إلى قائمة تشغيل. هل تريد تنزيل قائمة التشغيل بالكامل أم هذا الفيديو فقط؟</string>

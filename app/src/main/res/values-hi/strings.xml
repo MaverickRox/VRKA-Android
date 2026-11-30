@@ -110,7 +110,7 @@
     <string name="download_size_downloaded">%1$s डाउनलोड हुआ</string>
     <string name="download_size_downloaded_of">%1$s डाउनलोड हुआ / %2$s</string>
     <string name="download_size_total">कुल %1$s</string>
-    <string name="diagnostics_empty">कोई डायग्नोस्टिक प्रविष्टि दर्ज नहीं की गई। जब किसी डाउनलोड में कोई त्रुटि आती है तो डायग्नोस्टिक लॉग स्थानीय रूप से कैप्चर किए जाते हैं।</string>
+    <string name="diagnostics_empty">यदि कोई डाउनलोड विफल होता है, तो उसका विवरण यहाँ दिखेगा।</string>
     <string name="diagnostics_failure_plural">%1$d दर्ज विफलताएं</string>
     <string name="diagnostics_failure_single">1 दर्ज विफलता</string>
     <string name="dialog_bulk_delete_desc">डिवाइस स्टोरेज से %1$d डाउनलोड की गई फ़ाइलों को स्थायी रूप से हटाएं और उनके इतिहास रिकॉर्ड मिटाएं? यह कार्रवाई पूर्ववत नहीं की जा सकती।</string>
@@ -477,7 +477,7 @@
     <string name="settings_status_always_on_launch">शुरू होने पर हमेशा</string>
     <string name="settings_status_no_pending_cleanup">कोई लंबित सफाई कार्य नहीं</string>
     <string name="settings_status_cleanup_pending">%1$d सफाई कार्य लंबित</string>
-    <string name="settings_status_no_failures">कोई विफलता दर्ज नहीं</string>
+    <string name="settings_status_no_failures">कोई विफलता दर्ज नहीं है</string>
     <string name="settings_action_reset_downloads">Downloads पर रीसेट करें</string>
     <string name="settings_action_retry_component">%1$s पुनः प्रयास करें</string>
     <string name="settings_action_update_component">%1$s अपडेट करें</string>
@@ -510,17 +510,6 @@
     <string name="update_freq_every_launch">हर लॉन्च पर</string>
     <string name="update_freq_manual_only">केवल मैन्युअल</string>
     <string name="update_freq_weekly">सप्ताह में एक बार</string>
-    <string name="diagnostics_resume_empty">अभी तक कोई रिज़्यूमे दर्ज नहीं हुआ है। अंतिम 20 समय बिना लिंक या टोकन के यहाँ दिखेंगे।</string>
-    <string name="resume_reason_browser_reacquired">ब्राउज़र से नया स्ट्रीम लिंक प्राप्त हुआ</string>
-    <string name="resume_reason_hls_segments">पूरे हो चुके खंड छोड़कर आगे बढ़ाया गया</string>
-    <string name="resume_reason_info_json">सहेजी गई मीडिया जानकारी से फिर शुरू हुआ</string>
-    <string name="resume_reason_info_json_expired">लिंक समाप्त; एक बार फिर से प्राप्त किया</string>
-    <string name="resume_reason_link_refreshed">लिंक समाप्त; स्ट्रीम लिंक एक बार ताज़ा हुआ</string>
-    <string name="resume_reason_overlap_mismatch">बाइट्स बदल गए; हिस्सा साफ फिर शुरू हुआ</string>
-    <string name="resume_reason_range_overlap">आगे बढ़ाने से पहले 64 KiB मिलान जाँचा गया</string>
-    <string name="resume_reason_recoverable_preserved">मैन्युअल प्रयास के लिए आंशिक फ़ाइल सुरक्षित है</string>
-    <string name="resume_reason_ytdlp_part">आंशिक फ़ाइल डाउनलोड फिर शुरू हुआ</string>
-    <string name="settings_label_resume_timings">हालिया रिज़्यूमे समय</string>
     <string name="playlist_loading_items">प्लेलिस्ट आइटम लोड हो रहे हैं…</string>
     <string name="playlist_detected_title">प्लेलिस्ट पहचानी गई</string>
     <string name="playlist_detected_message">यह वीडियो लिंक किसी प्लेलिस्ट का हिस्सा है। क्या आप पूरी प्लेलिस्ट डाउनलोड करना चाहते हैं या केवल यह वीडियो?</string>

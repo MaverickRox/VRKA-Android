@@ -80,29 +80,12 @@ class DiagnosticStore(
 
     private val mutex = Mutex()
     private val file = File(filesDir, FILE_NAME)
-    private val resumeEventsFile = File(filesDir, RESUME_FILE_NAME)
     private val _entries = MutableStateFlow<List<DiagnosticEntry>>(emptyList())
     val entries: StateFlow<List<DiagnosticEntry>> = _entries.asStateFlow()
-    private val _resumeEvents = MutableStateFlow<List<ResumeEvent>>(emptyList())
-    internal val resumeEvents: StateFlow<List<ResumeEvent>> = _resumeEvents.asStateFlow()
 
     init {
         scope.launch(Dispatchers.IO) {
             load()
-        }
-    }
-
-    internal suspend fun recordResumeEvent(event: ResumeEvent) {
-        val sanitized = event.copy(
-            backend = sanitizeText(event.backend).take(48),
-            strategy = sanitizeText(event.strategy).take(64),
-            reasonCode = sanitizeText(event.reasonCode).take(64),
-        )
-        mutex.withLock {
-            val current = loadResumeEventsFromDisk()
-            val updated = (listOf(sanitized) + current).take(MAX_RESUME_EVENTS)
-            saveResumeEventsToDisk(updated)
-            _resumeEvents.value = updated
         }
     }
 
@@ -122,11 +105,8 @@ class DiagnosticStore(
             if (file.exists()) {
                 file.delete()
             }
-            if (resumeEventsFile.exists()) {
-                resumeEventsFile.delete()
-            }
+            cleanupLegacyResumeEventsFiles()
             _entries.value = emptyList()
-            _resumeEvents.value = emptyList()
         }
     }
 
@@ -158,83 +138,21 @@ class DiagnosticStore(
 
     private suspend fun load() {
         mutex.withLock {
+            cleanupLegacyResumeEventsFiles()
             val loaded = loadFromDisk()
             _entries.value = loaded
-            _resumeEvents.value = loadResumeEventsFromDisk()
             // Rewrite legacy diagnostic files after sanitization so redacted URLs and
             // secrets do not remain recoverable in the persisted JSON.
             if (file.exists()) saveToDisk(loaded)
         }
     }
 
-    private fun loadResumeEventsFromDisk(): List<ResumeEvent> {
-        if (!resumeEventsFile.isFile) return emptyList()
-        val text = runCatching { resumeEventsFile.readText(Charsets.UTF_8) }.getOrNull() ?: return emptyList()
-        if (text.isBlank()) return emptyList()
-        return runCatching {
-            val arr = JSONArray(text)
-            val list = ArrayList<ResumeEvent>(arr.length())
-            for (i in 0 until arr.length()) {
-                val o = arr.getJSONObject(i)
-                list.add(
-                    ResumeEvent(
-                        timestamp = o.optLong("timestamp", System.currentTimeMillis()),
-                        jobId = o.optString("jobId", ""),
-                        backend = o.optString("backend", ""),
-                        strategy = o.optString("strategy", ""),
-                        reasonCode = o.optString("reasonCode", ""),
-                        resumeMs = o.optLong("resumeMs", 0L),
-                        preservedBytes = o.optLong("preservedBytes", 0L),
-                        totalBytes = o.optLong("totalBytes", 0L),
-                    )
-                )
-            }
-            list.sortedByDescending { it.timestamp }.take(MAX_RESUME_EVENTS)
-        }.getOrDefault(emptyList())
-    }
-
-    private fun saveResumeEventsToDisk(events: List<ResumeEvent>) {
+    private fun cleanupLegacyResumeEventsFiles() {
         runCatching {
-            if (!filesDir.exists()) {
-                filesDir.mkdirs()
-            }
-            val arr = JSONArray()
-            events.take(MAX_RESUME_EVENTS).forEach { e ->
-                arr.put(
-                    JSONObject().apply {
-                        put("timestamp", e.timestamp)
-                        put("jobId", e.jobId)
-                        put("backend", e.backend)
-                        put("strategy", e.strategy)
-                        put("reasonCode", e.reasonCode)
-                        put("resumeMs", e.resumeMs)
-                        put("preservedBytes", e.preservedBytes)
-                        put("totalBytes", e.totalBytes)
-                    }
-                )
-            }
-            val tmp = File(filesDir, "$RESUME_FILE_NAME.tmp")
-            tmp.writeText(arr.toString(), Charsets.UTF_8)
-            runCatching {
-                java.nio.file.Files.move(
-                    tmp.toPath(),
-                    resumeEventsFile.toPath(),
-                    java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-                    java.nio.file.StandardCopyOption.ATOMIC_MOVE,
-                )
-            }.recoverCatching {
-                java.nio.file.Files.move(
-                    tmp.toPath(),
-                    resumeEventsFile.toPath(),
-                    java.nio.file.StandardCopyOption.REPLACE_EXISTING,
-                )
-            }.onFailure {
-                resumeEventsFile.delete()
-                if (!tmp.renameTo(resumeEventsFile)) {
-                    resumeEventsFile.writeText(arr.toString(), Charsets.UTF_8)
-                    tmp.delete()
-                }
-            }
+            val legacy = File(filesDir, LEGACY_RESUME_FILE_NAME)
+            if (legacy.exists()) legacy.delete()
+            val legacyTmp = File(filesDir, "$LEGACY_RESUME_FILE_NAME.tmp")
+            if (legacyTmp.exists()) legacyTmp.delete()
         }
     }
 
@@ -411,12 +329,11 @@ class DiagnosticStore(
 
     companion object {
         const val MAX_ENTRIES = 50
-        const val MAX_RESUME_EVENTS = 20
         const val MAX_SUMMARY_LENGTH = 500
         const val MAX_DETAIL_LENGTH = 4000
         const val BROWSER_FALLBACK_METHOD = "Browser Fallback"
         private const val FILE_NAME = "diagnostics.json"
-        private const val RESUME_FILE_NAME = "resume_events.json"
+        private const val LEGACY_RESUME_FILE_NAME = "resume_events.json"
 
         private val SAFE_QUERY_PARAMS = setOf(
             "v", "t", "list", "index", "start", "end", "page", "lang",

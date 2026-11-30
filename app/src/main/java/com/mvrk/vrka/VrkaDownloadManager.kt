@@ -146,8 +146,6 @@ class VrkaDownloadManager internal constructor(
     private val resumeCredentialStore: ResumeCredentialStore by lazy {
         customResumeCredentialStore ?: ResumeCredentialStore(context)
     }
-    private val pauseRequestedAtMs = ConcurrentHashMap<String, Long>()
-    private val resumeRequestedAtMs = ConcurrentHashMap<String, Long>()
     private val resumeTransitioningIds = ConcurrentHashMap.newKeySet<String>()
     private val store = customStore ?: repository?.jobPersistence ?: JobStore(context)
     /** Set when a user-initiated transfer job is pending or has already started this process. */
@@ -305,7 +303,6 @@ class VrkaDownloadManager internal constructor(
 
     val diagnosticStore = customDiagnosticStore ?: DiagnosticStore(context, scope)
     val diagnostics: StateFlow<List<DiagnosticEntry>> = diagnosticStore.entries
-    internal val resumeEvents: StateFlow<List<ResumeEvent>> = diagnosticStore.resumeEvents
 
     val appUpdateManager = AppUpdateManager.getInstance(context, settingsRepository)
     val componentUpdateManager = ComponentUpdateManager.getInstance(context)
@@ -1643,7 +1640,6 @@ class VrkaDownloadManager internal constructor(
             return
         }
         pausedIds += jobId
-        pauseRequestedAtMs[jobId] = SystemClock.elapsedRealtime()
         activeTransferEpochs[jobId] = transferEpochGenerator.incrementAndGet()
         pendingQueue.remove(jobId)
         pendingIds.remove(jobId)
@@ -1684,7 +1680,6 @@ class VrkaDownloadManager internal constructor(
             if (activeRunningJobs.containsKey(jobId) || pendingIds.contains(jobId)) return
             pausedIds.remove(jobId)
             cancelled.remove(jobId)
-            resumeRequestedAtMs[jobId] = SystemClock.elapsedRealtime()
             activeTransferEpochs[jobId] = transferEpochGenerator.incrementAndGet()
             runCatching { DownloadNotifications.cancelPaused(context, jobId) }
             val queued = job.copy(
@@ -2014,11 +2009,8 @@ class VrkaDownloadManager internal constructor(
      * pays the Python/FFmpeg initialisation cost.
      */
     suspend fun estimateSize(request: DownloadRequest, forceRefresh: Boolean = false): SizeEstimate {
-        val startedAt = System.currentTimeMillis()
         val runtimeVersion = normalizedVersion(ytDlpRuntimeManager.activeVersion())
-        return metadataRepository.estimate(request, runtimeVersion, forceRefresh) { load ->
-            logEstimateLatency(load.source, startedAt, load.probeDurationMs)
-        }
+        return metadataRepository.estimate(request, runtimeVersion, forceRefresh)
     }
 
     /**
@@ -2038,15 +2030,6 @@ class VrkaDownloadManager internal constructor(
     ): List<PlaylistItem>? {
         val runtimeVersion = normalizedVersion(ytDlpRuntimeManager.activeVersion())
         return metadataRepository.expandPlaylist(request, runtimeVersion, maxItems, forceRefresh)
-    }
-
-    /** Stage timing for latency measurement; never includes URLs or request headers. */
-    private fun logEstimateLatency(source: String, startedAt: Long, preflightMs: Long? = null) {
-        val total = System.currentTimeMillis() - startedAt
-        Log.d(
-            "VRKA",
-            "Size estimate source=$source totalMs=$total" + (preflightMs?.let { " preflightMs=$it" } ?: ""),
-        )
     }
 
     private fun rememberEstimateDiagnostic(key: String): Boolean {
@@ -2137,7 +2120,6 @@ class VrkaDownloadManager internal constructor(
     }
 
     private fun persistJobsNow(extraPinnedJobIds: Set<String> = emptySet()): Boolean {
-        val started = SystemClock.elapsedRealtime()
         var snapshotIds: Set<String> = emptySet()
         val result = synchronized(persistenceLock) {
             val pinned = extraPinnedJobIds + pinnedJobIdsFromJournal()
@@ -2145,10 +2127,6 @@ class VrkaDownloadManager internal constructor(
             snapshotIds = snapshot.mapTo(HashSet()) { it.id }
             store.save(snapshot, pinned)
         }
-        Log.d(
-            "VRKA",
-            "JobStore save success=${result.success} jobs=${snapshotIds.size} pinned=${extraPinnedJobIds.size} elapsedMs=${SystemClock.elapsedRealtime() - started}",
-        )
         if (!result.success) {
             reportStoreIssue(
                 stage = "Queue/history persistence",
@@ -2466,22 +2444,12 @@ class VrkaDownloadManager internal constructor(
                             error = "",
                             persist = true,
                         )
-                        recordResumeTelemetry(
-                            jobId = jobId,
-                            attempt = job.attempt,
-                            backend = "YTDLP",
-                            strategy = ResumeStrategy.FRESH_START,
-                            reasonCode = ResumeReasonCode.INFO_JSON_EXPIRED_REFRESHED,
-                            stagingDir = stagingDir,
-                            totalBytes = job.reportedTotalBytes ?: 0L,
-                        )
                         failure = runCatching {
                             downloadOnce(current(jobId) ?: job, transferEpoch, allowInfoJsonLoad = false)
                         }.exceptionOrNull()
                     }
                 }
                 if (isStoppedOrStale(jobId, transferEpoch)) {
-                    if (isPaused(jobId)) recordPauseStopTelemetryIfPending(jobId, current(jobId)?.attempt ?: job.attempt)
                     return
                 }
                 if (failure != null) {
@@ -2579,7 +2547,6 @@ class VrkaDownloadManager internal constructor(
                     hasTransferStarted = transferStarted,
                     priorCategories = priorCategories,
                 )
-                Log.i("VRKA", "Failure classified: category=$category, recoverable=$isRecoverable, transferStarted=$transferStarted, nativeTarget=${isYtdlpNativeTarget(job.request.url)}")
 
                 if (isRecoverable) {
                     // Automatic browser fallback
@@ -2614,7 +2581,6 @@ class VrkaDownloadManager internal constructor(
                     when (result) {
                             is FallbackResult.Success -> {
                                 if (isStoppedOrStale(jobId, transferEpoch) || current(jobId)?.state?.isTerminal == true) {
-                                    Log.i("VRKA", "Discarding browser fallback result for stopped job $jobId")
                                     return
                                 }
                                 val bundle = result.bundle
@@ -2656,7 +2622,6 @@ class VrkaDownloadManager internal constructor(
                                     currentStageSetter = { currentStage = it },
                                 )
                                 if (isStoppedOrStale(jobId, transferEpoch)) {
-                                    if (isPaused(jobId)) recordPauseStopTelemetryIfPending(jobId, resumedJob.attempt)
                                     return
                                 }
                                 if (failure != null && bundle.withheldHeaderCount > 0) {
@@ -2686,7 +2651,6 @@ class VrkaDownloadManager internal constructor(
                     }
                 } else {
                     // Terminal failure — NOT eligible for fallback
-                    Log.i("VRKA", "Failure is terminal ($category); no fallback")
                 }
             }
 
@@ -2694,7 +2658,6 @@ class VrkaDownloadManager internal constructor(
         } catch (error: Throwable) {
             if (error is CancellationException) throw error
             if (isPaused(jobId) || isStaleEpoch(jobId, transferEpoch)) {
-                if (isPaused(jobId)) recordPauseStopTelemetryIfPending(jobId, current(jobId)?.attempt ?: 1)
                 return
             }
             Log.e("VRKA", "Download processing for $jobId failed: ${safeError(error)}")
@@ -2725,13 +2688,20 @@ class VrkaDownloadManager internal constructor(
                 val tailOutput = (error as? DownloadExecutionException)?.outputTail?.takeLast(30)?.joinToString("\n")
                     ?: error.message.orEmpty().take(2000)
                 val sourceUrl = currentJob?.request?.url.orEmpty()
+                val isResumeContext = currentJob?.detail?.contains("Resum", ignoreCase = true) == true ||
+                    currentJob?.detail?.contains("Refreshing", ignoreCase = true) == true ||
+                    error is LinkExpiredException
+                val recordedSummary = ResumeFailureFormatter.formatSummary(
+                    rawMessage = failureMsg,
+                    isResumeContext = isResumeContext,
+                )
                 diagnosticStore.record(
                     DiagnosticEntry(
                         jobId = jobId,
                         title = currentJob?.title?.ifBlank { sourceUrl }.orEmpty(),
                         stage = stage,
                         failureCategory = categoryName,
-                        summary = failureMsg,
+                        summary = recordedSummary,
                         detail = tailOutput,
                         url = sourceUrl,
                         sourceUrl = sourceUrl,
@@ -2753,17 +2723,7 @@ class VrkaDownloadManager internal constructor(
                 current(jobId)?.publishStarted != true &&
                 currentDir != null &&
                 hasPartialTransferFiles(currentDir)
-            if (shouldPreservePartial && currentDir != null) {
-                recordResumeTelemetry(
-                    jobId = jobId,
-                    attempt = current(jobId)?.attempt ?: 1,
-                    backend = if (current(jobId)?.request?.resolvedMediaUrl != null) "MEDIA_ENGINE" else "YTDLP",
-                    strategy = ResumeStrategy.MULTI_CONN_RANGE_OVERLAP,
-                    reasonCode = ResumeReasonCode.RECOVERABLE_PART_PRESERVED,
-                    stagingDir = currentDir,
-                    totalBytes = current(jobId)?.reportedTotalBytes ?: 0L,
-                )
-            } else {
+            if (!shouldPreservePartial) {
                 cleanupStagingWhenSafe(jobId)
             }
         } finally {
@@ -2900,22 +2860,6 @@ class VrkaDownloadManager internal constructor(
 
         return when (result) {
             is MultiConnectionResult.Completed -> {
-                if (result.resumedFromCheckpoint) {
-                    val code = if (result.overlapMismatchRestarted) {
-                        ResumeReasonCode.OVERLAP_MISMATCH_RESTART
-                    } else {
-                        ResumeReasonCode.RANGE_OVERLAP_VERIFIED
-                    }
-                    recordResumeTelemetry(
-                        jobId = job.id,
-                        attempt = job.attempt,
-                        backend = "MULTI_CONN_HTTP",
-                        strategy = ResumeStrategy.MULTI_CONN_RANGE_OVERLAP,
-                        reasonCode = code,
-                        stagingDir = directory,
-                        totalBytes = result.totalBytes,
-                    )
-                }
                 val outputs = listOf(result.outputFile)
                 val customStreamValidation = streamValidationOverride
                 val validationError = runCatching {
@@ -2940,14 +2884,10 @@ class VrkaDownloadManager internal constructor(
                     )
                 }.exceptionOrNull()
             }
-            is MultiConnectionResult.Paused -> {
-                recordPauseStopTelemetryIfPending(job.id, job.attempt)
-                null
-            }
+            is MultiConnectionResult.Paused -> null
             is MultiConnectionResult.Cancelled -> null
             is MultiConnectionResult.LinkExpired -> LinkExpiredException(result.statusCode, result.reason)
             is MultiConnectionResult.FallbackToYtDlp -> {
-                Log.i("VRKA", "Multi-connection fallback to yt-dlp for job=${job.id}: ${result.reason}")
                 currentStageSetter(fallbackStageLabel)
                 if (isStoppedOrStale(job.id, transferEpoch)) return null
                 runCatching {
@@ -2978,17 +2918,6 @@ class VrkaDownloadManager internal constructor(
             job.request.resolvedMediaUrl == null &&
             !job.request.isPlaylist &&
             job.request.commandTemplateId.isNullOrBlank()
-        if (resumeExisting) {
-            recordResumeTelemetry(
-                jobId = job.id,
-                attempt = job.attempt,
-                backend = "YTDLP",
-                strategy = if (infoJsonFile != null) ResumeStrategy.INFO_JSON_FAST_PATH else ResumeStrategy.YTDLP_PART_CONTINUE,
-                reasonCode = if (infoJsonFile != null) ResumeReasonCode.INFO_JSON_FAST_PATH else ResumeReasonCode.YTDLP_PART_RESUMED,
-                stagingDir = directory,
-                totalBytes = job.reportedTotalBytes ?: 0L,
-            )
-        }
         update(
             job.id,
             state = JobState.DOWNLOADING,
@@ -3185,11 +3114,6 @@ class VrkaDownloadManager internal constructor(
                 transferStarted = transferStarted,
             )
         }
-        val finalizeStarted = SystemClock.elapsedRealtime()
-        fun markFinalize(stage: String) {
-            Log.d("VRKA", "Finalize job=${job.id} stage=$stage elapsedMs=${SystemClock.elapsedRealtime() - finalizeStarted}")
-        }
-        markFinalize("transfer-exited")
         update(
             job.id,
             state = JobState.POSTPROCESSING,
@@ -3206,12 +3130,9 @@ class VrkaDownloadManager internal constructor(
             overriddenOutputs = overriddenOutputs,
         )
         markPublishStarted(job.id)
-        markFinalize("publish-marker-persisted")
-        markFinalize("outputs-discovered")
 
         if (job.request.mode == MediaMode.VIDEO && job.request.h264CompatibilityMode) {
             outputs = transcodeVideosToH264(job, outputs, directory)
-            markFinalize("transcode-complete")
         }
         var jobSubStatus = com.mvrk.vrka.subtitle.SubtitleStatus.NONE
         var jobSubNote = ""
@@ -3247,11 +3168,9 @@ class VrkaDownloadManager internal constructor(
         } else {
             requireAudioStreams(job, outputs)
         }
-        markFinalize("validation-complete")
         // Final on-disk size is the most accurate number for the queue; per-stream progress
         // totals only describe the last video/audio download.
         val finalBytes = DownloadAccounting.mediaOutputBytes(outputs)
-        markFinalize("size-accounted")
         if (finalBytes != null) {
             // The transfer byte counters described the last stream; the post-processing
             // total describes every media output that will be published.
@@ -3695,14 +3614,13 @@ class VrkaDownloadManager internal constructor(
         val audioFiles = outputs.filter { it.extension.lowercase() in AUDIO_EXTENSIONS }
         check(audioFiles.isNotEmpty()) { "Audio mode produced no audio file; refusing to publish custom-command output." }
         audioFiles.forEach { file ->
-            val info = try {
+            try {
                 AudioValidator.validateAudioOutput(file, job.request.audioFormat, expectedBitrate, context) { process ->
                     activeMediaProcesses[job.id] = process
                 }
             } finally {
                 activeMediaProcesses.remove(job.id)
             }
-            Log.i("VRKA", "Audio validation passed for ${file.name}: format=${job.request.audioFormat}, codec=${info.codecName}, duration=${info.durationMs}ms")
         }
     }
 
@@ -4195,46 +4113,6 @@ class VrkaDownloadManager internal constructor(
         }.getOrDefault(false)
     }
 
-    private fun recordPauseStopTelemetryIfPending(jobId: String, attempt: Int) {
-        val pausedAt = pauseRequestedAtMs.remove(jobId) ?: return
-        val elapsedMs = (SystemClock.elapsedRealtime() - pausedAt).coerceAtLeast(0L)
-        Log.i("VRKA_TRACE", "RESUME_TRACE phase=pause_stop jobId=$jobId attempt=$attempt pauseToStopMs=$elapsedMs")
-    }
-
-    private fun recordResumeTelemetry(
-        jobId: String,
-        attempt: Int,
-        backend: String,
-        strategy: ResumeStrategy,
-        reasonCode: ResumeReasonCode,
-        stagingDir: File,
-        totalBytes: Long,
-    ) {
-        val startedAt = resumeRequestedAtMs.remove(jobId)
-        val elapsedMs = startedAt?.let { (SystemClock.elapsedRealtime() - it).coerceAtLeast(0L) } ?: 0L
-        val preservedBytes = runCatching {
-            stagingDir.walkTopDown().filter { it.isFile && !it.name.endsWith(".info.json") }.sumOf { it.length() }
-        }.getOrDefault(0L)
-        Log.i(
-            "VRKA_TRACE",
-            "RESUME_TRACE phase=resume jobId=$jobId attempt=$attempt backend=$backend " +
-                "strategy=${strategy.code} reasonCode=${reasonCode.code} resumeMs=$elapsedMs preservedBytes=$preservedBytes",
-        )
-        scope.launch(Dispatchers.IO) {
-            diagnosticStore.recordResumeEvent(
-                ResumeEvent(
-                    jobId = jobId,
-                    backend = backend,
-                    strategy = strategy.code,
-                    reasonCode = reasonCode.code,
-                    resumeMs = elapsedMs,
-                    preservedBytes = preservedBytes,
-                    totalBytes = totalBytes,
-                )
-            )
-        }
-    }
-
     private fun saveBrowserFallbackCredentials(jobId: String, pageUrl: String, bundle: HandoffBundle) {
         runCatching {
             resumeCredentialStore.save(
@@ -4315,17 +4193,6 @@ class VrkaDownloadManager internal constructor(
             }
             return when (result) {
                 is HlsResumeResult.Completed -> {
-                    if (result.skippedCompletedSegments > 0) {
-                        recordResumeTelemetry(
-                            jobId = job.id,
-                            attempt = job.attempt,
-                            backend = "HLS_RESUMABLE",
-                            strategy = ResumeStrategy.HLS_SEGMENT_RESUME,
-                            reasonCode = ResumeReasonCode.HLS_SEGMENTS_RESUMED,
-                            stagingDir = directory,
-                            totalBytes = result.totalBytes,
-                        )
-                    }
                     runCatching {
                         publishAndCommitOutputs(
                             job = current(job.id) ?: job,
@@ -4335,10 +4202,7 @@ class VrkaDownloadManager internal constructor(
                         )
                     }.exceptionOrNull()
                 }
-                is HlsResumeResult.Paused -> {
-                    recordPauseStopTelemetryIfPending(job.id, job.attempt)
-                    null
-                }
+                is HlsResumeResult.Paused -> null
                 is HlsResumeResult.Cancelled -> null
                 is HlsResumeResult.LinkExpired -> LinkExpiredException(result.statusCode, result.reason)
                 is HlsResumeResult.FallbackToYtDlp -> {
@@ -4433,15 +4297,6 @@ class VrkaDownloadManager internal constructor(
                     )
                 }
                 replace(refreshedJob, persist = true)
-                recordResumeTelemetry(
-                    jobId = jobId,
-                    attempt = refreshedJob.attempt,
-                    backend = "BROWSER_FALLBACK",
-                    strategy = ResumeStrategy.BROWSER_SILENT_REACQUIRE,
-                    reasonCode = ResumeReasonCode.BROWSER_REACQUIRED,
-                    stagingDir = stagingDirectory(jobId),
-                    totalBytes = refreshedJob.reportedTotalBytes ?: 0L,
-                )
                 executeResolvedCandidateTransfer(
                     job = refreshedJob,
                     targetUrl = bundle.mediaUrl,

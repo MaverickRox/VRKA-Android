@@ -110,7 +110,7 @@
     <string name="download_size_downloaded">%1$s ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ</string>
     <string name="download_size_downloaded_of">%1$s ಡೌನ್‌ಲೋಡ್ ಆಗಿದೆ / %2$s</string>
     <string name="download_size_total">ಒಟ್ಟು %1$s</string>
-    <string name="diagnostics_empty">ಯಾವುದೇ ಡಯಾಗ್ನೋಸ್ಟಿಕ್ ನಮೂದುಗಳು ದಾಖಲಾಗಿಲ್ಲ.</string>
+    <string name="diagnostics_empty">ಡೌನ್‌ಲೋಡ್ ವಿಫಲವಾದರೆ, ವಿವರಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.</string>
     <string name="diagnostics_failure_plural">%1$d ದಾಖಲಾದ ವೈಫಲ್ಯಗಳು</string>
     <string name="diagnostics_failure_single">1 ದಾಖಲಾದ ವೈಫಲ್ಯ</string>
     <string name="dialog_bulk_delete_desc">ಸಾಧನ ಸಂಗ್ರಹಣೆಯಿಂದ %1$d ಡೌನ್‌ಲೋಡ್ ಮಾಡಿದ ಫೈಲ್‌ಗಳನ್ನು ಶಾಶ್ವತವಾಗಿ ಅಳಿಸಿ ಮತ್ತು ಅವುಗಳ ಇತಿಹಾಸ ದಾಖಲೆಗಳನ್ನು ತೆಗೆದುಹಾಕಬೇಕೆ? ಈ ಕ್ರಿಯೆಯನ್ನು ರದ್ದುಗೊಳಿಸಲಾಗುವುದಿಲ್ಲ.</string>
@@ -477,7 +477,7 @@
     <string name="settings_status_always_on_launch">ಪ್ರಾರಂಭದಲ್ಲಿ ಯಾವಾಗಲೂ</string>
     <string name="settings_status_no_pending_cleanup">ಬಾಕಿ ಸ್ವಚ್ಛಗೊಳಿಸುವಿಕೆ ಇಲ್ಲ</string>
     <string name="settings_status_cleanup_pending">%1$d ಕಾರ್ಯ(ಗಳು) ಬಾಕಿ ಇದೆ</string>
-    <string name="settings_status_no_failures">ಯಾವುದೇ ವೈಫಲ್ಯ ದಾಖಲಾಗಿಲ್ಲ</string>
+    <string name="settings_status_no_failures">ಯಾವುದೇ ವೈಫಲ್ಯಗಳು ದಾಖಲಾಗಿಲ್ಲ</string>
     <string name="settings_action_reset_downloads">Downloads ಗೆ ಮರುಹೊಂದಿಸಿ</string>
     <string name="settings_action_retry_component">%1$s ಮರುಪ್ರಯತ್ನಿಸಿ</string>
     <string name="settings_action_update_component">%1$s ನವೀಕರಿಸಿ</string>
@@ -510,17 +510,6 @@
     <string name="update_freq_every_launch">ಪ್ರತಿ ಬಾರಿ ತೆರೆದಾಗ</string>
     <string name="update_freq_manual_only">ಕೈಯಾರೆ ಮಾತ್ರ</string>
     <string name="update_freq_weekly">ವಾರಕ್ಕೊಮ್ಮೆ</string>
-    <string name="diagnostics_resume_empty">ಇನ್ನೂ ಯಾವುದೇ ಪುನರಾರಂಭ ದಾಖಲಾಗಿಲ್ಲ. ಕೊನೆಯ 20 ಸಮಯಗಳು ಲಿಂಕ್‌ಗಳಿಲ್ಲದೆ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.</string>
-    <string name="resume_reason_browser_reacquired">ಬ್ರೌಸರ್ ಮೂಲಕ ಹೊಸ ಸ್ಟ್ರೀಮ್ ಲಿಂಕ್ ಪಡೆಯಲಾಗಿದೆ</string>
-    <string name="resume_reason_hls_segments">ಪೂರ್ಣಗೊಂಡ ಭಾಗಗಳನ್ನು ಬಿಟ್ಟು ಮುಂದುವರಿಸಲಾಗಿದೆ</string>
-    <string name="resume_reason_info_json">ಉಳಿಸಿದ ಮಾಹಿತಿ ಬಳಸಿ ಮುಂದುವರಿಸಲಾಗಿದೆ</string>
-    <string name="resume_reason_info_json_expired">ಲಿಂಕ್ ಅವಧಿ ಮುಗಿದಿದೆ; ಒಮ್ಮೆ ನವೀಕರಿಸಲಾಗಿದೆ</string>
-    <string name="resume_reason_link_refreshed">ಲಿಂಕ್ ಅವಧಿ ಮುಗಿದಿದೆ; ಸ್ಟ್ರೀಮ್ ಲಿಂಕ್ ಒಮ್ಮೆ ನವೀಕರಿಸಲಾಗಿದೆ</string>
-    <string name="resume_reason_overlap_mismatch">ಬೈಟ್‌ಗಳು ಬದಲಾಗಿವೆ; ಭಾಗವನ್ನು ಮತ್ತೆ ಆರಂಭಿಸಲಾಗಿದೆ</string>
-    <string name="resume_reason_range_overlap">ಮುಂದುವರಿಸುವ ಮೊದಲು 64 KiB ಪರಿಶೀಲಿಸಲಾಗಿದೆ</string>
-    <string name="resume_reason_recoverable_preserved">ಮರುಪ್ರಯತ್ನಕ್ಕಾಗಿ ಭಾಗಶಃ ಡೇಟಾ ಉಳಿಸಲಾಗಿದೆ</string>
-    <string name="resume_reason_ytdlp_part">ಭಾಗಶಃ ಫೈಲ್ ವರ್ಗಾವಣೆ ಮುಂದುವರಿಸಲಾಗಿದೆ</string>
-    <string name="settings_label_resume_timings">ಇತ್ತೀಚಿನ ಪುನರಾರಂಭಗಳು</string>
     <string name="playlist_loading_items">ಪ್ಲೇಲಿಸ್ಟ್ ಐಟಂಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…</string>
     <string name="playlist_detected_title">ಪ್ಲೇಲಿಸ್ಟ್ ಪತ್ತೆಯಾಗಿದೆ</string>
     <string name="playlist_detected_message">ಈ ವೀಡಿಯೊ ಲಿಂಕ್ ಪ್ಲೇಲಿಸ್ಟ್‌ಗೆ ಸೇರಿದೆ. ನೀವು ಸಂಪೂರ್ಣ ಪ್ಲೇಲಿಸ್ಟ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ಬಯಸುವಿರಾ ಅಥವಾ ಈ ವೀಡಿಯೊವನ್ನು ಮಾತ್ರವೇ?</string>

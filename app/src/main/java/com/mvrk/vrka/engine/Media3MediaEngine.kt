@@ -177,7 +177,6 @@ class Media3MediaEngine(
 
             val variantUri = selectedVariant.url
             mediaPlaylistUrl = resolveUrl(initialUrl, variantUri.toString())
-            Log.i(TAG, "Selected variant playlist: ${com.mvrk.vrka.DiagnosticStore.sanitizeUrl(mediaPlaylistUrl)} (${selectedVariant.format.width}x${selectedVariant.format.height})")
 
             val variantHeaders = reqContext.resolveHeaders(mediaPlaylistUrl)
             val variantText = transport.fetchTextBounded(mediaPlaylistUrl, variantHeaders)
@@ -198,7 +197,6 @@ class Media3MediaEngine(
         }
 
         val totalSegments = segments.size
-        Log.i(TAG, "Starting HLS download of $totalSegments segments into ${targetFile.name}")
 
         val progressTracker = ProgressTracker(totalExpectedSegments = totalSegments)
         var totalBytesWritten = 0L
@@ -314,7 +312,6 @@ class Media3MediaEngine(
             return EngineExecutionResult.Failed(IOException("DASH manifest contains no periods"), "Empty DASH manifest")
         }
 
-        Log.i(TAG, "Media3 parsed DASH manifest (${manifest.periodCount} periods); handing off to native FFmpeg for multi-adaptation demuxing")
         return EngineExecutionResult.Failed(
             UnsupportedOperationException("Media3 parsed DASH manifest; handing off to native FFmpeg for multi-adaptation demuxing"),
             "DASH multi-adaptation demuxing required"
