@@ -53,3 +53,10 @@
 ## Validation Scope
 
 Automated test and build verification results are recorded in [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md) and [TEST_RESULTS.md](TEST_RESULTS.md). Authoritative device validation records are maintained in [DEVICE_VALIDATION.md](DEVICE_VALIDATION.md).
+
+## Round 3 — notification limits this app cannot remove
+
+- Android decides the visual style of a promoted (Live) notification in the panel; an app cannot make it look like a classic notification, which is why VRKA now posts exactly one notification and lets you choose which style you get.
+- The accent colour of the classic progress bar is drawn by the phone's notification template. VRKA sets its purple with setColor, but OnePlus may still draw its own colour; custom RemoteViews and setColorized are not used on purpose.
+- The small-icon tile next to the clock is styled by the phone; VRKA provides a single-colour alpha icon and cannot change the tile.
+- After a queue has been paused for fifteen minutes VRKA deliberately drops the status bar pill and keeps a classic notification so no pill stays forever.

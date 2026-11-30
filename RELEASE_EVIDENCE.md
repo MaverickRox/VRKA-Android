@@ -423,3 +423,10 @@ Toolchain: Gradle 9.4.1 wrapper, Android Gradle Plugin 9.2.0, Android Studio JBR
 
 - Canonical release asset: `VRKA-Android-v5.0.2.apk`
 - Local verified build: `app/build/outputs/apk/release/app-release.apk`
+
+## Round 3 evidence (local)
+
+- Full gate: 107 suites, 1,046 tests, 0 failed, 0 errors, 0 skipped; lintDevRelease and lintRelease 0 errors.
+- Commits: fb68d48 (rows), d3e61ff (one notification per download), 873afc0 (Notifications and Live Alerts page), a27adcb (About), d192ac0 (Advanced), plus the polish sweep.
+- devRelease APK installed on the OnePlus 11 (CPH2447, Android 16) with adb install -r: cold start 260ms, no VRKA crash lines, channels vrka_downloads (importance 2), vrka_live_alerts (importance 2) and vrka_downloads_complete (importance 3), app promoted=true.
+- Every interactive check in notes/DEVICE_TEST_PLAN.md is still PENDING-DEVICE.

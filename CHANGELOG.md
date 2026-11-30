@@ -129,3 +129,12 @@ Major storage reliability upgrade moving queue, history, migration, and file-pub
 ## [1.0.0] - 2026-07-29
 
 - Initial VRKA Android release.
+
+## 5.2.0 — Round 3 (settings and notifications polish)
+
+- Notifications: one setting replaces the old Live Alerts toggle and panel-style choice. A download now shows exactly one notification — either the Android 16 Live alert (status bar pill plus one card) or a classic progress notification. The duplicate classic notification next to the Live card is gone, the classic header no longer repeats "Downloading media", and a paused queue keeps Resume reachable.
+- Settings: one shared row layout (16dp sides, 12dp vertical padding, one wrapping text column), a shared bottom-sheet picker, a status chip and a key-value row. Long values such as the GitHub handle or the yt-dlp version no longer squeeze titles into mid-word breaks.
+- Notifications and Live Alerts page: two clear option cards (Live Alert / Classic) and an Android Permission section with Allowed/Blocked and a direct link to the Android page.
+- About page: wolf, name, version pill, one card (Check for Updates, Component Versions, Source Code, Release Notes, Report an Issue) and a one-line disclaimer. The version code is never shown and the licence rows are gone.
+- Advanced page: custom commands are hidden until enabled; templates have a three-dot Edit/Delete menu; yt-dlp shows one status card (status chip, version, channel, source, verification, Check for Updates); custom builds live in their own section with a trust warning.
+- Every new or changed string ships in all 14 locales (machine-assisted translations).

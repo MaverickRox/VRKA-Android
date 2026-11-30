@@ -20,3 +20,11 @@
 - Do not uninstall the previous version. Existing Queue, History, Settings, and custom templates are preserved (Room v2 -> v3 database migration runs automatically).
 - For older versions (v5.0.2 or earlier), install v5.1.2 first over your existing install, launch once, then update to v5.2.0.
 - For changelogs of older releases, see [CHANGELOG.md](CHANGELOG.md) or [GitHub Releases](https://github.com/MaverickRox/VRKA-Android/releases).
+
+## Round 3 — what to look at
+
+- Start a download with **Live Alert** selected: you should see one pill, one popup and **one** card in the panel.
+- Pause it: the same notification shows Paused with Resume.
+- Switch to **Classic**: one classic notification, no pill, no repeated "Downloading media".
+- Visit **About** and **Advanced**: no version code, no licence rows, no wall of paragraph before you switch custom commands on.
+- Open a few Settings pages: titles no longer break in the middle of a word.
