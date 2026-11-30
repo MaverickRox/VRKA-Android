@@ -695,6 +695,8 @@ private fun SettingsCategorySubPage(
                     settings = settings,
                     repository = repository,
                     runtimeManager = runtimeManager,
+                    updateManager = updateManager,
+                    componentMap = componentMap,
                     scope = scope,
                     highlightedSettingId = highlightedSettingId,
                 )

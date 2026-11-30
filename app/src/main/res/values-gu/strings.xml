@@ -381,8 +381,8 @@
     <string name="diagnostics_export_warning">આ નિકાસ સ્રોત લિંક્સ અને જોવા અથવા ડાઉનલોડ પ્રવૃત્તિ જાહેર કરી શકે છે. સંવેદનશીલ ઓળખપત્રો લાલ કરેલા રહે છે.</string>
     <string name="diagnostics_export_include_source">સંપૂર્ણ મૂળ સ્રોત URL શામેલ કરો</string>
     <string name="label_template_needs_review">સમીક્ષા જરૂરી (અપડેટ ન થાય ત્યાં સુધી ચાલશે નહીં): %1$s</string>
-    <string name="pref_developer_custom_runtimes">કસ્ટમ yt-dlp બિલ્ડ્સ</string>
-    <string name="desc_developer_custom_runtimes">ડિફોલ્ટ રૂપે બંધ. SHA-256 ચકાસણી સાથે કસ્ટમ yt-dlp ફોર્ક ઇન્સ્ટોલ કરવાની મંજૂરી આપે છે.</string>
+    <string name="pref_developer_custom_runtimes">કસ્ટમ yt-dlp બિલ્ડની મંજૂરી આપો</string>
+    <string name="desc_developer_custom_runtimes">અદ્યતન વપરાશકર્તાઓ માટે. તેની SHA-256 ચકાસ્યા પછી બીજું yt-dlp બિલ્ડ ઇન્સ્ટોલ કરવા દે છે.</string>
     <string name="runtime_expected_sha256_hint">અપેક્ષિત SHA-256 (64 હેક્સ અક્ષરો)</string>
     <string name="runtime_sha256_required">માન્ય 64-અક્ષરનો SHA-256 ચેકસમ દાખલ કરો.</string>
     <string name="runtime_owner_label">રિપોઝિટરી માલિક: %1$s</string>
@@ -563,4 +563,22 @@
     <string name="about_report_issue_summary">GitHub Issues ખોલો</string>
     <string name="about_footer_disclaimer">તમને સાચવવાનો હક હોય તે જ ડાઉનલોડ કરો.</string>
     <string name="about_unknown">અજ્ઞાત</string>
+    <string name="ytdlp_build_title">yt-dlp</string>
+    <string name="ytdlp_build_version_row">આવૃત્તિ</string>
+    <string name="ytdlp_build_source_row">સ્રોત</string>
+    <string name="ytdlp_build_verification_row">ચકાસણી</string>
+    <string name="ytdlp_build_source_official">સત્તાવાર રિલીઝ</string>
+    <string name="ytdlp_build_source_custom">કસ્ટમ બિલ્ડ</string>
+    <string name="ytdlp_build_signature_verified">હસ્તાક્ષર ચકાસાયેલ</string>
+    <string name="ytdlp_build_sha_pinned">SHA-256 પિન કરેલ</string>
+    <string name="ytdlp_status_up_to_date">અદ્યતન</string>
+    <string name="desc_custom_commands_off">બંધ. VRKA તેના સામાન્ય ડાઉનલોડ વિકલ્પો વાપરે છે.</string>
+    <string name="desc_custom_commands_on_template">ચાલુ. ટેમ્પલેટ વપરાય છે: %1$s.</string>
+    <string name="custom_commands_helper_short">ટેમ્પલેટ એ yt-dlp વિકલ્પોની યાદી છે. ફાઇલો ક્યાં સંગ્રહાય તે બદલતા, આદેશ ચલાવતા કે ઓળખપત્ર મોકલતા વિકલ્પો VRKA અવરોધે છે.</string>
+    <string name="custom_commands_helper_long">VRKA કામચલાઉ ડાઉનલોડ ફોલ્ડર નિયંત્રિત કરે છે. નિષ્ફળ કસ્ટમ પ્રયાસ હજી પણ બ્રાઉઝર ફોલબેક વાપરી શકે છે, જે ટેમ્પલેટ અવગણે છે. અસુરક્ષિત આઉટપુટ પાથ, શેલ હૂક અને ઓળખપત્ર હેડર હંમેશા અવરોધાય છે. ફક્ત VRKA માન્ય યાદીના વિકલ્પો સ્વીકારાય છે.</string>
+    <string name="custom_commands_learn_more">વધુ જાણો</string>
+    <string name="custom_commands_learn_less">ઓછું બતાવો</string>
+    <string name="menu_template_actions">ટેમ્પલેટ ક્રિયાઓ</string>
+    <string name="settings_label_custom_builds">કસ્ટમ બિલ્ડ</string>
+    <string name="custom_builds_trust_warning">કસ્ટમ બિલ્ડ VRKA ની પરવાનગીઓ સાથે ચાલે છે. ફક્ત વિશ્વસનીય બિલ્ડ ઇન્સ્ટોલ કરો.</string>
 </resources>

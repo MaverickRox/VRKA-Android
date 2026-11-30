@@ -207,6 +207,7 @@ class SettingsThemeAndScrollTest {
             assertTrue("Category title '$title' must start uppercase", title.first().isUpperCase())
         }
         assertEquals("Components & Updates", context.getString(R.string.settings_cat_components_updates))
-        assertEquals("Custom yt-dlp Builds", context.getString(R.string.pref_developer_custom_runtimes))
+        // Round 3 Part E3 renamed the Advanced toggle to the exact spec wording.
+        assertEquals("Allow Custom yt-dlp Builds", context.getString(R.string.pref_developer_custom_runtimes))
     }
 }

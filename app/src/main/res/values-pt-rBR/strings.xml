@@ -381,8 +381,8 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="diagnostics_export_warning">Esta exportação pode revelar links de origem e atividade de visualização ou download. Credenciais sensíveis permanecem ocultas.</string>
     <string name="diagnostics_export_include_source">Incluir o URL de origem original completo</string>
     <string name="label_template_needs_review">Revisão necessária (não será executado até ser atualizado): %1$s</string>
-    <string name="pref_developer_custom_runtimes">Compilações yt-dlp personalizadas</string>
-    <string name="desc_developer_custom_runtimes">Desativado por padrão. Permite instalar forks do yt-dlp com verificação SHA-256.</string>
+    <string name="pref_developer_custom_runtimes">Permitir compilações personalizadas do yt-dlp</string>
+    <string name="desc_developer_custom_runtimes">Para usuários avançados. Permite instalar outra compilação do yt-dlp após verificar seu SHA-256.</string>
     <string name="runtime_expected_sha256_hint">SHA-256 esperado (64 caracteres hex)</string>
     <string name="runtime_sha256_required">Informe um checksum SHA-256 válido de 64 caracteres.</string>
     <string name="runtime_owner_label">Proprietário do repositório: %1$s</string>
@@ -468,7 +468,7 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="settings_label_recovery">Recuperação</string>
     <string name="settings_label_components">Componentes</string>
     <string name="settings_label_update_prefs">Preferências de atualização</string>
-    <string name="settings_label_ytdlp_runtime">Compilação yt-dlp</string>
+    <string name="settings_label_ytdlp_runtime">Compilação do yt-dlp</string>
     <string name="settings_label_runtime_subsystems">Subsistemas do navegador</string>
     <string name="settings_label_session">Sessão privada</string>
     <string name="settings_label_custom_commands">Comandos personalizados</string>
@@ -563,4 +563,22 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="about_report_issue_summary">Abrir as issues do GitHub</string>
     <string name="about_footer_disclaimer">Baixe apenas o que você tem o direito de salvar.</string>
     <string name="about_unknown">Desconhecido</string>
+    <string name="ytdlp_build_title">yt-dlp</string>
+    <string name="ytdlp_build_version_row">Versão</string>
+    <string name="ytdlp_build_source_row">Origem</string>
+    <string name="ytdlp_build_verification_row">Verificação</string>
+    <string name="ytdlp_build_source_official">Versão oficial</string>
+    <string name="ytdlp_build_source_custom">Compilação personalizada</string>
+    <string name="ytdlp_build_signature_verified">Assinatura verificada</string>
+    <string name="ytdlp_build_sha_pinned">SHA-256 fixado</string>
+    <string name="ytdlp_status_up_to_date">Atualizado</string>
+    <string name="desc_custom_commands_off">Desativado. O VRKA usa as opções normais de download.</string>
+    <string name="desc_custom_commands_on_template">Ativado. Usando o modelo: %1$s.</string>
+    <string name="custom_commands_helper_short">Os modelos são listas de opções do yt-dlp. O VRKA bloqueia opções que possam mudar onde os arquivos são salvos, executar comandos ou enviar credenciais.</string>
+    <string name="custom_commands_helper_long">O VRKA controla a pasta temporária de downloads. Uma tentativa personalizada malsucedida ainda pode usar o navegador alternativo, que ignora o modelo. Caminhos de saída inseguros, hooks de shell e cabeçalhos com credenciais são sempre bloqueados. Apenas opções da lista permitida do VRKA são aceitas.</string>
+    <string name="custom_commands_learn_more">Saiba mais</string>
+    <string name="custom_commands_learn_less">Mostrar menos</string>
+    <string name="menu_template_actions">Ações do modelo</string>
+    <string name="settings_label_custom_builds">Compilações personalizadas</string>
+    <string name="custom_builds_trust_warning">As compilações personalizadas rodam com as permissões do VRKA. Instale apenas compilações confiáveis.</string>
 </resources>

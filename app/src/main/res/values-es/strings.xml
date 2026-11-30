@@ -381,8 +381,8 @@
     <string name="diagnostics_export_warning">Esta exportación puede revelar enlaces de origen y actividad de visualización o descarga. Las credenciales sensibles siguen ocultas.</string>
     <string name="diagnostics_export_include_source">Incluir la URL de origen original completa</string>
     <string name="label_template_needs_review">Requiere revisión (no se ejecutará hasta actualizarse): %1$s</string>
-    <string name="pref_developer_custom_runtimes">Compilaciones yt-dlp personalizadas</string>
-    <string name="desc_developer_custom_runtimes">Desactivado por defecto. Permite instalar bifurcaciones de yt-dlp con verificación SHA-256.</string>
+    <string name="pref_developer_custom_runtimes">Permitir compilaciones personalizadas de yt-dlp</string>
+    <string name="desc_developer_custom_runtimes">Para usuarios avanzados. Permite instalar otra compilación de yt-dlp después de comprobar su SHA-256.</string>
     <string name="runtime_expected_sha256_hint">SHA-256 esperado (64 caracteres hex.)</string>
     <string name="runtime_sha256_required">Introduce una suma SHA-256 válida de 64 caracteres.</string>
     <string name="runtime_owner_label">Propietario del repositorio: %1$s</string>
@@ -468,7 +468,7 @@
     <string name="settings_label_recovery">Recuperación</string>
     <string name="settings_label_components">Componentes</string>
     <string name="settings_label_update_prefs">Preferencias de actualización</string>
-    <string name="settings_label_ytdlp_runtime">Compilación yt-dlp</string>
+    <string name="settings_label_ytdlp_runtime">Compilación de yt-dlp</string>
     <string name="settings_label_runtime_subsystems">Subsistemas del navegador</string>
     <string name="settings_label_session">Sesión privada</string>
     <string name="settings_label_custom_commands">Comandos personalizados</string>
@@ -563,4 +563,22 @@
     <string name="about_report_issue_summary">Abrir las incidencias de GitHub</string>
     <string name="about_footer_disclaimer">Descarga solo lo que tengas derecho a guardar.</string>
     <string name="about_unknown">Desconocido</string>
+    <string name="ytdlp_build_title">yt-dlp</string>
+    <string name="ytdlp_build_version_row">Versión</string>
+    <string name="ytdlp_build_source_row">Origen</string>
+    <string name="ytdlp_build_verification_row">Verificación</string>
+    <string name="ytdlp_build_source_official">Versión oficial</string>
+    <string name="ytdlp_build_source_custom">Compilación personalizada</string>
+    <string name="ytdlp_build_signature_verified">Firma verificada</string>
+    <string name="ytdlp_build_sha_pinned">SHA-256 fijado</string>
+    <string name="ytdlp_status_up_to_date">Actualizado</string>
+    <string name="desc_custom_commands_off">Desactivado. VRKA usa sus opciones de descarga normales.</string>
+    <string name="desc_custom_commands_on_template">Activado. Usando la plantilla: %1$s.</string>
+    <string name="custom_commands_helper_short">Las plantillas son listas de opciones de yt-dlp. VRKA bloquea las opciones que puedan cambiar dónde se guardan los archivos, ejecutar comandos o enviar credenciales.</string>
+    <string name="custom_commands_helper_long">VRKA controla la carpeta temporal de descargas. Un intento personalizado fallido aún puede usar el navegador de reserva, que ignora la plantilla. Las rutas de salida inseguras, los hooks de shell y las cabeceras con credenciales siempre se bloquean. Solo se aceptan opciones de la lista permitida de VRKA.</string>
+    <string name="custom_commands_learn_more">Más información</string>
+    <string name="custom_commands_learn_less">Mostrar menos</string>
+    <string name="menu_template_actions">Acciones de la plantilla</string>
+    <string name="settings_label_custom_builds">Compilaciones personalizadas</string>
+    <string name="custom_builds_trust_warning">Las compilaciones personalizadas se ejecutan con los permisos de VRKA. Instala solo compilaciones de confianza.</string>
 </resources>

@@ -381,8 +381,8 @@
     <string name="diagnostics_export_warning">قد يكشف هذا التصدير روابط المصدر ونشاط المشاهدة أو التنزيل. تبقى بيانات الاعتماد الحساسة محجوبة.</string>
     <string name="diagnostics_export_include_source">تضمين رابط المصدر الأصلي الكامل</string>
     <string name="label_template_needs_review">يتطلب مراجعة (لن يعمل حتى يتم تحديثه): %1$s</string>
-    <string name="pref_developer_custom_runtimes">إصدارات yt-dlp مخصصة</string>
-    <string name="desc_developer_custom_runtimes">معطّل افتراضيًا. يتيح تثبيت نسخ yt-dlp مخصصة مع التحقق عبر SHA-256.</string>
+    <string name="pref_developer_custom_runtimes">السماح ببناءات yt-dlp المخصصة</string>
+    <string name="desc_developer_custom_runtimes">للمستخدمين المتقدمين. يتيح تثبيت بناء yt-dlp آخر بعد التحقق من SHA-256 الخاص به.</string>
     <string name="runtime_expected_sha256_hint">تجزئة SHA-256 المتوقعة (64 محرفاً)</string>
     <string name="runtime_sha256_required">أدخل المجموع الاختباري الصحيح SHA-256 المكوّن من 64 محرفاً.</string>
     <string name="runtime_owner_label">مالك المستودع: %1$s</string>
@@ -468,7 +468,7 @@
     <string name="settings_label_recovery">الاستعادة</string>
     <string name="settings_label_components">المكونات</string>
     <string name="settings_label_update_prefs">تفضيلات التحديث</string>
-    <string name="settings_label_ytdlp_runtime">إصدار yt-dlp</string>
+    <string name="settings_label_ytdlp_runtime">بناء yt-dlp</string>
     <string name="settings_label_runtime_subsystems">أنظمة المتصفح الفرعية</string>
     <string name="settings_label_session">الجلسة الخاصة</string>
     <string name="settings_label_custom_commands">أوامر مخصصة</string>
@@ -563,4 +563,22 @@
     <string name="about_report_issue_summary">افتح مشكلات GitHub</string>
     <string name="about_footer_disclaimer">نزّل فقط ما يحق لك حفظه.</string>
     <string name="about_unknown">غير معروف</string>
+    <string name="ytdlp_build_title">yt-dlp</string>
+    <string name="ytdlp_build_version_row">الإصدار</string>
+    <string name="ytdlp_build_source_row">المصدر</string>
+    <string name="ytdlp_build_verification_row">التحقق</string>
+    <string name="ytdlp_build_source_official">إصدار رسمي</string>
+    <string name="ytdlp_build_source_custom">بناء مخصص</string>
+    <string name="ytdlp_build_signature_verified">تم التحقق من التوقيع</string>
+    <string name="ytdlp_build_sha_pinned">SHA-256 مثبت</string>
+    <string name="ytdlp_status_up_to_date">محدّث</string>
+    <string name="desc_custom_commands_off">متوقف. يستخدم VRKA خيارات التنزيل العادية.</string>
+    <string name="desc_custom_commands_on_template">مفعّل. يستخدم القالب: %1$s.</string>
+    <string name="custom_commands_helper_short">القوالب قوائم بخيارات yt-dlp. يحظر VRKA الخيارات التي قد تغيّر مكان حفظ الملفات أو تنفّذ أوامر أو ترسل بيانات اعتماد.</string>
+    <string name="custom_commands_helper_long">يتحكم VRKA في مجلد التنزيل المؤقت. المحاولة المخصصة الفاشلة يمكنها استخدام البديل في المتصفح، وهو يتجاهل القالب. مسارات الإخراج غير الآمنة وخطافات الصدفة وترويسات بيانات الاعتماد محظورة دائمًا. تُقبل فقط الخيارات المدرجة في قائمة VRKA المسموح بها.</string>
+    <string name="custom_commands_learn_more">معرفة المزيد</string>
+    <string name="custom_commands_learn_less">عرض أقل</string>
+    <string name="menu_template_actions">إجراءات القالب</string>
+    <string name="settings_label_custom_builds">بناءات مخصصة</string>
+    <string name="custom_builds_trust_warning">تعمل البناءات المخصصة بأذونات VRKA. ثبّت فقط البناءات التي تثق بها.</string>
 </resources>

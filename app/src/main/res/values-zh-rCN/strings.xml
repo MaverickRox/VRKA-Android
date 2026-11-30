@@ -381,8 +381,8 @@
     <string name="diagnostics_export_warning">此导出可能泄露来源链接以及观看或下载活动。敏感凭据仍会被遮挡。</string>
     <string name="diagnostics_export_include_source">包含完整的原始来源 URL</string>
     <string name="label_template_needs_review">需要检查（更新前不会运行）：%1$s</string>
-    <string name="pref_developer_custom_runtimes">自定义 yt-dlp 构建</string>
-    <string name="desc_developer_custom_runtimes">默认关闭。允许安装带 SHA-256 校验的自定义 yt-dlp 分支。</string>
+    <string name="pref_developer_custom_runtimes">允许自定义 yt-dlp 版本</string>
+    <string name="desc_developer_custom_runtimes">面向高级用户。校验其 SHA-256 后可安装其他 yt-dlp 版本。</string>
     <string name="runtime_expected_sha256_hint">预期 SHA-256（64 个十六进制字符）</string>
     <string name="runtime_sha256_required">请输入有效的 64 位 SHA-256 校验和。</string>
     <string name="runtime_owner_label">仓库所有者：%1$s</string>
@@ -468,7 +468,7 @@
     <string name="settings_label_recovery">恢复</string>
     <string name="settings_label_components">组件</string>
     <string name="settings_label_update_prefs">更新偏好</string>
-    <string name="settings_label_ytdlp_runtime">yt-dlp 构建</string>
+    <string name="settings_label_ytdlp_runtime">yt-dlp 版本</string>
     <string name="settings_label_runtime_subsystems">浏览器子系统</string>
     <string name="settings_label_session">隐私会话</string>
     <string name="settings_label_custom_commands">自定义命令</string>
@@ -563,4 +563,22 @@
     <string name="about_report_issue_summary">打开 GitHub Issues</string>
     <string name="about_footer_disclaimer">仅下载你有权保存的内容。</string>
     <string name="about_unknown">未知</string>
+    <string name="ytdlp_build_title">yt-dlp</string>
+    <string name="ytdlp_build_version_row">版本</string>
+    <string name="ytdlp_build_source_row">来源</string>
+    <string name="ytdlp_build_verification_row">验证</string>
+    <string name="ytdlp_build_source_official">官方版本</string>
+    <string name="ytdlp_build_source_custom">自定义版本</string>
+    <string name="ytdlp_build_signature_verified">签名已验证</string>
+    <string name="ytdlp_build_sha_pinned">SHA-256 已固定</string>
+    <string name="ytdlp_status_up_to_date">已是最新</string>
+    <string name="desc_custom_commands_off">已关闭。VRKA 使用常规下载选项。</string>
+    <string name="desc_custom_commands_on_template">已开启。正在使用模板：%1$s。</string>
+    <string name="custom_commands_helper_short">模板是 yt-dlp 选项列表。VRKA 会阻止可能更改文件保存位置、执行命令或发送凭据的选项。</string>
+    <string name="custom_commands_helper_long">VRKA 控制临时下载文件夹。失败的自定义尝试仍可使用浏览器回退，它会忽略模板。不安全的输出路径、shell 钩子和含凭据的标头一律被阻止。只接受 VRKA 允许列表中的选项。</string>
+    <string name="custom_commands_learn_more">了解更多</string>
+    <string name="custom_commands_learn_less">收起</string>
+    <string name="menu_template_actions">模板操作</string>
+    <string name="settings_label_custom_builds">自定义版本</string>
+    <string name="custom_builds_trust_warning">自定义版本以 VRKA 的权限运行。只安装你信任的版本。</string>
 </resources>

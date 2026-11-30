@@ -9,8 +9,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -22,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -221,6 +224,8 @@ internal fun SettingsRuntimeSection(
     settings: AppSettings,
     repository: SettingsRepository,
     runtimeManager: YtDlpRuntimeManager,
+    updateManager: ComponentUpdateManager,
+    componentMap: Map<String, ComponentStatus>,
     scope: CoroutineScope,
     highlightedSettingId: String?,
 ) {
@@ -236,24 +241,93 @@ internal fun SettingsRuntimeSection(
 
     val customActive = runtimeManager.isCustomActive()
     val stockVersion = runtimeManager.stockVersion().ifBlank { stringResource(R.string.status_unavailable) }
+    val ytdlpComponent = componentMap[ComponentUpdateManager.ID_YTDLP]
+    val ytdlpChecking = ytdlpComponent?.isChecking == true
+    val ytdlpStatusText = when {
+        ytdlpChecking -> stringResource(R.string.comp_status_checking)
+        ytdlpComponent?.updateState == ComponentUpdateState.UPDATE_FAILED ||
+            ytdlpComponent?.checkState == ComponentCheckState.CHECK_FAILED ->
+            stringResource(R.string.comp_status_failed)
+        customActive -> stringResource(R.string.ytdlp_build_source_custom)
+        ytdlpComponent?.checkState == ComponentCheckState.UPDATE_AVAILABLE ->
+            stringResource(R.string.comp_status_update_available)
+        else -> stringResource(R.string.ytdlp_status_up_to_date)
+    }
+    val ytdlpStatusKind = when {
+        ytdlpChecking -> SettingsStatusChipKind.Info
+        ytdlpComponent?.updateState == ComponentUpdateState.UPDATE_FAILED ||
+            ytdlpComponent?.checkState == ComponentCheckState.CHECK_FAILED ->
+            SettingsStatusChipKind.Error
+        customActive -> SettingsStatusChipKind.Info
+        ytdlpComponent?.checkState == ComponentCheckState.UPDATE_AVAILABLE ->
+            SettingsStatusChipKind.Warning
+        else -> SettingsStatusChipKind.Ok
+    }
+    val activeVersion = ytdlpComponent?.installedVersion
+        ?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }
+        ?.let(ComponentUpdateManager::cleanVersionString)
+        ?: stockVersion
 
     SettingsSectionLabel(stringResource(R.string.settings_label_ytdlp_runtime))
 
     SettingsGroupCard {
         row {
             SettingsInfoRow(
-                title = stringResource(R.string.runtime_active_title),
-                value = if (customActive) {
-                    stringResource(R.string.runtime_badge_custom).lowercase()
+                title = stringResource(R.string.ytdlp_build_title),
+                summary = if (customActive) {
+                    stringResource(R.string.ytdlp_build_source_custom)
                 } else {
-                    stringResource(R.string.runtime_stock_version, stockVersion)
+                    stringResource(R.string.runtime_stock_desc)
                 },
-                isValueMono = !customActive,
-                summary = runtimeState.message.ifBlank {
-                    if (customActive) runtimeManager.activeDescription() else stringResource(R.string.runtime_stock_desc)
+                leading = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_terminal),
+                        contentDescription = null,
+                        tint = SettingsTokens.Purple,
+                        modifier = Modifier.size(SettingsTokens.ChevronSize),
+                    )
                 },
-                statusDotColor = if (customActive) SettingsTokens.Purple else SettingsTokens.StatusOk,
+                trailing = {
+                    SettingsStatusChip(text = ytdlpStatusText, kind = ytdlpStatusKind)
+                },
                 highlighted = highlightedSettingId == SettingsRegistry.ID_RUNTIME_ACTIVE,
+            )
+        }
+        row {
+            SettingsInfoRow(
+                title = stringResource(R.string.ytdlp_build_version_row),
+                value = activeVersion,
+                isValueMono = true,
+            )
+        }
+        row {
+            SettingsInfoRow(
+                title = stringResource(R.string.pref_ytdlp_channel),
+                value = when (settings.updatePreference) {
+                    UpdatePreference.STABLE -> stringResource(R.string.channel_stable)
+                    UpdatePreference.NIGHTLY -> stringResource(R.string.channel_nightly)
+                },
+            )
+        }
+        row {
+            SettingsInfoRow(
+                title = stringResource(R.string.ytdlp_build_source_row),
+                value = if (customActive) {
+                    stringResource(R.string.ytdlp_build_source_custom)
+                } else {
+                    stringResource(R.string.ytdlp_build_source_official)
+                },
+            )
+        }
+        row {
+            SettingsInfoRow(
+                title = stringResource(R.string.ytdlp_build_verification_row),
+                value = if (customActive) {
+                    stringResource(R.string.ytdlp_build_sha_pinned)
+                } else {
+                    stringResource(R.string.ytdlp_build_signature_verified)
+                },
+                valueColor = if (customActive) SettingsTokens.StatusWarning else SettingsTokens.StatusOk,
             )
         }
         if (customActive) {
@@ -271,6 +345,21 @@ internal fun SettingsRuntimeSection(
             }
         }
         row {
+            SettingsActionRow(
+                title = stringResource(R.string.about_check_updates_title),
+                showProgress = ytdlpChecking,
+                enabled = !ytdlpChecking,
+                onClick = { updateManager.checkUpdate(ComponentUpdateManager.ID_YTDLP, settings.updatePreference) },
+            )
+        }
+    }
+
+    Spacer(Modifier.height(SettingsTokens.SectionGapBeforeLabel))
+
+    SettingsSectionLabel(stringResource(R.string.settings_label_custom_builds))
+
+    SettingsGroupCard {
+        row {
             SettingsToggleRow(
                 title = stringResource(R.string.pref_developer_custom_runtimes),
                 summary = stringResource(R.string.desc_developer_custom_runtimes),
@@ -287,23 +376,30 @@ internal fun SettingsRuntimeSection(
             )
         }
         if (settings.customRuntimesEnabled) {
+            row {
+                Text(
+                    text = stringResource(R.string.custom_builds_trust_warning),
+                    style = SettingsTokens.RowSummaryStyle.copy(color = SettingsTokens.StatusWarning),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
             runtimeState.snapshot.runtimes.forEach { runtime ->
                 row {
                     val isActive = runtimeManager.isCustomActive() &&
                         runtimeState.snapshot.activeId == runtime.id
                     val owner = CustomRuntimeSource.ownerOf(runtime.repo) ?: runtime.repo
                     SettingsInfoRow(
-                        title = "${runtime.repo} (${stringResource(R.string.runtime_owner_label, owner)})",
+                        title = runtime.repo,
                         value = runtime.version.ifBlank { runtime.tag },
                         isValueMono = true,
-                        summary = "SHA-256: ${runtime.sha256}",
+                        summary = stringResource(R.string.runtime_owner_label, owner) +
+                            " · SHA-256: ${runtime.sha256}",
                         isSummaryMono = true,
                         statusDotColor = when {
                             isActive -> SettingsTokens.Purple
                             runtime.verifiedAt > 0L -> SettingsTokens.StatusOk
                             else -> SettingsTokens.StatusIdle
                         },
-                        showChevron = true,
                         highlighted = highlightedSettingId == SettingsRegistry.ID_CUSTOM_RUNTIMES && isActive,
                         onClick = { activeActionRuntime = runtime },
                     )

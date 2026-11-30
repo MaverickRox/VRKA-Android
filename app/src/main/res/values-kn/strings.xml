@@ -381,8 +381,8 @@
     <string name="diagnostics_export_warning">ಈ ರಫ್ತು ಮೂಲ ಲಿಂಕ್‌ಗಳು ಮತ್ತು ವೀಕ್ಷಣೆ ಅಥವಾ ಡೌನ್‌ಲೋಡ್ ಚಟುವಟಿಕೆಯನ್ನು ಬಹಿರಂಗಪಡಿಸಬಹುದು. ಸಂವೇದನಾಶೀಲ ಐಡೆಂಟಿಟಿಗಳು ಮರೆಮಾಡಲಾಗಿರುತ್ತವೆ.</string>
     <string name="diagnostics_export_include_source">ಸಂಪೂರ್ಣ ಮೂಲ URL ಸೇರಿಸಿ</string>
     <string name="label_template_needs_review">ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ (ನವೀಕರಿಸುವವರೆಗೆ ರನ್ ಆಗುವುದಿಲ್ಲ): %1$s</string>
-    <string name="pref_developer_custom_runtimes">ಕಸ್ಟಮ್ yt-dlp ಬಿಲ್ಡ್‌ಗಳು</string>
-    <string name="desc_developer_custom_runtimes">ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ ನಿಷ್ಕ್ರಿಯವಾಗಿದೆ. SHA-256 ಪರಿಶೀಲನೆಯೊಂದಿಗೆ ಕಸ್ಟಮ್ yt-dlp ಫೋರ್ಕ್‌ಗಳನ್ನು ಸ್ಥಾಪಿಸಲು ಅನುಮತಿಸುತ್ತದೆ.</string>
+    <string name="pref_developer_custom_runtimes">ಕಸ್ಟಮ್ yt-dlp ಬಿಲ್ಡ್‌ಗಳನ್ನು ಅನುಮತಿಸಿ</string>
+    <string name="desc_developer_custom_runtimes">ಸುಧಾರಿತ ಬಳಕೆದಾರರಿಗೆ. ಅದರ SHA-256 ಪರಿಶೀಲಿಸಿದ ನಂತರ ಇನ್ನೊಂದು yt-dlp ಬಿಲ್ಡ್ ಸ್ಥಾಪಿಸಲು ಅನುಮತಿಸುತ್ತದೆ.</string>
     <string name="runtime_expected_sha256_hint">ನಿರೀಕ್ಷಿತ SHA-256 (64 ಹೆಕ್ಸ್ ಅಕ್ಷರಗಳು)</string>
     <string name="runtime_sha256_required">ಮಾನ್ಯವಾದ 64-ಅಕ್ಷರಗಳ SHA-256 ಚೆಕ್‌ಸಮ್ ನಮೂದಿಸಿ.</string>
     <string name="runtime_owner_label">ರೆಪೊಸಿಟರಿ ಮಾಲೀಕರು: %1$s</string>
@@ -471,7 +471,7 @@
     <string name="settings_label_ytdlp_runtime">yt-dlp ಬಿಲ್ಡ್</string>
     <string name="settings_label_runtime_subsystems">ಬ್ರೌಸರ್ ಉಪವ್ಯವಸ್ಥೆಗಳು</string>
     <string name="settings_label_session">ಖಾಸಗಿ ಸೆಷನ್</string>
-    <string name="settings_label_custom_commands">ಕಸ್ಟಮ್ ಆದೇಶಗಳು</string>
+    <string name="settings_label_custom_commands">ಕಸ್ಟಮ್ ಆಜ್ಞೆಗಳು</string>
     <string name="settings_label_failure_logs">ವೈಫಲ್ಯ ಲಾಗ್‌ಗಳು</string>
     <string name="settings_status_off">ಆಫ್</string>
     <string name="settings_status_always_on_launch">ಪ್ರಾರಂಭದಲ್ಲಿ ಯಾವಾಗಲೂ</string>
@@ -563,4 +563,22 @@
     <string name="about_report_issue_summary">GitHub Issues ತೆರೆಯಿರಿ</string>
     <string name="about_footer_disclaimer">ಉಳಿಸುವ ಹಕ್ಕು ನಿಮಗಿರುವುದನ್ನು ಮಾತ್ರ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ.</string>
     <string name="about_unknown">ತಿಳಿದಿಲ್ಲ</string>
+    <string name="ytdlp_build_title">yt-dlp</string>
+    <string name="ytdlp_build_version_row">ಆವೃತ್ತಿ</string>
+    <string name="ytdlp_build_source_row">ಮೂಲ</string>
+    <string name="ytdlp_build_verification_row">ಪರಿಶೀಲನೆ</string>
+    <string name="ytdlp_build_source_official">ಅಧಿಕೃತ ಬಿಡುಗಡೆ</string>
+    <string name="ytdlp_build_source_custom">ಕಸ್ಟಮ್ ಬಿಲ್ಡ್</string>
+    <string name="ytdlp_build_signature_verified">ಸಹಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ</string>
+    <string name="ytdlp_build_sha_pinned">SHA-256 ಪಿನ್ ಮಾಡಲಾಗಿದೆ</string>
+    <string name="ytdlp_status_up_to_date">ನವೀಕೃತ</string>
+    <string name="desc_custom_commands_off">ಆಫ್. VRKA ತನ್ನ ಸಾಮಾನ್ಯ ಡೌನ್‌ಲೋಡ್ ಆಯ್ಕೆಗಳನ್ನು ಬಳಸುತ್ತದೆ.</string>
+    <string name="desc_custom_commands_on_template">ಆನ್. ಬಳಸುತ್ತಿರುವ ಟೆಂಪ್ಲೇಟ್: %1$s.</string>
+    <string name="custom_commands_helper_short">ಟೆಂಪ್ಲೇಟ್‌ಗಳು yt-dlp ಆಯ್ಕೆಗಳ ಪಟ್ಟಿಗಳು. ಫೈಲ್‌ಗಳನ್ನು ಎಲ್ಲಿ ಉಳಿಸಲಾಗುತ್ತದೆ ಎಂಬುದನ್ನು ಬದಲಿಸುವ, ಆಜ್ಞೆಗಳನ್ನು ಚಲಾಯಿಸುವ ಅಥವಾ ರುಜುವಾತುಗಳನ್ನು ಕಳುಹಿಸುವ ಆಯ್ಕೆಗಳನ್ನು VRKA ನಿರ್ಬಂಧಿಸುತ್ತದೆ.</string>
+    <string name="custom_commands_helper_long">VRKA ತಾತ್ಕಾಲಿಕ ಡೌನ್‌ಲೋಡ್ ಫೋಲ್ಡರ್ ನಿಯಂತ್ರಿಸುತ್ತದೆ. ವಿಫಲವಾದ ಕಸ್ಟಮ್ ಪ್ರಯತ್ನವು ಇನ್ನೂ ಬ್ರೌಸರ್ ಫಾಲ್‌ಬ್ಯಾಕ್ ಬಳಸಬಹುದು, ಅದು ಟೆಂಪ್ಲೇಟ್ ನಿರ್ಲಕ್ಷಿಸುತ್ತದೆ. ಅಸುರಕ್ಷಿತ ಔಟ್‌ಪುಟ್ ಮಾರ್ಗಗಳು, ಶೆಲ್ ಹುಕ್‌ಗಳು ಮತ್ತು ರುಜುವಾತು ಹೆಡರ್‌ಗಳನ್ನು ಯಾವಾಗಲೂ ನಿರ್ಬಂಧಿಸಲಾಗುತ್ತದೆ. VRKA ಅನುಮತಿ ಪಟ್ಟಿಯ ಆಯ್ಕೆಗಳನ್ನು ಮಾತ್ರ ಸ್ವೀಕರಿಸಲಾಗುತ್ತದೆ.</string>
+    <string name="custom_commands_learn_more">ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ</string>
+    <string name="custom_commands_learn_less">ಕಡಿಮೆ ತೋರಿಸಿ</string>
+    <string name="menu_template_actions">ಟೆಂಪ್ಲೇಟ್ ಕ್ರಿಯೆಗಳು</string>
+    <string name="settings_label_custom_builds">ಕಸ್ಟಮ್ ಬಿಲ್ಡ್‌ಗಳು</string>
+    <string name="custom_builds_trust_warning">ಕಸ್ಟಮ್ ಬಿಲ್ಡ್‌ಗಳು VRKA ಅನುಮತಿಗಳೊಂದಿಗೆ ಚಲಿಸುತ್ತವೆ. ನೀವು ನಂಬುವ ಬಿಲ್ಡ್‌ಗಳನ್ನು ಮಾತ್ರ ಸ್ಥಾಪಿಸಿ.</string>
 </resources>

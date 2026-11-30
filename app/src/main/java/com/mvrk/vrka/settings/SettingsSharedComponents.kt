@@ -511,6 +511,7 @@ internal fun SettingsInfoRow(
     onClick: (() -> Unit)? = null,
     valueColor: Color? = null,
     trailing: (@Composable () -> Unit)? = null,
+    leading: (@Composable () -> Unit)? = null,
 ) {
     val isKeyValue = !value.isNullOrBlank()
     SettingsHighlightableRowBox(
@@ -523,6 +524,7 @@ internal fun SettingsInfoRow(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(SettingsTokens.RowChildGap),
         ) {
+            leading?.invoke()
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),

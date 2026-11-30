@@ -29,7 +29,7 @@
     <string name="audio_quality_native_opus">స్థానిక Opus ప్రాధాన్యత</string>
     <string name="audio_quality_source_pcm">మూలం / ఉత్తమ (PCM)</string>
     <string name="btn_add_header">+ శీర్షికను జోడించు</string>
-    <string name="btn_add_template">టెంప్లేట్‌ని జోడించు</string>
+    <string name="btn_add_template">టెంప్లేట్ జోడించు</string>
     <string name="btn_add_to_queue">వరుసకు జోడించు</string>
     <string name="btn_bulk_delete_files">ఫైళ్ళను తొలగించు</string>
     <string name="btn_bulk_remove_records">రికార్డులను తీసివేయి</string>
@@ -251,7 +251,7 @@
     <string name="pref_browser_engine">బ్రౌజర్ ఇంజిన్</string>
     <string name="pref_browser_session">బ్రౌజర్ సెషన్</string>
     <string name="pref_concurrent_downloads">ఏకకాల డౌన్‌లోడ్‌లు</string>
-    <string name="pref_custom_commands">అనుకూల yt-dlp ఆదేశాలు</string>
+    <string name="pref_custom_commands">కస్టమ్ yt-dlp ఆదేశాలు</string>
     <string name="pref_destination_title">గమ్యం</string>
     <string name="pref_font">ఫాంట్</string>
     <string name="pref_h264_title">H.264 అనుకూలత మోడ్</string>
@@ -381,8 +381,8 @@
     <string name="diagnostics_export_warning">ఈ ఎగుమతి మూల లింక్‌లు మరియు వీక్షణ లేదా డౌన్‌లోడ్ కార్యకలాపాన్ని వెల్లడించవచ్చు. సున్నితమైన ఆధారాలు దాచబడతాయి.</string>
     <string name="diagnostics_export_include_source">పూర్తి అసలు మూల URL చేర్చు</string>
     <string name="label_template_needs_review">సమీక్ష అవసరం (అప్‌డేట్ చేసే వరకు నడవదు): %1$s</string>
-    <string name="pref_developer_custom_runtimes">కస్టమ్ yt-dlp బిల్డ్‌లు</string>
-    <string name="desc_developer_custom_runtimes">డిఫాల్ట్‌గా ఆఫ్‌లో ఉంటుంది. SHA-256 ధృవీకరణతో కస్టమ్ yt-dlp ఫోర్క్‌లను ఇన్‌స్టాల్ చేయడానికి అనుమతిస్తుంది.</string>
+    <string name="pref_developer_custom_runtimes">కస్టమ్ yt-dlp బిల్డ్‌లను అనుమతించు</string>
+    <string name="desc_developer_custom_runtimes">అధునాతన వినియోగదారులకు. దాని SHA-256 ధృవీకరించిన తర్వాత మరో yt-dlp బిల్డ్‌ను ఇన్‌స్టాల్ చేయడానికి అనుమతిస్తుంది.</string>
     <string name="runtime_expected_sha256_hint">అంచనా చేసిన SHA-256 (64 హెక్స్ అక్షరాలు)</string>
     <string name="runtime_sha256_required">చెల్లుబాటు అయ్యే 64-అక్షరాల SHA-256 చెక్‌సమ్‌ను నమోదు చేయండి.</string>
     <string name="runtime_owner_label">రిపోజిటరీ యజమాని: %1$s</string>
@@ -563,4 +563,22 @@
     <string name="about_report_issue_summary">GitHub Issues తెరవండి</string>
     <string name="about_footer_disclaimer">సేవ్ చేసే హక్కు మీకున్న దాన్ని మాత్రమే డౌన్‌లోడ్ చేయండి.</string>
     <string name="about_unknown">తెలియదు</string>
+    <string name="ytdlp_build_title">yt-dlp</string>
+    <string name="ytdlp_build_version_row">వెర్షన్</string>
+    <string name="ytdlp_build_source_row">మూలం</string>
+    <string name="ytdlp_build_verification_row">ధృవీకరణ</string>
+    <string name="ytdlp_build_source_official">అధికారిక విడుదల</string>
+    <string name="ytdlp_build_source_custom">కస్టమ్ బిల్డ్</string>
+    <string name="ytdlp_build_signature_verified">సంతకం ధృవీకరించబడింది</string>
+    <string name="ytdlp_build_sha_pinned">SHA-256 పిన్ చేయబడింది</string>
+    <string name="ytdlp_status_up_to_date">నవీకరించబడింది</string>
+    <string name="desc_custom_commands_off">ఆఫ్. VRKA సాధారణ డౌన్‌లోడ్ ఎంపికలను ఉపయోగిస్తుంది.</string>
+    <string name="desc_custom_commands_on_template">ఆన్. ఉపయోగిస్తున్న టెంప్లేట్: %1$s.</string>
+    <string name="custom_commands_helper_short">టెంప్లేట్‌లు yt-dlp ఎంపికల జాబితాలు. ఫైల్‌లు ఎక్కడ సేవ్ అవుతాయో మార్చే, ఆదేశాలు నడిపే లేదా ఆధారాలు పంపే ఎంపికలను VRKA నిరోధిస్తుంది.</string>
+    <string name="custom_commands_helper_long">VRKA తాత్కాలిక డౌన్‌లోడ్ ఫోల్డర్‌ను నియంత్రిస్తుంది. విఫలమైన కస్టమ్ ప్రయత్నం ఇప్పటికీ బ్రౌజర్ ఫాల్‌బ్యాక్‌ను ఉపయోగించవచ్చు, అది టెంప్లేట్‌ను విస్మరిస్తుంది. అసురక్షిత అవుట్‌పుట్ మార్గాలు, షెల్ హుక్‌లు మరియు ఆధార హెడర్‌లు ఎల్లప్పుడూ నిరోధించబడతాయి. VRKA అనుమతి జాబితాలోని ఎంపికలు మాత్రమే ఆమోదించబడతాయి.</string>
+    <string name="custom_commands_learn_more">మరింత తెలుసుకోండి</string>
+    <string name="custom_commands_learn_less">తక్కువ చూపించు</string>
+    <string name="menu_template_actions">టెంప్లేట్ చర్యలు</string>
+    <string name="settings_label_custom_builds">కస్టమ్ బిల్డ్‌లు</string>
+    <string name="custom_builds_trust_warning">కస్టమ్ బిల్డ్‌లు VRKA అనుమతులతో నడుస్తాయి. మీరు నమ్మిన బిల్డ్‌లను మాత్రమే ఇన్‌స్టాల్ చేయండి.</string>
 </resources>

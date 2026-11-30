@@ -29,7 +29,7 @@
     <string name="audio_quality_native_opus">Prefer Native Opus</string>
     <string name="audio_quality_source_pcm">Source / Best (PCM)</string>
     <string name="btn_add_header">+ Add Header</string>
-    <string name="btn_add_template">Add template</string>
+    <string name="btn_add_template">Add Template</string>
     <string name="btn_add_to_queue">Add to Queue</string>
     <string name="btn_bulk_delete_files">Delete Files</string>
     <string name="btn_bulk_remove_records">Remove Records</string>
@@ -251,7 +251,7 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="pref_browser_engine">Browser Engine</string>
     <string name="pref_browser_session">Browser Session</string>
     <string name="pref_concurrent_downloads">Concurrent Downloads</string>
-    <string name="pref_custom_commands">Custom yt-dlp commands</string>
+    <string name="pref_custom_commands">Custom yt-dlp Commands</string>
     <string name="pref_destination_title">Destination</string>
     <string name="pref_font">Font</string>
     <string name="pref_h264_title">H.264 Compatibility Mode</string>
@@ -381,8 +381,8 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="diagnostics_export_warning">This export may reveal source links and viewing or download activity. Sensitive credentials remain redacted.</string>
     <string name="diagnostics_export_include_source">Include full original source URL</string>
     <string name="label_template_needs_review">Needs review (won\'t run until updated): %1$s</string>
-    <string name="pref_developer_custom_runtimes">Custom yt-dlp Builds</string>
-    <string name="desc_developer_custom_runtimes">Disabled by default. Lets you install custom yt-dlp forks with SHA-256 verification.</string>
+    <string name="pref_developer_custom_runtimes">Allow Custom yt-dlp Builds</string>
+    <string name="desc_developer_custom_runtimes">For advanced users. Lets you install another yt-dlp build after checking its SHA-256.</string>
     <string name="runtime_expected_sha256_hint">Expected SHA-256 (64 hex chars)</string>
     <string name="runtime_sha256_required">Enter a valid 64-character SHA-256 checksum.</string>
     <string name="runtime_owner_label">Repository owner: %1$s</string>
@@ -468,10 +468,10 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="settings_label_recovery">Recovery</string>
     <string name="settings_label_components">Components</string>
     <string name="settings_label_update_prefs">Update preferences</string>
-    <string name="settings_label_ytdlp_runtime">yt-dlp build</string>
+    <string name="settings_label_ytdlp_runtime">yt-dlp Build</string>
     <string name="settings_label_runtime_subsystems">Browser subsystems</string>
     <string name="settings_label_session">Private session</string>
-    <string name="settings_label_custom_commands">Custom commands</string>
+    <string name="settings_label_custom_commands">Custom Commands</string>
     <string name="settings_label_failure_logs">Failure logs</string>
     <string name="settings_status_off">Off</string>
     <string name="settings_status_always_on_launch">Always on launch</string>
@@ -563,4 +563,22 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="about_report_issue_summary">Open GitHub Issues</string>
     <string name="about_footer_disclaimer">Download only what you have the right to save.</string>
     <string name="about_unknown">Unknown</string>
+    <string name="ytdlp_build_title">yt-dlp</string>
+    <string name="ytdlp_build_version_row">Version</string>
+    <string name="ytdlp_build_source_row">Source</string>
+    <string name="ytdlp_build_verification_row">Verification</string>
+    <string name="ytdlp_build_source_official">Official release</string>
+    <string name="ytdlp_build_source_custom">Custom build</string>
+    <string name="ytdlp_build_signature_verified">Signature verified</string>
+    <string name="ytdlp_build_sha_pinned">SHA-256 pinned</string>
+    <string name="ytdlp_status_up_to_date">Up to date</string>
+    <string name="desc_custom_commands_off">Off. VRKA uses its normal download options.</string>
+    <string name="desc_custom_commands_on_template">On. Using template: %1$s.</string>
+    <string name="custom_commands_helper_short">Templates are lists of yt-dlp options. VRKA blocks options that could change where files are saved, run commands or send credentials.</string>
+    <string name="custom_commands_helper_long">VRKA controls the temporary download folder. A failed custom attempt can still use Browser Fallback, which ignores the template. Unsafe output paths, shell hooks and credential headers are always blocked. Only options on the VRKA allowlist are accepted.</string>
+    <string name="custom_commands_learn_more">Learn more</string>
+    <string name="custom_commands_learn_less">Show less</string>
+    <string name="menu_template_actions">Template actions</string>
+    <string name="settings_label_custom_builds">Custom Builds</string>
+    <string name="custom_builds_trust_warning">Custom builds run with VRKA\'s permissions. Only install builds you trust.</string>
 </resources>

@@ -29,7 +29,7 @@
     <string name="audio_quality_native_opus">அசல் Opus-ஐ விரும்பு</string>
     <string name="audio_quality_source_pcm">மூலம் / சிறந்தது (PCM)</string>
     <string name="btn_add_header">+ தலைப்பைச் சேர்</string>
-    <string name="btn_add_template">டெம்ப்ளேட்டைச் சேர்</string>
+    <string name="btn_add_template">டெம்ப்ளேட் சேர்</string>
     <string name="btn_add_to_queue">வரிசையில் சேர்</string>
     <string name="btn_bulk_delete_files">கோப்புகளை நீக்கு</string>
     <string name="btn_bulk_remove_records">பதிவுகளை அகற்று</string>
@@ -381,8 +381,8 @@
     <string name="diagnostics_export_warning">இந்த ஏற்றுமதி மூல இணைப்புகள் மற்றும் பார்வை அல்லது பதிவிறக்க செயல்பாட்டை வெளிப்படுத்தலாம். உணர்வுபூர்வமான சான்றுகள் மறைக்கப்படும்.</string>
     <string name="diagnostics_export_include_source">முழு அசல் மூல URL ஐச் சேர்</string>
     <string name="label_template_needs_review">மதிப்பாய்வு தேவை (புதுப்பிக்கும் வரை இயங்காது): %1$s</string>
-    <string name="pref_developer_custom_runtimes">தனிப்பயன் yt-dlp பதிப்புகள்</string>
-    <string name="desc_developer_custom_runtimes">இயல்பாக முடக்கப்பட்டுள்ளது. SHA-256 சரிபார்ப்புடன் தனிப்பயன் yt-dlp கிளைகளை நிறுவ அனுமதிக்கிறது.</string>
+    <string name="pref_developer_custom_runtimes">தனிப்பயன் yt-dlp கட்டுமானங்களை அனுமதி</string>
+    <string name="desc_developer_custom_runtimes">மேம்பட்ட பயனர்களுக்கு. அதன் SHA-256 சரிபார்த்த பிறகு மற்றொரு yt-dlp கட்டுமானத்தை நிறுவ அனுமதிக்கும்.</string>
     <string name="runtime_expected_sha256_hint">எதிர்பார்க்கப்படும் SHA-256 (64 ஹெக்ஸ் எழுத்துகள்)</string>
     <string name="runtime_sha256_required">செல்லுபடியாகும் 64-எழுத்து SHA-256 சரிபார்ப்புத்தொகையை உள்ளிடவும்.</string>
     <string name="runtime_owner_label">களஞ்சிய உரிமையாளர்: %1$s</string>
@@ -468,7 +468,7 @@
     <string name="settings_label_recovery">மீட்பு</string>
     <string name="settings_label_components">கூறுகள்</string>
     <string name="settings_label_update_prefs">புதுப்பிப்பு விருப்பங்கள்</string>
-    <string name="settings_label_ytdlp_runtime">yt-dlp பதிப்பு</string>
+    <string name="settings_label_ytdlp_runtime">yt-dlp கட்டுமானம்</string>
     <string name="settings_label_runtime_subsystems">உலாவி துணை அமைப்பு</string>
     <string name="settings_label_session">தனிப்பட்ட அமர்வு</string>
     <string name="settings_label_custom_commands">தனிப்பயன் கட்டளைகள்</string>
@@ -563,4 +563,22 @@
     <string name="about_report_issue_summary">GitHub Issues திற</string>
     <string name="about_footer_disclaimer">சேமிக்க உரிமை உள்ளதை மட்டும் பதிவிறக்கவும்.</string>
     <string name="about_unknown">தெரியவில்லை</string>
+    <string name="ytdlp_build_title">yt-dlp</string>
+    <string name="ytdlp_build_version_row">பதிப்பு</string>
+    <string name="ytdlp_build_source_row">மூலம்</string>
+    <string name="ytdlp_build_verification_row">சரிபார்ப்பு</string>
+    <string name="ytdlp_build_source_official">அதிகாரப்பூர்வ வெளியீடு</string>
+    <string name="ytdlp_build_source_custom">தனிப்பயன் கட்டுமானம்</string>
+    <string name="ytdlp_build_signature_verified">கையொப்பம் சரிபார்க்கப்பட்டது</string>
+    <string name="ytdlp_build_sha_pinned">SHA-256 பின்செய்யப்பட்டது</string>
+    <string name="ytdlp_status_up_to_date">புதுப்பித்த நிலையில்</string>
+    <string name="desc_custom_commands_off">முடக்கப்பட்டது. VRKA அதன் சாதாரண பதிவிறக்க விருப்பங்களைப் பயன்படுத்தும்.</string>
+    <string name="desc_custom_commands_on_template">இயக்கப்பட்டது. பயன்படுத்தும் டெம்ப்ளேட்: %1$s.</string>
+    <string name="custom_commands_helper_short">டெம்ப்ளேட்டுகள் yt-dlp விருப்பங்களின் பட்டியல். கோப்புகள் எங்கு சேமிக்கப்படும் என்பதை மாற்றும், கட்டளைகளை இயக்கும் அல்லது சான்றுகளை அனுப்பும் விருப்பங்களை VRKA தடுக்கிறது.</string>
+    <string name="custom_commands_helper_long">VRKA தற்காலிக பதிவிறக்க கோப்புறையைக் கட்டுப்படுத்துகிறது. தோல்வியடைந்த தனிப்பயன் முயற்சி இன்னும் உலாவி மாற்றைப் பயன்படுத்தலாம், அது டெம்ப்ளேட்டைப் புறக்கணிக்கும். பாதுகாப்பற்ற வெளியீட்டுப் பாதைகள், ஷெல் கொக்கிகள் மற்றும் சான்று தலைப்புகள் எப்போதும் தடுக்கப்படும். VRKA அனுமதிப் பட்டியலின் விருப்பங்கள் மட்டுமே ஏற்கப்படும்.</string>
+    <string name="custom_commands_learn_more">மேலும் அறிக</string>
+    <string name="custom_commands_learn_less">குறைவாகக் காட்டு</string>
+    <string name="menu_template_actions">டெம்ப்ளேட் செயல்கள்</string>
+    <string name="settings_label_custom_builds">தனிப்பயன் கட்டுமானங்கள்</string>
+    <string name="custom_builds_trust_warning">தனிப்பயன் கட்டுமானங்கள் VRKA அனுமதிகளுடன் இயங்கும். நீங்கள் நம்பும் கட்டுமானங்களை மட்டும் நிறுவுங்கள்.</string>
 </resources>

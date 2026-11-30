@@ -355,7 +355,7 @@ internal object SettingsRegistry {
             id = ID_CUSTOM_COMMAND_MODE,
             category = SettingsCategoryId.ADVANCED,
             titleRes = R.string.pref_custom_commands,
-            summaryRes = R.string.desc_custom_commands_helper,
+            summaryRes = R.string.custom_commands_helper_short,
             keywords = listOf("arguments", "flags", "cli", "yt-dlp", "advanced", "custom"),
         ),
         SettingDescriptor(
@@ -368,8 +368,8 @@ internal object SettingsRegistry {
         SettingDescriptor(
             id = ID_RUNTIME_ACTIVE,
             category = SettingsCategoryId.ADVANCED,
-            titleRes = R.string.runtime_active_title,
-            summaryRes = R.string.summary_runtime_active,
+            titleRes = R.string.ytdlp_build_title,
+            summaryRes = R.string.runtime_stock_desc,
             keywords = listOf("stock", "version", "fork", "yt-dlp", "binary", "zipapp"),
         ),
         SettingDescriptor(

@@ -251,7 +251,7 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="pref_browser_engine">Browser-Engine</string>
     <string name="pref_browser_session">Browser-Sitzung</string>
     <string name="pref_concurrent_downloads">Parallele Downloads</string>
-    <string name="pref_custom_commands">Benutzerdefinierte yt-dlp-Befehle</string>
+    <string name="pref_custom_commands">Eigene yt-dlp-Befehle</string>
     <string name="pref_destination_title">Ziel</string>
     <string name="pref_font">Schriftart</string>
     <string name="pref_h264_title">H.264-Kompatibilitätsmodus</string>
@@ -381,8 +381,8 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="diagnostics_export_warning">Dieser Export kann Quelllinks und Anzeige- oder Downloadaktivitäten offenlegen. Sensible Anmeldedaten bleiben redigiert.</string>
     <string name="diagnostics_export_include_source">Vollständige ursprüngliche Quell-URL einschließen</string>
     <string name="label_template_needs_review">Überprüfung erforderlich (wird bis zur Aktualisierung nicht ausgeführt): %1$s</string>
-    <string name="pref_developer_custom_runtimes">Eigene yt-dlp-Builds</string>
-    <string name="desc_developer_custom_runtimes">Standardmäßig deaktiviert. Erlaubt eigene yt-dlp-Forks mit SHA-256-Prüfung.</string>
+    <string name="pref_developer_custom_runtimes">Eigene yt-dlp-Builds erlauben</string>
+    <string name="desc_developer_custom_runtimes">Für fortgeschrittene Nutzer. Erlaubt die Installation eines anderen yt-dlp-Builds nach Prüfung seiner SHA-256.</string>
     <string name="runtime_expected_sha256_hint">Erwartete SHA-256 (64 Hex-Zeichen)</string>
     <string name="runtime_sha256_required">Gültige 64-stellige SHA-256-Prüfsumme eingeben.</string>
     <string name="runtime_owner_label">Repository-Eigentümer: %1$s</string>
@@ -471,7 +471,7 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="settings_label_ytdlp_runtime">yt-dlp-Build</string>
     <string name="settings_label_runtime_subsystems">Browser-Subsysteme</string>
     <string name="settings_label_session">Private Sitzung</string>
-    <string name="settings_label_custom_commands">Benutzerdefinierte Befehle</string>
+    <string name="settings_label_custom_commands">Eigene Befehle</string>
     <string name="settings_label_failure_logs">Fehlerprotokolle</string>
     <string name="settings_status_off">Aus</string>
     <string name="settings_status_always_on_launch">Immer beim Start</string>
@@ -563,4 +563,22 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="about_report_issue_summary">GitHub Issues öffnen</string>
     <string name="about_footer_disclaimer">Lade nur herunter, was du speichern darfst.</string>
     <string name="about_unknown">Unbekannt</string>
+    <string name="ytdlp_build_title">yt-dlp</string>
+    <string name="ytdlp_build_version_row">Version</string>
+    <string name="ytdlp_build_source_row">Quelle</string>
+    <string name="ytdlp_build_verification_row">Prüfung</string>
+    <string name="ytdlp_build_source_official">Offizielle Version</string>
+    <string name="ytdlp_build_source_custom">Eigener Build</string>
+    <string name="ytdlp_build_signature_verified">Signatur geprüft</string>
+    <string name="ytdlp_build_sha_pinned">SHA-256 festgelegt</string>
+    <string name="ytdlp_status_up_to_date">Aktuell</string>
+    <string name="desc_custom_commands_off">Aus. VRKA nutzt seine normalen Download-Optionen.</string>
+    <string name="desc_custom_commands_on_template">An. Verwendete Vorlage: %1$s.</string>
+    <string name="custom_commands_helper_short">Vorlagen sind Listen von yt-dlp-Optionen. VRKA blockiert Optionen, die den Speicherort ändern, Befehle ausführen oder Zugangsdaten senden könnten.</string>
+    <string name="custom_commands_helper_long">VRKA steuert den temporären Downloadordner. Ein fehlgeschlagener eigener Versuch kann weiterhin den Browser-Ersatz nutzen, der die Vorlage ignoriert. Unsichere Ausgabepfade, Shell-Hooks und Zugangsdaten-Header sind immer blockiert. Nur Optionen der VRKA-Allowlist werden akzeptiert.</string>
+    <string name="custom_commands_learn_more">Mehr erfahren</string>
+    <string name="custom_commands_learn_less">Weniger anzeigen</string>
+    <string name="menu_template_actions">Vorlagenaktionen</string>
+    <string name="settings_label_custom_builds">Eigene Builds</string>
+    <string name="custom_builds_trust_warning">Eigene Builds laufen mit den Rechten von VRKA. Installiere nur Builds, denen du vertraust.</string>
 </resources>

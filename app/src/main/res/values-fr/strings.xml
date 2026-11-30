@@ -381,8 +381,8 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="diagnostics_export_warning">Cet export peut révéler des liens sources et une activité de visionnage ou de téléchargement. Les identifiants sensibles restent masqués.</string>
     <string name="diagnostics_export_include_source">Inclure l’URL source originale complète</string>
     <string name="label_template_needs_review">Vérification requise (ne s’exécutera pas avant mise à jour) : %1$s</string>
-    <string name="pref_developer_custom_runtimes">Versions yt-dlp personnalisées</string>
-    <string name="desc_developer_custom_runtimes">Désactivé par défaut. Permet d\'installer des forks yt-dlp avec vérification SHA-256.</string>
+    <string name="pref_developer_custom_runtimes">Autoriser les versions yt-dlp personnalisées</string>
+    <string name="desc_developer_custom_runtimes">Pour les utilisateurs avancés. Permet d\'installer une autre version de yt-dlp après vérification de son SHA-256.</string>
     <string name="runtime_expected_sha256_hint">SHA-256 attendu (64 caractères hexa)</string>
     <string name="runtime_sha256_required">Saisissez une somme SHA-256 valide de 64 caractères.</string>
     <string name="runtime_owner_label">Propriétaire du dépôt : %1$s</string>
@@ -468,7 +468,7 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="settings_label_recovery">Récupération</string>
     <string name="settings_label_components">Composants</string>
     <string name="settings_label_update_prefs">Préférences de mise à jour</string>
-    <string name="settings_label_ytdlp_runtime">Version yt-dlp</string>
+    <string name="settings_label_ytdlp_runtime">Version de yt-dlp</string>
     <string name="settings_label_runtime_subsystems">Sous-systèmes du navigateur</string>
     <string name="settings_label_session">Session privée</string>
     <string name="settings_label_custom_commands">Commandes personnalisées</string>
@@ -563,4 +563,22 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="about_report_issue_summary">Ouvrir les tickets GitHub</string>
     <string name="about_footer_disclaimer">Téléchargez uniquement ce que vous avez le droit d\'enregistrer.</string>
     <string name="about_unknown">Inconnu</string>
+    <string name="ytdlp_build_title">yt-dlp</string>
+    <string name="ytdlp_build_version_row">Version</string>
+    <string name="ytdlp_build_source_row">Source</string>
+    <string name="ytdlp_build_verification_row">Vérification</string>
+    <string name="ytdlp_build_source_official">Version officielle</string>
+    <string name="ytdlp_build_source_custom">Version personnalisée</string>
+    <string name="ytdlp_build_signature_verified">Signature vérifiée</string>
+    <string name="ytdlp_build_sha_pinned">SHA-256 épinglé</string>
+    <string name="ytdlp_status_up_to_date">À jour</string>
+    <string name="desc_custom_commands_off">Désactivé. VRKA utilise ses options de téléchargement habituelles.</string>
+    <string name="desc_custom_commands_on_template">Activé. Modèle utilisé : %1$s.</string>
+    <string name="custom_commands_helper_short">Les modèles sont des listes d\'options yt-dlp. VRKA bloque les options qui pourraient changer l\'emplacement des fichiers, exécuter des commandes ou envoyer des identifiants.</string>
+    <string name="custom_commands_helper_long">VRKA contrôle le dossier de téléchargement temporaire. Une tentative personnalisée échouée peut encore utiliser le navigateur de secours, qui ignore le modèle. Les chemins de sortie dangereux, les hooks shell et les en-têtes d\'identifiants sont toujours bloqués. Seules les options de la liste autorisée VRKA sont acceptées.</string>
+    <string name="custom_commands_learn_more">En savoir plus</string>
+    <string name="custom_commands_learn_less">Afficher moins</string>
+    <string name="menu_template_actions">Actions du modèle</string>
+    <string name="settings_label_custom_builds">Versions personnalisées</string>
+    <string name="custom_builds_trust_warning">Les versions personnalisées s\'exécutent avec les autorisations de VRKA. N\'installez que des versions fiables.</string>
 </resources>

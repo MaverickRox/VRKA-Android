@@ -1,7 +1,9 @@
 package com.mvrk.vrka
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,6 +12,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
@@ -22,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -48,6 +55,9 @@ internal fun SettingsCustomCommandsGroup(
     val selectedTemplate = settings.customCommandTemplates.firstOrNull {
         it.id == settings.selectedCustomCommandTemplateId
     }
+    var learnMoreExpanded by remember { mutableStateOf(false) }
+    var menuTemplateId by remember { mutableStateOf<String?>(null) }
+    val builtInTemplateId = remember { CustomCommandPolicy.starterTemplate().id }
 
     SettingsSectionLabel(stringResource(R.string.settings_label_custom_commands))
 
@@ -56,9 +66,12 @@ internal fun SettingsCustomCommandsGroup(
             SettingsToggleRow(
                 title = stringResource(R.string.pref_custom_commands),
                 summary = if (settings.customCommandMode) {
-                    stringResource(R.string.desc_custom_commands_enabled)
+                    stringResource(
+                        R.string.desc_custom_commands_on_template,
+                        selectedTemplate?.name ?: stringResource(R.string.settings_template_none),
+                    )
                 } else {
-                    stringResource(R.string.desc_custom_commands_disabled)
+                    stringResource(R.string.desc_custom_commands_off)
                 },
                 checked = settings.customCommandMode,
                 highlighted = highlightedSettingId == SettingsRegistry.ID_CUSTOM_COMMAND_MODE,
@@ -67,38 +80,56 @@ internal fun SettingsCustomCommandsGroup(
                 },
             )
         }
-        row {
-            SettingsInfoRow(
-                title = stringResource(R.string.pref_manage_templates),
-                summary = stringResource(R.string.desc_custom_commands_helper),
-                highlighted = highlightedSettingId == SettingsRegistry.ID_CUSTOM_COMMAND_TEMPLATES,
-            )
-        }
-        if (settings.customCommandTemplates.isEmpty()) {
+        if (settings.customCommandMode) {
             row {
-                SettingsInfoRow(
-                    title = stringResource(R.string.settings_template_none),
-                    highlighted = highlightedSettingId == SettingsRegistry.ID_CUSTOM_COMMAND_TEMPLATES,
-                )
-            }
-        } else {
-            settings.customCommandTemplates.forEach { template ->
-                row {
-                    val reviewReason = template.validationError()
-                    val selected = template.id == settings.selectedCustomCommandTemplateId
-                    SettingsHighlightableRowBox(
-                        highlighted = highlightedSettingId == SettingsRegistry.ID_CUSTOM_COMMAND_TEMPLATES && selected,
-                        onClick = { scope.launch { repository.selectCustomCommandTemplate(template.id) } },
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = stringResource(R.string.custom_commands_helper_short),
+                        style = SettingsTokens.RowSummaryStyle,
+                    )
+                    TextButton(
+                        onClick = { learnMoreExpanded = !learnMoreExpanded },
+                        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp),
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
+                        Text(
+                            text = if (learnMoreExpanded) {
+                                stringResource(R.string.custom_commands_learn_less)
+                            } else {
+                                stringResource(R.string.custom_commands_learn_more)
+                            },
+                            style = SettingsTokens.RowSummaryStyle.copy(color = SettingsTokens.Purple),
+                        )
+                    }
+                    AnimatedVisibility(visible = learnMoreExpanded) {
+                        Text(
+                            text = stringResource(R.string.custom_commands_helper_long),
+                            style = SettingsTokens.RowSummaryStyle,
+                            modifier = Modifier.padding(bottom = 4.dp),
+                        )
+                    }
+                }
+            }
+            if (settings.customCommandTemplates.isEmpty()) {
+                row {
+                    SettingsInfoRow(
+                        title = stringResource(R.string.settings_template_none),
+                        highlighted = highlightedSettingId == SettingsRegistry.ID_CUSTOM_COMMAND_TEMPLATES,
+                    )
+                }
+            } else {
+                settings.customCommandTemplates.forEach { template ->
+                    row {
+                        val reviewReason = template.validationError()
+                        val selected = template.id == settings.selectedCustomCommandTemplateId
+                        val canDelete = template.id != builtInTemplateId && !selected
+                        SettingsHighlightableRowBox(
+                            highlighted = highlightedSettingId == SettingsRegistry.ID_CUSTOM_COMMAND_TEMPLATES && selected,
+                            onClick = { scope.launch { repository.selectCustomCommandTemplate(template.id) } },
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(24.dp)
-                                    .clickable { scope.launch { repository.selectCustomCommandTemplate(template.id) } },
-                                contentAlignment = Alignment.Center,
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(SettingsTokens.RowChildGap),
                             ) {
                                 RadioButton(
                                     selected = selected,
@@ -108,74 +139,96 @@ internal fun SettingsCustomCommandsGroup(
                                         unselectedColor = SettingsTokens.ChevronColor,
                                     ),
                                 )
-                            }
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(start = 12.dp),
-                                verticalArrangement = Arrangement.spacedBy(2.dp),
-                            ) {
-                                Text(
-                                    text = template.name,
-                                    style = SettingsTokens.RowTitleStyle,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Text(
-                                    text = template.arguments.joinToString(" "),
-                                    style = SettingsTokens.MonoValueStyle,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                if (reviewReason != null) {
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                                ) {
                                     Text(
-                                        text = stringResource(R.string.label_template_needs_review, reviewReason),
-                                        style = SettingsTokens.RowSummaryStyle.copy(color = SettingsTokens.StatusError),
+                                        text = template.name,
+                                        style = SettingsTokens.RowTitleStyle,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
+                                    Text(
+                                        text = template.arguments.joinToString(" "),
+                                        style = SettingsTokens.MonoValueStyle,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    if (reviewReason != null) {
+                                        Text(
+                                            text = stringResource(R.string.label_template_needs_review, reviewReason),
+                                            style = SettingsTokens.RowSummaryStyle.copy(color = SettingsTokens.StatusError),
+                                        )
+                                    }
+                                }
+                                Box {
+                                    IconButton(
+                                        onClick = { menuTemplateId = template.id },
+                                        modifier = Modifier.size(SettingsTokens.BackTouchTarget),
+                                    ) {
+                                        Icon(
+                                            painter = painterResource(R.drawable.ic_more_vert),
+                                            contentDescription = stringResource(R.string.menu_template_actions),
+                                            tint = SettingsTokens.ChevronColor,
+                                            modifier = Modifier.size(SettingsTokens.ChevronSize),
+                                        )
+                                    }
+                                    DropdownMenu(
+                                        expanded = menuTemplateId == template.id,
+                                        onDismissRequest = { menuTemplateId = null },
+                                    ) {
+                                        DropdownMenuItem(
+                                            text = { Text(stringResource(R.string.btn_edit)) },
+                                            onClick = {
+                                                menuTemplateId = null
+                                                editingTemplateId = template.id
+                                                templateName = template.name
+                                                templateArgumentText = template.arguments.joinToString(" ") { argument ->
+                                                    if (argument.any { it.isWhitespace() }) {
+                                                        "\"${argument.replace("\\", "\\\\").replace("\"", "\\\"")}\""
+                                                    } else {
+                                                        argument
+                                                    }
+                                                }
+                                                templateError = template.validationError().orEmpty()
+                                                showTemplateEditor = true
+                                            },
+                                        )
+                                        DropdownMenuItem(
+                                            text = {
+                                                Text(
+                                                    text = stringResource(R.string.action_delete),
+                                                    color = if (canDelete) {
+                                                        SettingsTokens.StatusError
+                                                    } else {
+                                                        SettingsTokens.SummaryColor
+                                                    },
+                                                )
+                                            },
+                                            enabled = canDelete,
+                                            onClick = {
+                                                menuTemplateId = null
+                                                scope.launch { repository.deleteCustomCommandTemplate(template.id) }
+                                            },
+                                        )
+                                    }
                                 }
                             }
                         }
                     }
                 }
             }
-        }
-        row {
-            SettingsActionRow(
-                title = stringResource(R.string.btn_add_template),
-                onClick = {
-                    editingTemplateId = null
-                    templateName = ""
-                    templateArgumentText = ""
-                    templateError = ""
-                    showTemplateEditor = true
-                },
-            )
-        }
-        if (selectedTemplate != null) {
             row {
                 SettingsActionRow(
-                    title = stringResource(R.string.settings_action_edit_template),
+                    title = stringResource(R.string.btn_add_template),
+                    leadingIconRes = R.drawable.ic_add,
                     onClick = {
-                        editingTemplateId = selectedTemplate.id
-                        templateName = selectedTemplate.name
-                        templateArgumentText = selectedTemplate.arguments.joinToString(" ") { argument ->
-                            if (argument.any { it.isWhitespace() }) {
-                                "\"${argument.replace("\\", "\\\\").replace("\"", "\\\"")}\""
-                            } else {
-                                argument
-                            }
-                        }
-                        templateError = selectedTemplate.validationError().orEmpty()
+                        editingTemplateId = null
+                        templateName = ""
+                        templateArgumentText = ""
+                        templateError = ""
                         showTemplateEditor = true
-                    },
-                )
-            }
-            row {
-                SettingsActionRow(
-                    title = stringResource(R.string.settings_action_delete_template),
-                    destructive = true,
-                    onClick = {
-                        scope.launch { repository.deleteCustomCommandTemplate(selectedTemplate.id) }
                     },
                 )
             }
