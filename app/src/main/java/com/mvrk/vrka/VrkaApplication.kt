@@ -21,7 +21,7 @@ class VrkaApplication : Application() {
         diagnosticStore = DiagnosticStore(this, applicationScope)
         storageRuntime = StorageRuntime(this, applicationScope).also { it.start() }
         applicationScope.launch {
-            runCatching { DownloadNotifications.ensureChannel(this@VrkaApplication) }
+            runCatching { DownloadNotifications.ensureChannel(LocaleHelper.localizedContext(this@VrkaApplication)) }
         }
     }
 

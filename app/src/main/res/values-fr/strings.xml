@@ -339,8 +339,8 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="diagnostics_export_warning">Cet export peut révéler des liens sources et une activité de visionnage ou de téléchargement. Les identifiants sensibles restent masqués.</string>
     <string name="diagnostics_export_include_source">Inclure l’URL source originale complète</string>
     <string name="label_template_needs_review">Vérification requise (ne s’exécutera pas avant mise à jour) : %1$s</string>
-    <string name="pref_developer_custom_runtimes">Autoriser les versions yt-dlp personnalisées</string>
-    <string name="desc_developer_custom_runtimes">Pour les utilisateurs avancés. Permet d\'installer une autre version de yt-dlp après vérification de son SHA-256.</string>
+    <string name="pref_developer_custom_runtimes">Versions yt-dlp personnalisées</string>
+    <string name="desc_developer_custom_runtimes">Avancé. Permet d\'installer une autre version après vérification SHA-256.</string>
     <string name="runtime_expected_sha256_hint">SHA-256 attendu (64 caractères hexa)</string>
     <string name="runtime_sha256_required">Saisissez une somme SHA-256 valide de 64 caractères.</string>
     <string name="runtime_owner_label">Propriétaire du dépôt : %1$s</string>
@@ -369,8 +369,8 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="settings_cat_live_alerts_desc">Deux façons d\'afficher la progression et l\'autorisation Android pour les alertes en direct.</string>
     <string name="settings_cat_appearance">Apparence</string>
     <string name="settings_cat_appearance_desc">Thème, noir AMOLED, police, langue de l\'application</string>
-    <string name="pref_save_location_mode">Comportement d\'enregistrement</string>
-    <string name="summary_save_location_mode">Demander à chaque fois ou enregistrer dans le dossier par défaut</string>
+    <string name="pref_save_location_mode">Demander où enregistrer</string>
+    <string name="summary_save_location_mode">Choisissez le dossier d\'enregistrement avant chaque téléchargement.</string>
     <string name="pref_default_embed_thumbnail">Intégrer la pochette par défaut</string>
     <string name="desc_default_embed_thumbnail_enabled">Préactiver l\'intégration de pochette dans les écrans de téléchargement</string>
     <string name="desc_default_embed_thumbnail_disabled">Désactivé par défaut sur les nouveaux écrans de téléchargement</string>
@@ -383,7 +383,7 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="summary_ytdlp_channel">Basculer entre les versions Stable et Nightly</string>
     <string name="summary_browser_engine">Vérifier l\'état du navigateur intégré</string>
     <string name="summary_browser_session">Réinitialiser les cookies, données de site et cache média détecté</string>
-    <string name="pref_storage_cleanup_recovery">Nettoyage et récupération du stockage</string>
+    <string name="pref_storage_cleanup_recovery">Nettoyage en attente</string>
     <string name="summary_storage_cleanup_recovery">Relancer les tâches échouées de nettoyage temporaire</string>
     <string name="summary_diagnostic_logs">Consulter, copier, exporter ou effacer les journaux locaux</string>
     <string name="pref_about_vrka">À propos de VRKA</string>
@@ -399,7 +399,7 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="settings_cat_network_speed">Réseau et vitesse</string>
     <string name="settings_cat_network_speed_desc">Téléchargements simultanés et connexions multiples</string>
     <string name="settings_cat_storage_files">Stockage et fichiers</string>
-    <string name="settings_cat_storage_files_desc">Dossier, invite et récupération du nettoyage</string>
+    <string name="settings_cat_storage_files_desc">Dossier par défaut et confirmation</string>
     <string name="settings_cat_browser_fallback">Navigateur de secours</string>
     <string name="settings_cat_browser_fallback_desc">Moteur GeckoView, uBlock Origin et session privée</string>
     <string name="settings_cat_components_updates">Composants et mises à jour</string>
@@ -413,8 +413,8 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="settings_label_download_defaults">Téléchargements par défaut</string>
     <string name="settings_label_queue_concurrency">File simultanée</string>
     <string name="settings_label_multi_connection">Moteur multiconnexion</string>
-    <string name="settings_label_save_location">Emplacement</string>
-    <string name="settings_label_recovery">Récupération</string>
+    <string name="settings_label_save_location">Dossier d\'enregistrement</string>
+    <string name="settings_label_recovery">Nettoyage</string>
     <string name="settings_label_components">Composants</string>
     <string name="settings_label_update_prefs">Préférences de mise à jour</string>
     <string name="settings_label_ytdlp_runtime">Version de yt-dlp</string>
@@ -491,7 +491,7 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="live_alert_blocked_warning">Android bloque les alertes en direct. VRKA affiche une notification classique jusqu\'à ce que vous l\'autorisiez.</string>
     <string name="about_check_updates_title">Rechercher des mises à jour</string>
     <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView et FFmpeg</string>
-    <string name="about_source_code_summary">GitHub · MaverickRox/VRKA-Android</string>
+    <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
     <string name="about_release_notes_title">Notes de version</string>
     <string name="about_release_notes_summary">Voir ce qui a changé</string>
     <string name="about_report_issue_title">Signaler un problème</string>
@@ -530,4 +530,18 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="ytdlp_build_verified">Vérifié</string>
     <string name="ytdlp_source_custom">Personnalisé</string>
     <string name="ytdlp_source_official">Officiel</string>
+
+    <string name="time_just_now">À l\'instant</string>
+    <string name="btn_retry_now">Réessayer</string>
+    <string name="about_last_checked_line">Dernière vérification %1$s</string>
+    <string name="diag_reason_expired_link">Lien expiré</string>
+    <string name="diag_reason_no_range_support">Le serveur ne prend pas en charge la reprise</string>
+    <string name="diag_reason_file_changed">Fichier modifié</string>
+    <string name="diag_reason_no_playable_media">La page ne propose plus ce média</string>
+    <string name="diag_reason_partial_file_missing">Fichier partiel manquant</string>
+    <plurals name="cleanup_pending_items">
+        <item quantity="one">%1$d élément en attente de suppression.</item>
+        <item quantity="many">%1$d éléments en attente de suppression.</item>
+        <item quantity="other">%1$d éléments en attente de suppression.</item>
+    </plurals>
 </resources>

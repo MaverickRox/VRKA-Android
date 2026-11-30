@@ -3,7 +3,13 @@ package com.mvrk.vrka
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.icu.text.DateFormat
+import android.icu.text.DisplayContext
+import android.icu.text.RelativeDateTimeFormatter
+import android.icu.util.ULocale
+import android.os.Build
 import android.text.format.DateUtils
+import java.util.Date
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -898,8 +904,49 @@ internal fun ComponentStatusRow(
     }
 }
 
-internal fun formatRelativeTime(timestampMs: Long, nowMs: Long = System.currentTimeMillis()): String {
+internal fun formatRelativeTime(
+    rawContext: Context,
+    timestampMs: Long,
+    nowMs: Long = System.currentTimeMillis(),
+): String {
+    val context = LocaleHelper.localizedContext(rawContext)
     val safeTimestamp = timestampMs.coerceAtMost(nowMs)
+    val diffMs = (nowMs - safeTimestamp).coerceAtLeast(0L)
+    if (diffMs < DateUtils.MINUTE_IN_MILLIS) {
+        return context.getString(R.string.time_just_now)
+    }
+    val locale = LocaleHelper.activeLocale(context)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+        val uLocale = ULocale.forLocale(locale)
+        val formatter = RelativeDateTimeFormatter.getInstance(
+            uLocale,
+            null,
+            RelativeDateTimeFormatter.Style.SHORT,
+            DisplayContext.CAPITALIZATION_FOR_BEGINNING_OF_SENTENCE,
+        )
+        val minutes = diffMs / DateUtils.MINUTE_IN_MILLIS
+        val hours = diffMs / DateUtils.HOUR_IN_MILLIS
+        val days = diffMs / DateUtils.DAY_IN_MILLIS
+        val formatted = when {
+            minutes < 60L -> formatter.format(
+                minutes.toDouble(),
+                RelativeDateTimeFormatter.Direction.LAST,
+                RelativeDateTimeFormatter.RelativeUnit.MINUTES,
+            )
+            hours < 24L -> formatter.format(
+                hours.toDouble(),
+                RelativeDateTimeFormatter.Direction.LAST,
+                RelativeDateTimeFormatter.RelativeUnit.HOURS,
+            )
+            days < 7L -> formatter.format(
+                days.toDouble(),
+                RelativeDateTimeFormatter.Direction.LAST,
+                RelativeDateTimeFormatter.RelativeUnit.DAYS,
+            )
+            else -> DateFormat.getDateInstance(DateFormat.MEDIUM, uLocale).format(Date(safeTimestamp))
+        }
+        if (!formatted.isNullOrBlank()) return formatted
+    }
     return DateUtils.getRelativeTimeSpanString(
         safeTimestamp,
         nowMs,

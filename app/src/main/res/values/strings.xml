@@ -339,8 +339,8 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="diagnostics_export_warning">This export may reveal source links and viewing or download activity. Sensitive credentials remain redacted.</string>
     <string name="diagnostics_export_include_source">Include full original source URL</string>
     <string name="label_template_needs_review">Needs review (won\'t run until updated): %1$s</string>
-    <string name="pref_developer_custom_runtimes">Allow Custom yt-dlp Builds</string>
-    <string name="desc_developer_custom_runtimes">For advanced users. Lets you install another yt-dlp build after checking its SHA-256.</string>
+    <string name="pref_developer_custom_runtimes">Custom yt-dlp Builds</string>
+    <string name="desc_developer_custom_runtimes">Advanced. Lets you install another build after verifying its SHA-256.</string>
     <string name="runtime_expected_sha256_hint">Expected SHA-256 (64 hex chars)</string>
     <string name="runtime_sha256_required">Enter a valid 64-character SHA-256 checksum.</string>
     <string name="runtime_owner_label">Repository owner: %1$s</string>
@@ -369,8 +369,8 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="settings_cat_live_alerts_desc">Two ways to show download progress, and the Android permission for Live alerts.</string>
     <string name="settings_cat_appearance">Appearance</string>
     <string name="settings_cat_appearance_desc">Theme mode, AMOLED black, typography, app language</string>
-    <string name="pref_save_location_mode">Save Location Behavior</string>
-    <string name="summary_save_location_mode">Ask every time or save directly to your default folder</string>
+    <string name="pref_save_location_mode">Ask Where to Save</string>
+    <string name="summary_save_location_mode">Choose the save folder before each download.</string>
     <string name="pref_default_embed_thumbnail">Embed Cover Art by Default</string>
     <string name="desc_default_embed_thumbnail_enabled">Pre-enable cover art embedding on download sheets (audio and video)</string>
     <string name="desc_default_embed_thumbnail_disabled">Off by default on new download sheets</string>
@@ -383,7 +383,7 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="summary_ytdlp_channel">Switch between Stable and Nightly releases</string>
     <string name="summary_browser_engine">Check built-in browser readiness</string>
     <string name="summary_browser_session">Reset cookies, site storage, and discovered media cache</string>
-    <string name="pref_storage_cleanup_recovery">Storage Cleanup and Recovery</string>
+    <string name="pref_storage_cleanup_recovery">Cleanup Pending</string>
     <string name="summary_storage_cleanup_recovery">Retry failed temporary storage cleanup tasks</string>
     <string name="summary_diagnostic_logs">Inspect, copy, export, or clear local error logs</string>
     <string name="pref_about_vrka">About VRKA</string>
@@ -399,7 +399,7 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="settings_cat_network_speed">Network and Speed</string>
     <string name="settings_cat_network_speed_desc">Queue concurrency and multi-connection byte-range transfers</string>
     <string name="settings_cat_storage_files">Storage and Files</string>
-    <string name="settings_cat_storage_files_desc">Save folder, prompts, and storage cleanup recovery</string>
+    <string name="settings_cat_storage_files_desc">Default folder and save prompt</string>
     <string name="settings_cat_browser_fallback">Browser Fallback</string>
     <string name="settings_cat_browser_fallback_desc">GeckoView engine, uBlock Origin, media detection, and private session</string>
     <string name="settings_cat_components_updates">Components and Updates</string>
@@ -413,8 +413,8 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="settings_label_download_defaults">Download Defaults</string>
     <string name="settings_label_queue_concurrency">Queue Concurrency</string>
     <string name="settings_label_multi_connection">Multi-Connection Engine</string>
-    <string name="settings_label_save_location">Save Location</string>
-    <string name="settings_label_recovery">Recovery</string>
+    <string name="settings_label_save_location">Save Folder</string>
+    <string name="settings_label_recovery">Cleanup</string>
     <string name="settings_label_components">Components</string>
     <string name="settings_label_update_prefs">Update Preferences</string>
     <string name="settings_label_ytdlp_runtime">yt-dlp Build</string>
@@ -491,7 +491,7 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="live_alert_blocked_warning">Android is blocking Live alerts. VRKA shows a classic notification instead until you allow it.</string>
     <string name="about_check_updates_title">Check for Updates</string>
     <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView and FFmpeg</string>
-    <string name="about_source_code_summary">GitHub · MaverickRox/VRKA-Android</string>
+    <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
     <string name="about_release_notes_title">Release Notes</string>
     <string name="about_release_notes_summary">See what changed</string>
     <string name="about_report_issue_title">Report an Issue</string>
@@ -530,4 +530,17 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="ytdlp_build_verified">Verified</string>
     <string name="ytdlp_source_custom">Custom</string>
     <string name="ytdlp_source_official">Official</string>
+
+    <string name="time_just_now">Just now</string>
+    <string name="btn_retry_now">Retry Now</string>
+    <string name="about_last_checked_line">Last checked %1$s</string>
+    <string name="diag_reason_expired_link">Expired link</string>
+    <string name="diag_reason_no_range_support">Server does not support resuming</string>
+    <string name="diag_reason_file_changed">File changed</string>
+    <string name="diag_reason_no_playable_media">Page no longer offers the media</string>
+    <string name="diag_reason_partial_file_missing">Partial file missing</string>
+    <plurals name="cleanup_pending_items">
+        <item quantity="one">%1$d item waiting to be removed.</item>
+        <item quantity="other">%1$d items waiting to be removed.</item>
+    </plurals>
 </resources>

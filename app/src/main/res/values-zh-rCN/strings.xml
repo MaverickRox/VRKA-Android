@@ -339,8 +339,8 @@
     <string name="diagnostics_export_warning">此导出可能泄露来源链接以及观看或下载活动。敏感凭据仍会被遮挡。</string>
     <string name="diagnostics_export_include_source">包含完整的原始来源 URL</string>
     <string name="label_template_needs_review">需要检查（更新前不会运行）：%1$s</string>
-    <string name="pref_developer_custom_runtimes">允许自定义 yt-dlp 版本</string>
-    <string name="desc_developer_custom_runtimes">面向高级用户。校验其 SHA-256 后可安装其他 yt-dlp 版本。</string>
+    <string name="pref_developer_custom_runtimes">自定义 yt-dlp 版本</string>
+    <string name="desc_developer_custom_runtimes">高级。验证 SHA-256 后可安装其他版本。</string>
     <string name="runtime_expected_sha256_hint">预期 SHA-256（64 个十六进制字符）</string>
     <string name="runtime_sha256_required">请输入有效的 64 位 SHA-256 校验和。</string>
     <string name="runtime_owner_label">仓库所有者：%1$s</string>
@@ -369,8 +369,8 @@
     <string name="settings_cat_live_alerts_desc">两种显示下载进度的方式，以及实时提醒的 Android 权限。</string>
     <string name="settings_cat_appearance">外观</string>
     <string name="settings_cat_appearance_desc">主题模式、AMOLED 纯黑、字体、应用语言</string>
-    <string name="pref_save_location_mode">保存位置行为</string>
-    <string name="summary_save_location_mode">每次询问或直接保存到默认文件夹</string>
+    <string name="pref_save_location_mode">每次询问保存位置</string>
+    <string name="summary_save_location_mode">在每次下载前选择保存文件夹。</string>
     <string name="pref_default_embed_thumbnail">默认嵌入封面图</string>
     <string name="desc_default_embed_thumbnail_enabled">在下载面板中默认开启封面嵌入（音频与视频）</string>
     <string name="desc_default_embed_thumbnail_disabled">新建下载面板中默认关闭</string>
@@ -383,7 +383,7 @@
     <string name="summary_ytdlp_channel">在稳定版与每日构建版之间切换</string>
     <string name="summary_browser_engine">检查内置浏览器就绪状态</string>
     <string name="summary_browser_session">重置 Cookie、站点数据与已发现的媒体缓存</string>
-    <string name="pref_storage_cleanup_recovery">存储清理与恢复</string>
+    <string name="pref_storage_cleanup_recovery">待处理清理</string>
     <string name="summary_storage_cleanup_recovery">重试失败的临时存储清理任务</string>
     <string name="summary_diagnostic_logs">查看、复制、导出或清除本地错误日志</string>
     <string name="pref_about_vrka">关于 VRKA</string>
@@ -399,7 +399,7 @@
     <string name="settings_cat_network_speed">网络与速度</string>
     <string name="settings_cat_network_speed_desc">队列并发与多连接分段传输</string>
     <string name="settings_cat_storage_files">存储与文件</string>
-    <string name="settings_cat_storage_files_desc">保存目录、询问行为与清理恢复</string>
+    <string name="settings_cat_storage_files_desc">默认文件夹与保存提示</string>
     <string name="settings_cat_browser_fallback">浏览器回退</string>
     <string name="settings_cat_browser_fallback_desc">GeckoView 引擎、uBlock Origin 与隐私会话</string>
     <string name="settings_cat_components_updates">组件与更新</string>
@@ -413,8 +413,8 @@
     <string name="settings_label_download_defaults">下载默认项</string>
     <string name="settings_label_queue_concurrency">队列并发</string>
     <string name="settings_label_multi_connection">多连接引擎</string>
-    <string name="settings_label_save_location">保存位置</string>
-    <string name="settings_label_recovery">恢复</string>
+    <string name="settings_label_save_location">保存文件夹</string>
+    <string name="settings_label_recovery">清理</string>
     <string name="settings_label_components">组件</string>
     <string name="settings_label_update_prefs">更新偏好</string>
     <string name="settings_label_ytdlp_runtime">yt-dlp 版本</string>
@@ -491,7 +491,7 @@
     <string name="live_alert_blocked_warning">Android 正在阻止实时提醒。在你允许之前，VRKA 会显示经典通知。</string>
     <string name="about_check_updates_title">检查更新</string>
     <string name="about_components_summary">yt-dlp、uBlock Origin、GeckoView 和 FFmpeg</string>
-    <string name="about_source_code_summary">GitHub · MaverickRox/VRKA-Android</string>
+    <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
     <string name="about_release_notes_title">版本说明</string>
     <string name="about_release_notes_summary">查看更新内容</string>
     <string name="about_report_issue_title">报告问题</string>
@@ -530,4 +530,16 @@
     <string name="ytdlp_build_verified">已验证</string>
     <string name="ytdlp_source_custom">自定义</string>
     <string name="ytdlp_source_official">官方</string>
+
+    <string name="time_just_now">刚刚</string>
+    <string name="btn_retry_now">立即重试</string>
+    <string name="about_last_checked_line">上次检查：%1$s</string>
+    <string name="diag_reason_expired_link">链接已过期</string>
+    <string name="diag_reason_no_range_support">服务器不支持断点续传</string>
+    <string name="diag_reason_file_changed">文件已更改</string>
+    <string name="diag_reason_no_playable_media">页面不再提供该媒体</string>
+    <string name="diag_reason_partial_file_missing">部分下载文件丢失</string>
+    <plurals name="cleanup_pending_items">
+        <item quantity="other">%1$d 个项目等待清理。</item>
+    </plurals>
 </resources>

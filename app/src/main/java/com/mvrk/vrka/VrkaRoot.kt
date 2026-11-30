@@ -439,12 +439,12 @@ fun VrkaRoot(
                                     diagnostics = diagnostics,
                                     onClearDiagnostics = manager::clearDiagnostics,
                                     deadLetterCleanupTasks = deadLetterCleanupTasks,
-                                    onRetryCleanupTask = { taskId ->
-                                        scope.launch {
-                                            if (!manager.retryDeadLetterCleanup(taskId)) {
-                                                snackbar.showSnackbar(cleanupRetryFailedMsg)
-                                            }
+                                    onRetryAllCleanup = {
+                                        val ok = manager.retryAllPendingCleanup()
+                                        if (!ok) {
+                                            snackbar.showSnackbar(cleanupRetryFailedMsg)
                                         }
+                                        ok
                                     },
                                     modifier = Modifier
                                         .fillMaxSize()

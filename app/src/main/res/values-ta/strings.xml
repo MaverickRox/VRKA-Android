@@ -339,8 +339,8 @@
     <string name="diagnostics_export_warning">இந்த ஏற்றுமதி மூல இணைப்புகள் மற்றும் பார்வை அல்லது பதிவிறக்க செயல்பாட்டை வெளிப்படுத்தலாம். உணர்வுபூர்வமான சான்றுகள் மறைக்கப்படும்.</string>
     <string name="diagnostics_export_include_source">முழு அசல் மூல URL ஐச் சேர்</string>
     <string name="label_template_needs_review">மதிப்பாய்வு தேவை (புதுப்பிக்கும் வரை இயங்காது): %1$s</string>
-    <string name="pref_developer_custom_runtimes">தனிப்பயன் yt-dlp கட்டுமானங்களை அனுமதி</string>
-    <string name="desc_developer_custom_runtimes">மேம்பட்ட பயனர்களுக்கு. அதன் SHA-256 சரிபார்த்த பிறகு மற்றொரு yt-dlp கட்டுமானத்தை நிறுவ அனுமதிக்கும்.</string>
+    <string name="pref_developer_custom_runtimes">தனிப்பயன் yt-dlp உருவாக்கங்கள்</string>
+    <string name="desc_developer_custom_runtimes">மேம்பட்டது. SHA-256 சரிபார்த்த பிறகு மற்றொரு உருவாக்கத்தை நிறுவ அனுமதிக்கிறது.</string>
     <string name="runtime_expected_sha256_hint">எதிர்பார்க்கப்படும் SHA-256 (64 ஹெக்ஸ் எழுத்துகள்)</string>
     <string name="runtime_sha256_required">செல்லுபடியாகும் 64-எழுத்து SHA-256 சரிபார்ப்புத்தொகையை உள்ளிடவும்.</string>
     <string name="runtime_owner_label">களஞ்சிய உரிமையாளர்: %1$s</string>
@@ -369,8 +369,8 @@
     <string name="settings_cat_live_alerts_desc">பதிவிறக்க முன்னேற்றத்தைக் காட்ட இரண்டு வழிகள் மற்றும் நேரடி எச்சரிக்கைக்கான Android அனுமதி.</string>
     <string name="settings_cat_appearance">தோற்றம்</string>
     <string name="settings_cat_appearance_desc">தீம் பயன்முறை, AMOLED கருப்பு, எழுத்துரு, ஆப் மொழி</string>
-    <string name="pref_save_location_mode">சேமிப்பு இட நடத்தை</string>
-    <string name="summary_save_location_mode">ஒவ்வொரு முறையும் கேட்கவும் அல்லது இயல்புநிலை கோப்புறையில் நேரடியாக சேமிக்கவும்</string>
+    <string name="pref_save_location_mode">எங்கே சேமிக்க வேண்டும் எனக் கேள்</string>
+    <string name="summary_save_location_mode">ஒவ்வொரு பதிவிறக்கத்திற்கும் முன் கோப்புறையைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="pref_default_embed_thumbnail">இயல்பாக அட்டைப் படத்தை உட்பொதிக்கவும்</string>
     <string name="desc_default_embed_thumbnail_enabled">பதிவிறக்கத் தாள்களில் அட்டைப் பட உட்பொதிப்பை முன்னரே இயக்கவும் (ஒலி மற்றும் காணொளி)</string>
     <string name="desc_default_embed_thumbnail_disabled">புதிய பதிவிறக்கத் தாள்களில் இயல்பாக முடக்கப்பட்டுள்ளது</string>
@@ -383,7 +383,7 @@
     <string name="summary_ytdlp_channel">Stable மற்றும் Nightly வெளியீடுகளுக்கு இடையே மாற்றவும்</string>
     <string name="summary_browser_engine">உள்ளமைந்த உலாவியின் தயார்நிலையைச் சரிபார்க்கவும்</string>
     <string name="summary_browser_session">குக்கீகள், தள சேமிப்பகம் மற்றும் கண்டறியப்பட்ட ஊடக தற்காலிக சேமிப்பை மீட்டமைக்கவும்</string>
-    <string name="pref_storage_cleanup_recovery">சேமிப்பக சுத்தம் மற்றும் மீட்பு</string>
+    <string name="pref_storage_cleanup_recovery">சுத்தம் நிலுவையில்</string>
     <string name="summary_storage_cleanup_recovery">தோல்வியுற்ற தற்காலிக சேமிப்பக சுத்தப் பணிகளை மீண்டும் முயற்சிக்கவும்</string>
     <string name="summary_diagnostic_logs">உள்ளூர் பிழைப் பதிவுகளைப் பார்க்கவும், நகலெடுக்கவும், ஏற்றுமதி செய்யவும் அல்லது அழிக்கவும்</string>
     <string name="pref_about_vrka">VRKA பற்றி</string>
@@ -399,7 +399,7 @@
     <string name="settings_cat_network_speed">பிணையம் மற்றும் வேகம்</string>
     <string name="settings_cat_network_speed_desc">ஒரே நேரத்தில் பதிவிறக்கம் மற்றும் பல இணைப்புகள்</string>
     <string name="settings_cat_storage_files">சேமிப்பகம் மற்றும் கோப்புகள்</string>
-    <string name="settings_cat_storage_files_desc">சேமிப்பு அடைவு மற்றும் மீட்பு</string>
+    <string name="settings_cat_storage_files_desc">இயல்புநிலை கோப்புறை மற்றும் சேமிப்பு கேள்வி</string>
     <string name="settings_cat_browser_fallback">உலாவி மாற்று</string>
     <string name="settings_cat_browser_fallback_desc">GeckoView, uBlock Origin மற்றும் தனிப்பட்ட அமர்வு</string>
     <string name="settings_cat_components_updates">கூறுகள் மற்றும் புதுப்பிப்புகள்</string>
@@ -413,8 +413,8 @@
     <string name="settings_label_download_defaults">பதிவிறக்க இயல்புநிலைகள்</string>
     <string name="settings_label_queue_concurrency">வரிசை இணைசெயல்</string>
     <string name="settings_label_multi_connection">பல இணைப்பு இயந்திரம்</string>
-    <string name="settings_label_save_location">சேமிப்பு இடம்</string>
-    <string name="settings_label_recovery">மீட்பு</string>
+    <string name="settings_label_save_location">சேமிக்கும் கோப்புறை</string>
+    <string name="settings_label_recovery">சுத்தம்</string>
     <string name="settings_label_components">கூறுகள்</string>
     <string name="settings_label_update_prefs">புதுப்பிப்பு விருப்பங்கள்</string>
     <string name="settings_label_ytdlp_runtime">yt-dlp கட்டுமானம்</string>
@@ -491,7 +491,7 @@
     <string name="live_alert_blocked_warning">Android நேரடி எச்சரிக்கைகளைத் தடுக்கிறது. நீங்கள் அனுமதிக்கும் வரை VRKA கிளாசிக் அறிவிப்பைக் காட்டும்.</string>
     <string name="about_check_updates_title">புதுப்பிப்புகளைச் சரிபார்</string>
     <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView மற்றும் FFmpeg</string>
-    <string name="about_source_code_summary">GitHub · MaverickRox/VRKA-Android</string>
+    <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
     <string name="about_release_notes_title">வெளியீட்டுக் குறிப்புகள்</string>
     <string name="about_release_notes_summary">என்ன மாறியது என்பதைப் பார்</string>
     <string name="about_report_issue_title">சிக்கலைப் புகாரளி</string>
@@ -530,4 +530,17 @@
     <string name="ytdlp_build_verified">சரிபார்க்கப்பட்டது</string>
     <string name="ytdlp_source_custom">தனிப்பயன்</string>
     <string name="ytdlp_source_official">அதிகாரப்பூர்வ</string>
+
+    <string name="time_just_now">இப்போதுதான்</string>
+    <string name="btn_retry_now">இப்போது மீண்டும் முயற்சி</string>
+    <string name="about_last_checked_line">கடைசி சோதனை %1$s</string>
+    <string name="diag_reason_expired_link">காலாவதியான இணைப்பு</string>
+    <string name="diag_reason_no_range_support">சர்வர் தொடர ஆதரிக்கவில்லை</string>
+    <string name="diag_reason_file_changed">கோப்பு மாற்றப்பட்டது</string>
+    <string name="diag_reason_no_playable_media">பக்கம் இனி ஊடகத்தை வழங்கவில்லை</string>
+    <string name="diag_reason_partial_file_missing">பகுதி கோப்பு காணவில்லை</string>
+    <plurals name="cleanup_pending_items">
+        <item quantity="one">%1$d உருப்படி அகற்றப்படக் காத்திருக்கிறது.</item>
+        <item quantity="other">%1$d உருப்படிகள் அகற்றப்படக் காத்திருக்கின்றன.</item>
+    </plurals>
 </resources>

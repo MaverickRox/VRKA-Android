@@ -73,7 +73,7 @@ internal fun SettingsScreen(
     diagnostics: List<DiagnosticEntry> = emptyList(),
     onClearDiagnostics: () -> Unit = {},
     deadLetterCleanupTasks: List<CleanupTaskSummary> = emptyList(),
-    onRetryCleanupTask: (String) -> Unit = {},
+    onRetryAllCleanup: suspend () -> Boolean = { true },
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -176,7 +176,7 @@ internal fun SettingsScreen(
                 diagnostics = diagnostics,
                 onClearDiagnostics = onClearDiagnostics,
                 deadLetterCleanupTasks = deadLetterCleanupTasks,
-                onRetryCleanupTask = onRetryCleanupTask,
+                onRetryAllCleanup = onRetryAllCleanup,
                 appUpdateManager = appUpdateManager,
                 appUpdateState = appUpdateState,
                 appDownloadState = appDownloadState,
@@ -205,7 +205,8 @@ private fun SettingsHubScreen(
     onSelectSearchResult: (SettingsSearchResult) -> Unit,
 ) {
     val context = LocalContext.current
-    val searchResults = remember(searchQuery, context) {
+    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
+    val searchResults = remember(searchQuery, context, configuration) {
         SettingsRegistry.search(context, searchQuery)
     }
     val allCategories = remember { SettingsCategoryId.entries }
@@ -513,7 +514,7 @@ private fun SettingsCategorySubPage(
     diagnostics: List<DiagnosticEntry>,
     onClearDiagnostics: () -> Unit,
     deadLetterCleanupTasks: List<CleanupTaskSummary>,
-    onRetryCleanupTask: (String) -> Unit,
+    onRetryAllCleanup: suspend () -> Boolean,
     appUpdateManager: AppUpdateManager,
     appUpdateState: AppUpdateCheckState,
     appDownloadState: com.mvrk.vrka.update.AppUpdateDownloadState = com.mvrk.vrka.update.AppUpdateDownloadState.Idle,
@@ -603,7 +604,7 @@ private fun SettingsCategorySubPage(
                 )
             },
         )
-        SettingsCategoryId.STORAGE_FILES -> listOf(
+        SettingsCategoryId.STORAGE_FILES -> listOfNotNull(
             SubPageGroupSlot(
                 key = "storage_location_group",
                 settingIds = setOf(
@@ -618,15 +619,19 @@ private fun SettingsCategorySubPage(
                     highlightedSettingId = highlightedSettingId,
                 )
             },
-            SubPageGroupSlot(
-                key = "storage_recovery_group",
-                settingIds = setOf(SettingsRegistry.ID_STORAGE_CLEANUP_RECOVERY),
-            ) {
-                SettingsStorageRecoveryGroup(
-                    deadLetterCleanupTasks = deadLetterCleanupTasks,
-                    onRetryCleanupTask = onRetryCleanupTask,
-                    highlighted = highlightedSettingId == SettingsRegistry.ID_STORAGE_CLEANUP_RECOVERY,
-                )
+            if (deadLetterCleanupTasks.isNotEmpty()) {
+                SubPageGroupSlot(
+                    key = "storage_recovery_group",
+                    settingIds = setOf(SettingsRegistry.ID_STORAGE_CLEANUP_RECOVERY),
+                ) {
+                    SettingsStorageRecoveryGroup(
+                        deadLetterCleanupTasks = deadLetterCleanupTasks,
+                        onRetryAllCleanup = onRetryAllCleanup,
+                        highlighted = highlightedSettingId == SettingsRegistry.ID_STORAGE_CLEANUP_RECOVERY,
+                    )
+                }
+            } else {
+                null
             },
         )
         SettingsCategoryId.BROWSER_FALLBACK -> listOf(

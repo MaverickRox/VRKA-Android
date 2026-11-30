@@ -743,7 +743,7 @@ internal fun HomeScreen(
                             Text(
                                 stringResource(
                                     R.string.metadata_subtitles_available,
-                                    subtitleSummary(snapshot),
+                                    subtitleSummary(snapshot, LocaleHelper.activeLocale(context)),
                                 ),
                                 style = MaterialTheme.typography.bodySmall.copy(
                                     fontFamily = VrkaMonoFamily,

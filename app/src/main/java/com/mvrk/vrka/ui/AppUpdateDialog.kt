@@ -143,8 +143,9 @@ fun AppUpdateDialog(
 
                 if (release.apkSizeBytes > 0 || release.publishedAt.isNotBlank()) {
                     Spacer(modifier = Modifier.height(8.dp))
+                    val locale = com.mvrk.vrka.LocaleHelper.activeLocale(androidx.compose.ui.platform.LocalContext.current)
                     val metaParts = buildList {
-                        if (release.apkSizeBytes > 0) add(formatFileSize(release.apkSizeBytes))
+                        if (release.apkSizeBytes > 0) add(formatFileSize(release.apkSizeBytes, locale))
                         if (release.publishedAt.isNotBlank()) add(formatPublishedDate(release.publishedAt))
                     }
                     Text(
@@ -255,8 +256,9 @@ fun AppUpdateDialog(
                             )
                             if (downloadState.totalBytes > 0) {
                                 Spacer(modifier = Modifier.height(4.dp))
+                                val locale = com.mvrk.vrka.LocaleHelper.activeLocale(androidx.compose.ui.platform.LocalContext.current)
                                 Text(
-                                    text = "${formatFileSize(downloadState.downloadedBytes)} / ${formatFileSize(downloadState.totalBytes)}",
+                                    text = "${formatFileSize(downloadState.downloadedBytes, locale)} / ${formatFileSize(downloadState.totalBytes, locale)}",
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontFamily = VrkaMonoFamily,
                                         fontSize = 11.sp,
@@ -539,15 +541,15 @@ private fun AnnotatedString.Builder.appendInlineFormattedText(
     }
 }
 
-private fun formatFileSize(bytes: Long): String {
+private fun formatFileSize(bytes: Long, locale: Locale = Locale.US): String {
     if (bytes <= 0) return ""
     val kb = bytes / 1024.0
     val mb = kb / 1024.0
     val gb = mb / 1024.0
     return when {
-        gb >= 1.0 -> String.format(Locale.US, "%.1f GB", gb)
-        mb >= 1.0 -> String.format(Locale.US, "%.1f MB", mb)
-        else -> String.format(Locale.US, "%.0f KB", kb)
+        gb >= 1.0 -> String.format(locale, "%.1f GB", gb)
+        mb >= 1.0 -> String.format(locale, "%.1f MB", mb)
+        else -> String.format(locale, "%.0f KB", kb)
     }
 }
 

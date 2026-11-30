@@ -279,14 +279,14 @@ internal object SettingsRegistry {
             category = SettingsCategoryId.STORAGE_FILES,
             titleRes = R.string.pref_save_location_mode,
             summaryRes = R.string.summary_save_location_mode,
-            keywords = listOf("ask every time", "use selected", "prompt", "folder", "default"),
+            keywords = listOf("ask where to save", "ask every time", "use selected", "prompt", "folder", "default"),
         ),
         SettingDescriptor(
             id = ID_STORAGE_CLEANUP_RECOVERY,
             category = SettingsCategoryId.STORAGE_FILES,
             titleRes = R.string.pref_storage_cleanup_recovery,
             summaryRes = R.string.summary_storage_cleanup_recovery,
-            keywords = listOf("dead letter", "cleanup", "retry", "temp", "orphan", "storage", "recovery"),
+            keywords = listOf("dead letter", "cleanup", "retry", "temp", "orphan", "storage"),
         ),
 
         // Browser fallback (4)

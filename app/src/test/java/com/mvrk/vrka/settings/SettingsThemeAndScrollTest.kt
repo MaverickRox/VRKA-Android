@@ -218,8 +218,8 @@ class SettingsThemeAndScrollTest {
             assertTrue("Category title '$title' must start uppercase", title.first().isUpperCase())
         }
         assertEquals("Components and Updates", context.getString(R.string.settings_cat_components_updates))
-        // Round 3 Part E3 renamed the Advanced toggle to the exact spec wording.
-        assertEquals("Allow Custom yt-dlp Builds", context.getString(R.string.pref_developer_custom_runtimes))
+        // Round 5 F3 updated the Advanced toggle to concise wording.
+        assertEquals("Custom yt-dlp Builds", context.getString(R.string.pref_developer_custom_runtimes))
         assertFalse("Summary must not expose 'WebExtension'", context.getString(R.string.summary_components_updates).contains("WebExtension"))
         assertFalse("Playlist error must not use 'please'", context.getString(R.string.playlist_load_failed).contains("please", ignoreCase = true))
         assertTrue(

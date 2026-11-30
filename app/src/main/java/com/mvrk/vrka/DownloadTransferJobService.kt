@@ -32,6 +32,10 @@ class DownloadTransferJobService : JobService() {
     private var postedNotificationIds = mutableSetOf<Int>()
     private val notificationThrottle = NotificationUpdateThrottle(REFRESH_INTERVAL_MS)
 
+    override fun attachBaseContext(newBase: android.content.Context) {
+        super.attachBaseContext(LocaleHelper.applyLocale(newBase))
+    }
+
     override fun onCreate() {
         super.onCreate()
         DownloadNotifications.ensureChannel(this)

@@ -41,6 +41,32 @@ internal object ResumeFailureFormatter {
             else -> trimmed
         }
     }
+
+    fun localizeSummary(context: Context, storedOrRaw: String): String {
+        val localizedContext = LocaleHelper.localizedContext(context)
+        val trimmed = storedOrRaw.trim()
+        if (trimmed.isBlank()) return ""
+        val lower = trimmed.lowercase(Locale.ROOT)
+        return when {
+            lower == "expired link" ||
+                lower.contains("linkexpiredexception") ||
+                (lower.contains("expired") && lower.contains("link")) ->
+                localizedContext.getString(R.string.diag_reason_expired_link)
+            lower == "server does not support resuming" ||
+                lower.contains("does not support byte-range") ||
+                lower.contains("does not support resuming") ->
+                localizedContext.getString(R.string.diag_reason_no_range_support)
+            lower == "file changed" ->
+                localizedContext.getString(R.string.diag_reason_file_changed)
+            lower == "page no longer offers the media" ||
+                lower.contains("no longer offers") ->
+                localizedContext.getString(R.string.diag_reason_no_playable_media)
+            lower == "partial file missing" ||
+                lower.contains("partial file missing") ->
+                localizedContext.getString(R.string.diag_reason_partial_file_missing)
+            else -> trimmed
+        }
+    }
 }
 
 /**

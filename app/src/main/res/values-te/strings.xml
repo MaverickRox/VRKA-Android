@@ -339,8 +339,8 @@
     <string name="diagnostics_export_warning">ఈ ఎగుమతి మూల లింక్‌లు మరియు వీక్షణ లేదా డౌన్‌లోడ్ కార్యకలాపాన్ని వెల్లడించవచ్చు. సున్నితమైన ఆధారాలు దాచబడతాయి.</string>
     <string name="diagnostics_export_include_source">పూర్తి అసలు మూల URL చేర్చు</string>
     <string name="label_template_needs_review">సమీక్ష అవసరం (అప్‌డేట్ చేసే వరకు నడవదు): %1$s</string>
-    <string name="pref_developer_custom_runtimes">కస్టమ్ yt-dlp బిల్డ్‌లను అనుమతించు</string>
-    <string name="desc_developer_custom_runtimes">అధునాతన వినియోగదారులకు. దాని SHA-256 ధృవీకరించిన తర్వాత మరో yt-dlp బిల్డ్‌ను ఇన్‌స్టాల్ చేయడానికి అనుమతిస్తుంది.</string>
+    <string name="pref_developer_custom_runtimes">కస్టమ్ yt-dlp బిల్డ్‌లు</string>
+    <string name="desc_developer_custom_runtimes">అధునాతనమైనది. SHA-256 ధృవీకరించిన తర్వాత మరొక బిల్డ్‌ను ఇన్‌స్టాల్ చేయడానికి అనుమతిస్తుంది.</string>
     <string name="runtime_expected_sha256_hint">అంచనా చేసిన SHA-256 (64 హెక్స్ అక్షరాలు)</string>
     <string name="runtime_sha256_required">చెల్లుబాటు అయ్యే 64-అక్షరాల SHA-256 చెక్‌సమ్‌ను నమోదు చేయండి.</string>
     <string name="runtime_owner_label">రిపోజిటరీ యజమాని: %1$s</string>
@@ -369,8 +369,8 @@
     <string name="settings_cat_live_alerts_desc">డౌన్‌లోడ్ పురోగతిని చూపించే రెండు మార్గాలు మరియు లైవ్ హెచ్చరిక కోసం Android అనుమతి.</string>
     <string name="settings_cat_appearance">రూపం</string>
     <string name="settings_cat_appearance_desc">థీమ్ మోడ్, AMOLED నలుపు, ఫాంట్, యాప్ భాష</string>
-    <string name="pref_save_location_mode">సేవ్ స్థాన ప్రవర్తన</string>
-    <string name="summary_save_location_mode">ప్రతిసారీ అడగండి లేదా డిఫాల్ట్ ఫోల్డర్‌కు నేరుగా సేవ్ చేయండి</string>
+    <string name="pref_save_location_mode">ఎక్కడ సేవ్ చేయాలో అడగండి</string>
+    <string name="summary_save_location_mode">ప్రతి డౌన్‌లోడ్ ముందు సేవ్ ఫోల్డర్‌ను ఎంచుకోండి.</string>
     <string name="pref_default_embed_thumbnail">డిఫాల్ట్‌గా కవర్ ఆర్ట్‌ను పొందుపరచండి</string>
     <string name="desc_default_embed_thumbnail_enabled">డౌన్‌లోడ్ షీట్‌లలో కవర్ ఆర్ట్ ఎంబెడ్డింగ్‌ను ముందే ఆన్ చేయండి (ఆడియో మరియు వీడియో)</string>
     <string name="desc_default_embed_thumbnail_disabled">కొత్త డౌన్‌లోడ్ షీట్‌లలో డిఫాల్ట్‌గా ఆఫ్</string>
@@ -383,7 +383,7 @@
     <string name="summary_ytdlp_channel">Stable మరియు Nightly విడుదలల మధ్య మారండి</string>
     <string name="summary_browser_engine">బిల్ట్-ఇన్ బ్రౌజర్ సిద్ధతను తనిఖీ చేయండి</string>
     <string name="summary_browser_session">కుకీలు, సైట్ నిల్వ మరియు గుర్తించిన మీడియా కాష్ రీసెట్ చేయండి</string>
-    <string name="pref_storage_cleanup_recovery">నిల్వ శుభ్రత మరియు పునరుద్ధరణ</string>
+    <string name="pref_storage_cleanup_recovery">శుభ్రపరచడం పెండింగ్‌లో ఉంది</string>
     <string name="summary_storage_cleanup_recovery">విఫలమైన తాత్కాలిక నిల్వ శుభ్రపరిచే పనులను మళ్లీ ప్రయత్నించండి</string>
     <string name="summary_diagnostic_logs">స్థానిక లోపాల లాగ్‌లను చూడండి, కాపీ చేయండి, ఎగుమతి చేయండి లేదా క్లియర్ చేయండి</string>
     <string name="pref_about_vrka">VRKA గురించి</string>
@@ -399,7 +399,7 @@
     <string name="settings_cat_network_speed">నెట్‌వర్క్ మరియు వేగం</string>
     <string name="settings_cat_network_speed_desc">క్యూ సమకాలీనత మరియు మల్టీ-కనెక్షన్</string>
     <string name="settings_cat_storage_files">నిల్వ మరియు ఫైళ్లు</string>
-    <string name="settings_cat_storage_files_desc">సేవ్ ఫోల్డర్, ప్రాంప్ట్ మరియు పునరుద్ధరణ</string>
+    <string name="settings_cat_storage_files_desc">డిఫాల్ట్ ఫోల్డర్ మరియు సేవ్ ప్రాంప్ట్</string>
     <string name="settings_cat_browser_fallback">బ్రౌజర్ ఫాల్‌బ్యాక్</string>
     <string name="settings_cat_browser_fallback_desc">GeckoView ఇంజన్, uBlock Origin మరియు ప్రైవేట్ సెషన్</string>
     <string name="settings_cat_components_updates">భాగాలు మరియు నవీకరణలు</string>
@@ -413,8 +413,8 @@
     <string name="settings_label_download_defaults">డౌన్‌లోడ్ డీఫాల్ట్‌లు</string>
     <string name="settings_label_queue_concurrency">క్యూ సమకాలీనత</string>
     <string name="settings_label_multi_connection">మల్టీ-కనెక్షన్ ఇంజన్</string>
-    <string name="settings_label_save_location">సేవ్ స్థానం</string>
-    <string name="settings_label_recovery">పునరుద్ధరణ</string>
+    <string name="settings_label_save_location">సేవ్ ఫోల్డర్</string>
+    <string name="settings_label_recovery">శుభ్రపరచడం</string>
     <string name="settings_label_components">భాగాలు</string>
     <string name="settings_label_update_prefs">అప్‌డేట్ ప్రాధాన్యతలు</string>
     <string name="settings_label_ytdlp_runtime">yt-dlp బిల్డ్</string>
@@ -491,7 +491,7 @@
     <string name="live_alert_blocked_warning">Android లైవ్ హెచ్చరికలను నిరోధిస్తోంది. మీరు అనుమతించే వరకు VRKA క్లాసిక్ నోటిఫికేషన్‌ను చూపుతుంది.</string>
     <string name="about_check_updates_title">అప్‌డేట్‌లను తనిఖీ చేయి</string>
     <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView మరియు FFmpeg</string>
-    <string name="about_source_code_summary">GitHub · MaverickRox/VRKA-Android</string>
+    <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
     <string name="about_release_notes_title">రిలీజ్ నోట్స్</string>
     <string name="about_release_notes_summary">ఏమి మారిందో చూడండి</string>
     <string name="about_report_issue_title">సమస్యను నివేదించండి</string>
@@ -530,4 +530,17 @@
     <string name="ytdlp_build_verified">ధృవీకరించబడింది</string>
     <string name="ytdlp_source_custom">కస్టమ్</string>
     <string name="ytdlp_source_official">అధికారిక</string>
+
+    <string name="time_just_now">ఇప్పుడే</string>
+    <string name="btn_retry_now">ఇప్పుడే మళ్లీ ప్రయత్నించండి</string>
+    <string name="about_last_checked_line">చివరిగా తనిఖీ %1$s</string>
+    <string name="diag_reason_expired_link">గడువు ముగిసిన లింక్</string>
+    <string name="diag_reason_no_range_support">సర్వర్ కొనసాగింపుకు మద్దతు ఇవ్వదు</string>
+    <string name="diag_reason_file_changed">ఫైల్ మారింది</string>
+    <string name="diag_reason_no_playable_media">పేజీ ఇకపై మీడియాను అందించడం లేదు</string>
+    <string name="diag_reason_partial_file_missing">పాక్షిక ఫైల్ లేదు</string>
+    <plurals name="cleanup_pending_items">
+        <item quantity="one">%1$d అంశం తొలగించడానికి వేచి ఉంది.</item>
+        <item quantity="other">%1$d అంశాలు తొలగించడానికి వేచి ఉన్నాయి.</item>
+    </plurals>
 </resources>

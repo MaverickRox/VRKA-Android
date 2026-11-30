@@ -339,8 +339,8 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="diagnostics_export_warning">Dieser Export kann Quelllinks und Anzeige- oder Downloadaktivitäten offenlegen. Sensible Anmeldedaten bleiben redigiert.</string>
     <string name="diagnostics_export_include_source">Vollständige ursprüngliche Quell-URL einschließen</string>
     <string name="label_template_needs_review">Überprüfung erforderlich (wird bis zur Aktualisierung nicht ausgeführt): %1$s</string>
-    <string name="pref_developer_custom_runtimes">Eigene yt-dlp-Builds erlauben</string>
-    <string name="desc_developer_custom_runtimes">Für fortgeschrittene Nutzer. Erlaubt die Installation eines anderen yt-dlp-Builds nach Prüfung seiner SHA-256.</string>
+    <string name="pref_developer_custom_runtimes">Eigene yt-dlp-Builds</string>
+    <string name="desc_developer_custom_runtimes">Erweitert. Ermöglicht die Installation eines anderen Builds nach SHA-256-Prüfung.</string>
     <string name="runtime_expected_sha256_hint">Erwartete SHA-256 (64 Hex-Zeichen)</string>
     <string name="runtime_sha256_required">Gültige 64-stellige SHA-256-Prüfsumme eingeben.</string>
     <string name="runtime_owner_label">Repository-Eigentümer: %1$s</string>
@@ -369,8 +369,8 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="settings_cat_live_alerts_desc">Zwei Arten der Fortschrittsanzeige und die Android-Berechtigung für Live-Hinweise.</string>
     <string name="settings_cat_appearance">Darstellung</string>
     <string name="settings_cat_appearance_desc">Designmodus, AMOLED-Schwarz, Schriftart, App-Sprache</string>
-    <string name="pref_save_location_mode">Verhalten für Speicherort</string>
-    <string name="summary_save_location_mode">Jedes Mal fragen oder direkt im Standardordner speichern</string>
+    <string name="pref_save_location_mode">Vor dem Speichern fragen</string>
+    <string name="summary_save_location_mode">Speicherordner vor jedem Download auswählen.</string>
     <string name="pref_default_embed_thumbnail">Coverbild standardmäßig einbetten</string>
     <string name="desc_default_embed_thumbnail_enabled">Cover-Einbettung in Download-Dialogen voraktivieren (Audio und Video)</string>
     <string name="desc_default_embed_thumbnail_disabled">Standardmäßig in neuen Download-Dialogen deaktiviert</string>
@@ -383,7 +383,7 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="summary_ytdlp_channel">Zwischen Stable- und Nightly-Releases wechseln</string>
     <string name="summary_browser_engine">Bereitschaft des integrierten Browsers prüfen</string>
     <string name="summary_browser_session">Cookies, Websitedaten und erkannten Medien-Cache zurücksetzen</string>
-    <string name="pref_storage_cleanup_recovery">Speicherbereinigung und Wiederherstellung</string>
+    <string name="pref_storage_cleanup_recovery">Bereinigung ausstehend</string>
     <string name="summary_storage_cleanup_recovery">Fehlgeschlagene temporäre Bereinigungsaufgaben wiederholen</string>
     <string name="summary_diagnostic_logs">Lokale Fehlerprotokolle ansehen, kopieren, exportieren oder löschen</string>
     <string name="pref_about_vrka">Über VRKA</string>
@@ -399,7 +399,7 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="settings_cat_network_speed">Netzwerk und Geschwindigkeit</string>
     <string name="settings_cat_network_speed_desc">Warteschlangen-Parallelität und Multi-Verbindungen</string>
     <string name="settings_cat_storage_files">Speicher und Dateien</string>
-    <string name="settings_cat_storage_files_desc">Speicherordner, Abfragen und Bereinigungswiederherstellung</string>
+    <string name="settings_cat_storage_files_desc">Standardordner und Speicherabfrage</string>
     <string name="settings_cat_browser_fallback">Browser-Fallback</string>
     <string name="settings_cat_browser_fallback_desc">GeckoView, uBlock Origin, Medienerkennung und private Sitzung</string>
     <string name="settings_cat_components_updates">Komponenten und Updates</string>
@@ -413,8 +413,8 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="settings_label_download_defaults">Download-Standards</string>
     <string name="settings_label_queue_concurrency">Warteschlangen-Parallelität</string>
     <string name="settings_label_multi_connection">Multi-Connection-Engine</string>
-    <string name="settings_label_save_location">Speicherort</string>
-    <string name="settings_label_recovery">Wiederherstellung</string>
+    <string name="settings_label_save_location">Speicherordner</string>
+    <string name="settings_label_recovery">Bereinigung</string>
     <string name="settings_label_components">Komponenten</string>
     <string name="settings_label_update_prefs">Update-Einstellungen</string>
     <string name="settings_label_ytdlp_runtime">yt-dlp-Build</string>
@@ -491,7 +491,7 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="live_alert_blocked_warning">Android blockiert Live-Hinweise. VRKA zeigt stattdessen eine klassische Benachrichtigung, bis du es erlaubst.</string>
     <string name="about_check_updates_title">Nach Updates suchen</string>
     <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView und FFmpeg</string>
-    <string name="about_source_code_summary">GitHub · MaverickRox/VRKA-Android</string>
+    <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
     <string name="about_release_notes_title">Versionshinweise</string>
     <string name="about_release_notes_summary">Sieh, was sich geändert hat</string>
     <string name="about_report_issue_title">Problem melden</string>
@@ -530,4 +530,17 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="ytdlp_build_verified">Verifiziert</string>
     <string name="ytdlp_source_custom">Benutzerdef.</string>
     <string name="ytdlp_source_official">Offiziell</string>
+
+    <string name="time_just_now">Gerade eben</string>
+    <string name="btn_retry_now">Jetzt wiederholen</string>
+    <string name="about_last_checked_line">Zuletzt geprüft %1$s</string>
+    <string name="diag_reason_expired_link">Abgelaufener Link</string>
+    <string name="diag_reason_no_range_support">Server unterstützt keine Fortsetzung</string>
+    <string name="diag_reason_file_changed">Datei geändert</string>
+    <string name="diag_reason_no_playable_media">Seite bietet die Medien nicht mehr an</string>
+    <string name="diag_reason_partial_file_missing">Teilweise geladene Datei fehlt</string>
+    <plurals name="cleanup_pending_items">
+        <item quantity="one">%1$d Element wartet auf Entfernung.</item>
+        <item quantity="other">%1$d Elemente warten auf Entfernung.</item>
+    </plurals>
 </resources>

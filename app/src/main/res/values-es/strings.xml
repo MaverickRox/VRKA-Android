@@ -339,8 +339,8 @@
     <string name="diagnostics_export_warning">Esta exportación puede revelar enlaces de origen y actividad de visualización o descarga. Las credenciales sensibles siguen ocultas.</string>
     <string name="diagnostics_export_include_source">Incluir la URL de origen original completa</string>
     <string name="label_template_needs_review">Requiere revisión (no se ejecutará hasta actualizarse): %1$s</string>
-    <string name="pref_developer_custom_runtimes">Permitir compilaciones personalizadas de yt-dlp</string>
-    <string name="desc_developer_custom_runtimes">Para usuarios avanzados. Permite instalar otra compilación de yt-dlp después de comprobar su SHA-256.</string>
+    <string name="pref_developer_custom_runtimes">Compilaciones yt-dlp personalizadas</string>
+    <string name="desc_developer_custom_runtimes">Avanzado. Permite instalar otra compilación tras verificar su SHA-256.</string>
     <string name="runtime_expected_sha256_hint">SHA-256 esperado (64 caracteres hex.)</string>
     <string name="runtime_sha256_required">Introduce una suma SHA-256 válida de 64 caracteres.</string>
     <string name="runtime_owner_label">Propietario del repositorio: %1$s</string>
@@ -369,8 +369,8 @@
     <string name="settings_cat_live_alerts_desc">Dos formas de mostrar el progreso y el permiso de Android para los avisos en vivo.</string>
     <string name="settings_cat_appearance">Apariencia</string>
     <string name="settings_cat_appearance_desc">Tema, negro AMOLED, tipografía, idioma de la app</string>
-    <string name="pref_save_location_mode">Comportamiento de guardado</string>
-    <string name="summary_save_location_mode">Preguntar siempre o guardar directamente en la carpeta predeterminada</string>
+    <string name="pref_save_location_mode">Preguntar dónde guardar</string>
+    <string name="summary_save_location_mode">Elige la carpeta de guardado antes de cada descarga.</string>
     <string name="pref_default_embed_thumbnail">Incrustar carátula por defecto</string>
     <string name="desc_default_embed_thumbnail_enabled">Activar por defecto la carátula en los paneles de descarga (audio y vídeo)</string>
     <string name="desc_default_embed_thumbnail_disabled">Desactivado por defecto en nuevos paneles de descarga</string>
@@ -383,7 +383,7 @@
     <string name="summary_ytdlp_channel">Cambiar entre versiones estables y nocturnas</string>
     <string name="summary_browser_engine">Comprobar estado del navegador integrado</string>
     <string name="summary_browser_session">Restablecer cookies, almacenamiento de sitios y caché multimedia</string>
-    <string name="pref_storage_cleanup_recovery">Limpieza y recuperación de almacenamiento</string>
+    <string name="pref_storage_cleanup_recovery">Limpieza pendiente</string>
     <string name="summary_storage_cleanup_recovery">Reintentar tareas fallidas de limpieza temporal</string>
     <string name="summary_diagnostic_logs">Ver, copiar, exportar o borrar registros de errores locales</string>
     <string name="pref_about_vrka">Acerca de VRKA</string>
@@ -399,7 +399,7 @@
     <string name="settings_cat_network_speed">Red y velocidad</string>
     <string name="settings_cat_network_speed_desc">Concurrencia de cola y descargas multiconexión</string>
     <string name="settings_cat_storage_files">Almacenamiento y archivos</string>
-    <string name="settings_cat_storage_files_desc">Carpeta de guardado, avisos y recuperación de limpieza</string>
+    <string name="settings_cat_storage_files_desc">Carpeta predeterminada y confirmación</string>
     <string name="settings_cat_browser_fallback">Navegador de respaldo</string>
     <string name="settings_cat_browser_fallback_desc">Motor GeckoView, uBlock Origin, detección de medios y sesión</string>
     <string name="settings_cat_components_updates">Componentes y actualizaciones</string>
@@ -413,8 +413,8 @@
     <string name="settings_label_download_defaults">Opciones de descarga</string>
     <string name="settings_label_queue_concurrency">Concurrencia de cola</string>
     <string name="settings_label_multi_connection">Motor multiconexión</string>
-    <string name="settings_label_save_location">Ubicación de guardado</string>
-    <string name="settings_label_recovery">Recuperación</string>
+    <string name="settings_label_save_location">Carpeta de guardado</string>
+    <string name="settings_label_recovery">Limpieza</string>
     <string name="settings_label_components">Componentes</string>
     <string name="settings_label_update_prefs">Preferencias de actualización</string>
     <string name="settings_label_ytdlp_runtime">Compilación de yt-dlp</string>
@@ -491,7 +491,7 @@
     <string name="live_alert_blocked_warning">Android está bloqueando los avisos en vivo. VRKA muestra una notificación clásica hasta que lo permitas.</string>
     <string name="about_check_updates_title">Buscar actualizaciones</string>
     <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView y FFmpeg</string>
-    <string name="about_source_code_summary">GitHub · MaverickRox/VRKA-Android</string>
+    <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
     <string name="about_release_notes_title">Notas de la versión</string>
     <string name="about_release_notes_summary">Ver qué cambió</string>
     <string name="about_report_issue_title">Informar de un problema</string>
@@ -530,4 +530,18 @@
     <string name="ytdlp_build_verified">Verificado</string>
     <string name="ytdlp_source_custom">Personalizado</string>
     <string name="ytdlp_source_official">Oficial</string>
+
+    <string name="time_just_now">Justo ahora</string>
+    <string name="btn_retry_now">Reintentar ahora</string>
+    <string name="about_last_checked_line">Última comprobación %1$s</string>
+    <string name="diag_reason_expired_link">Enlace caducado</string>
+    <string name="diag_reason_no_range_support">El servidor no admite reanudación</string>
+    <string name="diag_reason_file_changed">Archivo modificado</string>
+    <string name="diag_reason_no_playable_media">La página ya no ofrece el contenido multimedia</string>
+    <string name="diag_reason_partial_file_missing">Falta el archivo parcial</string>
+    <plurals name="cleanup_pending_items">
+        <item quantity="one">%1$d elemento esperando ser eliminado.</item>
+        <item quantity="many">%1$d elementos esperando ser eliminados.</item>
+        <item quantity="other">%1$d elementos esperando ser eliminados.</item>
+    </plurals>
 </resources>

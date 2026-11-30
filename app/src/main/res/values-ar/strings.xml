@@ -339,8 +339,8 @@
     <string name="diagnostics_export_warning">قد يكشف هذا التصدير روابط المصدر ونشاط المشاهدة أو التنزيل. تبقى بيانات الاعتماد الحساسة محجوبة.</string>
     <string name="diagnostics_export_include_source">تضمين رابط المصدر الأصلي الكامل</string>
     <string name="label_template_needs_review">يتطلب مراجعة (لن يعمل حتى يتم تحديثه): %1$s</string>
-    <string name="pref_developer_custom_runtimes">السماح ببناءات yt-dlp المخصصة</string>
-    <string name="desc_developer_custom_runtimes">للمستخدمين المتقدمين. يتيح تثبيت بناء yt-dlp آخر بعد التحقق من SHA-256 الخاص به.</string>
+    <string name="pref_developer_custom_runtimes">إصدارات yt-dlp مخصصة</string>
+    <string name="desc_developer_custom_runtimes">للمتقدمين. يتيح تثبيت إصدار آخر بعد التحقق من SHA-256.</string>
     <string name="runtime_expected_sha256_hint">تجزئة SHA-256 المتوقعة (64 محرفاً)</string>
     <string name="runtime_sha256_required">أدخل المجموع الاختباري الصحيح SHA-256 المكوّن من 64 محرفاً.</string>
     <string name="runtime_owner_label">مالك المستودع: %1$s</string>
@@ -369,8 +369,8 @@
     <string name="settings_cat_live_alerts_desc">طريقتان لعرض تقدم التنزيل، وإذن أندرويد للتنبيهات المباشرة.</string>
     <string name="settings_cat_appearance">المظهر</string>
     <string name="settings_cat_appearance_desc">وضع السمة، الأسود AMOLED، الخطوط، لغة التطبيق</string>
-    <string name="pref_save_location_mode">سلوك موقع الحفظ</string>
-    <string name="summary_save_location_mode">اسأل في كل مرة أو احفظ مباشرة في المجلد الافتراضي</string>
+    <string name="pref_save_location_mode">السؤال عن مكان الحفظ</string>
+    <string name="summary_save_location_mode">اختر مجلد الحفظ قبل كل تنزيل.</string>
     <string name="pref_default_embed_thumbnail">تضمين الغلاف افتراضيًا</string>
     <string name="desc_default_embed_thumbnail_enabled">تفعيل تضمين صورة الغلاف مسبقًا في نوافذ التنزيل (الصوت والفيديو)</string>
     <string name="desc_default_embed_thumbnail_disabled">معطل افتراضيًا في نوافذ التنزيل الجديدة</string>
@@ -383,7 +383,7 @@
     <string name="summary_ytdlp_channel">التبديل بين الإصدارات المستقرة والليلية</string>
     <string name="summary_browser_engine">فحص جاهزية المتصفح المدمج</string>
     <string name="summary_browser_session">إعادة تعيين ملفات الارتباط وتخزين الموقع وذاكرة الوسائط المكتشفة</string>
-    <string name="pref_storage_cleanup_recovery">تنظيف التخزين والاسترداد</string>
+    <string name="pref_storage_cleanup_recovery">تنظيف معلق</string>
     <string name="summary_storage_cleanup_recovery">إعادة محاولة مهام تنظيف التخزين المؤقت الفاشلة</string>
     <string name="summary_diagnostic_logs">فحص سجلات الأخطاء المحلية أو نسخها أو تصديرها أو مسحها</string>
     <string name="pref_about_vrka">حول VRKA</string>
@@ -399,7 +399,7 @@
     <string name="settings_cat_network_speed">الشبكة والسرعة</string>
     <string name="settings_cat_network_speed_desc">تزامن قائمة الانتظار وتعدد الاتصالات</string>
     <string name="settings_cat_storage_files">التخزين والملفات</string>
-    <string name="settings_cat_storage_files_desc">مجلد الحفظ والمطالبات واستعادة التنظيف</string>
+    <string name="settings_cat_storage_files_desc">المجلد الافتراضي وسؤال الحفظ</string>
     <string name="settings_cat_browser_fallback">متصفح الاحتياط</string>
     <string name="settings_cat_browser_fallback_desc">محرك GeckoView وuBlock Origin والجلسة الخاصة</string>
     <string name="settings_cat_components_updates">المكونات والتحديثات</string>
@@ -413,8 +413,8 @@
     <string name="settings_label_download_defaults">افتراضيات التنزيل</string>
     <string name="settings_label_queue_concurrency">تزامن قائمة الانتظار</string>
     <string name="settings_label_multi_connection">محرك تعدد الاتصالات</string>
-    <string name="settings_label_save_location">موقع الحفظ</string>
-    <string name="settings_label_recovery">الاستعادة</string>
+    <string name="settings_label_save_location">مجلد الحفظ</string>
+    <string name="settings_label_recovery">التنظيف</string>
     <string name="settings_label_components">المكونات</string>
     <string name="settings_label_update_prefs">تفضيلات التحديث</string>
     <string name="settings_label_ytdlp_runtime">بناء yt-dlp</string>
@@ -491,7 +491,7 @@
     <string name="live_alert_blocked_warning">أندرويد يحظر التنبيهات المباشرة. يعرض VRKA إشعارًا كلاسيكيًا بدلاً من ذلك حتى تسمح به.</string>
     <string name="about_check_updates_title">التحقق من التحديثات</string>
     <string name="about_components_summary">yt-dlp وuBlock Origin وGeckoView وFFmpeg</string>
-    <string name="about_source_code_summary">GitHub · MaverickRox/VRKA-Android</string>
+    <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
     <string name="about_release_notes_title">ملاحظات الإصدار</string>
     <string name="about_release_notes_summary">شاهد ما تغير</string>
     <string name="about_report_issue_title">الإبلاغ عن مشكلة</string>
@@ -530,4 +530,21 @@
     <string name="ytdlp_build_verified">تم التحقق</string>
     <string name="ytdlp_source_custom">مخصص</string>
     <string name="ytdlp_source_official">رسمي</string>
+
+    <string name="time_just_now">الآن</string>
+    <string name="btn_retry_now">إعادة المحاولة الآن</string>
+    <string name="about_last_checked_line">آخر فحص %1$s</string>
+    <string name="diag_reason_expired_link">انتهت صلاحية الرابط</string>
+    <string name="diag_reason_no_range_support">الخادم لا يدعم الاستئناف</string>
+    <string name="diag_reason_file_changed">تغيّر الملف</string>
+    <string name="diag_reason_no_playable_media">الصفحة لم تعد توفر الوسائط</string>
+    <string name="diag_reason_partial_file_missing">الملف الجزئي مفقود</string>
+    <plurals name="cleanup_pending_items">
+        <item quantity="zero">لا توجد عناصر بانتظار الإزالة.</item>
+        <item quantity="one">عنصر واحد (%1$d) بانتظار الإزالة.</item>
+        <item quantity="two">عنصران (%1$d) بانتظار الإزالة.</item>
+        <item quantity="few">%1$d عناصر بانتظار الإزالة.</item>
+        <item quantity="many">%1$d عنصرًا بانتظار الإزالة.</item>
+        <item quantity="other">%1$d عنصر بانتظار الإزالة.</item>
+    </plurals>
 </resources>

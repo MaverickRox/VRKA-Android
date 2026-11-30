@@ -347,8 +347,9 @@ internal fun SettingsRuntimeSection(
         }
         if (lastCheckedTimestamp > 0L) {
             row {
-                val relative = remember(lastCheckedTimestamp) {
-                    formatRelativeTime(lastCheckedTimestamp)
+                val activeLocaleTag = com.mvrk.vrka.LocaleHelper.activeLocale(context).toLanguageTag()
+                val relative = remember(lastCheckedTimestamp, activeLocaleTag) {
+                    formatRelativeTime(context, lastCheckedTimestamp)
                 }
                 SettingsInfoRow(
                     title = stringResource(R.string.ytdlp_build_last_checked_row),

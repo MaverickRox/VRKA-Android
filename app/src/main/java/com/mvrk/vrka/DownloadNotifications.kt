@@ -135,7 +135,8 @@ internal object DownloadNotifications {
 
     internal fun pausedTagFor(jobId: String): String = PAUSED_TAG_PREFIX + jobId
 
-    fun ensureChannel(context: Context) {
+    fun ensureChannel(rawContext: Context) {
+        val context = LocaleHelper.localizedContext(rawContext)
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         val channel = NotificationChannel(
             CHANNEL_ID,
@@ -174,7 +175,8 @@ internal object DownloadNotifications {
      * Posts the post-transfer record for a job that already reached [JobState.DONE]. The job
      * state is the guard: a retry, a cancellation, or a failure can never post this.
      */
-    fun notifyCompleted(context: Context, job: DownloadJob) {
+    fun notifyCompleted(rawContext: Context, job: DownloadJob) {
+        val context = LocaleHelper.localizedContext(rawContext)
         val allowed = job.state == JobState.DONE &&
             job.outputUris.isNotEmpty() &&
             canPostNotifications(context)
@@ -212,7 +214,8 @@ internal object DownloadNotifications {
         return NotificationManagerCompat.from(context).areNotificationsEnabled()
     }
 
-    fun buildCompleted(context: Context, job: DownloadJob): Notification {
+    fun buildCompleted(rawContext: Context, job: DownloadJob): Notification {
+        val context = LocaleHelper.localizedContext(rawContext)
         val title = sanitizeTitle(job.title, context.getString(R.string.notification_default_title))
         val text = completionText(context, job)
         val fileIntent = completionOpenIntent(context, job)
@@ -246,8 +249,10 @@ internal object DownloadNotifications {
         return builder.build()
     }
 
-    internal fun completionText(context: Context, job: DownloadJob): String {
-        val size = job.actualFinalFileBytes?.takeIf { it > 0L }?.let(::formatDownloadBytes)
+    internal fun completionText(rawContext: Context, job: DownloadJob): String {
+        val context = LocaleHelper.localizedContext(rawContext)
+        val locale = LocaleHelper.activeLocale(context)
+        val size = job.actualFinalFileBytes?.takeIf { it > 0L }?.let { formatDownloadBytes(it, locale) }
         return when {
             size == null -> context.getString(R.string.notification_download_completed)
             job.outputUris.size > 1 -> context.getString(
@@ -616,10 +621,11 @@ internal object DownloadNotifications {
     }
 
     fun build(
-        context: Context,
+        rawContext: Context,
         job: DownloadJob?,
         liveAlertsEnabled: Boolean = true,
     ): Notification {
+        val context = LocaleHelper.localizedContext(rawContext)
         val openIntent = openQueueIntent(context)
         val title = job?.let { formatNotificationTitle(context, it) }
             ?: context.getString(R.string.app_name)
@@ -694,9 +700,10 @@ internal object DownloadNotifications {
 
     @RequiresApi(Build.VERSION_CODES.BAKLAVA)
     internal fun buildQueueSummary(
-        context: Context,
+        rawContext: Context,
         activeJobs: List<DownloadJob>,
     ): Notification {
+        val context = LocaleHelper.localizedContext(rawContext)
         val brandColor = ContextCompat.getColor(context, R.color.vrka_purple)
         val aggregatePercent = queueAggregatePercent(activeJobs)
         val allPaused = activeJobs.isNotEmpty() && activeJobs.all { it.state == JobState.PAUSED }
@@ -858,7 +865,8 @@ internal object DownloadNotifications {
         )
     }
 
-    fun buildPaused(context: Context, job: DownloadJob): Notification {
+    fun buildPaused(rawContext: Context, job: DownloadJob): Notification {
+        val context = LocaleHelper.localizedContext(rawContext)
         val openIntent = openQueueIntent(context)
         val title = formatNotificationTitle(context, job)
         val status = context.getString(R.string.status_paused)
@@ -866,7 +874,8 @@ internal object DownloadNotifications {
         return buildLegacyProgressNotification(context, job, title, status, summary, openIntent)
     }
 
-    fun notifyPaused(context: Context, job: DownloadJob) {
+    fun notifyPaused(rawContext: Context, job: DownloadJob) {
+        val context = LocaleHelper.localizedContext(rawContext)
         if (job.state != JobState.PAUSED || !canPostNotifications(context)) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         ensureChannel(context)
@@ -886,7 +895,8 @@ internal object DownloadNotifications {
         }
     }
 
-    fun buildInterrupted(context: Context): Notification {
+    fun buildInterrupted(rawContext: Context): Notification {
+        val context = LocaleHelper.localizedContext(rawContext)
         val openIntent = openQueueIntent(context)
         val text = context.getString(R.string.notification_downloads_interrupted_text)
         return NotificationCompat.Builder(context, CHANNEL_ID)

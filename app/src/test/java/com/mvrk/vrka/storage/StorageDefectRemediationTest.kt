@@ -450,7 +450,9 @@ class StorageDefectRemediationTest {
         assertEquals(originalFailureClass, retried.lastErrorClass)
 
         ops.failDelete = false
-        assertTrue(manager.retryDeadLetterCleanup(dead.taskId))
+        val allCleared = manager.retryAllPendingCleanup()
+        assertEquals(emptyList<Any>(), manager.deadLetterCleanupTasks.value)
+        assertTrue(allCleared)
         assertFalse(ops.fileExists(uri))
         assertTrue(repo.cleanupStore.deadLetters().none { it.transactionId == "tx-dead-letter" })
     }

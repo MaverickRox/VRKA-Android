@@ -97,18 +97,19 @@ internal data class ComponentStatusPresentation(
             if (status.updateState == ComponentUpdateState.UPDATE_SUCCESS) {
                 return context.getString(R.string.status_updated_successfully, versionLabel(status.installedVersion))
             }
-            if (status.message.isNotBlank() && !status.message.startsWith("Updated successfully", ignoreCase = true)) {
-                return status.message
-            }
             return when {
                 status.checkState == ComponentCheckState.UP_TO_DATE ->
-                    status.latestVersion?.let { context.getString(R.string.status_up_to_date, versionLabel(it)) }
+                    (status.latestVersion ?: status.installedVersion.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) })
+                        ?.let { context.getString(R.string.status_up_to_date, versionLabel(it)) }
                 status.checkState == ComponentCheckState.UPDATE_AVAILABLE ->
                     status.latestVersion?.let { context.getString(R.string.status_update_available_version, versionLabel(it)) }
                 status.updateState == ComponentUpdateState.UPDATE_FAILED ->
                     status.error?.let { ComponentFailureFormatter.formatStatusMessage(it) }
                 status.checkState == ComponentCheckState.CHECK_FAILED ->
                     status.error?.let { context.getString(R.string.status_check_failed, it) }
+                status.message.startsWith("Channel switch:", ignoreCase = true) ->
+                    status.latestVersion?.let { context.getString(R.string.status_update_available_version, versionLabel(it)) }
+                        ?: status.message
                 else -> null
             }
         }

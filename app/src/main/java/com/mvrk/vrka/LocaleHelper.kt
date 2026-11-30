@@ -1,10 +1,13 @@
 package com.mvrk.vrka
 
+import android.app.LocaleManager
 import android.content.Context
 import android.content.res.Configuration
+import android.content.res.Resources
 import android.os.Build
 import android.os.LocaleList
 import androidx.core.content.edit
+import com.mvrk.vrka.update.AppUpdateNotificationFactory
 import java.util.Locale
 
 data class AppLanguage(
@@ -123,6 +126,11 @@ object LocaleHelper {
             } catch (_: Exception) {
             }
         }
+        runCatching {
+            val localizedCtx = localizedContext(context)
+            DownloadNotifications.ensureChannel(localizedCtx)
+            AppUpdateNotificationFactory.createChannel(localizedCtx)
+        }
     }
 
     private fun getStoredLegacyTag(context: Context): String {
@@ -137,24 +145,46 @@ object LocaleHelper {
         }
     }
 
-    fun applyLocale(baseContext: Context): Context {
-        val tag = getActiveLanguageTag(baseContext)
-        if (tag.isNotBlank()) {
-            val primaryLocale = Locale.forLanguageTag(tag)
-            Locale.setDefault(primaryLocale)
-            val config = Configuration(baseContext.resources.configuration)
-            config.setLocales(LocaleList(primaryLocale))
-            config.setLayoutDirection(primaryLocale)
-            return baseContext.createConfigurationContext(config)
+    fun systemDefaultLocale(fallbackContext: Context? = null): Locale {
+        val sysConfig = Resources.getSystem().configuration
+        val sysLocale = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            sysConfig.locales.takeIf { !it.isEmpty }?.get(0)
         } else {
-            val systemLocale = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-                baseContext.resources.configuration.locales[0]
+            @Suppress("DEPRECATION")
+            sysConfig.locale
+        }
+        if (sysLocale != null) return sysLocale
+        val fallback = fallbackContext?.resources?.configuration?.let { cfg ->
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                cfg.locales.takeIf { !it.isEmpty }?.get(0)
             } else {
                 @Suppress("DEPRECATION")
-                baseContext.resources.configuration.locale
+                cfg.locale
             }
-            Locale.setDefault(systemLocale)
-            return baseContext
         }
+        return fallback ?: Locale.getDefault()
+    }
+
+    fun activeLocale(context: Context): Locale {
+        val tag = getActiveLanguageTag(context)
+        return if (tag.isNotBlank()) Locale.forLanguageTag(tag) else systemDefaultLocale(context)
+    }
+
+    fun localizedContext(context: Context): Context = applyLocale(context)
+
+    fun applyLocale(baseContext: Context): Context {
+        val tag = getActiveLanguageTag(baseContext)
+        val config = Configuration(baseContext.resources.configuration)
+        if (tag.isNotBlank()) {
+            val primaryLocale = Locale.forLanguageTag(tag)
+            config.setLocales(LocaleList(primaryLocale))
+            config.setLayoutDirection(primaryLocale)
+        } else {
+            val sysLocales = Resources.getSystem().configuration.locales
+            val sysLocale = sysLocales.takeIf { !it.isEmpty }?.get(0) ?: systemDefaultLocale(baseContext)
+            config.setLocales(if (!sysLocales.isEmpty) sysLocales else LocaleList(sysLocale))
+            config.setLayoutDirection(sysLocale)
+        }
+        return baseContext.createConfigurationContext(config)
     }
 }

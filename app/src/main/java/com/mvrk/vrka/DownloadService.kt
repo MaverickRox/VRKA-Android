@@ -46,6 +46,10 @@ class DownloadService : Service() {
     private var foregroundTimedOut = false
     private var handingOffToTransferJob = false
 
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.applyLocale(newBase))
+    }
+
     override fun onCreate() {
         super.onCreate()
         DownloadNotifications.ensureChannel(this)

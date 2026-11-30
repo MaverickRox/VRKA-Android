@@ -129,10 +129,15 @@ internal fun SettingsDiagnosticsSection(
             diagnostics.forEach { entry ->
                 row {
                     val isExpanded = expandedDiagnosticId == entry.id
-                    val relativeTime = remember(entry.timestamp) {
-                        formatRelativeTime(entry.timestamp)
+                    val entryContext = androidx.compose.ui.platform.LocalContext.current
+                    val activeLocaleTag = com.mvrk.vrka.LocaleHelper.activeLocale(entryContext).toLanguageTag()
+                    val relativeTime = remember(entry.timestamp, activeLocaleTag) {
+                        formatRelativeTime(entryContext, entry.timestamp)
                     }
-                    val reasonSummary = entry.summary.ifBlank { entry.failureCategory }
+                    val localizedSummary = remember(entry.summary, activeLocaleTag) {
+                        com.mvrk.vrka.ResumeFailureFormatter.localizeSummary(entryContext, entry.summary)
+                    }
+                    val reasonSummary = localizedSummary.ifBlank { entry.failureCategory }
                     SettingsHighlightableRowBox(
                         highlighted = highlighted,
                         onClick = {
@@ -186,9 +191,9 @@ internal fun SettingsDiagnosticsSection(
                                         modifier = Modifier.padding(12.dp),
                                         verticalArrangement = Arrangement.spacedBy(4.dp),
                                     ) {
-                                        if (entry.summary.isNotBlank()) {
+                                        if (localizedSummary.isNotBlank()) {
                                             Text(
-                                                text = entry.summary,
+                                                text = localizedSummary,
                                                 style = SettingsTokens.RowSummaryStyle.copy(color = SettingsTokens.StatusWarning),
                                             )
                                         }
@@ -482,9 +487,15 @@ internal fun SettingsAboutLinksGroup(
         componentLastAutoCheckTimestamp,
         componentMap.values.maxOfOrNull { it.lastChecked } ?: 0L,
     )
-    val versionLine = if (lastCheckedTs > 0L) {
-        val rel = remember(lastCheckedTs) { formatRelativeTime(lastCheckedTs) }
-        stringResource(R.string.about_version_last_checked, cleanVersion, rel)
+    val lastCheckedRel = if (lastCheckedTs > 0L) {
+        val activeLocaleTag = com.mvrk.vrka.LocaleHelper.activeLocale(context).toLanguageTag()
+        val rel = remember(lastCheckedTs, activeLocaleTag) { formatRelativeTime(context, lastCheckedTs) }
+        stringResource(R.string.about_last_checked_line, rel)
+    } else {
+        null
+    }
+    val versionLine = if (lastCheckedRel != null) {
+        "${stringResource(R.string.about_version_only, cleanVersion)}\n$lastCheckedRel"
     } else {
         stringResource(R.string.about_version_only, cleanVersion)
     }

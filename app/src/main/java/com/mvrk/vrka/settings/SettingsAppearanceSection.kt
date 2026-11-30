@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -43,6 +44,7 @@ internal fun SettingsAppearanceSection(
     highlightedSettingId: String?,
 ) {
     val context = LocalContext.current
+    val configuration = LocalConfiguration.current
     var showThemeDialog by remember { mutableStateOf(false) }
     var showFontDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
@@ -56,7 +58,7 @@ internal fun SettingsAppearanceSection(
         FontPreference.VRKA_FONT -> stringResource(R.string.font_vrka)
         FontPreference.SYSTEM_FONT -> stringResource(R.string.font_system)
     }
-    val currentLanguage = remember(context) { LocaleHelper.getActiveLanguage(context) }
+    val currentLanguage = remember(context, configuration) { LocaleHelper.getActiveLanguage(context) }
     val currentLanguageDisplay = if (currentLanguage.code.isEmpty()) {
         stringResource(R.string.pref_system_default)
     } else {
@@ -130,7 +132,7 @@ internal fun SettingsAppearanceSection(
     }
 
     if (showLanguageDialog) {
-        val currentLang = remember(context) { LocaleHelper.getActiveLanguage(context) }
+        val currentLang = remember(context, configuration) { LocaleHelper.getActiveLanguage(context) }
         AlertDialog(
             onDismissRequest = { showLanguageDialog = false },
             shape = RoundedCornerShape(SettingsTokens.GroupCardCornerRadius),

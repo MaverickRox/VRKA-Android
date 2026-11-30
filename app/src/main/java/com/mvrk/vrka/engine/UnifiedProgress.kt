@@ -48,7 +48,7 @@ data class UnifiedProgressSnapshot(
      * - "324 MB • 3.8 MB/s (3.8x)"
      * - "Segment 45/120 • 324 MB • 3.8 MB/s (37%)"
      */
-    fun formatCardStatusText(): String {
+    fun formatCardStatusText(locale: Locale = Locale.US): String {
         val parts = mutableListOf<String>()
 
         // 1. Segments or bytes transferred
@@ -57,14 +57,14 @@ data class UnifiedProgressSnapshot(
         }
 
         if (totalBytes != null && totalBytes > 0L) {
-            parts.add("${formatBytes(downloadedBytes)} / ${formatBytes(totalBytes)}")
+            parts.add("${formatBytes(downloadedBytes, locale)} / ${formatBytes(totalBytes, locale)}")
         } else if (downloadedBytes > 0L) {
-            parts.add(formatBytes(downloadedBytes))
+            parts.add(formatBytes(downloadedBytes, locale))
         }
 
         // 2. Speed and/or realtime multiplier
-        val speedStr = bytesPerSecond?.let { formatSpeed(it) }
-        val multStr = realtimeMultiplier?.let { String.format(Locale.US, "%.1fx", it) }
+        val speedStr = bytesPerSecond?.let { formatSpeed(it, locale) }
+        val multStr = realtimeMultiplier?.let { String.format(locale, "%.1fx", it) }
 
         if (speedStr != null && multStr != null) {
             parts.add("$speedStr ($multStr)")
@@ -76,7 +76,7 @@ data class UnifiedProgressSnapshot(
 
         // 3. Percentage
         safePercentage?.let { pct ->
-            val pctStr = String.format(Locale.US, "%.0f%%", pct)
+            val pctStr = String.format(locale, "%.0f%%", pct)
             // Replace trailing or add percentage
             if (parts.isNotEmpty()) {
                 val last = parts.removeAt(parts.size - 1)
@@ -99,7 +99,7 @@ data class UnifiedProgressSnapshot(
     }
 
     companion object {
-        fun formatBytes(bytes: Long): String {
+        fun formatBytes(bytes: Long, locale: Locale = Locale.US): String {
             if (bytes <= 0L) return "0 B"
             val units = arrayOf("B", "KB", "MB", "GB", "TB")
             var b = bytes.toDouble()
@@ -108,11 +108,11 @@ data class UnifiedProgressSnapshot(
                 b /= 1024.0
                 unitIndex++
             }
-            return if (unitIndex == 0) "${bytes} B" else String.format(Locale.US, "%.1f %s", b, units[unitIndex])
+            return if (unitIndex == 0) "${bytes} B" else String.format(locale, "%.1f %s", b, units[unitIndex])
         }
 
-        fun formatSpeed(bytesPerSec: Long): String {
-            return "${formatBytes(bytesPerSec)}/s"
+        fun formatSpeed(bytesPerSec: Long, locale: Locale = Locale.US): String {
+            return "${formatBytes(bytesPerSec, locale)}/s"
         }
     }
 }

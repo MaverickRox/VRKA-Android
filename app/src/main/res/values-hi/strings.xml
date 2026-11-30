@@ -339,8 +339,8 @@
     <string name="diagnostics_export_warning">यह निर्यात स्रोत लिंक और देखने या डाउनलोड गतिविधि प्रकट कर सकता है। संवेदनशील क्रेडेंशियल्स छिपे रहते हैं।</string>
     <string name="diagnostics_export_include_source">पूरा मूल स्रोत URL शामिल करें</string>
     <string name="label_template_needs_review">समीक्षा आवश्यक (अपडेट होने तक नहीं चलेगा): %1$s</string>
-    <string name="pref_developer_custom_runtimes">कस्टम yt-dlp बिल्ड अनुमत करें</string>
-    <string name="desc_developer_custom_runtimes">उन्नत उपयोगकर्ताओं के लिए। SHA-256 जांचने के बाद दूसरा yt-dlp बिल्ड इंस्टॉल करने देता है।</string>
+    <string name="pref_developer_custom_runtimes">कस्टम yt-dlp बिल्ड</string>
+    <string name="desc_developer_custom_runtimes">उन्नत। SHA-256 जांच के बाद दूसरा बिल्ड इंस्टॉल करने देता है।</string>
     <string name="runtime_expected_sha256_hint">अपेक्षित SHA-256 (64 हेक्स वर्ण)</string>
     <string name="runtime_sha256_required">मान्य 64-वर्ण SHA-256 चेकसम दर्ज करें।</string>
     <string name="runtime_owner_label">रिपॉजिटरी स्वामी: %1$s</string>
@@ -369,8 +369,8 @@
     <string name="settings_cat_live_alerts_desc">डाउनलोड प्रगति दिखाने के दो तरीके और लाइव अलर्ट के लिए Android अनुमति।</string>
     <string name="settings_cat_appearance">दिखावट</string>
     <string name="settings_cat_appearance_desc">थीम मोड, AMOLED काला, फ़ॉन्ट, ऐप भाषा</string>
-    <string name="pref_save_location_mode">सेव स्थान व्यवहार</string>
-    <string name="summary_save_location_mode">हर बार पूछें या सीधे डिफ़ॉल्ट फ़ोल्डर में सहेजें</string>
+    <string name="pref_save_location_mode">पूछें कि कहाँ सहेजना है</string>
+    <string name="summary_save_location_mode">प्रत्येक डाउनलोड से पहले सहेजने का फ़ोल्डर चुनें.</string>
     <string name="pref_default_embed_thumbnail">डिफ़ॉल्ट रूप से कवर आर्ट एम्बेड करें</string>
     <string name="desc_default_embed_thumbnail_enabled">डाउनलोड शीट पर कवर आर्ट एम्बेडिंग पहले से सक्षम रखें (ऑडियो और वीडियो)</string>
     <string name="desc_default_embed_thumbnail_disabled">नई डाउनलोड शीट पर डिफ़ॉल्ट रूप से बंद</string>
@@ -383,7 +383,7 @@
     <string name="summary_ytdlp_channel">स्टेबल और नाइटली रिलीज़ के बीच बदलें</string>
     <string name="summary_browser_engine">बिल्ट-इन ब्राउज़र की स्थिति जांचें</string>
     <string name="summary_browser_session">कुकीज़, साइट स्टोरेज और खोजा गया मीडिया कैश रीसेट करें</string>
-    <string name="pref_storage_cleanup_recovery">स्टोरेज सफ़ाई और रिकवरी</string>
+    <string name="pref_storage_cleanup_recovery">सफाई लंबित</string>
     <string name="summary_storage_cleanup_recovery">विफल अस्थायी स्टोरेज सफ़ाई कार्यों का पुनः प्रयास करें</string>
     <string name="summary_diagnostic_logs">स्थानीय त्रुटि लॉग देखें, कॉपी करें, निर्यात करें या साफ़ करें</string>
     <string name="pref_about_vrka">VRKA के बारे में</string>
@@ -399,7 +399,7 @@
     <string name="settings_cat_network_speed">नेटवर्क और गति</string>
     <string name="settings_cat_network_speed_desc">समानांतर कतार और मल्टी-कनेक्शन स्थानांतरण</string>
     <string name="settings_cat_storage_files">स्टोरेज और फ़ाइलें</string>
-    <string name="settings_cat_storage_files_desc">सेव फ़ोल्डर, प्रॉम्प्ट और सफाई पुनर्प्राप्ति</string>
+    <string name="settings_cat_storage_files_desc">डिफ़ॉल्ट फ़ोल्डर और सहेजने का संकेत</string>
     <string name="settings_cat_browser_fallback">ब्राउज़र फ़ॉलबैक</string>
     <string name="settings_cat_browser_fallback_desc">GeckoView इंजन, uBlock Origin और निजी सत्र</string>
     <string name="settings_cat_components_updates">घटक और अपडेट</string>
@@ -413,8 +413,8 @@
     <string name="settings_label_download_defaults">डाउनलोड डिफ़ॉल्ट</string>
     <string name="settings_label_queue_concurrency">कतार समवर्तिता</string>
     <string name="settings_label_multi_connection">मल्टी-कनेक्शन इंजन</string>
-    <string name="settings_label_save_location">सेव स्थान</string>
-    <string name="settings_label_recovery">पुनर्प्राप्ति</string>
+    <string name="settings_label_save_location">सहेजने का फ़ोल्डर</string>
+    <string name="settings_label_recovery">सफाई</string>
     <string name="settings_label_components">घटक</string>
     <string name="settings_label_update_prefs">अपडेट प्राथमिकताएं</string>
     <string name="settings_label_ytdlp_runtime">yt-dlp बिल्ड</string>
@@ -491,7 +491,7 @@
     <string name="live_alert_blocked_warning">Android लाइव अलर्ट अवरुद्ध कर रहा है। जब तक आप अनुमति नहीं देते, VRKA क्लासिक सूचना दिखाता है।</string>
     <string name="about_check_updates_title">अपडेट जांचें</string>
     <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView और FFmpeg</string>
-    <string name="about_source_code_summary">GitHub · MaverickRox/VRKA-Android</string>
+    <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
     <string name="about_release_notes_title">रिलीज़ नोट्स</string>
     <string name="about_release_notes_summary">देखें क्या बदला</string>
     <string name="about_report_issue_title">समस्या बताएं</string>
@@ -530,4 +530,17 @@
     <string name="ytdlp_build_verified">सत्यापित</string>
     <string name="ytdlp_source_custom">कस्टम</string>
     <string name="ytdlp_source_official">आधिकारिक</string>
+
+    <string name="time_just_now">अभी-अभी</string>
+    <string name="btn_retry_now">अभी पुनः प्रयास करें</string>
+    <string name="about_last_checked_line">अंतिम जाँच %1$s</string>
+    <string name="diag_reason_expired_link">समाप्त लिंक</string>
+    <string name="diag_reason_no_range_support">सर्वर फिर से शुरू करने का समर्थन नहीं करता</string>
+    <string name="diag_reason_file_changed">फ़ाइल बदल गई</string>
+    <string name="diag_reason_no_playable_media">पृष्ठ अब मीडिया प्रदान नहीं करता</string>
+    <string name="diag_reason_partial_file_missing">आंशिक फ़ाइल मौजूद नहीं है</string>
+    <plurals name="cleanup_pending_items">
+        <item quantity="one">%1$d आइटम हटाए जाने की प्रतीक्षा में है।</item>
+        <item quantity="other">%1$d आइटम हटाए जाने की प्रतीक्षा में हैं।</item>
+    </plurals>
 </resources>

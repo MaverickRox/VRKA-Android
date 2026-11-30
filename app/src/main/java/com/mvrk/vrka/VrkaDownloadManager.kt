@@ -1216,16 +1216,15 @@ class VrkaDownloadManager internal constructor(
      */
     private suspend fun cleanupStagingWhenSafe(jobId: String, reason: String = "safe_cleanup") {
         if (isPaused(jobId)) return
-        if (!stagingRoot.exists()) {
-            // An unavailable staging volume is not proof that the files are absent.
-            runCatching { stagingCleanupStore.markPending(jobId) }
-            return
-        }
         if (!PathGuards.isSafeSingleSegmentId(jobId)) return
         val child = File(stagingRoot, jobId)
         if (!PathGuards.isInsideDirectory(stagingRoot, child)) return
         if (!child.exists()) {
             runCatching { stagingCleanupStore.clear(jobId) }
+            return
+        }
+        if (!stagingRoot.exists()) {
+            runCatching { stagingCleanupStore.markPending(jobId) }
             return
         }
         if (journalAllowsStagingCleanup(jobId)) {
@@ -2831,7 +2830,7 @@ class VrkaDownloadManager internal constructor(
                         0f
                     }
                     val speedText = snap.speedBytesPerSec.takeIf { it > 0L }
-                        ?.let { UnifiedProgressSnapshot.formatSpeed(it) }
+                        ?.let { UnifiedProgressSnapshot.formatSpeed(it, LocaleHelper.activeLocale(context)) }
                         .orEmpty()
                     update(
                         job.id,
@@ -3261,7 +3260,7 @@ class VrkaDownloadManager internal constructor(
                             update(
                                 job.id,
                                 progress = progress.percentage,
-                                speed = progress.speedBytesPerSec?.let { UnifiedProgressSnapshot.formatSpeed(it) }.orEmpty(),
+                                speed = progress.speedBytesPerSec?.let { UnifiedProgressSnapshot.formatSpeed(it, LocaleHelper.activeLocale(context)) }.orEmpty(),
                                 etaSeconds = progress.etaSeconds,
                                 downloadedBytes = progress.bytesRead,
                                 reportedTotalBytes = progress.totalBytes?.takeIf { it > 0L },
@@ -3769,13 +3768,13 @@ class VrkaDownloadManager internal constructor(
                 "stage=cleanupStaging stagingPath=${child.absolutePath} stagingExists=$childExists " +
                 "stagingBytes=$stagingSize deleteReason=$reason",
         )
-        if (!stagingRoot.exists()) {
-            runCatching { stagingCleanupStore.markPending(jobId) }
-            return@withContext false
-        }
         if (!child.exists()) {
             runCatching { stagingCleanupStore.clear(jobId) }
             return@withContext true
+        }
+        if (!stagingRoot.exists()) {
+            runCatching { stagingCleanupStore.markPending(jobId) }
+            return@withContext false
         }
         val deleted = runCatching { stagingDelete(child) }.getOrDefault(false)
         if (deleted && !child.exists()) {
@@ -3858,6 +3857,21 @@ class VrkaDownloadManager internal constructor(
         retryPendingStagingCleanup()
         refreshDeadLetterCleanupTasks()
         true
+    }
+
+    /**
+     * Retries every pending or dead-letter cleanup task across staging and history deletions.
+     */
+    suspend fun retryAllPendingCleanup(): Boolean = withContext(Dispatchers.IO) {
+        val currentDeadLetters = _deadLetterCleanupTasks.value
+        for (task in currentDeadLetters) {
+            runCatching { stagingCleanupStore.resetDeadLetter(task.taskId) }
+        }
+        reconcilePublicationJournalOnStartup()
+        retryPendingStagingCleanup()
+        retryPendingHistoryFileDeletions()
+        refreshDeadLetterCleanupTasks()
+        _deadLetterCleanupTasks.value.isEmpty()
     }
 
     /**
@@ -4173,7 +4187,7 @@ class VrkaDownloadManager internal constructor(
                             0f
                         }
                         val speedText = p.speedBytesPerSec.takeIf { it > 0L }
-                            ?.let { UnifiedProgressSnapshot.formatSpeed(it) }
+                            ?.let { UnifiedProgressSnapshot.formatSpeed(it, LocaleHelper.activeLocale(context)) }
                             .orEmpty()
                         update(
                             job.id,

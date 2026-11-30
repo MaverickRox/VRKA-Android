@@ -244,7 +244,6 @@ internal fun SettingsSaveLocationGroup(
     highlightedSettingId: String?,
 ) {
     val context = LocalContext.current
-    var showModeDialog by remember { mutableStateOf(false) }
 
     val folderPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocumentTree(),
@@ -259,13 +258,6 @@ internal fun SettingsSaveLocationGroup(
             }
             scope.launch { repository.setOutputTree(uri.toString()) }
         }
-    }
-
-    val useSelectedLabel = stringResource(R.string.save_location_use_selected)
-    val askEveryTimeLabel = stringResource(R.string.save_location_ask_every_time)
-    val currentModeLabel = when (settings.saveLocationMode) {
-        SaveLocationMode.REMEMBER_LOCATION -> useSelectedLabel
-        SaveLocationMode.ASK_EVERY_TIME -> askEveryTimeLabel
     }
 
     SettingsSectionLabel(stringResource(R.string.settings_label_save_location))
@@ -290,96 +282,67 @@ internal fun SettingsSaveLocationGroup(
             }
         }
         row {
-            SettingsChoiceRow(
+            SettingsToggleRow(
                 title = stringResource(R.string.pref_save_location_mode),
-                currentValue = currentModeLabel,
-                summary = if (settings.saveLocationMode == SaveLocationMode.REMEMBER_LOCATION) {
-                    stringResource(R.string.desc_location_selected)
-                } else {
-                    stringResource(R.string.desc_location_prompt)
-                },
+                summary = stringResource(R.string.summary_save_location_mode),
+                checked = settings.saveLocationMode == SaveLocationMode.ASK_EVERY_TIME,
                 highlighted = highlightedSettingId == SettingsRegistry.ID_SAVE_LOCATION_MODE,
-                onClick = { showModeDialog = true },
+                onCheckedChange = { askEveryTime ->
+                    scope.launch {
+                        repository.setSaveLocationMode(
+                            if (askEveryTime) SaveLocationMode.ASK_EVERY_TIME else SaveLocationMode.REMEMBER_LOCATION,
+                        )
+                    }
+                },
             )
         }
-    }
-
-    if (showModeDialog) {
-        SettingsChoiceSheet(
-            title = stringResource(R.string.pref_save_location_mode),
-            options = listOf(
-                SettingsRadioOption(SaveLocationMode.REMEMBER_LOCATION, useSelectedLabel),
-                SettingsRadioOption(SaveLocationMode.ASK_EVERY_TIME, askEveryTimeLabel),
-            ),
-            selectedValue = settings.saveLocationMode,
-            onSelect = { mode -> scope.launch { repository.setSaveLocationMode(mode) } },
-            onDismiss = { showModeDialog = false },
-        )
     }
 }
 
 @Composable
 internal fun SettingsStorageRecoveryGroup(
     deadLetterCleanupTasks: List<CleanupTaskSummary>,
-    onRetryCleanupTask: (String) -> Unit,
+    onRetryAllCleanup: suspend () -> Boolean,
     highlighted: Boolean,
 ) {
+    if (deadLetterCleanupTasks.isEmpty()) return
+
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var retrying by remember { mutableStateOf(false) }
+
     SettingsSectionLabel(stringResource(R.string.settings_label_recovery))
 
     SettingsGroupCard {
-        if (deadLetterCleanupTasks.isEmpty()) {
-            row {
-                SettingsInfoRow(
-                    title = stringResource(R.string.pref_storage_cleanup_recovery),
-                    summary = stringResource(R.string.settings_status_no_pending_cleanup),
-                    trailing = {
-                        SettingsStatusChip(
-                            text = stringResource(R.string.comp_status_ready),
-                            kind = SettingsStatusChipKind.Ok,
-                        )
-                    },
-                    highlighted = highlighted,
-                )
-            }
-        } else {
-            row {
-                SettingsInfoRow(
-                    title = stringResource(R.string.pref_storage_cleanup_recovery),
-                    summary = stringResource(
-                        R.string.settings_status_cleanup_pending,
-                        deadLetterCleanupTasks.size,
-                    ),
-                    trailing = {
-                        SettingsStatusChip(
-                            text = deadLetterCleanupTasks.size.toString(),
-                            kind = SettingsStatusChipKind.Warning,
-                        )
-                    },
-                    highlighted = highlighted,
-                )
-            }
-            deadLetterCleanupTasks.forEach { task ->
-                row {
-                    val lastError = task.lastError?.takeIf { it.isNotBlank() }?.let {
-                        DiagnosticStore.sanitizeText(it).take(160)
-                    }
-                    SettingsActionRow(
-                        title = stringResource(R.string.action_retry),
-                        summary = buildString {
-                            append(task.resourceType)
-                            append(" \u00B7 ")
-                            append(task.lastErrorClass ?: task.stage)
-                            if (lastError != null) {
-                                append(" \u00B7 ")
-                                append(lastError)
+        row {
+            SettingsInfoRow(
+                title = stringResource(R.string.pref_storage_cleanup_recovery),
+                summary = androidx.compose.ui.res.pluralStringResource(
+                    R.plurals.cleanup_pending_items,
+                    deadLetterCleanupTasks.size,
+                    deadLetterCleanupTasks.size,
+                ),
+                highlighted = highlighted,
+            )
+        }
+        row {
+            SettingsActionRow(
+                title = stringResource(R.string.btn_retry_now),
+                showProgress = retrying,
+                enabled = !retrying,
+                highlighted = highlighted,
+                onClick = {
+                    if (!retrying) {
+                        retrying = true
+                        scope.launch {
+                            try {
+                                onRetryAllCleanup()
+                            } finally {
+                                retrying = false
                             }
-                        },
-                        trailingText = task.jobId?.take(8),
-                        highlighted = highlighted,
-                        onClick = { onRetryCleanupTask(task.taskId) },
-                    )
-                }
-            }
+                        }
+                    }
+                },
+            )
         }
     }
 }
