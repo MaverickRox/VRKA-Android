@@ -220,5 +220,30 @@ class SettingsThemeAndScrollTest {
         assertEquals("Components and Updates", context.getString(R.string.settings_cat_components_updates))
         // Round 3 Part E3 renamed the Advanced toggle to the exact spec wording.
         assertEquals("Allow Custom yt-dlp Builds", context.getString(R.string.pref_developer_custom_runtimes))
+        assertFalse("Summary must not expose 'WebExtension'", context.getString(R.string.summary_components_updates).contains("WebExtension"))
+        assertFalse("Playlist error must not use 'please'", context.getString(R.string.playlist_load_failed).contains("please", ignoreCase = true))
+        assertTrue(
+            "Untrusted custom build warning must retain 'does not sandbox'",
+            context.getString(R.string.runtime_untrusted_warning).contains("does not sandbox"),
+        )
+        listOf(
+            R.string.settings_label_download_defaults,
+            R.string.settings_label_queue_concurrency,
+            R.string.settings_label_multi_connection,
+            R.string.settings_label_save_location,
+            R.string.settings_label_update_prefs,
+            R.string.settings_label_ytdlp_runtime,
+            R.string.settings_label_runtime_subsystems,
+            R.string.settings_label_session,
+            R.string.settings_label_custom_commands,
+            R.string.settings_label_failure_logs,
+        ).forEach { resId ->
+            val label = context.getString(resId)
+            val words = label.split(' ').filter { it.isNotEmpty() && !it.startsWith("yt-") && it != "and" }
+            assertTrue(
+                "Section label '$label' must use consistent Title Case",
+                words.all { w -> w.first().isUpperCase() || w.contains('-') },
+            )
+        }
     }
 }

@@ -506,7 +506,6 @@ internal fun SettingsInfoRow(
     isValueMono: Boolean = false,
     summary: String? = null,
     isSummaryMono: Boolean = false,
-    statusDotColor: Color? = null,
     showChevron: Boolean = false,
     highlighted: Boolean = false,
     onClick: (() -> Unit)? = null,
@@ -557,14 +556,6 @@ internal fun SettingsInfoRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.widthIn(max = SettingsTokens.InfoValueMaxWidth),
-                )
-            }
-            if (statusDotColor != null) {
-                Box(
-                    modifier = Modifier
-                        .size(SettingsTokens.StatusDotSize)
-                        .clip(CircleShape)
-                        .background(statusDotColor),
                 )
             }
             trailing?.invoke()

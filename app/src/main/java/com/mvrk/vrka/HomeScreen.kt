@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -335,7 +336,7 @@ internal fun HomeScreen(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(54.dp)
+                .heightIn(min = 54.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(VrkaTokens.SurfaceCard)
                 .border(
@@ -343,7 +344,7 @@ internal fun HomeScreen(
                     if (validation.isNotBlank()) VrkaTokens.Error else VrkaTokens.BorderSubtle,
                     RoundedCornerShape(16.dp),
                 )
-                .padding(horizontal = 14.dp),
+                .padding(horizontal = 14.dp, vertical = 8.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
             Row(

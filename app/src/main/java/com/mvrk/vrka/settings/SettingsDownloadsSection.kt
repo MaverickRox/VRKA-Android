@@ -332,7 +332,12 @@ internal fun SettingsStorageRecoveryGroup(
                 SettingsInfoRow(
                     title = stringResource(R.string.pref_storage_cleanup_recovery),
                     summary = stringResource(R.string.settings_status_no_pending_cleanup),
-                    statusDotColor = SettingsTokens.StatusOk,
+                    trailing = {
+                        SettingsStatusChip(
+                            text = stringResource(R.string.comp_status_ready),
+                            kind = SettingsStatusChipKind.Ok,
+                        )
+                    },
                     highlighted = highlighted,
                 )
             }
@@ -344,7 +349,12 @@ internal fun SettingsStorageRecoveryGroup(
                         R.string.settings_status_cleanup_pending,
                         deadLetterCleanupTasks.size,
                     ),
-                    statusDotColor = SettingsTokens.StatusWarning,
+                    trailing = {
+                        SettingsStatusChip(
+                            text = deadLetterCleanupTasks.size.toString(),
+                            kind = SettingsStatusChipKind.Warning,
+                        )
+                    },
                     highlighted = highlighted,
                 )
             }

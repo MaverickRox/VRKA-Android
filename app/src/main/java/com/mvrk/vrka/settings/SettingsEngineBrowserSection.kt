@@ -132,7 +132,7 @@ internal fun SettingsComponentsGroup(
         }
     }
 
-    Spacer(Modifier.height(SettingsTokens.GroupGap))
+    Spacer(Modifier.height(SettingsTokens.SectionGapBeforeLabel))
 
     SettingsSectionLabel(stringResource(R.string.settings_label_update_prefs))
 
@@ -275,8 +275,6 @@ internal fun SettingsRuntimeSection(
         ?: stockVersion
     val lastCheckedTimestamp = maxOf(ytdlpComponent?.lastChecked ?: 0L, lastAutoCheckTimestamp)
 
-    Spacer(Modifier.height(SettingsTokens.SectionGapBeforeLabel - SettingsTokens.GroupGap))
-
     SettingsSectionLabel(stringResource(R.string.settings_label_ytdlp_runtime))
 
     SettingsGroupCard {
@@ -408,7 +406,14 @@ internal fun SettingsRuntimeSection(
                 Text(
                     text = stringResource(R.string.custom_builds_trust_warning),
                     style = SettingsTokens.RowSummaryStyle.copy(color = SettingsTokens.StatusWarning),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(
+                            start = SettingsTokens.RowStartPadding,
+                            end = SettingsTokens.RowEndPadding,
+                            top = SettingsTokens.RowVerticalPadding,
+                            bottom = SettingsTokens.RowVerticalPadding,
+                        ),
                 )
             }
             runtimeState.snapshot.runtimes.forEach { runtime ->
@@ -416,21 +421,51 @@ internal fun SettingsRuntimeSection(
                     val isActive = runtimeManager.isCustomActive() &&
                         runtimeState.snapshot.activeId == runtime.id
                     val owner = CustomRuntimeSource.ownerOf(runtime.repo) ?: runtime.repo
-                    SettingsInfoRow(
-                        title = runtime.repo,
-                        value = runtime.version.ifBlank { runtime.tag },
-                        isValueMono = true,
-                        summary = stringResource(R.string.runtime_owner_label, owner) +
-                            " · SHA-256: ${runtime.sha256}",
-                        isSummaryMono = true,
-                        statusDotColor = when {
-                            isActive -> SettingsTokens.Purple
-                            runtime.verifiedAt > 0L -> SettingsTokens.StatusOk
-                            else -> SettingsTokens.StatusIdle
-                        },
+                    val chipText = when {
+                        isActive -> stringResource(R.string.status_active)
+                        runtime.verifiedAt > 0L -> stringResource(R.string.ytdlp_build_verified)
+                        else -> stringResource(R.string.comp_status_ready)
+                    }
+                    val chipKind = when {
+                        isActive -> SettingsStatusChipKind.Info
+                        runtime.verifiedAt > 0L -> SettingsStatusChipKind.Ok
+                        else -> SettingsStatusChipKind.Neutral
+                    }
+                    SettingsHighlightableRowBox(
                         highlighted = highlightedSettingId == SettingsRegistry.ID_CUSTOM_RUNTIMES && isActive,
                         onClick = { activeActionRuntime = runtime },
-                    )
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(SettingsTokens.RowChildGap),
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = runtime.repo,
+                                    style = SettingsTokens.RowTitleStyle,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                val ver = runtime.version.ifBlank { runtime.tag }
+                                if (ver.isNotBlank()) {
+                                    Text(
+                                        text = ver,
+                                        style = SettingsTokens.MonoValueStyle,
+                                    )
+                                }
+                                Text(
+                                    text = stringResource(R.string.runtime_owner_label, owner) +
+                                        " \u00B7 SHA-256: ${runtime.sha256}",
+                                    style = SettingsTokens.MonoValueStyle,
+                                )
+                            }
+                            SettingsStatusChip(text = chipText, kind = chipKind)
+                        }
+                    }
                 }
             }
             row {
