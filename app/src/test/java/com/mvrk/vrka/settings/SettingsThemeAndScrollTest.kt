@@ -206,7 +206,7 @@ class SettingsThemeAndScrollTest {
             val title = context.getString(cat.titleRes)
             assertTrue("Category title '$title' must start uppercase", title.first().isUpperCase())
         }
-        assertEquals("Components & Updates", context.getString(R.string.settings_cat_components_updates))
+        assertEquals("Components and Updates", context.getString(R.string.settings_cat_components_updates))
         // Round 3 Part E3 renamed the Advanced toggle to the exact spec wording.
         assertEquals("Allow Custom yt-dlp Builds", context.getString(R.string.pref_developer_custom_runtimes))
     }

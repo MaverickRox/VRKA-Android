@@ -307,9 +307,9 @@
     <string name="settings_heading_about">பற்றி</string>
     <string name="settings_heading_appearance">தோற்றம்</string>
     <string name="settings_heading_browser">உலாவி துணை அமைப்புகள்</string>
-    <string name="settings_heading_compatibility">இணக்கத்தன்மை &amp; தனிப்பயன் கட்டளைகள்</string>
-    <string name="settings_heading_components">கூறுகள் &amp; புதுப்பிப்புகள்</string>
-    <string name="settings_heading_concurrency">பதிவிறக்கங்கள் &amp; ஒரே நேரத்தில் இயங்குதல்</string>
+    <string name="settings_heading_compatibility">இணக்கத்தன்மை மற்றும் தனிப்பயன் கட்டளைகள்</string>
+    <string name="settings_heading_components">கூறுகள் மற்றும் புதுப்பிப்புகள்</string>
+    <string name="settings_heading_concurrency">பதிவிறக்கங்கள் மற்றும் ஒரே நேரத்தில் இயங்குதல்</string>
     <string name="settings_heading_diagnostics">கண்டறிதல்</string>
     <string name="settings_heading_download_behavior">பதிவிறக்க நடத்தை</string>
     <string name="settings_heading_download_location">பதிவிறக்க இருப்பிடம்</string>
@@ -409,7 +409,7 @@
     <string name="settings_item_count">%1$d உருப்படிகள்</string>
     <string name="settings_cat_downloads">பதிவிறக்கங்கள் மற்றும் சேமிப்பகம்</string>
     <string name="settings_cat_downloads_desc">சேமிப்பு கோப்புறை, அளவு உறுதிப்படுத்தல், சிறுபடங்கள், இணைநிலைப் பணி, பல-இணைப்பு</string>
-    <string name="settings_cat_live_alerts">நேரலை எச்சரிக்கைகள் &amp; அறிவிப்புகள்</string>
+    <string name="settings_cat_live_alerts">நேரலை எச்சரிக்கைகள் மற்றும் அறிவிப்புகள்</string>
     <string name="settings_cat_live_alerts_desc">பதிவிறக்க முன்னேற்றத்தைக் காட்ட இரண்டு வழிகள் மற்றும் நேரடி எச்சரிக்கைக்கான Android அனுமதி.</string>
     <string name="settings_cat_media_commands">ஊடகம் மற்றும் தனிப்பயன் கட்டளைகள்</string>
     <string name="settings_cat_media_commands_desc">H.264 இணக்க மாற்றம் மற்றும் yt-dlp அளவுரு வார்ப்புருக்கள்</string>
@@ -434,7 +434,7 @@
     <string name="summary_runtime_active">அதிகாரப்பூர்வ yt-dlp மற்றும் சரிபார்க்கப்பட்ட தனிப்பயன் பதிப்புகளுக்கு இடையில் மாறவும்</string>
     <string name="summary_browser_engine">உள்ளமைந்த உலாவியின் தயார்நிலையைச் சரிபார்க்கவும்</string>
     <string name="summary_browser_session">குக்கீகள், தள சேமிப்பகம் மற்றும் கண்டறியப்பட்ட ஊடக தற்காலிக சேமிப்பை மீட்டமைக்கவும்</string>
-    <string name="pref_storage_cleanup_recovery">சேமிப்பக சுத்தம் &amp; மீட்பு</string>
+    <string name="pref_storage_cleanup_recovery">சேமிப்பக சுத்தம் மற்றும் மீட்பு</string>
     <string name="summary_storage_cleanup_recovery">தோல்வியுற்ற தற்காலிக சேமிப்பக சுத்தப் பணிகளை மீண்டும் முயற்சிக்கவும்</string>
     <string name="summary_diagnostic_logs">உள்ளூர் பிழைப் பதிவுகளைப் பார்க்கவும், நகலெடுக்கவும், ஏற்றுமதி செய்யவும் அல்லது அழிக்கவும்</string>
     <string name="pref_about_vrka">VRKA பற்றி</string>

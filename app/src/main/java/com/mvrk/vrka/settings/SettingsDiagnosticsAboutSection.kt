@@ -147,7 +147,7 @@ internal fun SettingsDiagnosticsSection(
                             }
 
                             if (isExpanded) {
-                                Spacer(Modifier.height(10.dp))
+                                Spacer(Modifier.height(12.dp))
                                 Surface(
                                     shape = RoundedCornerShape(14.dp),
                                     color = SettingsTokens.ScreenBackground,
@@ -227,7 +227,7 @@ internal fun SettingsDiagnosticsSection(
                         text = stringResource(R.string.diagnostics_export_warning),
                         style = SettingsTokens.RowSummaryStyle,
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(12.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier

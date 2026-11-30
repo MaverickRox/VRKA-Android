@@ -251,7 +251,7 @@ internal fun SettingsCustomCommandsGroup(
                 )
             },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     OutlinedTextField(
                         value = templateName,
                         onValueChange = { templateName = it.take(80) },
