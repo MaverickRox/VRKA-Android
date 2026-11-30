@@ -403,13 +403,6 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="desc_multi_connection_count">%1$d parallele Byte-Range-Verbindungen (max. 16)</string>
     <string name="desc_multi_connection_helper">Gilt nur für direkte Dateilinks und progressive Browser-Funde. Wechselt automatisch zu yt-dlp, falls Range-Anfragen nicht unterstützt werden.</string>
     <string name="settings_heading_live_alerts">Android 16 Live-Hinweise</string>
-    <string name="pref_live_alerts">Live-Download-Hinweise</string>
-    <string name="desc_live_alerts_enabled_granted">Statusleisten-Anzeige für aktive Downloads aktiviert</string>
-    <string name="desc_live_alerts_enabled_permission_needed">In VRKA aktiviert; Live-Updates in den Android-Benachrichtigungen erlauben, um die Statusleiste zu nutzen</string>
-    <string name="desc_live_alerts_disabled">Deaktiviert (verwendet Standard-Fortschrittsbenachrichtigung)</string>
-    <string name="desc_live_alerts_unavailable">Erfordert Android 16 (API 36) oder neuer; nutzt Standard-Fortschrittsbenachrichtigung</string>
-    <string name="btn_live_alert_os_settings">Live-Alert-Einstellungen</string>
-    <string name="desc_live_alerts_helper">Zeigt den Download-Fortschritt direkt in der Android-16-Statusleiste und auf dem Sperrbildschirm.</string>
     <string name="live_alert_short_prep">Vorb.</string>
     <string name="live_alert_short_saving">Speich.</string>
     <string name="live_alert_short_web">Web</string>
@@ -421,7 +414,7 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="settings_cat_downloads">Downloads &amp; Speicher</string>
     <string name="settings_cat_downloads_desc">Zielordner, Größenbestätigung, Vorschaubilder, Parallelität, Mehrfachverbindungen</string>
     <string name="settings_cat_live_alerts">Live-Hinweise &amp; Benachrichtigungen</string>
-    <string name="settings_cat_live_alerts_desc">Benachrichtigungsstil, Statusleisten-Anzeige und Android-16-Berechtigung</string>
+    <string name="settings_cat_live_alerts_desc">Zwei Arten der Fortschrittsanzeige und die Android-Berechtigung für Live-Hinweise.</string>
     <string name="settings_cat_media_commands">Medien &amp; Eigene Befehle</string>
     <string name="settings_cat_media_commands_desc">H.264-Kompatibilitätskonvertierung und yt-dlp-Vorlagen</string>
     <string name="settings_cat_appearance">Darstellung</string>
@@ -435,7 +428,6 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="pref_default_embed_thumbnail">Coverbild standardmäßig einbetten</string>
     <string name="desc_default_embed_thumbnail_enabled">Cover-Einbettung in Download-Dialogen voraktivieren (Audio und Video)</string>
     <string name="desc_default_embed_thumbnail_disabled">Standardmäßig in neuen Download-Dialogen deaktiviert</string>
-    <string name="summary_live_alert_os_settings">Android-Berechtigung für Live-Alerts öffnen</string>
     <string name="pref_manage_templates">Vorlagen für eigene Befehle</string>
     <string name="summary_manage_templates">Benutzerdefinierte yt-dlp-Argumentlisten hinzufügen, bearbeiten oder wählen</string>
     <string name="summary_theme_mode">Systemeinstellung folgen, immer hell oder immer dunkel</string>
@@ -454,11 +446,10 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="live_alert_short_paused">Pause</string>
     <string name="status_processing">Wird verarbeitet</string>
     <string name="status_waiting">Wartet</string>
-    <string name="notification_active_downloads_summary">%1$d Downloads · %2$d%%</string>
     <string name="notification_active_downloads_preparing">%1$d Downloads · Vorbereitung</string>
     <string name="notification_tap_to_view_queue">Warteschlange öffnen</string>
     <string name="settings_cat_appearance_language">Darstellung und Sprache</string>
-    <string name="settings_cat_notifications_live">Benachrichtigungen und Live alerts</string>
+    <string name="settings_cat_notifications_live">Benachrichtigungen und Live-Hinweise</string>
     <string name="settings_cat_downloads_section">Downloads</string>
     <string name="settings_cat_network_speed">Netzwerk und Geschwindigkeit</string>
     <string name="settings_cat_network_speed_desc">Warteschlangen-Parallelität und Multi-Verbindungen</string>
@@ -474,7 +465,6 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="settings_cat_diagnostics_desc">Aufgezeichnete Fehlerdetails und Export</string>
     <string name="settings_cat_about">Über</string>
     <string name="settings_cat_about_desc">Versionsinfo, Quellcode und App-Updates</string>
-    <string name="settings_label_notifications">Live-Meldungen</string>
     <string name="settings_label_download_defaults">Download-Standards</string>
     <string name="settings_label_queue_concurrency">Warteschlangen-Parallelität</string>
     <string name="settings_label_multi_connection">Multi-Connection-Engine</string>
@@ -504,10 +494,6 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="runtime_untrusted_title">Nicht vertrauenswürdiger Custom-Build</string>
     <string name="notification_channel_live_alerts">Live-Benachrichtigungen</string>
     <string name="notification_channel_live_alerts_description">Statusleisten-Anzeige und Live-Fortschrittskarte für aktive Downloads</string>
-    <string name="pref_notification_panel_style">Stil des Benachrichtigungsfelds</string>
-    <string name="desc_notification_panel_style">Zwischen klassischen Benachrichtigungen mit Live-Status oder einer erweiterten Live-Karte wählen</string>
-    <string name="notification_panel_style_classic">Klassisch (empfohlen)</string>
-    <string name="notification_panel_style_live_card">Live-Karte</string>
     <string name="status_resuming">Wird fortgesetzt…</string>
     <string name="status_refreshing_link">Link wird aktualisiert…</string>
     <string name="notification_playlist_title">Playlist</string>
@@ -563,4 +549,17 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="fallback_press_play_prompt">Server wählen oder Wiedergabe drücken, um Medien zu erfassen</string>
     <string name="notification_queue_title">%1$d Downloads</string>
     <string name="btn_cancel_all">Alle abbrechen</string>
+    <string name="settings_label_download_alerts">Download-Hinweise</string>
+    <string name="settings_label_android_permission">Android-Berechtigung</string>
+    <string name="alert_style_live_title">Live-Hinweis</string>
+    <string name="alert_style_live_desc">Eine Fortschrittsanzeige in der Statusleiste und eine Karte im Benachrichtigungsfeld. Benötigt Android 16 oder neuer.</string>
+    <string name="alert_style_classic_title">Klassisch</string>
+    <string name="alert_style_classic_desc">Eine normale Fortschrittsbenachrichtigung im Benachrichtigungsfeld. Keine Anzeige in der Statusleiste.</string>
+    <string name="alert_style_unavailable_here">Auf dieser Android-Version nicht verfügbar.</string>
+    <string name="live_alert_permission_title">Live-Hinweise in Android</string>
+    <string name="live_alert_permission_summary">Android entscheidet, ob VRKA Live-Hinweise zeigen darf.</string>
+    <string name="live_alert_permission_allowed">Erlaubt</string>
+    <string name="live_alert_permission_blocked">Blockiert</string>
+    <string name="btn_open_live_alert_settings">Android-Einstellungen für Live-Hinweis-Benachrichtigungen öffnen</string>
+    <string name="live_alert_blocked_warning">Android blockiert Live-Hinweise. VRKA zeigt stattdessen eine klassische Benachrichtigung, bis du es erlaubst.</string>
 </resources>

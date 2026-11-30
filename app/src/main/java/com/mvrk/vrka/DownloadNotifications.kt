@@ -301,7 +301,10 @@ internal object DownloadNotifications {
     fun supportsLiveAlerts(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA
 
     fun canPostPromotedNotifications(context: Context, sdkInt: Int = Build.VERSION.SDK_INT): Boolean {
+        // The explicit parameter lets the planner and tests ask "what would SDK 36 do"; the real
+        // device level is always checked too, so lint sees the API guard.
         if (sdkInt < Build.VERSION_CODES.BAKLAVA) return false
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.BAKLAVA) return false
         return runCatching {
             context.getSystemService(NotificationManager::class.java)?.canPostPromotedNotifications() ?: false
         }.getOrDefault(false)

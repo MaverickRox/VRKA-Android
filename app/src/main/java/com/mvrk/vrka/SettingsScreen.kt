@@ -541,8 +541,7 @@ private fun SettingsCategorySubPage(
             SubPageGroupSlot(
                 key = "notifications_live_alerts_group",
                 settingIds = setOf(
-                    SettingsRegistry.ID_ANDROID16_LIVE_ALERTS,
-                    SettingsRegistry.ID_NOTIFICATION_PANEL_STYLE,
+                    SettingsRegistry.ID_DOWNLOAD_ALERT_STYLE,
                     SettingsRegistry.ID_LIVE_ALERT_OS_SETTINGS,
                 ),
             ) {

@@ -403,13 +403,6 @@
     <string name="desc_multi_connection_count">%1$d இணையான பைட்-வரம்பு இணைப்புகள் (அதிகபட்சம் 16)</string>
     <string name="desc_multi_connection_helper">நேரடி கோப்பு இணைப்புகள் மற்றும் உலாவி முற்போக்கு பிடிப்புகளுக்கு மட்டுமே பொருந்தும். வரம்பு கோரிக்கைகள் ஆதரிக்கப்படாவிட்டால் தானாகவே yt-dlp க்கு மாறும்.</string>
     <string name="settings_heading_live_alerts">Android 16 நேரடி விழிப்பூட்டல்கள்</string>
-    <string name="pref_live_alerts">நேரடி பதிவிறக்க விழிப்பூட்டல்கள்</string>
-    <string name="desc_live_alerts_enabled_granted">செயலில் உள்ள பதிவிறக்கங்களுக்கு நிலைப்பட்டை காட்டி இயக்கப்பட்டது</string>
-    <string name="desc_live_alerts_enabled_permission_needed">VRKA-இல் இயக்கப்பட்டது; நிலைப்பட்டை காட்டியைக் காட்ட Android அறிவிப்பு அமைப்புகளில் நேரடி புதுப்பிப்புகளை அனுமதிக்கவும்</string>
-    <string name="desc_live_alerts_disabled">முடக்கப்பட்டது (நிலையான அறிவிப்பு முன்னேற்றப் பட்டியைப் பயன்படுத்துகிறது)</string>
-    <string name="desc_live_alerts_unavailable">Android 16 (API 36) அல்லது புதியது தேவை; நிலையான அறிவிப்புகளைப் பயன்படுத்துகிறது</string>
-    <string name="btn_live_alert_os_settings">நேரடி எச்சரிக்கை அமைப்புகள்</string>
-    <string name="desc_live_alerts_helper">Android 16 நிலைப்பட்டை காட்டி மற்றும் பூட்டுத் திரையில் பதிவிறக்க முன்னேற்றத்தைக் காட்டுகிறது.</string>
     <string name="live_alert_short_prep">தயார்</string>
     <string name="live_alert_short_saving">சேமி</string>
     <string name="live_alert_short_web">வலை</string>
@@ -421,7 +414,7 @@
     <string name="settings_cat_downloads">பதிவிறக்கங்கள் மற்றும் சேமிப்பகம்</string>
     <string name="settings_cat_downloads_desc">சேமிப்பு கோப்புறை, அளவு உறுதிப்படுத்தல், சிறுபடங்கள், இணைநிலைப் பணி, பல-இணைப்பு</string>
     <string name="settings_cat_live_alerts">நேரலை எச்சரிக்கைகள் &amp; அறிவிப்புகள்</string>
-    <string name="settings_cat_live_alerts_desc">அறிவிப்புப் பலக நடை, நிலைப்பட்டை காட்டி மற்றும் Android 16 அனுமதி</string>
+    <string name="settings_cat_live_alerts_desc">பதிவிறக்க முன்னேற்றத்தைக் காட்ட இரண்டு வழிகள் மற்றும் நேரடி எச்சரிக்கைக்கான Android அனுமதி.</string>
     <string name="settings_cat_media_commands">ஊடகம் மற்றும் தனிப்பயன் கட்டளைகள்</string>
     <string name="settings_cat_media_commands_desc">H.264 இணக்க மாற்றம் மற்றும் yt-dlp அளவுரு வார்ப்புருக்கள்</string>
     <string name="settings_cat_appearance">தோற்றம்</string>
@@ -435,7 +428,6 @@
     <string name="pref_default_embed_thumbnail">இயல்பாக அட்டைப் படத்தை உட்பொதிக்கவும்</string>
     <string name="desc_default_embed_thumbnail_enabled">பதிவிறக்கத் தாள்களில் அட்டைப் பட உட்பொதிப்பை முன்னரே இயக்கவும் (ஒலி மற்றும் காணொளி)</string>
     <string name="desc_default_embed_thumbnail_disabled">புதிய பதிவிறக்கத் தாள்களில் இயல்பாக முடக்கப்பட்டுள்ளது</string>
-    <string name="summary_live_alert_os_settings">நேரடி எச்சரிக்கைகளுக்கான Android அனுமதி அமைப்புகளைத் திறக்கவும்</string>
     <string name="pref_manage_templates">தனிப்பயன் கட்டளை வார்ப்புருக்கள்</string>
     <string name="summary_manage_templates">தனிப்பயன் yt-dlp அளவுரு பட்டியல்களைச் சேர்க்கவும், திருத்தவும் அல்லது தேர்ந்தெடுக்கவும்</string>
     <string name="summary_theme_mode">கணினி அமைப்பைப் பின்பற்றவும், எப்போதும் வெளிச்சம் அல்லது எப்போதும் இருள்</string>
@@ -454,7 +446,6 @@
     <string name="live_alert_short_paused">இடைநிறு</string>
     <string name="status_processing">செயலாக்கம்</string>
     <string name="status_waiting">காத்திருப்பு</string>
-    <string name="notification_active_downloads_summary">%1$d பதிவிறக்கங்கள் · %2$d%%</string>
     <string name="notification_active_downloads_preparing">%1$d பதிவிறக்கங்கள் · தயாராகிறது</string>
     <string name="notification_tap_to_view_queue">வரிசையைத் திற</string>
     <string name="settings_cat_appearance_language">தோற்றம் மற்றும் மொழி</string>
@@ -474,7 +465,6 @@
     <string name="settings_cat_diagnostics_desc">தோல்வி விவரங்கள் மற்றும் நகல்</string>
     <string name="settings_cat_about">பற்றி</string>
     <string name="settings_cat_about_desc">பதிப்பு, மூலம் மற்றும் புதுப்பிப்புகள்</string>
-    <string name="settings_label_notifications">நேரடி எச்சரிக்கை</string>
     <string name="settings_label_download_defaults">பதிவிறக்க இயல்புநிலைகள்</string>
     <string name="settings_label_queue_concurrency">வரிசை இணைசெயல்</string>
     <string name="settings_label_multi_connection">பல இணைப்பு இயந்திரம்</string>
@@ -504,10 +494,6 @@
     <string name="runtime_untrusted_title">நம்பத்தகாத தனிப்பயன் பதிப்பு</string>
     <string name="notification_channel_live_alerts">நேரலை எச்சரிக்கைகள்</string>
     <string name="notification_channel_live_alerts_description">செயலில் உள்ள பதிவிறக்கங்களுக்கான நிலைப் பட்டை மற்றும் நேரலை அட்டை</string>
-    <string name="pref_notification_panel_style">அறிவிப்புப் பலக பாணி</string>
-    <string name="desc_notification_panel_style">நேரலை நிலை காட்டியுடன் கூடிய கிளாசிக் அறிவிப்புகள் அல்லது விரிவான நேரலை அட்டையைத் தேர்ந்தெடுக்கவும்</string>
-    <string name="notification_panel_style_classic">கிளாசிக் (பரிந்துரைக்கப்பட்டது)</string>
-    <string name="notification_panel_style_live_card">நேரலை எச்சரிக்கை அட்டை</string>
     <string name="status_resuming">தொடர்கிறது…</string>
     <string name="status_refreshing_link">இணைப்பு புதுப்பிக்கப்படுகிறது…</string>
     <string name="notification_playlist_title">பிளேலிஸ்ட்</string>
@@ -563,4 +549,17 @@
     <string name="fallback_press_play_prompt">சேவையகத்தைத் தேர்ந்தெடுக்கவும் அல்லது ஊடகத்தைப் பிடிக்க Play ஐ அழுத்தவும்</string>
     <string name="notification_queue_title">%1$d பதிவிறக்கங்கள்</string>
     <string name="btn_cancel_all">அனைத்தையும் ரத்துசெய்</string>
+    <string name="settings_label_download_alerts">பதிவிறக்க எச்சரிக்கைகள்</string>
+    <string name="settings_label_android_permission">Android அனுமதி</string>
+    <string name="alert_style_live_title">நேரடி எச்சரிக்கை</string>
+    <string name="alert_style_live_desc">நிலைப் பட்டியில் முன்னேற்றச் சில்லு மற்றும் அறிவிப்புப் பலகையில் ஒரு அட்டை. Android 16 அல்லது புதியது தேவை.</string>
+    <string name="alert_style_classic_title">கிளாசிக்</string>
+    <string name="alert_style_classic_desc">அறிவிப்புப் பலகையில் சாதாரண முன்னேற்ற அறிவிப்பு. நிலைப் பட்டியில் சில்லு இல்லை.</string>
+    <string name="alert_style_unavailable_here">இந்த Android பதிப்பில் கிடைக்காது.</string>
+    <string name="live_alert_permission_title">Android இல் நேரடி எச்சரிக்கைகள்</string>
+    <string name="live_alert_permission_summary">VRKA நேரடி எச்சரிக்கைகளைக் காட்டலாமா என்பதை Android தீர்மானிக்கிறது.</string>
+    <string name="live_alert_permission_allowed">அனுமதிக்கப்பட்டது</string>
+    <string name="live_alert_permission_blocked">தடுக்கப்பட்டது</string>
+    <string name="btn_open_live_alert_settings">Android நேரடி எச்சரிக்கை அறிவிப்பு அமைப்புகளைத் திற</string>
+    <string name="live_alert_blocked_warning">Android நேரடி எச்சரிக்கைகளைத் தடுக்கிறது. நீங்கள் அனுமதிக்கும் வரை VRKA கிளாசிக் அறிவிப்பைக் காட்டும்.</string>
 </resources>

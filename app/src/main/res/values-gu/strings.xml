@@ -403,13 +403,6 @@
     <string name="desc_multi_connection_count">%1$d સમાંતર બાઇટ-રેન્જ કનેક્શન (મહત્તમ 16)</string>
     <string name="desc_multi_connection_helper">માત્ર ડાયરેક્ટ ફાઇલ લિંક્સ અને બ્રાઉઝર પ્રોગ્રેસિવ કેપ્ચર પર લાગુ થાય છે. જો રેન્જ વિનંતી સમર્થિત ન હોય તો આપમેળે yt-dlp પર પાછું વળે છે.</string>
     <string name="settings_heading_live_alerts">Android 16 લાઇવ ચેતવણીઓ</string>
-    <string name="pref_live_alerts">લાઇવ ડાઉનલોડ ચેતવણીઓ</string>
-    <string name="desc_live_alerts_enabled_granted">સક્રિય ડાઉનલોડ માટે સ્ટેટસ બાર પિલ ચાલુ છે</string>
-    <string name="desc_live_alerts_enabled_permission_needed">VRKA માં ચાલુ; સ્ટેટસ બાર પિલ બતાવવા Android સૂચના સેટિંગ્સમાં લાઇવ અપડેટ્સને મંજૂરી આપો</string>
-    <string name="desc_live_alerts_disabled">અક્ષમ (માનક સૂચના પ્રગતિ પટ્ટી વાપરે છે)</string>
-    <string name="desc_live_alerts_unavailable">Android 16 (API 36) અથવા નવું જરૂરી છે; માનક સૂચનાઓ વાપરે છે</string>
-    <string name="btn_live_alert_os_settings">લાઇવ એલર્ટ સેટિંગ્સ</string>
-    <string name="desc_live_alerts_helper">Android 16 સ્ટેટસ બાર પિલ અને લૉક સ્ક્રીનમાં સીધી ડાઉનલોડ પ્રગતિ બતાવે છે.</string>
     <string name="live_alert_short_prep">તૈયાર</string>
     <string name="live_alert_short_saving">સાચવો</string>
     <string name="live_alert_short_web">વેબ</string>
@@ -421,7 +414,7 @@
     <string name="settings_cat_downloads">ડાઉનલોડ્સ અને સ્ટોરેજ</string>
     <string name="settings_cat_downloads_desc">સેવ ફોલ્ડર, સાઈઝ પુષ્ટિ, થંબનેલ્સ, સમાંતરતા, મલ્ટિ-કનેક્શન</string>
     <string name="settings_cat_live_alerts">લાઇવ અલર્ટ્સ અને નોટિફિકેશન</string>
-    <string name="settings_cat_live_alerts_desc">સૂચના પેનલ શૈલી, સ્ટેટસ બાર પિલ અને Android 16 પરવાનગી</string>
+    <string name="settings_cat_live_alerts_desc">ડાઉનલોડ પ્રગતિ બતાવવાની બે રીતો અને લાઇવ ચેતવણી માટે Android પરવાનગી.</string>
     <string name="settings_cat_media_commands">મીડિયા અને કસ્ટમ કમાન્ડ્સ</string>
     <string name="settings_cat_media_commands_desc">H.264 સુસંગતતા ટ્રાન્સકોડિંગ અને yt-dlp આર્ગ્યુમેન્ટ ટેમ્પલેટ્સ</string>
     <string name="settings_cat_appearance">દેખાવ</string>
@@ -435,7 +428,6 @@
     <string name="pref_default_embed_thumbnail">ડિફોલ્ટ રૂપે કવર આર્ટ એમ્બેડ કરો</string>
     <string name="desc_default_embed_thumbnail_enabled">ડાઉનલોડ શીટ્સ પર કવર આર્ટ એમ્બેડિંગ પહેલેથી ચાલુ રાખો (ઓડિયો અને વીડિયો)</string>
     <string name="desc_default_embed_thumbnail_disabled">નવી ડાઉનલોડ શીટ્સ પર ડિફોલ્ટ રૂપે બંધ</string>
-    <string name="summary_live_alert_os_settings">લાઇવ એલર્ટ માટે Android પરવાનગી સેટિંગ્સ ખોલો</string>
     <string name="pref_manage_templates">કસ્ટમ કમાન્ડ ટેમ્પલેટ્સ</string>
     <string name="summary_manage_templates">કસ્ટમ yt-dlp આર્ગ્યુમેન્ટ સૂચિ ઉમેરો, સંપાદિત કરો અથવા પસંદ કરો</string>
     <string name="summary_theme_mode">સિસ્ટમ સેટિંગ અનુસરો, હંમેશા લાઇટ અથવા હંમેશા ડાર્ક</string>
@@ -454,11 +446,10 @@
     <string name="live_alert_short_paused">થોભ્યું</string>
     <string name="status_processing">પ્રક્રિયા</string>
     <string name="status_waiting">રાહ જુઓ</string>
-    <string name="notification_active_downloads_summary">%1$d ડાઉનલોડ · %2$d%%</string>
     <string name="notification_active_downloads_preparing">%1$d ડાઉનલોડ · તૈયાર થાય છે</string>
     <string name="notification_tap_to_view_queue">કતાર ખોલો</string>
     <string name="settings_cat_appearance_language">દેખાવ અને ભાષા</string>
-    <string name="settings_cat_notifications_live">સૂચનાઓ અને લાઇવ એલર્ટ</string>
+    <string name="settings_cat_notifications_live">નોટિફિકેશન અને લાઇવ ચેતવણીઓ</string>
     <string name="settings_cat_downloads_section">ડાઉનલોડ</string>
     <string name="settings_cat_network_speed">નેટવર્ક અને ઝડપ</string>
     <string name="settings_cat_network_speed_desc">સમાંતર કતાર અને મલ્ટી-કનેક્શન</string>
@@ -474,7 +465,6 @@
     <string name="settings_cat_diagnostics_desc">ભૂલ લોગ્સ અને નકલ</string>
     <string name="settings_cat_about">વિશે</string>
     <string name="settings_cat_about_desc">સંસ્કરણ માહિતી, GitHub અને અપડેટ્સ</string>
-    <string name="settings_label_notifications">લાઇવ એલર્ટ</string>
     <string name="settings_label_download_defaults">ડાઉનલોડ ડિફોલ્ટ્સ</string>
     <string name="settings_label_queue_concurrency">કતાર સમાંતરતા</string>
     <string name="settings_label_multi_connection">મલ્ટી-કનેક્શન એન્જિન</string>
@@ -504,10 +494,6 @@
     <string name="runtime_untrusted_title">અવિશ્વસનીય કસ્ટમ બિલ્ડ</string>
     <string name="notification_channel_live_alerts">લાઇવ ચેતવણીઓ</string>
     <string name="notification_channel_live_alerts_description">સક્રિય ડાઉનલોડ્સ માટે સ્ટેટસ બાર પિલ અને લાઇવ પ્રગતિ કાર્ડ</string>
-    <string name="pref_notification_panel_style">સૂચના પેનલ શૈલી</string>
-    <string name="desc_notification_panel_style">લાઇવ સ્ટેટસ પિલ સાથે ક્લાસિક સૂચનાઓ અથવા વિસ્તૃત લાઇવ કાર્ડ પસંદ કરો</string>
-    <string name="notification_panel_style_classic">ક્લાસિક (ભલામણ કરેલ)</string>
-    <string name="notification_panel_style_live_card">લાઇવ ચેતવણી કાર્ડ</string>
     <string name="status_resuming">ફરી શરૂ થઈ રહ્યું છે…</string>
     <string name="status_refreshing_link">લિંક રિફ્રેશ થઈ રહી છે…</string>
     <string name="notification_playlist_title">પ્લેલિસ્ટ</string>
@@ -563,4 +549,17 @@
     <string name="fallback_press_play_prompt">સર્વર પસંદ કરો અથવા મીડિયા કૅપ્ચર કરવા પ્લે દબાવો</string>
     <string name="notification_queue_title">%1$d ડાઉનલોડ</string>
     <string name="btn_cancel_all">બધા રદ કરો</string>
+    <string name="settings_label_download_alerts">ડાઉનલોડ ચેતવણીઓ</string>
+    <string name="settings_label_android_permission">Android પરવાનગી</string>
+    <string name="alert_style_live_title">લાઇવ ચેતવણી</string>
+    <string name="alert_style_live_desc">સ્ટેટસ બારમાં પ્રગતિ પિલ અને નોટિફિકેશન પેનલમાં એક કાર્ડ. Android 16 અથવા નવું જરૂરી છે.</string>
+    <string name="alert_style_classic_title">ક્લાસિક</string>
+    <string name="alert_style_classic_desc">નોટિફિકેશન પેનલમાં સામાન્ય પ્રગતિ નોટિફિકેશન. સ્ટેટસ બારમાં પિલ નહીં.</string>
+    <string name="alert_style_unavailable_here">આ Android આવૃત્તિ પર ઉપલબ્ધ નથી.</string>
+    <string name="live_alert_permission_title">Android માં લાઇવ ચેતવણીઓ</string>
+    <string name="live_alert_permission_summary">VRKA લાઇવ ચેતવણીઓ બતાવી શકે છે કે નહીં તે Android નક્કી કરે છે.</string>
+    <string name="live_alert_permission_allowed">મંજૂર</string>
+    <string name="live_alert_permission_blocked">અવરોધિત</string>
+    <string name="btn_open_live_alert_settings">Android લાઇવ ચેતવણી નોટિફિકેશન સેટિંગ્સ ખોલો</string>
+    <string name="live_alert_blocked_warning">Android લાઇવ ચેતવણીઓ અવરોધે છે. તમે મંજૂરી આપો ત્યાં સુધી VRKA ક્લાસિક નોટિફિકેશન બતાવે છે.</string>
 </resources>

@@ -403,13 +403,6 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="desc_multi_connection_count">%1$d parallel byte-range connections (max 16)</string>
     <string name="desc_multi_connection_helper">Applies only to direct file links and browser progressive captures. Falls back to yt-dlp automatically if range requests are unsupported.</string>
     <string name="settings_heading_live_alerts">Android 16 Live Alerts</string>
-    <string name="pref_live_alerts">Live Download Alerts</string>
-    <string name="desc_live_alerts_enabled_granted">Status bar pill enabled for active downloads</string>
-    <string name="desc_live_alerts_enabled_permission_needed">Enabled in VRKA; allow live updates in Android notification settings to show the status bar pill</string>
-    <string name="desc_live_alerts_disabled">Disabled (uses standard notification drawer progress bar)</string>
-    <string name="desc_live_alerts_unavailable">Requires Android 16 (API 36) or newer; uses standard progress notifications</string>
-    <string name="btn_live_alert_os_settings">Live Alert Settings</string>
-    <string name="desc_live_alerts_helper">Shows download progress directly in the Android 16 status bar pill and lock screen.</string>
     <string name="live_alert_short_prep">Prep</string>
     <string name="live_alert_short_saving">Save</string>
     <string name="live_alert_short_web">Web</string>
@@ -421,7 +414,7 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="settings_cat_downloads">Downloads &amp; Storage</string>
     <string name="settings_cat_downloads_desc">Save folder, size confirmation, thumbnails, concurrency, multi-connection</string>
     <string name="settings_cat_live_alerts">Live Alerts &amp; Notifications</string>
-    <string name="settings_cat_live_alerts_desc">Notification panel style, status bar pill, and Android 16 permission</string>
+    <string name="settings_cat_live_alerts_desc">Two ways to show download progress, and the Android permission for Live alerts.</string>
     <string name="settings_cat_media_commands">Media &amp; Custom Commands</string>
     <string name="settings_cat_media_commands_desc">H.264 compatibility transcoding and yt-dlp argument templates</string>
     <string name="settings_cat_appearance">Appearance</string>
@@ -435,7 +428,6 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="pref_default_embed_thumbnail">Embed Cover Art by Default</string>
     <string name="desc_default_embed_thumbnail_enabled">Pre-enable cover art embedding on download sheets (audio and video)</string>
     <string name="desc_default_embed_thumbnail_disabled">Off by default on new download sheets</string>
-    <string name="summary_live_alert_os_settings">Open Android live update permission settings</string>
     <string name="pref_manage_templates">Custom Command Templates</string>
     <string name="summary_manage_templates">Add, edit, or select custom yt-dlp argument lists</string>
     <string name="summary_theme_mode">Follow system setting, always light, or always dark</string>
@@ -454,11 +446,10 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="live_alert_short_paused">Paused</string>
     <string name="status_processing">Processing</string>
     <string name="status_waiting">Waiting</string>
-    <string name="notification_active_downloads_summary">%1$d downloads · %2$d%%</string>
     <string name="notification_active_downloads_preparing">%1$d downloads · Preparing</string>
     <string name="notification_tap_to_view_queue">Open Queue</string>
     <string name="settings_cat_appearance_language">Appearance &amp; Language</string>
-    <string name="settings_cat_notifications_live">Notifications &amp; Live Alerts</string>
+    <string name="settings_cat_notifications_live">Notifications and Live Alerts</string>
     <string name="settings_cat_downloads_section">Downloads</string>
     <string name="settings_cat_network_speed">Network &amp; Speed</string>
     <string name="settings_cat_network_speed_desc">Queue concurrency and multi-connection byte-range transfers</string>
@@ -474,7 +465,6 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="settings_cat_diagnostics_desc">Recorded failure details and clipboard export</string>
     <string name="settings_cat_about">About</string>
     <string name="settings_cat_about_desc">Version info, source repository, and app updates</string>
-    <string name="settings_label_notifications">Live alerts</string>
     <string name="settings_label_download_defaults">Download defaults</string>
     <string name="settings_label_queue_concurrency">Queue concurrency</string>
     <string name="settings_label_multi_connection">Multi-connection engine</string>
@@ -504,10 +494,6 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="runtime_untrusted_title">Untrusted Custom Build</string>
     <string name="notification_channel_live_alerts">Live alerts</string>
     <string name="notification_channel_live_alerts_description">Status bar pill and live progress card for active downloads</string>
-    <string name="pref_notification_panel_style">Notification Panel Style</string>
-    <string name="desc_notification_panel_style">Choose between classic notifications with a live status pill or an expanded live alert card</string>
-    <string name="notification_panel_style_classic">Classic (recommended)</string>
-    <string name="notification_panel_style_live_card">Live alert card</string>
     <string name="status_resuming">Resuming…</string>
     <string name="status_refreshing_link">Refreshing link…</string>
     <string name="notification_playlist_title">Playlist</string>
@@ -563,4 +549,17 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="fallback_press_play_prompt">Select server or press Play to capture media</string>
     <string name="notification_queue_title">%1$d downloads</string>
     <string name="btn_cancel_all">Cancel all</string>
+    <string name="settings_label_download_alerts">Download Alerts</string>
+    <string name="settings_label_android_permission">Android Permission</string>
+    <string name="alert_style_live_title">Live Alert</string>
+    <string name="alert_style_live_desc">A progress pill in the status bar and one card in the notification panel. Needs Android 16 or newer.</string>
+    <string name="alert_style_classic_title">Classic</string>
+    <string name="alert_style_classic_desc">A normal progress notification in the notification panel. No status bar pill.</string>
+    <string name="alert_style_unavailable_here">Not available on this Android version.</string>
+    <string name="live_alert_permission_title">Live Alerts in Android</string>
+    <string name="live_alert_permission_summary">Android decides whether VRKA may show Live alerts.</string>
+    <string name="live_alert_permission_allowed">Allowed</string>
+    <string name="live_alert_permission_blocked">Blocked</string>
+    <string name="btn_open_live_alert_settings">Open Android Live Alerts Notification settings</string>
+    <string name="live_alert_blocked_warning">Android is blocking Live alerts. VRKA shows a classic notification instead until you allow it.</string>
 </resources>

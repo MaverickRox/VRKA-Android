@@ -403,13 +403,6 @@
     <string name="desc_multi_connection_count">%1$d conexiones paralelas de rango de bytes (máx. 16)</string>
     <string name="desc_multi_connection_helper">Se aplica solo a enlaces directos de archivos y capturas progresivas del navegador. Vuelve automáticamente a yt-dlp si no se admiten rangos.</string>
     <string name="settings_heading_live_alerts">Alertas en vivo de Android 16</string>
-    <string name="pref_live_alerts">Alertas de descarga en vivo</string>
-    <string name="desc_live_alerts_enabled_granted">Indicador en la barra de estado activado para descargas activas</string>
-    <string name="desc_live_alerts_enabled_permission_needed">Activado en VRKA; permite actualizaciones en vivo en los ajustes de Android para mostrar el indicador</string>
-    <string name="desc_live_alerts_disabled">Desactivado (usa la barra de progreso estándar en notificaciones)</string>
-    <string name="desc_live_alerts_unavailable">Requiere Android 16 (API 36) o superior; usa notificaciones estándar</string>
-    <string name="btn_live_alert_os_settings">Ajustes de alertas en vivo</string>
-    <string name="desc_live_alerts_helper">Muestra el progreso directamente en el indicador de la barra de estado de Android 16 y en la pantalla de bloqueo.</string>
     <string name="live_alert_short_prep">Prep.</string>
     <string name="live_alert_short_saving">Guard.</string>
     <string name="live_alert_short_web">Web</string>
@@ -421,7 +414,7 @@
     <string name="settings_cat_downloads">Descargas y almacenamiento</string>
     <string name="settings_cat_downloads_desc">Carpeta de destino, tamaño, miniaturas, concurrencia, multiconexión</string>
     <string name="settings_cat_live_alerts">Alertas en vivo y notificaciones</string>
-    <string name="settings_cat_live_alerts_desc">Estilo de notificación, indicador de barra de estado y permiso de Android 16</string>
+    <string name="settings_cat_live_alerts_desc">Dos formas de mostrar el progreso y el permiso de Android para los avisos en vivo.</string>
     <string name="settings_cat_media_commands">Multimedia y comandos personalizados</string>
     <string name="settings_cat_media_commands_desc">Transcodificación compatible con H.264 y plantillas de yt-dlp</string>
     <string name="settings_cat_appearance">Apariencia</string>
@@ -435,7 +428,6 @@
     <string name="pref_default_embed_thumbnail">Incrustar carátula por defecto</string>
     <string name="desc_default_embed_thumbnail_enabled">Activar por defecto la carátula en los paneles de descarga (audio y vídeo)</string>
     <string name="desc_default_embed_thumbnail_disabled">Desactivado por defecto en nuevos paneles de descarga</string>
-    <string name="summary_live_alert_os_settings">Abrir los ajustes de permiso de Android para alertas en vivo</string>
     <string name="pref_manage_templates">Plantillas de comandos personalizados</string>
     <string name="summary_manage_templates">Añadir, editar o elegir listas de argumentos de yt-dlp</string>
     <string name="summary_theme_mode">Seguir al sistema, siempre claro o siempre oscuro</string>
@@ -454,11 +446,10 @@
     <string name="live_alert_short_paused">Pausa</string>
     <string name="status_processing">Procesando</string>
     <string name="status_waiting">Esperando</string>
-    <string name="notification_active_downloads_summary">%1$d descargas · %2$d%%</string>
     <string name="notification_active_downloads_preparing">%1$d descargas · Preparando</string>
     <string name="notification_tap_to_view_queue">Abrir cola</string>
     <string name="settings_cat_appearance_language">Apariencia e idioma</string>
-    <string name="settings_cat_notifications_live">Notificaciones y Live alerts</string>
+    <string name="settings_cat_notifications_live">Notificaciones y avisos en vivo</string>
     <string name="settings_cat_downloads_section">Descargas</string>
     <string name="settings_cat_network_speed">Red y velocidad</string>
     <string name="settings_cat_network_speed_desc">Concurrencia de cola y descargas multiconexión</string>
@@ -474,7 +465,6 @@
     <string name="settings_cat_diagnostics_desc">Registros de errores y exportación</string>
     <string name="settings_cat_about">Acerca de</string>
     <string name="settings_cat_about_desc">Información de versión, repositorio y actualizaciones</string>
-    <string name="settings_label_notifications">Alertas en vivo</string>
     <string name="settings_label_download_defaults">Opciones de descarga</string>
     <string name="settings_label_queue_concurrency">Concurrencia de cola</string>
     <string name="settings_label_multi_connection">Motor multiconexión</string>
@@ -504,10 +494,6 @@
     <string name="runtime_untrusted_title">Compilación personalizada no confiable</string>
     <string name="notification_channel_live_alerts">Alertas en vivo</string>
     <string name="notification_channel_live_alerts_description">Indicador de estado y tarjeta de progreso en vivo para descargas activas</string>
-    <string name="pref_notification_panel_style">Estilo del panel de notificaciones</string>
-    <string name="desc_notification_panel_style">Elige entre notificaciones clásicas con indicador en vivo o tarjeta ampliada</string>
-    <string name="notification_panel_style_classic">Clásico (recomendado)</string>
-    <string name="notification_panel_style_live_card">Tarjeta en vivo</string>
     <string name="status_resuming">Reanudando…</string>
     <string name="status_refreshing_link">Actualizando enlace…</string>
     <string name="notification_playlist_title">Lista de reproducción</string>
@@ -563,4 +549,17 @@
     <string name="fallback_press_play_prompt">Selecciona un servidor o pulsa Reproducir para capturar medios</string>
     <string name="notification_queue_title">%1$d descargas</string>
     <string name="btn_cancel_all">Cancelar todo</string>
+    <string name="settings_label_download_alerts">Avisos de descarga</string>
+    <string name="settings_label_android_permission">Permiso de Android</string>
+    <string name="alert_style_live_title">Aviso en vivo</string>
+    <string name="alert_style_live_desc">Una píldora de progreso en la barra de estado y una tarjeta en el panel de notificaciones. Requiere Android 16 o superior.</string>
+    <string name="alert_style_classic_title">Clásico</string>
+    <string name="alert_style_classic_desc">Una notificación de progreso normal en el panel de notificaciones. Sin píldora en la barra de estado.</string>
+    <string name="alert_style_unavailable_here">No disponible en esta versión de Android.</string>
+    <string name="live_alert_permission_title">Avisos en vivo en Android</string>
+    <string name="live_alert_permission_summary">Android decide si VRKA puede mostrar avisos en vivo.</string>
+    <string name="live_alert_permission_allowed">Permitido</string>
+    <string name="live_alert_permission_blocked">Bloqueado</string>
+    <string name="btn_open_live_alert_settings">Abrir los ajustes de notificaciones de avisos en vivo de Android</string>
+    <string name="live_alert_blocked_warning">Android está bloqueando los avisos en vivo. VRKA muestra una notificación clásica hasta que lo permitas.</string>
 </resources>

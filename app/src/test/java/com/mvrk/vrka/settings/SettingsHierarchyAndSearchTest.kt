@@ -69,8 +69,7 @@ class SettingsHierarchyAndSearchTest {
             SettingsRegistry.ID_MAX_CONCURRENT_DOWNLOADS,
             SettingsRegistry.ID_MULTI_CONNECTION_ENABLED,
             SettingsRegistry.ID_MULTI_CONNECTION_COUNT,
-            SettingsRegistry.ID_ANDROID16_LIVE_ALERTS,
-            SettingsRegistry.ID_NOTIFICATION_PANEL_STYLE,
+            SettingsRegistry.ID_DOWNLOAD_ALERT_STYLE,
             SettingsRegistry.ID_LIVE_ALERT_OS_SETTINGS,
             SettingsRegistry.ID_H264_COMPATIBILITY,
             SettingsRegistry.ID_CUSTOM_COMMAND_MODE,
@@ -126,8 +125,8 @@ class SettingsHierarchyAndSearchTest {
         val thumbHits = SettingsRegistry.search(enContext, "cover art")
         assertTrue(thumbHits.any { it.descriptor.id == SettingsRegistry.ID_DEFAULT_EMBED_THUMBNAIL })
 
-        val liveHits = SettingsRegistry.search(enContext, "android 16")
-        assertTrue(liveHits.any { it.descriptor.id == SettingsRegistry.ID_ANDROID16_LIVE_ALERTS })
+        val liveHits = SettingsRegistry.search(enContext, "status bar")
+        assertTrue(liveHits.any { it.descriptor.id == SettingsRegistry.ID_DOWNLOAD_ALERT_STYLE })
 
         // Localized German & Spanish search parity
         val deContext = localizedContext("de")

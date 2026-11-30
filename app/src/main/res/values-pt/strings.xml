@@ -403,13 +403,6 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="desc_multi_connection_count">%1$d ligações paralelas de intervalo de bytes (máx. 16)</string>
     <string name="desc_multi_connection_helper">Aplica-se apenas a ligações diretas de ficheiros e capturas progressivas do navegador. Recorre automaticamente ao yt-dlp se intervalos não forem suportados.</string>
     <string name="settings_heading_live_alerts">Alertas ao vivo Android 16</string>
-    <string name="pref_live_alerts">Alertas de transferência em direto</string>
-    <string name="desc_live_alerts_enabled_granted">Indicador na barra de estado ativado para transferências ativas</string>
-    <string name="desc_live_alerts_enabled_permission_needed">Ativado no VRKA; permita atualizações em direto nas definições do Android para mostrar o indicador</string>
-    <string name="desc_live_alerts_disabled">Desativado (usa barra de progresso padrão nas notificações)</string>
-    <string name="desc_live_alerts_unavailable">Requer Android 16 (API 36) ou mais recente; usa notificações padrão</string>
-    <string name="btn_live_alert_os_settings">Definições de alertas em direto</string>
-    <string name="desc_live_alerts_helper">Mostra o progresso diretamente no indicador da barra de estado do Android 16 e no ecrã de bloqueio.</string>
     <string name="live_alert_short_prep">Prep.</string>
     <string name="live_alert_short_saving">Grav.</string>
     <string name="live_alert_short_web">Web</string>
@@ -421,7 +414,7 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="settings_cat_downloads">Transferências e armazenamento</string>
     <string name="settings_cat_downloads_desc">Pasta de destino, confirmação de tamanho, miniaturas, concorrência, multiligação</string>
     <string name="settings_cat_live_alerts">Alertas em tempo real e notificações</string>
-    <string name="settings_cat_live_alerts_desc">Estilo do painel de notificações, indicador de barra de estado e permissão Android 16</string>
+    <string name="settings_cat_live_alerts_desc">Duas formas de mostrar o progresso e a permissão do Android para alertas em direto.</string>
     <string name="settings_cat_media_commands">Multimédia e comandos personalizados</string>
     <string name="settings_cat_media_commands_desc">Transcodificação de compatibilidade H.264 e modelos do yt-dlp</string>
     <string name="settings_cat_appearance">Aspeto</string>
@@ -435,7 +428,6 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="pref_default_embed_thumbnail">Incorporar capa por predefinição</string>
     <string name="desc_default_embed_thumbnail_enabled">Pré-ativar incorporação de capa nos painéis de transferência (áudio e vídeo)</string>
     <string name="desc_default_embed_thumbnail_disabled">Desativado por predefinição nos novos painéis de transferência</string>
-    <string name="summary_live_alert_os_settings">Abrir definições de permissão do Android para alertas em direto</string>
     <string name="pref_manage_templates">Modelos de comandos personalizados</string>
     <string name="summary_manage_templates">Adicionar, editar ou escolher listas de argumentos do yt-dlp</string>
     <string name="summary_theme_mode">Seguir definição do sistema, sempre claro ou sempre escuro</string>
@@ -454,11 +446,10 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="live_alert_short_paused">Pausa</string>
     <string name="status_processing">A processar</string>
     <string name="status_waiting">A aguardar</string>
-    <string name="notification_active_downloads_summary">%1$d transferências · %2$d%%</string>
     <string name="notification_active_downloads_preparing">%1$d transferências · A preparar</string>
     <string name="notification_tap_to_view_queue">Abrir fila</string>
     <string name="settings_cat_appearance_language">Aspeto e idioma</string>
-    <string name="settings_cat_notifications_live">Notificações e alertas ao vivo</string>
+    <string name="settings_cat_notifications_live">Notificações e alertas em direto</string>
     <string name="settings_cat_downloads_section">Transferências</string>
     <string name="settings_cat_network_speed">Rede e velocidade</string>
     <string name="settings_cat_network_speed_desc">Fila paralela e transferências multi-ligação</string>
@@ -474,7 +465,6 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="settings_cat_diagnostics_desc">Registos de falhas e exportação</string>
     <string name="settings_cat_about">Sobre</string>
     <string name="settings_cat_about_desc">Versão, repositório e atualizações da app</string>
-    <string name="settings_label_notifications">Alertas ao vivo</string>
     <string name="settings_label_download_defaults">Predefinições</string>
     <string name="settings_label_queue_concurrency">Simultaneidade da fila</string>
     <string name="settings_label_multi_connection">Motor multi-ligação</string>
@@ -504,10 +494,6 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="runtime_untrusted_title">Compilação personalizada não fidedigna</string>
     <string name="notification_channel_live_alerts">Alertas em direto</string>
     <string name="notification_channel_live_alerts_description">Indicador da barra de estado e cartão de progresso em direto para transferências ativas</string>
-    <string name="pref_notification_panel_style">Estilo do painel de notificações</string>
-    <string name="desc_notification_panel_style">Escolha entre notificações clássicas com indicador em direto ou cartão expandido</string>
-    <string name="notification_panel_style_classic">Clássico (recomendado)</string>
-    <string name="notification_panel_style_live_card">Cartão de alerta em direto</string>
     <string name="status_resuming">A retomar…</string>
     <string name="status_refreshing_link">A atualizar ligação…</string>
     <string name="notification_playlist_title">Lista de reprodução</string>
@@ -563,4 +549,17 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="fallback_press_play_prompt">Selecione o servidor ou prima Reproduzir para capturar multimédia</string>
     <string name="notification_queue_title">%1$d transferências</string>
     <string name="btn_cancel_all">Cancelar tudo</string>
+    <string name="settings_label_download_alerts">Alertas de transferência</string>
+    <string name="settings_label_android_permission">Permissão do Android</string>
+    <string name="alert_style_live_title">Alerta em direto</string>
+    <string name="alert_style_live_desc">Uma pílula de progresso na barra de estado e um cartão no painel de notificações. Requer Android 16 ou mais recente.</string>
+    <string name="alert_style_classic_title">Clássico</string>
+    <string name="alert_style_classic_desc">Uma notificação de progresso normal no painel de notificações. Sem pílula na barra de estado.</string>
+    <string name="alert_style_unavailable_here">Não disponível nesta versão do Android.</string>
+    <string name="live_alert_permission_title">Alertas em direto no Android</string>
+    <string name="live_alert_permission_summary">O Android decide se o VRKA pode mostrar alertas em direto.</string>
+    <string name="live_alert_permission_allowed">Permitido</string>
+    <string name="live_alert_permission_blocked">Bloqueado</string>
+    <string name="btn_open_live_alert_settings">Abrir as definições de notificações de alertas em direto do Android</string>
+    <string name="live_alert_blocked_warning">O Android está a bloquear os alertas em direto. O VRKA mostra uma notificação clássica até permitir.</string>
 </resources>

@@ -122,8 +122,7 @@ internal object SettingsRegistry {
     const val ID_FONT_PREFERENCE = "font_preference"
     const val ID_APP_LANGUAGE = "app_language"
 
-    const val ID_ANDROID16_LIVE_ALERTS = "android16_live_alerts"
-    const val ID_NOTIFICATION_PANEL_STYLE = "notification_panel_style"
+    const val ID_DOWNLOAD_ALERT_STYLE = "download_alert_style"
     const val ID_LIVE_ALERT_OS_SETTINGS = "live_alert_os_settings"
 
     const val ID_SIZE_CONFIRMATION = "size_confirmation"
@@ -189,27 +188,30 @@ internal object SettingsRegistry {
             keywords = listOf("locale", "language", "translation", "arabic", "chinese", "german", "spanish", "french", "hindi"),
         ),
 
-        // Notifications and Live alerts (3)
+        // Notifications and Live alerts (2)
         SettingDescriptor(
-            id = ID_ANDROID16_LIVE_ALERTS,
+            id = ID_DOWNLOAD_ALERT_STYLE,
             category = SettingsCategoryId.NOTIFICATIONS_LIVE_ALERTS,
-            titleRes = R.string.pref_live_alerts,
-            summaryRes = R.string.desc_live_alerts_helper,
-            keywords = listOf("android 16", "pill", "status bar", "lock screen", "live alert"),
-        ),
-        SettingDescriptor(
-            id = ID_NOTIFICATION_PANEL_STYLE,
-            category = SettingsCategoryId.NOTIFICATIONS_LIVE_ALERTS,
-            titleRes = R.string.pref_notification_panel_style,
-            summaryRes = R.string.desc_notification_panel_style,
-            keywords = listOf("classic", "live card", "notification", "panel", "shade", "style"),
+            titleRes = R.string.settings_label_download_alerts,
+            summaryRes = R.string.settings_cat_live_alerts_desc,
+            keywords = listOf(
+                "live",
+                "alert",
+                "pill",
+                "status bar",
+                "notification",
+                "classic",
+                "progress",
+                "shade",
+                "style",
+            ),
         ),
         SettingDescriptor(
             id = ID_LIVE_ALERT_OS_SETTINGS,
             category = SettingsCategoryId.NOTIFICATIONS_LIVE_ALERTS,
-            titleRes = R.string.btn_live_alert_os_settings,
-            summaryRes = R.string.summary_live_alert_os_settings,
-            keywords = listOf("permission", "notification", "system settings", "live alerts"),
+            titleRes = R.string.btn_open_live_alert_settings,
+            summaryRes = R.string.live_alert_permission_summary,
+            keywords = listOf("permission", "notification", "system settings", "live alerts", "allowed", "blocked"),
         ),
 
         // Downloads (3)

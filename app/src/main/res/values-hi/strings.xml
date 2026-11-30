@@ -403,13 +403,6 @@
     <string name="desc_multi_connection_count">%1$d समानांतर बाइट-रेंज कनेक्शन (अधिकतम 16)</string>
     <string name="desc_multi_connection_helper">केवल डायरेक्ट फ़ाइल लिंक और ब्राउज़र प्रोग्रेसिव कैप्चर पर लागू होता है। रेंज अनुरोध समर्थित न होने पर स्वचालित रूप से yt-dlp पर वापस चला जाता है।</string>
     <string name="settings_heading_live_alerts">Android 16 लाइव अलर्ट</string>
-    <string name="pref_live_alerts">लाइव डाउनलोड अलर्ट</string>
-    <string name="desc_live_alerts_enabled_granted">सक्रिय डाउनलोड के लिए स्टेटस बार पिल सक्षम है</string>
-    <string name="desc_live_alerts_enabled_permission_needed">VRKA में चालू; स्टेटस बार पिल दिखाने के लिए Android सूचना सेटिंग्स में लाइव अपडेट की अनुमति दें</string>
-    <string name="desc_live_alerts_disabled">अक्षम (मानक सूचना प्रगति बार का उपयोग करता है)</string>
-    <string name="desc_live_alerts_unavailable">Android 16 (API 36) या नया आवश्यक है; मानक प्रगति सूचनाएं उपयोग करता है</string>
-    <string name="btn_live_alert_os_settings">लाइव अलर्ट सेटिंग्स</string>
-    <string name="desc_live_alerts_helper">Android 16 स्टेटस बार पिल और लॉक स्क्रीन में सीधे डाउनलोड प्रगति दिखाता है।</string>
     <string name="live_alert_short_prep">तैयारी</string>
     <string name="live_alert_short_saving">सहेजें</string>
     <string name="live_alert_short_web">वेब</string>
@@ -421,7 +414,7 @@
     <string name="settings_cat_downloads">डाउनलोड और स्टोरेज</string>
     <string name="settings_cat_downloads_desc">सेव फ़ोल्डर, आकार पुष्टि, थंबनेल, समवर्तीता, मल्टी-कनेक्शन</string>
     <string name="settings_cat_live_alerts">लाइव अलर्ट और सूचनाएँ</string>
-    <string name="settings_cat_live_alerts_desc">सूचना पैनल शैली, स्टेटस बार पिल और Android 16 अनुमति</string>
+    <string name="settings_cat_live_alerts_desc">डाउनलोड प्रगति दिखाने के दो तरीके और लाइव अलर्ट के लिए Android अनुमति।</string>
     <string name="settings_cat_media_commands">मीडिया और कस्टम कमांड</string>
     <string name="settings_cat_media_commands_desc">H.264 संगतता ट्रांसकोडिंग और yt-dlp तर्क टेम्पलेट</string>
     <string name="settings_cat_appearance">दिखावट</string>
@@ -435,7 +428,6 @@
     <string name="pref_default_embed_thumbnail">डिफ़ॉल्ट रूप से कवर आर्ट एम्बेड करें</string>
     <string name="desc_default_embed_thumbnail_enabled">डाउनलोड शीट पर कवर आर्ट एम्बेडिंग पहले से सक्षम रखें (ऑडियो और वीडियो)</string>
     <string name="desc_default_embed_thumbnail_disabled">नई डाउनलोड शीट पर डिफ़ॉल्ट रूप से बंद</string>
-    <string name="summary_live_alert_os_settings">लाइव अलर्ट के लिए Android अनुमति सेटिंग्स खोलें</string>
     <string name="pref_manage_templates">कस्टम कमांड टेम्पलेट</string>
     <string name="summary_manage_templates">कस्टम yt-dlp तर्क सूचियाँ जोड़ें, संपादित करें या चुनें</string>
     <string name="summary_theme_mode">सिस्टम सेटिंग अपनाएँ, हमेशा लाइट या हमेशा डार्क</string>
@@ -454,7 +446,6 @@
     <string name="live_alert_short_paused">रुका</string>
     <string name="status_processing">प्रक्रिया जारी</string>
     <string name="status_waiting">प्रतीक्षा</string>
-    <string name="notification_active_downloads_summary">%1$d डाउनलोड · %2$d%%</string>
     <string name="notification_active_downloads_preparing">%1$d डाउनलोड · तैयारी</string>
     <string name="notification_tap_to_view_queue">कतार खोलें</string>
     <string name="settings_cat_appearance_language">रूप और भाषा</string>
@@ -474,7 +465,6 @@
     <string name="settings_cat_diagnostics_desc">दर्ज विफलता विवरण और कॉपी</string>
     <string name="settings_cat_about">परिचय</string>
     <string name="settings_cat_about_desc">संस्करण जानकारी, स्रोत और एप अपडेट</string>
-    <string name="settings_label_notifications">लाइव अलर्ट</string>
     <string name="settings_label_download_defaults">डाउनलोड डिफ़ॉल्ट</string>
     <string name="settings_label_queue_concurrency">कतार समवर्तिता</string>
     <string name="settings_label_multi_connection">मल्टी-कनेक्शन इंजन</string>
@@ -504,10 +494,6 @@
     <string name="runtime_untrusted_title">अविश्वसनीय कस्टम बिल्ड</string>
     <string name="notification_channel_live_alerts">लाइव अलर्ट</string>
     <string name="notification_channel_live_alerts_description">सक्रिय डाउनलोड के लिए स्टेटस बार पिल और लाइव प्रगति कार्ड</string>
-    <string name="pref_notification_panel_style">नोटिफ़िकेशन पैनल शैली</string>
-    <string name="desc_notification_panel_style">लाइव स्टेटस पिल के साथ क्लासिक सूचनाएं या विस्तृत लाइव कार्ड चुनें</string>
-    <string name="notification_panel_style_classic">क्लासिक (अनुशंसित)</string>
-    <string name="notification_panel_style_live_card">लाइव अलर्ट कार्ड</string>
     <string name="status_resuming">फिर से शुरू हो रहा है…</string>
     <string name="status_refreshing_link">लिंक ताज़ा हो रहा है…</string>
     <string name="notification_playlist_title">प्लेलिस्ट</string>
@@ -563,4 +549,17 @@
     <string name="fallback_press_play_prompt">सर्वर चुनें या मीडिया कैप्चर करने के लिए प्ले दबाएं</string>
     <string name="notification_queue_title">%1$d डाउनलोड</string>
     <string name="btn_cancel_all">सभी रद्द करें</string>
+    <string name="settings_label_download_alerts">डाउनलोड अलर्ट</string>
+    <string name="settings_label_android_permission">Android अनुमति</string>
+    <string name="alert_style_live_title">लाइव अलर्ट</string>
+    <string name="alert_style_live_desc">स्टेटस बार में प्रगति पिल और नोटिफिकेशन पैनल में एक कार्ड. Android 16 या नया आवश्यक है।</string>
+    <string name="alert_style_classic_title">क्लासिक</string>
+    <string name="alert_style_classic_desc">नोटिफिकेशन पैनल में सामान्य प्रगति सूचना. स्टेटस बार में पिल नहीं।</string>
+    <string name="alert_style_unavailable_here">इस Android संस्करण पर उपलब्ध नहीं।</string>
+    <string name="live_alert_permission_title">Android में लाइव अलर्ट</string>
+    <string name="live_alert_permission_summary">Android तय करता है कि VRKA लाइव अलर्ट दिखा सकता है या नहीं।</string>
+    <string name="live_alert_permission_allowed">अनुमत</string>
+    <string name="live_alert_permission_blocked">अवरुद्ध</string>
+    <string name="btn_open_live_alert_settings">Android लाइव अलर्ट सूचना सेटिंग्स खोलें</string>
+    <string name="live_alert_blocked_warning">Android लाइव अलर्ट अवरुद्ध कर रहा है। जब तक आप अनुमति नहीं देते, VRKA क्लासिक सूचना दिखाता है।</string>
 </resources>

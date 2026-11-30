@@ -403,13 +403,6 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="desc_multi_connection_count">%1$d connexions parallèles par plages d\'octets (max. 16)</string>
     <string name="desc_multi_connection_helper">S\'applique uniquement aux liens de fichiers directs et captures progressives du navigateur. Bascule automatiquement vers yt-dlp si les plages ne sont pas prises en charge.</string>
     <string name="settings_heading_live_alerts">Alertes en direct Android 16</string>
-    <string name="pref_live_alerts">Alertes de téléchargement en direct</string>
-    <string name="desc_live_alerts_enabled_granted">Indicateur de barre d\'état activé pour les téléchargements actifs</string>
-    <string name="desc_live_alerts_enabled_permission_needed">Activé dans VRKA ; autorisez les mises à jour en direct dans Android pour afficher l\'indicateur</string>
-    <string name="desc_live_alerts_disabled">Désactivé (utilise la notification de progression standard)</string>
-    <string name="desc_live_alerts_unavailable">Nécessite Android 16 (API 36) ou ultérieur ; utilise les notifications standard</string>
-    <string name="btn_live_alert_os_settings">Réglages des alertes en direct</string>
-    <string name="desc_live_alerts_helper">Affiche la progression directement dans la barre d\'état Android 16 et sur l\'écran de verrouillage.</string>
     <string name="live_alert_short_prep">Prép.</string>
     <string name="live_alert_short_saving">Enreg.</string>
     <string name="live_alert_short_web">Web</string>
@@ -421,7 +414,7 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="settings_cat_downloads">Téléchargements et stockage</string>
     <string name="settings_cat_downloads_desc">Dossier cible, estimation de taille, miniatures, concurrence, multiconnexion</string>
     <string name="settings_cat_live_alerts">Alertes en direct et notifications</string>
-    <string name="settings_cat_live_alerts_desc">Style de notification, indicateur de barre d\'état et autorisation Android 16</string>
+    <string name="settings_cat_live_alerts_desc">Deux façons d\'afficher la progression et l\'autorisation Android pour les alertes en direct.</string>
     <string name="settings_cat_media_commands">Médias et commandes personnalisées</string>
     <string name="settings_cat_media_commands_desc">Transcodage de compatibilité H.264 et modèles yt-dlp</string>
     <string name="settings_cat_appearance">Apparence</string>
@@ -435,7 +428,6 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="pref_default_embed_thumbnail">Intégrer la pochette par défaut</string>
     <string name="desc_default_embed_thumbnail_enabled">Préactiver l\'intégration de pochette dans les écrans de téléchargement</string>
     <string name="desc_default_embed_thumbnail_disabled">Désactivé par défaut sur les nouveaux écrans de téléchargement</string>
-    <string name="summary_live_alert_os_settings">Ouvrir l\'autorisation Android pour les alertes en direct</string>
     <string name="pref_manage_templates">Modèles de commandes personnalisées</string>
     <string name="summary_manage_templates">Ajouter, modifier ou choisir des listes d\'arguments yt-dlp</string>
     <string name="summary_theme_mode">Suivre le système, toujours clair ou toujours sombre</string>
@@ -454,7 +446,6 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="live_alert_short_paused">Pause</string>
     <string name="status_processing">Traitement</string>
     <string name="status_waiting">En attente</string>
-    <string name="notification_active_downloads_summary">%1$d téléchargements · %2$d%%</string>
     <string name="notification_active_downloads_preparing">%1$d téléchargements · Préparation</string>
     <string name="notification_tap_to_view_queue">Ouvrir la file</string>
     <string name="settings_cat_appearance_language">Apparence et langue</string>
@@ -474,7 +465,6 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="settings_cat_diagnostics_desc">Journaux d’erreurs enregistrés et exportation</string>
     <string name="settings_cat_about">À propos</string>
     <string name="settings_cat_about_desc">Version, code source et mises à jour</string>
-    <string name="settings_label_notifications">Alertes en direct</string>
     <string name="settings_label_download_defaults">Téléchargements par défaut</string>
     <string name="settings_label_queue_concurrency">File simultanée</string>
     <string name="settings_label_multi_connection">Moteur multiconnexion</string>
@@ -504,10 +494,6 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="runtime_untrusted_title">Version personnalisée non approuvée</string>
     <string name="notification_channel_live_alerts">Alertes en direct</string>
     <string name="notification_channel_live_alerts_description">Indicateur de barre d’état et carte en direct pour les téléchargements actifs</string>
-    <string name="pref_notification_panel_style">Style du panneau de notifications</string>
-    <string name="desc_notification_panel_style">Choisissez entre les notifications classiques avec indicateur en direct ou la carte étendue</string>
-    <string name="notification_panel_style_classic">Classique (recommandé)</string>
-    <string name="notification_panel_style_live_card">Carte d’alerte en direct</string>
     <string name="status_resuming">Reprise…</string>
     <string name="status_refreshing_link">Actualisation du lien…</string>
     <string name="notification_playlist_title">Playlist</string>
@@ -563,4 +549,17 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="fallback_press_play_prompt">Choisissez un serveur ou appuyez sur Lecture pour capturer le média</string>
     <string name="notification_queue_title">%1$d téléchargements</string>
     <string name="btn_cancel_all">Tout annuler</string>
+    <string name="settings_label_download_alerts">Alertes de téléchargement</string>
+    <string name="settings_label_android_permission">Autorisation Android</string>
+    <string name="alert_style_live_title">Alerte en direct</string>
+    <string name="alert_style_live_desc">Une pastille de progression dans la barre d\'état et une carte dans le panneau de notifications. Nécessite Android 16 ou plus récent.</string>
+    <string name="alert_style_classic_title">Classique</string>
+    <string name="alert_style_classic_desc">Une notification de progression classique dans le panneau de notifications. Aucune pastille dans la barre d\'état.</string>
+    <string name="alert_style_unavailable_here">Non disponible sur cette version d\'Android.</string>
+    <string name="live_alert_permission_title">Alertes en direct dans Android</string>
+    <string name="live_alert_permission_summary">Android décide si VRKA peut afficher des alertes en direct.</string>
+    <string name="live_alert_permission_allowed">Autorisé</string>
+    <string name="live_alert_permission_blocked">Bloqué</string>
+    <string name="btn_open_live_alert_settings">Ouvrir les paramètres de notifications des alertes en direct d\'Android</string>
+    <string name="live_alert_blocked_warning">Android bloque les alertes en direct. VRKA affiche une notification classique jusqu\'à ce que vous l\'autorisiez.</string>
 </resources>

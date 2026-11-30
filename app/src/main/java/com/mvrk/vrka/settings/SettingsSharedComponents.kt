@@ -45,12 +45,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -629,6 +632,84 @@ internal fun SettingsStatusChip(
             ),
             maxLines = 1,
         )
+    }
+}
+
+/**
+ * Full-width selectable option card (Round 3 Part C1): title, description, radio at the end.
+ * The selected card gets a 1.5dp purple border and an 8 percent purple wash; an unavailable card
+ * is dimmed and not clickable. The whole card is the tap target.
+ */
+@Composable
+internal fun SettingsSelectableOptionCard(
+    title: String,
+    description: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    unavailableNote: String? = null,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = RoundedCornerShape(20.dp),
+        color = if (selected) {
+            SettingsTokens.PurplePrimary.copy(alpha = 0.08f)
+        } else {
+            SettingsTokens.GroupCardSurface
+        },
+        border = BorderStroke(
+            width = if (selected) 1.5.dp else 1.dp,
+            color = if (selected) SettingsTokens.Purple else SettingsTokens.DividerColor,
+        ),
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp,
+        modifier = modifier
+            .fillMaxWidth()
+            .alpha(if (enabled) 1f else 0.5f)
+            .selectable(
+                selected = selected,
+                enabled = enabled,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
+            .semantics {
+                contentDescription = if (unavailableNote.isNullOrBlank()) {
+                    "$title. $description"
+                } else {
+                    "$title. $description $unavailableNote"
+                }
+            },
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SettingsTokens.RowChildGap),
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(text = title, style = SettingsTokens.RowTitleStyle, maxLines = 2)
+                Text(text = description, style = SettingsTokens.RowSummaryStyle)
+                if (!unavailableNote.isNullOrBlank()) {
+                    Text(
+                        text = unavailableNote,
+                        style = SettingsTokens.RowSummaryStyle.copy(color = SettingsTokens.StatusWarning),
+                    )
+                }
+            }
+            RadioButton(
+                selected = selected,
+                onClick = null,
+                enabled = enabled,
+                colors = RadioButtonDefaults.colors(
+                    selectedColor = SettingsTokens.Purple,
+                    unselectedColor = SettingsTokens.ChevronColor,
+                ),
+            )
+        }
     }
 }
 

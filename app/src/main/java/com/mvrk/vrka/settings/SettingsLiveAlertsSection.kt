@@ -1,13 +1,22 @@
 package com.mvrk.vrka
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -16,6 +25,10 @@ import com.mvrk.vrka.settings.SettingsTokens
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+/**
+ * Round 3 Part C: one clear choice between the Android 16 Live alert and the classic progress
+ * notification, plus the Android permission for Live alerts when that style is selected.
+ */
 @Composable
 internal fun SettingsLiveAlertsSection(
     settings: AppSettings,
@@ -29,7 +42,6 @@ internal fun SettingsLiveAlertsSection(
     var canPromote by remember(supportsLiveAlerts) {
         mutableStateOf(DownloadNotifications.canPostPromotedNotifications(context))
     }
-    var showPanelStyleDialog by remember { mutableStateOf(false) }
 
     DisposableEffect(lifecycleOwner, supportsLiveAlerts, context) {
         val observer = LifecycleEventObserver { _, event ->
@@ -41,88 +53,91 @@ internal fun SettingsLiveAlertsSection(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    val alertStyleLabel = when (settings.downloadAlertStyle) {
-        DownloadAlertStyle.CLASSIC -> stringResource(R.string.notification_panel_style_classic)
-        DownloadAlertStyle.LIVE -> stringResource(R.string.notification_panel_style_live_card)
-    }
+    val storedStyle = settings.downloadAlertStyle
+    val effectiveStyle = DownloadNotifications.effectiveAlertStyle(
+        style = storedStyle,
+        systemAllowsPromotion = canPromote,
+    )
+    val liveSelected = effectiveStyle == DownloadAlertStyle.LIVE
+    val liveCardEnabled = supportsLiveAlerts
 
-    SettingsSectionLabel(stringResource(R.string.settings_label_notifications))
-
-    SettingsGroupCard {
-        row {
-            val summaryText = when {
-                !supportsLiveAlerts -> stringResource(R.string.desc_live_alerts_unavailable)
-                settings.downloadAlertStyle == DownloadAlertStyle.CLASSIC -> stringResource(R.string.desc_live_alerts_disabled)
-                canPromote -> stringResource(R.string.desc_live_alerts_enabled_granted)
-                else -> stringResource(R.string.desc_live_alerts_enabled_permission_needed)
-            }
-            SettingsToggleRow(
-                title = stringResource(R.string.pref_live_alerts),
-                summary = summaryText,
-                checked = supportsLiveAlerts && settings.downloadAlertStyle == DownloadAlertStyle.LIVE,
-                enabled = supportsLiveAlerts,
-                highlighted = highlightedSettingId == SettingsRegistry.ID_ANDROID16_LIVE_ALERTS,
-                onCheckedChange = { enabled ->
-                    if (supportsLiveAlerts) {
-                        scope.launch { repository.setDownloadAlertStyle(if (enabled) DownloadAlertStyle.LIVE else DownloadAlertStyle.CLASSIC) }
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SettingsSectionLabel(stringResource(R.string.settings_label_download_alerts))
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            SettingsSelectableOptionCard(
+                title = stringResource(R.string.alert_style_live_title),
+                description = stringResource(R.string.alert_style_live_desc),
+                selected = liveSelected,
+                enabled = liveCardEnabled,
+                unavailableNote = if (liveCardEnabled) null else stringResource(R.string.alert_style_unavailable_here),
+                onClick = {
+                    if (liveCardEnabled && storedStyle != DownloadAlertStyle.LIVE) {
+                        scope.launch { repository.setDownloadAlertStyle(DownloadAlertStyle.LIVE) }
+                    }
+                },
+            )
+            SettingsSelectableOptionCard(
+                title = stringResource(R.string.alert_style_classic_title),
+                description = stringResource(R.string.alert_style_classic_desc),
+                selected = !liveSelected,
+                onClick = {
+                    if (storedStyle != DownloadAlertStyle.CLASSIC) {
+                        scope.launch { repository.setDownloadAlertStyle(DownloadAlertStyle.CLASSIC) }
                     }
                 },
             )
         }
-        row {
-            SettingsChoiceRow(
-                title = stringResource(R.string.pref_notification_panel_style),
-                summary = stringResource(R.string.desc_notification_panel_style),
-                currentValue = alertStyleLabel,
-                enabled = supportsLiveAlerts,
-                highlighted = highlightedSettingId == SettingsRegistry.ID_NOTIFICATION_PANEL_STYLE,
-                onClick = { showPanelStyleDialog = true },
-            )
-        }
-        row {
-            if (supportsLiveAlerts) {
-                SettingsActionRow(
-                    title = stringResource(R.string.btn_live_alert_os_settings),
-                    summary = stringResource(R.string.summary_live_alert_os_settings),
-                    trailingText = if (canPromote) {
-                        stringResource(R.string.status_active)
-                    } else {
-                        stringResource(R.string.settings_status_off)
-                    },
-                    highlighted = highlightedSettingId == SettingsRegistry.ID_LIVE_ALERT_OS_SETTINGS,
-                    onClick = {
-                        runCatching {
-                            context.startActivity(DownloadNotifications.openPromotionSettingsIntent(context))
-                        }
-                    },
-                )
-            } else {
-                SettingsInfoRow(
-                    title = stringResource(R.string.btn_live_alert_os_settings),
-                    summary = stringResource(R.string.desc_live_alerts_unavailable),
-                    statusDotColor = SettingsTokens.StatusIdle,
-                    highlighted = highlightedSettingId == SettingsRegistry.ID_LIVE_ALERT_OS_SETTINGS,
+
+        if (liveSelected) {
+            Spacer(Modifier.height(SettingsTokens.SectionGapBeforeLabel))
+            SettingsSectionLabel(stringResource(R.string.settings_label_android_permission))
+            if (!canPromote) {
+                Text(
+                    text = stringResource(R.string.live_alert_blocked_warning),
+                    style = SettingsTokens.RowSummaryStyle.copy(color = SettingsTokens.StatusWarning),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
                 )
             }
+            SettingsGroupCard {
+                row {
+                    SettingsInfoRow(
+                        title = stringResource(R.string.live_alert_permission_title),
+                        summary = stringResource(R.string.live_alert_permission_summary),
+                        highlighted = highlightedSettingId == SettingsRegistry.ID_LIVE_ALERT_OS_SETTINGS,
+                        trailing = {
+                            SettingsStatusChip(
+                                text = if (canPromote) {
+                                    stringResource(R.string.live_alert_permission_allowed)
+                                } else {
+                                    stringResource(R.string.live_alert_permission_blocked)
+                                },
+                                kind = if (canPromote) {
+                                    SettingsStatusChipKind.Ok
+                                } else {
+                                    SettingsStatusChipKind.Error
+                                },
+                            )
+                        },
+                    )
+                }
+                row {
+                    SettingsActionRow(
+                        title = stringResource(R.string.btn_open_live_alert_settings),
+                        leadingIconRes = R.drawable.ic_external_link,
+                        trailingIconRes = R.drawable.ic_chevron_right,
+                        onClick = {
+                            runCatching {
+                                context.startActivity(DownloadNotifications.openPromotionSettingsIntent(context))
+                            }
+                        },
+                    )
+                }
+            }
         }
-    }
-
-    if (showPanelStyleDialog) {
-        SettingsChoiceSheet(
-            title = stringResource(R.string.pref_notification_panel_style),
-            options = listOf(
-                SettingsRadioOption(
-                    DownloadAlertStyle.CLASSIC,
-                    stringResource(R.string.notification_panel_style_classic),
-                ),
-                SettingsRadioOption(
-                    DownloadAlertStyle.LIVE,
-                    stringResource(R.string.notification_panel_style_live_card),
-                ),
-            ),
-            selectedValue = settings.downloadAlertStyle,
-            onSelect = { style -> scope.launch { repository.setDownloadAlertStyle(style) } },
-            onDismiss = { showPanelStyleDialog = false },
-        )
     }
 }
