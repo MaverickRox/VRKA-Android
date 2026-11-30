@@ -88,6 +88,8 @@ class SettingsThemeAndScrollTest {
             "డెవలపర్",
             "开发者",
         )
+        // Round 3 Part D rebuilt the About page: the version row, the licence row and the
+        // duplicate update-frequency row are gone, so the required keys follow the new page.
         val newRequiredKeys = listOf(
             "pref_check_updates_frequency",
             "desc_check_updates_frequency",
@@ -100,14 +102,19 @@ class SettingsThemeAndScrollTest {
             "component_installed_label",
             "component_new_label",
             "component_verification_notice",
-            "about_license_summary",
-            "about_row_version",
+            "about_check_updates_title",
             "about_row_components",
-            "about_row_components_summary",
+            "about_components_summary",
             "about_show",
             "about_hide",
             "about_row_source_code",
-            "about_row_license",
+            "about_source_code_summary",
+            "about_release_notes_title",
+            "about_release_notes_summary",
+            "about_report_issue_title",
+            "about_report_issue_summary",
+            "about_footer_disclaimer",
+            "about_unknown",
         )
 
         localeDirs.forEach { dir ->

@@ -4179,15 +4179,20 @@ class VrkaDownloadManager internal constructor(
 
     private fun hasPartialTransferFiles(directory: File): Boolean {
         if (!directory.isDirectory) return false
-        return directory.walkTopDown().any { f ->
-            f.isFile && f.length() > 0L && (
-                f.name.endsWith(".part") ||
-                    f.name.endsWith(".ytdl") ||
-                    f.name.endsWith(".ts") ||
-                    f.name == "hls_checkpoint.json" ||
-                    f.name == YtDlpInfoJsonPolicy.INFO_JSON_FILENAME
-                )
-        }
+        // The staging directory can disappear between the check above and the walk (another
+        // owner cleans it up, or the process loses its temp dir), so a failed walk means "no
+        // partial files" instead of crashing a retry.
+        return runCatching {
+            directory.walkTopDown().any { f ->
+                f.isFile && f.length() > 0L && (
+                    f.name.endsWith(".part") ||
+                        f.name.endsWith(".ytdl") ||
+                        f.name.endsWith(".ts") ||
+                        f.name == "hls_checkpoint.json" ||
+                        f.name == YtDlpInfoJsonPolicy.INFO_JSON_FILENAME
+                    )
+            }
+        }.getOrDefault(false)
     }
 
     private fun recordPauseStopTelemetryIfPending(jobId: String, attempt: Int) {

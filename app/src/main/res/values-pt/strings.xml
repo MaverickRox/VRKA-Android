@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_author">Por MVRK</string>
-    <string name="about_github">GitHub</string>
     <string name="about_logo_desc">Logótipo VRKA</string>
     <string name="about_version">VRKA v%1$s</string>
     <string name="action_delete">Eliminar</string>
@@ -39,8 +38,6 @@
     <string name="btn_open_queue">Abrir fila</string>
     <string name="btn_open">Abrir</string>
     <string name="btn_check_all_updates">Verificar todas as atualizações</string>
-    <string name="btn_check_for_updates">Procurar atualizações</string>
-    <string name="btn_checking">A verificar...</string>
     <string name="btn_checking_updates">A verificar atualizações...</string>
     <string name="btn_choose_location">Escolher localização</string>
     <string name="btn_clear">Limpar</string>
@@ -107,7 +104,6 @@
     <string name="desc_size_confirmation_enabled">Estimar o tamanho da transferência a partir dos metadados antes de cada transferência</string>
     <string name="desc_size_confirmation_helper">Usa apenas os metadados do yt-dlp; nada é transferido para calcular o tamanho. Os valores aproximados são identificados como aproximados.</string>
     <string name="desc_up_to_date">O VRKA está atualizado</string>
-    <string name="desc_update_available">v%1$s disponível</string>
     <string name="download_size_calculating">A calcular o tamanho</string>
     <string name="download_size_calculating_with_bytes">%1$s transferidos / a calcular o tamanho</string>
     <string name="download_size_completed">Concluído · %1$s</string>
@@ -500,12 +496,8 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="notification_playlist_progress_title">%1$s · %2$d de %3$d</string>
 
     <string name="about_hide">Ocultar</string>
-    <string name="about_license_summary">Licenciado sob GNU GPL-3.0</string>
     <string name="about_row_components">Versões dos componentes</string>
-    <string name="about_row_components_summary">Ver versões dos componentes integrados e atualizados</string>
-    <string name="about_row_license">Licença</string>
     <string name="about_row_source_code">Código-fonte</string>
-    <string name="about_row_version">Versão</string>
     <string name="about_show">Mostrar</string>
     <string name="component_installed_label">Instalada</string>
     <string name="component_new_label">Nova</string>
@@ -562,4 +554,13 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="live_alert_permission_blocked">Bloqueado</string>
     <string name="btn_open_live_alert_settings">Abrir as definições de notificações de alertas em direto do Android</string>
     <string name="live_alert_blocked_warning">O Android está a bloquear os alertas em direto. O VRKA mostra uma notificação clássica até permitir.</string>
+    <string name="about_check_updates_title">Procurar atualizações</string>
+    <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView e FFmpeg</string>
+    <string name="about_source_code_summary">GitHub · MaverickRox/VRKA-Android</string>
+    <string name="about_release_notes_title">Notas de lançamento</string>
+    <string name="about_release_notes_summary">Ver o que mudou</string>
+    <string name="about_report_issue_title">Comunicar um problema</string>
+    <string name="about_report_issue_summary">Abrir os problemas no GitHub</string>
+    <string name="about_footer_disclaimer">Transfira apenas o que tem o direito de guardar.</string>
+    <string name="about_unknown">Desconhecido</string>
 </resources>

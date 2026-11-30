@@ -2,6 +2,7 @@ package com.mvrk.vrka
 
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -24,6 +25,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -36,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
@@ -345,7 +348,7 @@ internal fun SettingsAboutHeader() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 20.dp),
+            .padding(top = 24.dp, bottom = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Image(
@@ -354,24 +357,23 @@ internal fun SettingsAboutHeader() {
             contentScale = ContentScale.Fit,
             modifier = Modifier.size(96.dp),
         )
-        Spacer(Modifier.height(14.dp))
-        FlowRow(
+        Spacer(Modifier.height(16.dp))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically),
-            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = stringResource(R.string.app_name),
                 style = SettingsTokens.HubTitleStyle.copy(fontSize = 24.sp),
             )
             Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = VrkaTokens.AccentContainer,
-                border = BorderStroke(1.dp, SettingsTokens.Purple.copy(alpha = 0.35f)),
+                shape = RoundedCornerShape(12.dp),
+                color = SettingsTokens.Purple.copy(alpha = 0.12f),
             ) {
                 Text(
                     text = "v$cleanVersion",
                     style = SettingsTokens.MonoValueStyle.copy(
+                        fontSize = 13.sp,
                         color = SettingsTokens.Purple,
                         fontWeight = FontWeight.SemiBold,
                     ),
@@ -379,15 +381,9 @@ internal fun SettingsAboutHeader() {
                 )
             }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(4.dp))
         Text(
             text = stringResource(R.string.about_author),
-            style = SettingsTokens.RowSummaryStyle.copy(fontSize = 14.sp),
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(2.dp))
-        Text(
-            text = stringResource(R.string.about_license_summary),
             style = SettingsTokens.RowSummaryStyle,
             textAlign = TextAlign.Center,
         )
@@ -408,22 +404,24 @@ internal fun SettingsAboutLinksGroup(
 ) {
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
-    val cleanVersion = BuildConfig.VERSION_NAME.removeSuffix("-debug")
     var componentVersionsExpanded by remember { mutableStateOf(false) }
-    var showFrequencyDialog by remember { mutableStateOf(false) }
 
     val updateSummary = when (appUpdateState) {
         is AppUpdateCheckState.Checking -> stringResource(R.string.desc_checking_updates)
-        is AppUpdateCheckState.UpdateAvailable -> stringResource(R.string.desc_update_available, appUpdateState.release.version)
+        is AppUpdateCheckState.UpdateAvailable -> stringResource(
+            R.string.status_update_available_version,
+            appUpdateState.release.version,
+        )
         is AppUpdateCheckState.UpToDate -> stringResource(R.string.desc_up_to_date)
         is AppUpdateCheckState.Error -> appUpdateState.message
         else -> stringResource(R.string.desc_check_releases)
     }
+    val unknownText = stringResource(R.string.about_unknown)
 
     val ytdlpVer = componentMap[ComponentUpdateManager.ID_YTDLP]?.installedVersion
         ?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }
         ?.let(ComponentUpdateManager::cleanVersionString)
-        ?: runtimeManager.stockVersion().ifBlank { stringResource(R.string.status_unavailable) }
+        ?: runtimeManager.stockVersion().ifBlank { unknownText }
     val ublockVer = componentMap[ComponentUpdateManager.ID_UBLOCK]?.installedVersion
         ?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }
         ?: SecureComponentUpdaterVersionFallback()
@@ -438,139 +436,114 @@ internal fun SettingsAboutLinksGroup(
     }
     val geckoVer = remember { BuildConfig.GECKOVIEW_VERSION }
 
-    SettingsGroupCard {
-        row {
-            SettingsInfoRow(
-                title = stringResource(R.string.about_row_version),
-                value = "v$cleanVersion (${BuildConfig.VERSION_CODE})",
-                isValueMono = true,
-                highlighted = highlightedSettingId == SettingsRegistry.ID_ABOUT_VRKA,
-            )
-        }
-        row {
-            SettingsHighlightableRowBox(
-                onClick = { componentVersionsExpanded = !componentVersionsExpanded },
-            ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Column(
+    Column(modifier = Modifier.fillMaxWidth()) {
+        SettingsGroupCard {
+            row {
+                SettingsActionRow(
+                    title = stringResource(R.string.about_check_updates_title),
+                    summary = updateSummary,
+                    trailingIconRes = R.drawable.ic_chevron_right,
+                    showProgress = appUpdateState is AppUpdateCheckState.Checking,
+                    enabled = appUpdateState !is AppUpdateCheckState.Checking,
+                    highlighted = highlightedSettingId == SettingsRegistry.ID_APP_UPDATES,
+                    onClick = {
+                        onManualCheckRequested()
+                        appUpdateManager.checkForUpdate(isManual = true)
+                    },
+                )
+            }
+            row {
+                val chevronRotation by animateFloatAsState(
+                    targetValue = if (componentVersionsExpanded) 90f else 0f,
+                    label = "about_component_chevron",
+                )
+                SettingsInfoRow(
+                    title = stringResource(R.string.about_row_components),
+                    summary = stringResource(R.string.about_components_summary),
+                    highlighted = highlightedSettingId == SettingsRegistry.ID_ABOUT_VRKA,
+                    onClick = { componentVersionsExpanded = !componentVersionsExpanded },
+                    trailing = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_chevron_right),
+                            contentDescription = null,
+                            tint = SettingsTokens.ChevronColor,
                             modifier = Modifier
-                                .weight(1f)
-                                .padding(end = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.about_row_components),
-                                style = SettingsTokens.RowTitleStyle,
-                            )
-                            Text(
-                                text = stringResource(R.string.about_row_components_summary),
-                                style = SettingsTokens.RowSummaryStyle,
-                            )
-                        }
-                        Text(
-                            text = if (componentVersionsExpanded) {
-                                stringResource(R.string.about_hide)
-                            } else {
-                                stringResource(R.string.about_show)
-                            },
-                            style = SettingsTokens.RowSummaryStyle.copy(color = SettingsTokens.Purple),
+                                .size(SettingsTokens.ChevronSize)
+                                .rotate(chevronRotation),
                         )
-                    }
-                    AnimatedVisibility(visible = componentVersionsExpanded) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            HorizontalDivider(
-                                thickness = SettingsTokens.DividerThickness,
-                                color = SettingsTokens.DividerColor,
-                            )
-                            AboutComponentVersionLine("yt-dlp", ytdlpVer)
-                            AboutComponentVersionLine("FFmpeg", ffmpegVer ?: bundledFallback)
-                            AboutComponentVersionLine("GeckoView", geckoVer)
-                            AboutComponentVersionLine("uBlock Origin", ublockVer)
-                        }
+                    },
+                )
+            }
+            if (componentVersionsExpanded) {
+                row {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = SettingsTokens.RowStartPadding),
+                    ) {
+                        SettingsInfoRow(title = "yt-dlp", value = ytdlpVer, isValueMono = true)
+                        SettingsInfoRow(title = "uBlock Origin", value = ublockVer, isValueMono = true)
+                        SettingsInfoRow(title = "GeckoView", value = geckoVer, isValueMono = true)
+                        SettingsInfoRow(
+                            title = "FFmpeg",
+                            value = ffmpegVer ?: bundledFallback,
+                            isValueMono = true,
+                        )
                     }
                 }
             }
+            row {
+                SettingsInfoRow(
+                    title = stringResource(R.string.about_row_source_code),
+                    summary = stringResource(R.string.about_source_code_summary),
+                    onClick = { uriHandler.openUri("https://github.com/MaverickRox/VRKA-Android") },
+                    trailing = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_external_link),
+                            contentDescription = null,
+                            tint = SettingsTokens.ChevronColor,
+                            modifier = Modifier.size(SettingsTokens.ChevronSize),
+                        )
+                    },
+                )
+            }
+            row {
+                SettingsInfoRow(
+                    title = stringResource(R.string.about_release_notes_title),
+                    summary = stringResource(R.string.about_release_notes_summary),
+                    onClick = { uriHandler.openUri("https://github.com/MaverickRox/VRKA-Android/releases") },
+                    trailing = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_external_link),
+                            contentDescription = null,
+                            tint = SettingsTokens.ChevronColor,
+                            modifier = Modifier.size(SettingsTokens.ChevronSize),
+                        )
+                    },
+                )
+            }
+            row {
+                SettingsInfoRow(
+                    title = stringResource(R.string.about_report_issue_title),
+                    summary = stringResource(R.string.about_report_issue_summary),
+                    onClick = { uriHandler.openUri("https://github.com/MaverickRox/VRKA-Android/issues") },
+                    trailing = {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_external_link),
+                            contentDescription = null,
+                            tint = SettingsTokens.ChevronColor,
+                            modifier = Modifier.size(SettingsTokens.ChevronSize),
+                        )
+                    },
+                )
+            }
         }
-        row {
-            SettingsActionRow(
-                title = if (appUpdateState is AppUpdateCheckState.Checking) {
-                    stringResource(R.string.btn_checking)
-                } else {
-                    stringResource(R.string.btn_check_for_updates)
-                },
-                summary = updateSummary,
-                trailingText = "v$cleanVersion",
-                enabled = appUpdateState !is AppUpdateCheckState.Checking,
-                highlighted = highlightedSettingId == SettingsRegistry.ID_APP_UPDATES,
-                onClick = {
-                    onManualCheckRequested()
-                    appUpdateManager.checkForUpdate(isManual = true)
-                },
-            )
-        }
-        row {
-            SettingsChoiceRow(
-                title = stringResource(R.string.pref_check_updates_frequency),
-                currentValue = updateCheckFrequencyLabel(settings.updateCheckFrequency),
-                summary = stringResource(R.string.desc_check_updates_frequency),
-                onClick = { showFrequencyDialog = true },
-            )
-        }
-        row {
-            SettingsInfoRow(
-                title = stringResource(R.string.about_row_source_code),
-                value = "MaverickRox/VRKA-Android",
-                summary = stringResource(R.string.about_github),
-                showChevron = true,
-                onClick = { uriHandler.openUri("https://github.com/MaverickRox/VRKA-Android") },
-            )
-        }
-        row {
-            SettingsInfoRow(
-                title = stringResource(R.string.about_row_license),
-                value = "GPL-3.0",
-                summary = stringResource(R.string.about_license_summary),
-                onClick = { uriHandler.openUri("https://github.com/MaverickRox/VRKA-Android/blob/main/LICENSE") },
-            )
-        }
-    }
-
-    if (showFrequencyDialog) {
-        SettingsUpdateFrequencyDialog(
-            selected = settings.updateCheckFrequency,
-            onSelect = { freq -> scope.launch { repository.setUpdateCheckFrequency(freq) } },
-            onDismiss = { showFrequencyDialog = false },
-        )
-    }
-}
-
-@Composable
-private fun AboutComponentVersionLine(name: String, version: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+        Spacer(Modifier.height(16.dp))
         Text(
-            text = name,
-            style = SettingsTokens.RowSummaryStyle.copy(color = SettingsTokens.TitleColor),
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 12.dp),
-        )
-        Text(
-            text = version,
-            style = SettingsTokens.MonoValueStyle,
+            text = stringResource(R.string.about_footer_disclaimer),
+            style = SettingsTokens.RowSummaryStyle.copy(fontSize = 12.sp),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

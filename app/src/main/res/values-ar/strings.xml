@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_author">بواسطة MVRK</string>
-    <string name="about_github">GitHub</string>
     <string name="about_logo_desc">شعار VRKA</string>
     <string name="about_version">VRKA v%1$s</string>
     <string name="action_delete">حذف</string>
@@ -39,8 +38,6 @@
     <string name="btn_open_queue">فتح قائمة الانتظار</string>
     <string name="btn_open">فتح</string>
     <string name="btn_check_all_updates">التحقق من جميع التحديثات</string>
-    <string name="btn_check_for_updates">التحقق من التحديثات</string>
-    <string name="btn_checking">جارٍ الفحص...</string>
     <string name="btn_checking_updates">جارٍ التحقق من التحديثات...</string>
     <string name="btn_choose_location">اختيار الموقع</string>
     <string name="btn_clear">مسح</string>
@@ -107,7 +104,6 @@
     <string name="desc_size_confirmation_enabled">قدّر حجم التنزيل من البيانات الوصفية قبل كل تنزيل</string>
     <string name="desc_size_confirmation_helper">يستخدم بيانات yt-dlp الوصفية فقط؛ لا يتم تنزيل أي شيء لحساب الحجم. يتم تمييز القيم التقريبية على أنها تقريبية.</string>
     <string name="desc_up_to_date">VRKA محدث إلى آخر إصدار</string>
-    <string name="desc_update_available">v%1$s متاح الآن</string>
     <string name="download_size_calculating">جارٍ حساب الحجم</string>
     <string name="download_size_calculating_with_bytes">تم تنزيل %1$s / جارٍ حساب الحجم</string>
     <string name="download_size_completed">اكتمل · %1$s</string>
@@ -500,12 +496,8 @@
     <string name="notification_playlist_progress_title">%1$s · %2$d من %3$d</string>
 
     <string name="about_hide">إخفاء</string>
-    <string name="about_license_summary">مرخّص بموجب GNU GPL-3.0</string>
     <string name="about_row_components">إصدارات المكوّنات</string>
-    <string name="about_row_components_summary">عرض إصدارات المكوّنات المدمجة والمحدّثة</string>
-    <string name="about_row_license">الترخيص</string>
     <string name="about_row_source_code">الشيفرة المصدرية</string>
-    <string name="about_row_version">الإصدار</string>
     <string name="about_show">إظهار</string>
     <string name="component_installed_label">المُثبَّت</string>
     <string name="component_new_label">الجديد</string>
@@ -562,4 +554,13 @@
     <string name="live_alert_permission_blocked">محظور</string>
     <string name="btn_open_live_alert_settings">فتح إعدادات إشعارات التنبيهات المباشرة في أندرويد</string>
     <string name="live_alert_blocked_warning">أندرويد يحظر التنبيهات المباشرة. يعرض VRKA إشعارًا كلاسيكيًا بدلاً من ذلك حتى تسمح به.</string>
+    <string name="about_check_updates_title">التحقق من التحديثات</string>
+    <string name="about_components_summary">yt-dlp وuBlock Origin وGeckoView وFFmpeg</string>
+    <string name="about_source_code_summary">GitHub · MaverickRox/VRKA-Android</string>
+    <string name="about_release_notes_title">ملاحظات الإصدار</string>
+    <string name="about_release_notes_summary">شاهد ما تغير</string>
+    <string name="about_report_issue_title">الإبلاغ عن مشكلة</string>
+    <string name="about_report_issue_summary">افتح مشكلات GitHub</string>
+    <string name="about_footer_disclaimer">نزّل فقط ما يحق لك حفظه.</string>
+    <string name="about_unknown">غير معروف</string>
 </resources>

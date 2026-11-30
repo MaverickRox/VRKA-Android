@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_author">MVRK உருவாக்கியது</string>
-    <string name="about_github">GitHub</string>
     <string name="about_logo_desc">VRKA லோகோ</string>
     <string name="about_version">VRKA v%1$s</string>
     <string name="action_delete">நீக்கு</string>
@@ -39,8 +38,6 @@
     <string name="btn_open_queue">வரிசையைத் திற</string>
     <string name="btn_open">திற</string>
     <string name="btn_check_all_updates">அனைத்துப் புதுப்பிப்புகளையும் சரிபார்</string>
-    <string name="btn_check_for_updates">புதுப்பிப்புகளைச் சரிபார்</string>
-    <string name="btn_checking">சரிபார்க்கிறது...</string>
     <string name="btn_checking_updates">புதுப்பிப்புகளைச் சரிபார்க்கிறது...</string>
     <string name="btn_choose_location">இருப்பிடத்தைத் தேர்ந்தெடு</string>
     <string name="btn_clear">அழி</string>
@@ -107,7 +104,6 @@
     <string name="desc_size_confirmation_enabled">ஒவ்வொரு பதிவிறக்கத்திற்கும் முன் மெட்டாடேட்டாவிலிருந்து பதிவிறக்க அளவை மதிப்பிடு</string>
     <string name="desc_size_confirmation_helper">yt-dlp மெட்டாடேட்டாவை மட்டுமே பயன்படுத்துகிறது; அளவைக் கணக்கிட எதுவும் பதிவிறக்கப்படாது. தோராயமான மதிப்புகள் தோராயமானவை எனக் குறிக்கப்படும்.</string>
     <string name="desc_up_to_date">VRKA புதுப்பித்த நிலையில் உள்ளது</string>
-    <string name="desc_update_available">v%1$s கிடைக்கிறது</string>
     <string name="download_size_calculating">அளவு கணக்கிடப்படுகிறது</string>
     <string name="download_size_calculating_with_bytes">%1$s பதிவிறக்கப்பட்டது / அளவு கணக்கிடப்படுகிறது</string>
     <string name="download_size_completed">முடிந்தது · %1$s</string>
@@ -500,12 +496,8 @@
     <string name="notification_playlist_progress_title">%1$s · %2$d / %3$d</string>
 
     <string name="about_hide">மறை</string>
-    <string name="about_license_summary">GNU GPL-3.0 உரிமத்தின் கீழ்</string>
     <string name="about_row_components">கூறு பதிப்புகள்</string>
-    <string name="about_row_components_summary">இணைக்கப்பட்ட மற்றும் புதுப்பிக்கப்பட்ட கூறு பதிப்புகளைப் பார்க்கவும்</string>
-    <string name="about_row_license">உரிமம்</string>
     <string name="about_row_source_code">மூலக் குறியீடு</string>
-    <string name="about_row_version">பதிப்பு</string>
     <string name="about_show">காட்டு</string>
     <string name="component_installed_label">நிறுவப்பட்டது</string>
     <string name="component_new_label">புதியது</string>
@@ -562,4 +554,13 @@
     <string name="live_alert_permission_blocked">தடுக்கப்பட்டது</string>
     <string name="btn_open_live_alert_settings">Android நேரடி எச்சரிக்கை அறிவிப்பு அமைப்புகளைத் திற</string>
     <string name="live_alert_blocked_warning">Android நேரடி எச்சரிக்கைகளைத் தடுக்கிறது. நீங்கள் அனுமதிக்கும் வரை VRKA கிளாசிக் அறிவிப்பைக் காட்டும்.</string>
+    <string name="about_check_updates_title">புதுப்பிப்புகளைச் சரிபார்</string>
+    <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView மற்றும் FFmpeg</string>
+    <string name="about_source_code_summary">GitHub · MaverickRox/VRKA-Android</string>
+    <string name="about_release_notes_title">வெளியீட்டுக் குறிப்புகள்</string>
+    <string name="about_release_notes_summary">என்ன மாறியது என்பதைப் பார்</string>
+    <string name="about_report_issue_title">சிக்கலைப் புகாரளி</string>
+    <string name="about_report_issue_summary">GitHub Issues திற</string>
+    <string name="about_footer_disclaimer">சேமிக்க உரிமை உள்ளதை மட்டும் பதிவிறக்கவும்.</string>
+    <string name="about_unknown">தெரியவில்லை</string>
 </resources>

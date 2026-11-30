@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_author">By MVRK</string>
-    <string name="about_github">GitHub</string>
     <string name="about_logo_desc">VRKA Logo</string>
     <string name="about_version">VRKA v%1$s</string>
     <string name="action_delete">Delete</string>
@@ -39,8 +38,6 @@
     <string name="btn_open_queue">Open queue</string>
     <string name="btn_open">Open</string>
     <string name="btn_check_all_updates">Check all updates</string>
-    <string name="btn_check_for_updates">Check for updates</string>
-    <string name="btn_checking">Checking...</string>
     <string name="btn_checking_updates">Checking updates...</string>
     <string name="btn_choose_location">Choose Location</string>
     <string name="btn_clear">Clear</string>
@@ -107,7 +104,6 @@
     <string name="desc_size_confirmation_enabled">Estimate the download size from metadata before each download</string>
     <string name="desc_size_confirmation_helper">Uses yt-dlp metadata only; nothing is downloaded to calculate the size. Approximate values are labeled as approximate.</string>
     <string name="desc_up_to_date">VRKA is up to date</string>
-    <string name="desc_update_available">v%1$s available</string>
     <string name="download_size_calculating">Calculating size</string>
     <string name="download_size_calculating_with_bytes">Downloaded %1$s / calculating size</string>
     <string name="download_size_completed">Completed · %1$s</string>
@@ -500,12 +496,8 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="notification_playlist_progress_title">%1$s · %2$d of %3$d</string>
 
     <string name="about_hide">Hide</string>
-    <string name="about_license_summary">Licensed under GNU GPL-3.0</string>
     <string name="about_row_components">Component Versions</string>
-    <string name="about_row_components_summary">View bundled and updated component versions</string>
-    <string name="about_row_license">License</string>
     <string name="about_row_source_code">Source Code</string>
-    <string name="about_row_version">Version</string>
     <string name="about_show">Show</string>
     <string name="component_installed_label">Installed</string>
     <string name="component_new_label">New</string>
@@ -562,4 +554,13 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="live_alert_permission_blocked">Blocked</string>
     <string name="btn_open_live_alert_settings">Open Android Live Alerts Notification settings</string>
     <string name="live_alert_blocked_warning">Android is blocking Live alerts. VRKA shows a classic notification instead until you allow it.</string>
+    <string name="about_check_updates_title">Check for Updates</string>
+    <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView and FFmpeg</string>
+    <string name="about_source_code_summary">GitHub · MaverickRox/VRKA-Android</string>
+    <string name="about_release_notes_title">Release Notes</string>
+    <string name="about_release_notes_summary">See what changed</string>
+    <string name="about_report_issue_title">Report an Issue</string>
+    <string name="about_report_issue_summary">Open GitHub Issues</string>
+    <string name="about_footer_disclaimer">Download only what you have the right to save.</string>
+    <string name="about_unknown">Unknown</string>
 </resources>

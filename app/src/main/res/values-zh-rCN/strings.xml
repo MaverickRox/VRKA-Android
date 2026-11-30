@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_author">作者: MVRK</string>
-    <string name="about_github">GitHub 源码仓库</string>
     <string name="about_logo_desc">VRKA 标志</string>
     <string name="about_version">VRKA v%1$s</string>
     <string name="action_delete">删除</string>
@@ -39,8 +38,6 @@
     <string name="btn_open_queue">打开队列</string>
     <string name="btn_open">打开</string>
     <string name="btn_check_all_updates">检查所有组件更新</string>
-    <string name="btn_check_for_updates">检查更新</string>
-    <string name="btn_checking">正在检查...</string>
     <string name="btn_checking_updates">正在检查更新...</string>
     <string name="btn_choose_location">选择位置</string>
     <string name="btn_clear">清除</string>
@@ -107,7 +104,6 @@
     <string name="desc_size_confirmation_enabled">每次下载前根据元数据估算下载大小</string>
     <string name="desc_size_confirmation_helper">仅使用 yt-dlp 元数据；计算大小时不会下载任何内容。近似值会标注为近似。</string>
     <string name="desc_up_to_date">当前已是最新版本</string>
-    <string name="desc_update_available">新版本 v%1$s 可用</string>
     <string name="download_size_calculating">正在计算大小</string>
     <string name="download_size_calculating_with_bytes">已下载 %1$s / 正在计算大小</string>
     <string name="download_size_completed">已完成 · %1$s</string>
@@ -500,12 +496,8 @@
     <string name="notification_playlist_progress_title">%1$s · 第 %2$d / 共 %3$d</string>
 
     <string name="about_hide">隐藏</string>
-    <string name="about_license_summary">基于 GNU GPL-3.0 协议授权</string>
     <string name="about_row_components">组件版本</string>
-    <string name="about_row_components_summary">查看内置和已更新的组件版本</string>
-    <string name="about_row_license">许可证</string>
     <string name="about_row_source_code">源代码</string>
-    <string name="about_row_version">版本</string>
     <string name="about_show">显示</string>
     <string name="component_installed_label">已安装</string>
     <string name="component_new_label">新版本</string>
@@ -562,4 +554,13 @@
     <string name="live_alert_permission_blocked">已阻止</string>
     <string name="btn_open_live_alert_settings">打开 Android 实时提醒通知设置</string>
     <string name="live_alert_blocked_warning">Android 正在阻止实时提醒。在你允许之前，VRKA 会显示经典通知。</string>
+    <string name="about_check_updates_title">检查更新</string>
+    <string name="about_components_summary">yt-dlp、uBlock Origin、GeckoView 和 FFmpeg</string>
+    <string name="about_source_code_summary">GitHub · MaverickRox/VRKA-Android</string>
+    <string name="about_release_notes_title">版本说明</string>
+    <string name="about_release_notes_summary">查看更新内容</string>
+    <string name="about_report_issue_title">报告问题</string>
+    <string name="about_report_issue_summary">打开 GitHub Issues</string>
+    <string name="about_footer_disclaimer">仅下载你有权保存的内容。</string>
+    <string name="about_unknown">未知</string>
 </resources>

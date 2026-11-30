@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="about_author">Von MVRK</string>
-    <string name="about_github">GitHub</string>
     <string name="about_logo_desc">VRKA-Logo</string>
     <string name="about_version">VRKA v%1$s</string>
     <string name="action_delete">Löschen</string>
@@ -39,8 +38,6 @@
     <string name="btn_open_queue">Warteschlange öffnen</string>
     <string name="btn_open">Öffnen</string>
     <string name="btn_check_all_updates">Alle Updates prüfen</string>
-    <string name="btn_check_for_updates">Nach Updates suchen</string>
-    <string name="btn_checking">Prüfe...</string>
     <string name="btn_checking_updates">Suche nach Updates...</string>
     <string name="btn_choose_location">Speicherort wählen</string>
     <string name="btn_clear">Löschen</string>
@@ -107,7 +104,6 @@
     <string name="desc_size_confirmation_enabled">Die Download-Größe vor jedem Download anhand der Metadaten schätzen</string>
     <string name="desc_size_confirmation_helper">Verwendet nur yt-dlp-Metadaten; zur Größenberechnung wird nichts heruntergeladen. Näherungswerte werden als solche gekennzeichnet.</string>
     <string name="desc_up_to_date">VRKA ist auf dem neuesten Stand</string>
-    <string name="desc_update_available">v%1$s verfügbar</string>
     <string name="download_size_calculating">Größe wird berechnet</string>
     <string name="download_size_calculating_with_bytes">%1$s heruntergeladen / Größe wird berechnet</string>
     <string name="download_size_completed">Abgeschlossen · %1$s</string>
@@ -500,12 +496,8 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="notification_playlist_progress_title">%1$s · %2$d von %3$d</string>
 
     <string name="about_hide">Ausblenden</string>
-    <string name="about_license_summary">Lizenziert unter GNU GPL-3.0</string>
     <string name="about_row_components">Komponentenversionen</string>
-    <string name="about_row_components_summary">Integrierte und aktualisierte Komponentenversionen anzeigen</string>
-    <string name="about_row_license">Lizenz</string>
     <string name="about_row_source_code">Quellcode</string>
-    <string name="about_row_version">Version</string>
     <string name="about_show">Anzeigen</string>
     <string name="component_installed_label">Installiert</string>
     <string name="component_new_label">Neu</string>
@@ -562,4 +554,13 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="live_alert_permission_blocked">Blockiert</string>
     <string name="btn_open_live_alert_settings">Android-Einstellungen für Live-Hinweis-Benachrichtigungen öffnen</string>
     <string name="live_alert_blocked_warning">Android blockiert Live-Hinweise. VRKA zeigt stattdessen eine klassische Benachrichtigung, bis du es erlaubst.</string>
+    <string name="about_check_updates_title">Nach Updates suchen</string>
+    <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView und FFmpeg</string>
+    <string name="about_source_code_summary">GitHub · MaverickRox/VRKA-Android</string>
+    <string name="about_release_notes_title">Versionshinweise</string>
+    <string name="about_release_notes_summary">Sieh, was sich geändert hat</string>
+    <string name="about_report_issue_title">Problem melden</string>
+    <string name="about_report_issue_summary">GitHub Issues öffnen</string>
+    <string name="about_footer_disclaimer">Lade nur herunter, was du speichern darfst.</string>
+    <string name="about_unknown">Unbekannt</string>
 </resources>
