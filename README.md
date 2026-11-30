@@ -21,10 +21,10 @@
 
 > [!IMPORTANT]
 > **VRKA v5.2.0 (`versionCode 50200`) Release & Upgrade Guide:**
-> - **Current Version (`v5.2.0`):** Adds download pause/resume and opt-in multi-connection direct transfers, video cover-art thumbnail embedding, Android 16 promoted live progress alerts, hierarchical searchable Settings, offline extension cryptographic hardening, and hardened MediaStore publication/recovery.
-> - **Upgrading Official Published Installs (from `v5.1.5`, `v5.1.4`, `v5.1.3`, or `v5.1.2`):** Update directly through **Settings -> Check for Updates** or install `VRKA-Android-v5.2.0.apk` over your existing install without uninstalling. Existing Queue, History, Settings, and custom templates are preserved intact.
+> - **Current Version (`v5.2.0`):** Adds durable pause/resume and opt-in multi-connection direct transfers, video cover-art thumbnail embedding, Android 16 promoted live progress alerts, hierarchical searchable Settings with 14-language ICU formatting, offline extension cryptographic hardening, and hardened MediaStore publication/recovery.
+> - **Upgrading Official Published Installs (from `v5.1.5`, `v5.1.4`, `v5.1.3`, or `v5.1.2`):** Update directly through **Settings -> About -> Check Now** or install `VRKA-Android-v5.2.0.apk` over your existing install without uninstalling. Existing Queue, History, Settings, and custom templates are preserved intact.
 > - **From v5.0.2 or older:** Due to a historical staging filename bug in the old v5.0.2 client, its in-app updater cannot self-execute this upgrade. First install [`VRKA-Android-v5.1.2.apk`](https://github.com/MaverickRox/VRKA-Android/releases/tag/v5.1.2) manually over v5.0.2 **without uninstalling**, open the app once, then update normally to `v5.2.0` or newer.
-> - **Prior Releases:** See [CHANGELOG.md](CHANGELOG.md) or [GitHub Releases](https://github.com/MaverickRox/VRKA-Android/releases) for historical release notes. Prior official published release: [`v5.1.4`](https://github.com/MaverickRox/VRKA-Android/releases/tag/v5.1.4).
+> - **Prior Releases:** See [CHANGELOG.md](CHANGELOG.md) or [GitHub Releases](https://github.com/MaverickRox/VRKA-Android/releases) for historical release notes. Prior official published releases: [`v5.1.5`](https://github.com/MaverickRox/VRKA-Android/releases/tag/v5.1.5), [`v5.1.4`](https://github.com/MaverickRox/VRKA-Android/releases/tag/v5.1.4).
 
 ---
 

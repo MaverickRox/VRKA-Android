@@ -20,7 +20,8 @@
 
 ## Minimal Settings & Android 16 Live Alerts
 
-- **Categorized Settings Hub:** Settings are organized into 4 rounded group cards covering 10 sections (*Appearance and language*, *Notifications and Live alerts*, *Downloads*, *Network and speed*, *Storage and files*, *Browser fallback*, *Components and updates*, *Advanced*, *Diagnostics*, *About*) with real-time localized search across 30 settings, breadcrumb paths, and 1.5 s row highlight navigation.
+- **Categorized Settings Hub:** Settings are organized into a continuous rounded Hub card covering 10 sections (*Appearance and language*, *Notifications and Live alerts*, *Downloads*, *Network and speed*, *Storage and files*, *Browser fallback*, *Components and updates*, *Advanced*, *Diagnostics*, *About*) with real-time localized search across 31 settings, breadcrumb paths, and 1.5 s row highlight navigation.
+- **Storage and Files:** Configure the default **Save Folder**, toggle **Ask Where to Save** directly, and surface **Cleanup Pending** / **Retry Now** only when failed cleanup tasks remain.
 - **Android 16 Live Alerts:** On Android 16 (API 36+) devices, active download percentage and status appear in promoted standard determinate notifications (`setShortCriticalText` + `EXTRA_REQUEST_PROMOTED_ONGOING`) with the modern monochrome wolf icon, clean 1-line speed/ETA formatting, 1 s throttling, and multi-download queue summaries under **Settings -> Notifications and Live alerts**. Android versions below 16 retain the classic v5.1.5 notification layout with Pause and Cancel actions.
 
 ## Browser Fallback (`GeckoView`)
@@ -45,9 +46,9 @@ When a direct `yt-dlp` attempt fails with an eligible anti-bot or client-side pl
 - **Blocked options:** Execution hooks (`--exec*`, `--external-downloader*`, `--downloader*`), output path overrides (`-o`, `-P`), config/plugin/batch files, proxy/insecure SSL overrides (`--proxy`, `--no-check-certificates`, `--prefer-insecure`), and credential headers (`Cookie`, `Authorization`, `-H...`) are blocked both when saving templates and again when building `yt-dlp` requests.
 - Allowed custom template headers are limited to non-credential metadata headers (`Accept`, `Accept-Language`, `Origin`, `Referer`, `User-Agent`, `X-Requested-With`).
 
-### Custom `yt-dlp` Runtimes (Advanced)
-- By default, VRKA uses the **stock** bundled `yt-dlp` binary (`app/src/main/res/raw/ytdlp`), which receives official OpenPGP-verified updates from **Component Updates**.
-- Advanced users can add a GitHub `owner/repo` fork publishing a Python zipapp asset named `yt-dlp`.
+### Custom `yt-dlp` Builds (Advanced)
+- By default, VRKA uses the **stock** bundled `yt-dlp` binary (`app/src/main/res/raw/ytdlp`), which receives official OpenPGP-verified updates from **Components and Updates**.
+- Enabling **Custom yt-dlp Builds** lets advanced users add a GitHub `owner/repo` fork publishing a Python zipapp asset named `yt-dlp`.
 - Before installation or activation, VRKA displays an **Untrusted custom runtime** warning dialog with the repository, version, and SHA-256 checksum, verifies downloaded size and CPython `--version` execution in staging, and pins the SHA-256 locally. Every subsequent activation or app startup re-verifies the binary's SHA-256 and automatically reverts to **stock** if missing or altered.
 
 ### Language & Appearance

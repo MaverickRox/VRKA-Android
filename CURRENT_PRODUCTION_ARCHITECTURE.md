@@ -18,7 +18,7 @@ This document defines the architecture of **VRKA Android v5.2.0** (`versionCode 
 VRKA Android is a native Android media downloader and passive web stream discovery application built with **Jetpack Compose** and **Kotlin Coroutines**. It has no application analytics, advertising, or telemetry SDK and does not upload History, diagnostics, or queue data to an application backend. Documented update checks and user-requested media/browser traffic are described in [docs/PRIVACY_NETWORK.md](docs/PRIVACY_NETWORK.md).
 
 The 5.1.0 and 5.1.1 releases established the following core architectural pillars, retained and hardened through 5.2.0:
-- **Primary Transfer Engine**: `yt-dlp` is the primary and sole transfer engine for both direct downloads and Browser Fallback acquisitions.
+- **Primary Transfer Engine**: `yt-dlp` is the primary extraction and transfer engine for extractor downloads, playlists, subtitles, and fallback HLS/DASH streams, paired with an opt-in multi-connection OkHttp byte-range engine (`1`–`16` connections, default `8`) for direct non-extractor links and progressive Browser Fallback `DIRECT` streams (auto-falling back to `yt-dlp` if byte-range requests are unsupported).
 - **Browser Fallback Engine**: Mozilla `GeckoView` operates in a task-scoped private session to load protected pages and observe media streams.
 - **Media Candidate Discovery**: An internal first-party `VRKA Media Detector` WebExtension passively intercepts media requests and DOM elements, passing candidates to native Kotlin via `GeckoMediaBridge`.
 - **Integrated Content Filtering**: Bundled `uBlock Origin` filters ad, tracking, and popup requests inside GeckoView during fallback discovery.

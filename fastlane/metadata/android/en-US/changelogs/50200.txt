@@ -2,5 +2,4 @@ VRKA 5.2.0
 
 - Durable pause/resume across restarts, multi-connection byte-range transfers, and embedded cover art for video and audio.
 - One notification per download: choose Live Alert (Android 16 status-bar pill + single card) or Classic notification style.
-- Redesigned About page with unified app/component update status and Automatic Checks synced with Components and Updates.
-- Cleaner Advanced (`Use Custom Commands`, compact `yt-dlp Build` card), Browser Fallback (`Browser Components` + `Private Session`), Diagnostics (`Failure Logs`), and full 14-locale polish.
+- Redesigned About card with unified update status, Automatic Checks, Ask Where to Save toggle, calendar yt-dlp versions, and reliable 14-locale runtime switching.

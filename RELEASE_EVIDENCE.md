@@ -9,11 +9,12 @@
 
 | Check | Command or evidence | Result |
 | --- | --- | --- |
-| Full JVM unit suite & strict build | `.\gradlew.bat testDebugUnitTest compileDebugAndroidTestKotlin compileReleaseKotlin lintDevRelease lintRelease assembleDevRelease --no-daemon --no-configuration-cache --dependency-verification=strict --max-workers=2` | PASS: `1,053` tests / `108` suites (`0` failures, `0` errors, `0` skipped); `lintDevRelease` `0` errors (`275` warnings, `4` hints); `lintRelease` `0` errors (`275` warnings, `4` hints); `androidTest` & `Release` Kotlin compile cleanly |
-| Local `devRelease` APK (`VRKA-Android-v5.2.0-devRelease-round4.apk` & `VRKA-Android-v5.2.0-devRelease.apk`) | `app/build/outputs/apk/devRelease/VRKA-v5.2.0-dev.apk` | PASS: non-debuggable R8-minified `devRelease` APK (`156,772,638` bytes, SHA-256 `f38ed721ee48ac17355ba5a7c70576a73b7ef974b47041366a8f8640dd45f975`) |
-| 16 KB ELF & ZIP Alignment Audit | `zipalign -c -v -P 16 4`, NDK `llvm-readelf -l` (Phase 7 baseline) | PASS (`zipalign`); `21/21` `lib/arm64-v8a/*.so` + `140/140` `libpython.zip.so` ELFs = `0x4000`; `107/112` `libffmpeg.zip.so` ELFs = `0x4000` (`5` WebP libs = `0x1000` documented for v5.3) |
-| Physical Device Sanity Checks (`CPH2447`, Android 16) | `adb -s 897f6ce5 install -r` + `am start -W` + filtered crash `logcat` | PASS: Round 4 `devRelease` in-place install (`versionCode=50200`, `versionName=5.2.0`), cold start (`TotalTime: 363ms`, `WaitTime: 367ms`), `0` `com.mvrk.vrka` crash logcat lines; visual checks in `notes/DEVICE_TEST_PLAN.md` (`PENDING-DEVICE`) |
-| Production APK Signing & OpenPGP Manifest (`v5.2.0`) | `assembleRelease`, `VRKA-Android-v5.2.0.manifest.json` + `.asc`, `SHA256SUMS` update | `PENDING-OWNER-SIGNING` (use offline script `tools/release-local.ps1` outside repo) |
+| Full JVM unit suite & strict build | `.\gradlew.bat testDebugUnitTest compileDebugAndroidTestKotlin compileReleaseKotlin lintDevRelease lintRelease assembleDevRelease --no-daemon --no-configuration-cache --dependency-verification=strict --max-workers=2` | PASS: `1,055` tests / `109` suites (`0` failures, `0` errors, `0` skipped); `lintDevRelease` `0` errors (`283` warnings, `4` hints); `lintRelease` `0` errors (`283` warnings, `4` hints); `androidTest` & `Release` Kotlin compile cleanly |
+| Unsigned R8 `release` build | `.\gradlew.bat -PvrkaUnsignedRelease=true assembleRelease` + `aapt2 dump badging` | PASS: `app-release-unsigned.apk` (`156,728,133` bytes; `com.mvrk.vrka`, `versionCode=50200`, `versionName=5.2.0`, `minSdkVersion=26`, `targetSdkVersion=36`) |
+| Local `devRelease` APK (`VRKA-Android-v5.2.0-devRelease.apk`) | `app/build/outputs/apk/devRelease/VRKA-v5.2.0-dev.apk` | PASS: non-debuggable R8-minified `devRelease` build verified after final release-prep commit |
+| 16 KB ELF & ZIP Alignment Audit | `zipalign -c -v -P 16 4`, NDK `llvm-readelf -l` | PASS (`zipalign`); `21/21` `lib/arm64-v8a/*.so` + `140/140` `libpython.zip.so` ELFs = `0x4000`; `107/112` `libffmpeg.zip.so` ELFs = `0x4000` (`5` WebP libs = `0x1000` documented for v5.3) |
+| Physical Device Sanity Checks (`CPH2447`, Android 16) | `adb -s 897f6ce5 install -r` + `am start -W` + filtered crash `logcat` | PASS: local `devRelease` in-place install (`versionCode=50200`, `versionName=5.2.0`, `0` `com.mvrk.vrka` crash logcat lines); interactive visual & `v5.1.5->v5.2.0` upgrade checks remain `PENDING-DEVICE` |
+| Production APK Signing & OpenPGP Manifest (`v5.2.0`) | `assembleRelease`, `VRKA-Android-v5.2.0.manifest.json` + `.asc`, `SHA256SUMS` update | `PENDING-OWNER-SIGNING` (`release-local.ps1 -DryRun` + ephemeral throw-away key alignment/sign/GPG verification PASS) |
 
 ---
 
@@ -423,10 +424,3 @@ Toolchain: Gradle 9.4.1 wrapper, Android Gradle Plugin 9.2.0, Android Studio JBR
 
 - Canonical release asset: `VRKA-Android-v5.0.2.apk`
 - Local verified build: `app/build/outputs/apk/release/app-release.apk`
-
-## Round 3 evidence (local)
-
-- Full gate: 107 suites, 1,046 tests, 0 failed, 0 errors, 0 skipped; lintDevRelease and lintRelease 0 errors.
-- Commits: fb68d48 (rows), d3e61ff (one notification per download), 873afc0 (Notifications and Live Alerts page), a27adcb (About), d192ac0 (Advanced), plus the polish sweep.
-- devRelease APK installed on the OnePlus 11 (CPH2447, Android 16) with adb install -r: cold start 260ms, no VRKA crash lines, channels vrka_downloads (importance 2), vrka_live_alerts (importance 2) and vrka_downloads_complete (importance 3), app promoted=true.
-- Every interactive check in notes/DEVICE_TEST_PLAN.md is still PENDING-DEVICE.

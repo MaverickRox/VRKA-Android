@@ -1,4 +1,7 @@
-# VRKA Android 5.1.5 — Remediation Security Assessment
+# Historical: VRKA Android 5.1.5 — Remediation Security Assessment
+
+> [!IMPORTANT]
+> **Historical Security Review (`v5.1.5`):** The review below documents the `v5.1.5` remediation scope prior to `v5.2.0` (`versionCode 50200`) and is preserved strictly for historical reference. For `v5.2.0` build, cryptographic verification, dependency verification, and validation records, see [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md), [TEST_RESULTS.md](TEST_RESULTS.md), [DEVICE_VALIDATION.md](DEVICE_VALIDATION.md), and [SECURITY.md](SECURITY.md).
 
 Review date: 2026-11-11. Scope: local remediation changes relative to starting commit `61b0fe4f037448756e0f87cf09cd60095e2d60da` (`main` / `origin/main`, 5 commits after annotated tag `v5.1.4` `6717da543df98fca33cdce78f8bc098edf6cef60`), unit/integration verification, and `devRelease` R8 APK analysis. Historical reviews for `v5.1.4`, `v5.1.2`, `v5.1.0`, and `v5.0` below are preserved for reference and do not describe v5.1.5 without re-verification.
 

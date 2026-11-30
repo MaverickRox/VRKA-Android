@@ -2,8 +2,8 @@
 
 ## Toolchain Requirements
 
-- **JDK:** JDK 17+ (Android Studio JBR recommended)
-- **Compile SDK:** Android API 37, minor level 2 (`compileSdk = 37`, `minorApiLevel = 2` required by GeckoView 159 metadata)
+- **JDK:** JDK 21 recommended (JDK 17+ minimum for AGP 9.2; `compileOptions` targets Java 17 bytecode)
+- **Compile SDK:** Android API 37, minor level 2 (`compileSdk = 37`, `minorApiLevel = 2` required by GeckoView 161 metadata)
 - **Target / Min SDK:** `targetSdk = 36` / `minSdk = 26`
 - **Target ABI:** `arm64-v8a` only
 - **Android Build-Tools:** 36.0.0+ (`apksigner`, `zipalign`, `aapt2`)
@@ -56,7 +56,7 @@ git diff --check
 | `devRelease` | Yes (`minify + shrinkResources`) | Debug keystore | No | `app/build/outputs/apk/devRelease/` + `mapping.txt` |
 | `release` | Yes (`minify + shrinkResources`) | Production `.p12` keystore | Explicit credentials required | `app/build/outputs/apk/release/app-release.apk` |
 
-Production signing properties (`signing.properties`) are **never** committed to Git and **never** loaded by `debug`, `devRelease`, unit tests, or CI jobs. They are read only when an explicit production signing task (`assembleRelease`, `packageRelease`, `validateSigningRelease`, etc.) is invoked via `VRKA_SIGNING_PROPERTIES`, root `signing.properties`, or `~/.vrka-android-signing/signing.properties`.
+Production signing properties (`signing.properties`) are **never** committed to Git and **never** loaded by `debug`, `devRelease`, unit tests, or CI jobs. Unsigned release APKs can be built with `-PvrkaUnsignedRelease=true assembleRelease` for offline `zipalign` + `apksigner` signing; Gradle loads signing credentials only when explicit production signing properties are configured.
 
 ## API 36 Emulator Provider Instrumentation Tests
 
