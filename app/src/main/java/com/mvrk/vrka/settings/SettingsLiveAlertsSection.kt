@@ -108,7 +108,7 @@ internal fun SettingsLiveAlertsSection(
     }
 
     if (showPanelStyleDialog) {
-        SettingsRadioDialog(
+        SettingsChoiceSheet(
             title = stringResource(R.string.pref_notification_panel_style),
             options = listOf(
                 SettingsRadioOption(

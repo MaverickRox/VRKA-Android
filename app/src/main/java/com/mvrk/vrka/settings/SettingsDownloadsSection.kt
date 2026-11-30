@@ -305,7 +305,7 @@ internal fun SettingsSaveLocationGroup(
     }
 
     if (showModeDialog) {
-        SettingsRadioDialog(
+        SettingsChoiceSheet(
             title = stringResource(R.string.pref_save_location_mode),
             options = listOf(
                 SettingsRadioOption(SaveLocationMode.REMEMBER_LOCATION, useSelectedLabel),

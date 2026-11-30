@@ -37,19 +37,31 @@ internal object SettingsTokens {
     val BottomContentPadding = 120.dp
 
     val RowMinHeight = 56.dp
-    val RowStartPadding = 18.dp
+    val InfoRowMinHeight = 44.dp
+    val RowStartPadding = 16.dp
     val RowEndPadding = 16.dp
-    val RowVerticalPadding = 14.dp
+    val RowVerticalPadding = 12.dp
+    val RowChildGap = 12.dp
     val IconSize = 24.dp
     val IconTextGap = 16.dp
     val ChevronSize = 20.dp
     val StatusDotSize = 8.dp
     val BackTouchTarget = 48.dp
 
+    /** Trailing text slots may only carry short values; longer text belongs in the summary. */
+    val MaxTrailingTextWidth = 110.dp
+    const val MAX_TRAILING_TEXT_CHARS = 12
+    val InfoLabelMaxWidth = 140.dp
+    val InfoValueMaxWidth = 140.dp
+
+    /** Section rhythm: 24dp from a card to the next label, 8dp from a label to its card. */
+    val SectionGapBeforeLabel = 24.dp
+    val SectionGapAfterLabel = 8.dp
+
     val DividerThickness = 1.dp
-    val DividerInsetWithIcon = RowStartPadding + IconSize + IconTextGap
+    val DividerInsetWithIcon = RowStartPadding + IconSize + RowChildGap
     val DividerInsetNoIcon = RowStartPadding
-    val DividerEndInset = 18.dp
+    val DividerEndInset = RowEndPadding
 
     val Purple: Color
         @Composable
@@ -150,6 +162,44 @@ internal object SettingsTokens {
         get() = MaterialTheme.typography.labelMedium.copy(
             fontFamily = LocalVrkaFontFamily.current,
             fontWeight = FontWeight.Medium,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+            color = SummaryColor,
+        )
+
+    /** 13sp secondary label used on the left of a key-value info row. */
+    val InfoLabelStyle: TextStyle
+        @Composable
+        @ReadOnlyComposable
+        get() = RowSummaryStyle.copy(color = SummaryColor)
+
+    /** 14sp value used on the right of a key-value info row. */
+    val InfoValueStyle: TextStyle
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.typography.bodyMedium.copy(
+            fontFamily = LocalVrkaFontFamily.current,
+            fontWeight = FontWeight.Medium,
+            fontSize = 14.sp,
+            lineHeight = 19.sp,
+            color = TitleColor,
+        )
+
+    /** 14sp monospace value used on the right of a key-value info row (versions, hashes). */
+    val InfoValueMonoStyle: TextStyle
+        @Composable
+        @ReadOnlyComposable
+        get() = InfoValueStyle.copy(fontFamily = MonoFamily)
+
+    /** Trailing short value text inside a clickable row. */
+    val TrailingTextStyle: TextStyle
+        @Composable
+        @ReadOnlyComposable
+        get() = MaterialTheme.typography.bodySmall.copy(
+            fontFamily = LocalVrkaFontFamily.current,
+            fontWeight = FontWeight.Normal,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
             color = SummaryColor,
         )
 

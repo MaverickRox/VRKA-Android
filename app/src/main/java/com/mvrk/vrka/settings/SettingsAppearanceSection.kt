@@ -103,7 +103,7 @@ internal fun SettingsAppearanceSection(
     }
 
     if (showThemeDialog) {
-        SettingsRadioDialog(
+        SettingsChoiceSheet(
             title = stringResource(R.string.pref_theme_mode),
             options = listOf(
                 SettingsRadioOption(ThemeMode.SYSTEM, stringResource(R.string.pref_system_default)),
@@ -117,7 +117,7 @@ internal fun SettingsAppearanceSection(
     }
 
     if (showFontDialog) {
-        SettingsRadioDialog(
+        SettingsChoiceSheet(
             title = stringResource(R.string.pref_font),
             options = listOf(
                 SettingsRadioOption(FontPreference.VRKA_FONT, stringResource(R.string.font_vrka)),

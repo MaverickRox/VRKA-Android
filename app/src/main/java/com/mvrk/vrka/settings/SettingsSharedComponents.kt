@@ -22,21 +22,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -48,6 +52,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -131,6 +136,7 @@ internal fun SettingsHighlightableRowBox(
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
+    minHeight: Dp = SettingsTokens.RowMinHeight,
     content: @Composable () -> Unit,
 ) {
     val highlightBg by animateColorAsState(
@@ -146,7 +152,7 @@ internal fun SettingsHighlightableRowBox(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .defaultMinSize(minHeight = SettingsTokens.RowMinHeight)
+            .defaultMinSize(minHeight = minHeight)
             .background(highlightBg)
             .then(clickableModifier)
             .padding(
@@ -177,6 +183,7 @@ internal fun SettingsHubRow(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SettingsTokens.RowChildGap),
         ) {
             Icon(
                 painter = painterResource(iconRes),
@@ -184,14 +191,14 @@ internal fun SettingsHubRow(
                 tint = SettingsTokens.Purple,
                 modifier = Modifier.size(SettingsTokens.IconSize),
             )
-            Spacer(Modifier.width(SettingsTokens.IconTextGap))
             Text(
                 text = title,
                 style = SettingsTokens.RowTitleStyle,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             if (showAttentionDot) {
-                Spacer(Modifier.width(8.dp))
                 Box(
                     modifier = Modifier
                         .size(SettingsTokens.StatusDotSize)
@@ -200,13 +207,14 @@ internal fun SettingsHubRow(
                 )
             }
             if (!trailingText.isNullOrBlank()) {
-                Spacer(Modifier.width(8.dp))
                 Text(
                     text = trailingText,
-                    style = SettingsTokens.RowSummaryStyle,
+                    style = SettingsTokens.TrailingTextStyle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = SettingsTokens.MaxTrailingTextWidth),
                 )
             }
-            Spacer(Modifier.width(8.dp))
             Icon(
                 painter = painterResource(R.drawable.ic_chevron_right),
                 contentDescription = null,
@@ -234,7 +242,7 @@ internal fun SettingsToggleRow(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(SettingsTokens.RowChildGap),
         ) {
             Column(
                 modifier = Modifier.weight(1f),
@@ -244,6 +252,8 @@ internal fun SettingsToggleRow(
                     text = title,
                     style = SettingsTokens.RowTitleStyle,
                     color = if (enabled) SettingsTokens.TitleColor else SettingsTokens.SummaryColor,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 if (!summary.isNullOrBlank()) {
                     Text(
@@ -261,6 +271,11 @@ internal fun SettingsToggleRow(
     }
 }
 
+/**
+ * Single-choice row. The current value is only shown in the trailing slot while it is short
+ * (see [SettingsTokens.MAX_TRAILING_TEXT_CHARS]); longer values move under the title as a summary
+ * line so the text column never gets squeezed and words never break mid-word.
+ */
 @Composable
 internal fun SettingsChoiceRow(
     title: String,
@@ -271,6 +286,7 @@ internal fun SettingsChoiceRow(
     enabled: Boolean = true,
     highlighted: Boolean = false,
 ) {
+    val valueFitsTrailing = currentValue.length <= SettingsTokens.MAX_TRAILING_TEXT_CHARS
     SettingsHighlightableRowBox(
         highlighted = highlighted,
         onClick = onClick,
@@ -279,17 +295,18 @@ internal fun SettingsChoiceRow(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SettingsTokens.RowChildGap),
         ) {
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 12.dp),
+                modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
                     text = title,
                     style = SettingsTokens.RowTitleStyle,
                     color = if (enabled) SettingsTokens.TitleColor else SettingsTokens.SummaryColor,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 if (!summary.isNullOrBlank()) {
                     Text(
@@ -297,13 +314,25 @@ internal fun SettingsChoiceRow(
                         style = SettingsTokens.RowSummaryStyle,
                     )
                 }
+                if (!valueFitsTrailing && currentValue.isNotBlank()) {
+                    Text(
+                        text = currentValue,
+                        style = if (isValueMono) SettingsTokens.MonoValueStyle else SettingsTokens.RowSummaryStyle.copy(
+                            color = if (enabled) SettingsTokens.Purple else SettingsTokens.SummaryColor,
+                        ),
+                    )
+                }
             }
-            Text(
-                text = currentValue,
-                style = if (isValueMono) SettingsTokens.MonoValueStyle else SettingsTokens.RowSummaryStyle,
-                modifier = Modifier.widthIn(max = 156.dp),
-            )
-            Spacer(Modifier.width(6.dp))
+            if (valueFitsTrailing && currentValue.isNotBlank()) {
+                Text(
+                    text = currentValue,
+                    style = if (isValueMono) SettingsTokens.MonoValueStyle else SettingsTokens.TrailingTextStyle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.widthIn(max = SettingsTokens.MaxTrailingTextWidth),
+                )
+            }
             Icon(
                 painter = painterResource(R.drawable.ic_chevron_right),
                 contentDescription = null,
@@ -390,6 +419,9 @@ internal fun SettingsActionRow(
     destructive: Boolean = false,
     enabled: Boolean = true,
     highlighted: Boolean = false,
+    @DrawableRes leadingIconRes: Int? = null,
+    @DrawableRes trailingIconRes: Int? = null,
+    showProgress: Boolean = false,
 ) {
     SettingsHighlightableRowBox(
         highlighted = highlighted,
@@ -399,12 +431,18 @@ internal fun SettingsActionRow(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(SettingsTokens.RowChildGap),
         ) {
+            if (leadingIconRes != null) {
+                Icon(
+                    painter = painterResource(leadingIconRes),
+                    contentDescription = null,
+                    tint = if (enabled) SettingsTokens.Purple else SettingsTokens.SummaryColor,
+                    modifier = Modifier.size(SettingsTokens.ChevronSize),
+                )
+            }
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 12.dp),
+                modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
@@ -416,6 +454,8 @@ internal fun SettingsActionRow(
                             else -> SettingsTokens.Purple
                         },
                     ),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 if (!summary.isNullOrBlank()) {
                     Text(
@@ -424,16 +464,37 @@ internal fun SettingsActionRow(
                     )
                 }
             }
+            when {
+                showProgress -> CircularProgressIndicator(
+                    modifier = Modifier.size(SettingsTokens.ChevronSize),
+                    strokeWidth = 2.dp,
+                    color = SettingsTokens.Purple,
+                )
+                trailingIconRes != null -> Icon(
+                    painter = painterResource(trailingIconRes),
+                    contentDescription = null,
+                    tint = SettingsTokens.ChevronColor,
+                    modifier = Modifier.size(SettingsTokens.ChevronSize),
+                )
+            }
             if (!trailingText.isNullOrBlank()) {
                 Text(
                     text = trailingText,
-                    style = SettingsTokens.RowSummaryStyle,
+                    style = SettingsTokens.TrailingTextStyle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.widthIn(max = SettingsTokens.MaxTrailingTextWidth),
                 )
             }
         }
     }
 }
 
+/**
+ * Key-value info row (Round 3 Part A3): 13sp secondary label on the left (max 140dp wide) and a
+ * 14sp value on the right that may wrap to two lines. Horizontal padding matches every other row.
+ */
 @Composable
 internal fun SettingsInfoRow(
     title: String,
@@ -445,24 +506,34 @@ internal fun SettingsInfoRow(
     showChevron: Boolean = false,
     highlighted: Boolean = false,
     onClick: (() -> Unit)? = null,
+    valueColor: Color? = null,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
+    val isKeyValue = !value.isNullOrBlank()
     SettingsHighlightableRowBox(
         highlighted = highlighted,
         onClick = onClick,
+        minHeight = if (isKeyValue) SettingsTokens.InfoRowMinHeight else SettingsTokens.RowMinHeight,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(SettingsTokens.RowChildGap),
         ) {
             Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(end = 12.dp),
+                modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
                     text = title,
-                    style = SettingsTokens.RowTitleStyle,
+                    style = if (isKeyValue) SettingsTokens.InfoLabelStyle else SettingsTokens.RowTitleStyle,
+                    maxLines = if (isKeyValue) 2 else 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = if (isKeyValue) {
+                        Modifier.widthIn(max = SettingsTokens.InfoLabelMaxWidth)
+                    } else {
+                        Modifier
+                    },
                 )
                 if (!summary.isNullOrBlank()) {
                     Text(
@@ -471,15 +542,18 @@ internal fun SettingsInfoRow(
                     )
                 }
             }
-            if (!value.isNullOrBlank()) {
+            if (isKeyValue) {
                 Text(
-                    text = value,
-                    style = if (isValueMono) SettingsTokens.MonoValueStyle else SettingsTokens.RowSummaryStyle,
-                    modifier = Modifier.widthIn(max = 176.dp),
+                    text = value.orEmpty(),
+                    style = if (isValueMono) SettingsTokens.InfoValueMonoStyle else SettingsTokens.InfoValueStyle,
+                    color = valueColor ?: SettingsTokens.TitleColor,
+                    textAlign = TextAlign.End,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.widthIn(max = SettingsTokens.InfoValueMaxWidth),
                 )
             }
             if (statusDotColor != null) {
-                Spacer(Modifier.width(10.dp))
                 Box(
                     modifier = Modifier
                         .size(SettingsTokens.StatusDotSize)
@@ -487,8 +561,8 @@ internal fun SettingsInfoRow(
                         .background(statusDotColor),
                 )
             }
+            trailing?.invoke()
             if (showChevron) {
-                Spacer(Modifier.width(8.dp))
                 Icon(
                     painter = painterResource(R.drawable.ic_chevron_right),
                     contentDescription = null,
@@ -504,32 +578,99 @@ internal data class SettingsRadioOption<T>(
     val value: T,
     val label: String,
     val isMono: Boolean = false,
+    val description: String? = null,
 )
 
+/** Semantic tone of a [SettingsStatusChip]. */
+internal enum class SettingsStatusChipKind {
+    Ok,
+    Warning,
+    Error,
+    Info,
+    Neutral,
+}
+
+/**
+ * Small rounded status pill (Round 3 Part A4): an 8dp dot plus a 12sp label on a tinted
+ * background derived from the dot colour. Colours follow the active theme.
+ */
 @Composable
-internal fun <T> SettingsRadioDialog(
+internal fun SettingsStatusChip(
+    text: String,
+    kind: SettingsStatusChipKind,
+    modifier: Modifier = Modifier,
+) {
+    val dotColor = when (kind) {
+        SettingsStatusChipKind.Ok -> SettingsTokens.StatusOk
+        SettingsStatusChipKind.Warning -> SettingsTokens.StatusWarning
+        SettingsStatusChipKind.Error -> SettingsTokens.StatusError
+        SettingsStatusChipKind.Info -> SettingsTokens.Purple
+        SettingsStatusChipKind.Neutral -> SettingsTokens.StatusIdle
+    }
+    Row(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(dotColor.copy(alpha = 0.12f))
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(SettingsTokens.StatusDotSize)
+                .clip(CircleShape)
+                .background(dotColor),
+        )
+        Text(
+            text = text,
+            style = SettingsTokens.TrailingTextStyle.copy(
+                fontSize = 12.sp,
+                color = SettingsTokens.TitleColor,
+            ),
+            maxLines = 1,
+        )
+    }
+}
+
+/**
+ * Shared single-choice sheet (Round 3 Part A5). Every "pick one" row uses this: a Material 3
+ * bottom sheet on the card surface, a drag handle, a 18sp title and option rows with a radio at
+ * the end. Selecting an option applies it immediately and closes the sheet; there is no Cancel
+ * button, because tapping outside or pressing back dismisses it.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun <T> SettingsChoiceSheet(
     title: String,
     options: List<SettingsRadioOption<T>>,
     selectedValue: T,
     onSelect: (T) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AlertDialog(
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(SettingsTokens.GroupCardCornerRadius),
+        sheetState = sheetState,
         containerColor = SettingsTokens.GroupCardSurface,
-        title = {
+        contentColor = SettingsTokens.TitleColor,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp)
+                .padding(bottom = 24.dp),
+        ) {
             Text(
                 text = title,
-                style = SettingsTokens.SubPageTitleStyle.copy(fontSize = 19.sp),
+                style = SettingsTokens.SubPageTitleStyle.copy(fontSize = 18.sp),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
-        },
-        text = {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 380.dp),
-            ) {
+            Spacer(Modifier.height(8.dp))
+            LazyColumn(modifier = Modifier.fillMaxWidth()) {
                 itemsIndexed(options) { index, option ->
                     if (index > 0) {
                         HorizontalDivider(
@@ -541,7 +682,7 @@ internal fun <T> SettingsRadioDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .defaultMinSize(minHeight = 52.dp)
+                            .defaultMinSize(minHeight = SettingsTokens.RowMinHeight)
                             .selectable(
                                 selected = selected,
                                 onClick = {
@@ -550,27 +691,39 @@ internal fun <T> SettingsRadioDialog(
                                 },
                                 role = Role.RadioButton,
                             )
-                            .padding(horizontal = 4.dp, vertical = 10.dp),
+                            .padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(SettingsTokens.RowChildGap),
                     ) {
-                        Text(
-                            text = option.label,
-                            style = if (option.isMono) {
-                                SettingsTokens.MonoValueStyle.copy(
-                                    fontSize = 15.sp,
-                                    color = if (selected) SettingsTokens.Purple else SettingsTokens.TitleColor,
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                text = option.label,
+                                style = if (option.isMono) {
+                                    SettingsTokens.MonoValueStyle.copy(
+                                        fontSize = 15.sp,
+                                        color = if (selected) SettingsTokens.Purple else SettingsTokens.TitleColor,
+                                    )
+                                } else {
+                                    SettingsTokens.RowTitleStyle.copy(
+                                        fontSize = 16.sp,
+                                        color = if (selected) SettingsTokens.Purple else SettingsTokens.TitleColor,
+                                    )
+                                },
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (!option.description.isNullOrBlank()) {
+                                Text(
+                                    text = option.description,
+                                    style = SettingsTokens.RowSummaryStyle,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
                                 )
-                            } else {
-                                SettingsTokens.RowTitleStyle.copy(
-                                    fontSize = 16.sp,
-                                    color = if (selected) SettingsTokens.Purple else SettingsTokens.TitleColor,
-                                )
-                            },
-                            modifier = Modifier
-                                .weight(1f)
-                                .widthIn(min = 0.dp)
-                                .padding(end = 12.dp),
-                        )
+                            }
+                        }
                         Box(
                             modifier = Modifier.size(24.dp),
                             contentAlignment = Alignment.Center,
@@ -587,17 +740,8 @@ internal fun <T> SettingsRadioDialog(
                     }
                 }
             }
-        },
-        confirmButton = {},
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(
-                    text = stringResource(R.string.fallback_cancel),
-                    style = SettingsTokens.RowSummaryStyle,
-                )
-            }
-        },
-    )
+        }
+    }
 }
 
 /**

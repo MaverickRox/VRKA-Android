@@ -171,7 +171,15 @@ class SettingsThemeAndScrollTest {
     fun settingsTokensRegistryAndTitleCaseMatchRound2Specs() {
         assertEquals(18.dp, SettingsTokens.GroupCardCornerRadius)
         assertEquals(56.dp, SettingsTokens.RowMinHeight)
-        assertEquals(14.dp, SettingsTokens.RowVerticalPadding)
+        // Round 3 Part A2 fixes the row rhythm at 16dp horizontal / 12dp vertical on a 4dp grid.
+        assertEquals(12.dp, SettingsTokens.RowVerticalPadding)
+        assertEquals(16.dp, SettingsTokens.RowStartPadding)
+        assertEquals(16.dp, SettingsTokens.RowEndPadding)
+        assertEquals(12.dp, SettingsTokens.RowChildGap)
+        assertEquals(110.dp, SettingsTokens.MaxTrailingTextWidth)
+        assertEquals(12, SettingsTokens.MAX_TRAILING_TEXT_CHARS)
+        assertEquals(44.dp, SettingsTokens.InfoRowMinHeight)
+        assertEquals(140.dp, SettingsTokens.InfoLabelMaxWidth)
         assertEquals(54.dp, SettingsTokens.SearchPillHeight)
         assertEquals(16.dp, SettingsTokens.SearchPillCornerRadius)
         assertEquals(120.dp, SettingsTokens.BottomContentPadding)

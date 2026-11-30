@@ -162,7 +162,7 @@ internal fun SettingsComponentsGroup(
     }
 
     if (showChannelDialog) {
-        SettingsRadioDialog(
+        SettingsChoiceSheet(
             title = stringResource(R.string.pref_ytdlp_channel),
             options = listOf(
                 SettingsRadioOption(UpdatePreference.STABLE, stableLabel),
@@ -202,7 +202,7 @@ internal fun SettingsUpdateFrequencyDialog(
     onSelect: (UpdateCheckFrequency) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    SettingsRadioDialog(
+    SettingsChoiceSheet(
         title = stringResource(R.string.pref_check_updates_frequency),
         options = listOf(
             SettingsRadioOption(UpdateCheckFrequency.EVERY_LAUNCH, stringResource(R.string.update_freq_every_launch)),
