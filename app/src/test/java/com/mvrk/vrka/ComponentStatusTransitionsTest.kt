@@ -44,7 +44,10 @@ class ComponentStatusTransitionsTest {
 
             val updated = ComponentStatusTransitions.updateSucceeded(available, newer)
             assertEquals(newer, updated.installedVersion)
-            assertEquals("Updated successfully to v$newer", updated.message)
+            assertEquals(
+                "Updated successfully to ${ComponentStatusPresentation.versionLabel(newer, id)}",
+                updated.message,
+            )
             assertEquals(ComponentUpdateState.UPDATE_SUCCESS, updated.updateState)
         }
     }
@@ -137,7 +140,7 @@ class ComponentStatusTransitionsTest {
         assertEquals(ComponentCheckState.UPDATE_AVAILABLE, available.checkState)
         assertEquals("2026.08.19", available.installedVersion)
         assertEquals("2026.09.01", available.latestVersion)
-        assertEquals("Update available: v2026.09.01", available.message)
+        assertEquals("Update available: 2026.09.01", available.message)
     }
 
     @Test
@@ -152,7 +155,7 @@ class ComponentStatusTransitionsTest {
         assertEquals(ComponentCheckState.UP_TO_DATE, upToDate.checkState)
         assertEquals("2026.08.19", upToDate.installedVersion)
         assertEquals("2026.08.19", upToDate.latestVersion)
-        assertEquals("Up to date (v2026.08.19)", upToDate.message)
+        assertEquals("Up to date (2026.08.19)", upToDate.message)
     }
 
     @Test
@@ -168,7 +171,7 @@ class ComponentStatusTransitionsTest {
         assertEquals("2026.09.01", updated.latestVersion)
         assertEquals(ComponentUpdateState.UPDATE_SUCCESS, updated.updateState)
         assertEquals(ComponentCheckState.UP_TO_DATE, updated.checkState)
-        assertEquals("Updated successfully to v2026.09.01", updated.message)
+        assertEquals("Updated successfully to 2026.09.01", updated.message)
     }
 
     @Test

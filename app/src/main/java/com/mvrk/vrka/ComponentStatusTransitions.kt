@@ -55,7 +55,8 @@ internal object ComponentStatusTransitions {
         expectedSha256: String? = null,
     ): ComponentStatus {
         val cleanCandidate = ComponentUpdateManager.cleanVersionString(candidateVersion)
-        val cleanInstalled = ComponentUpdateManager.cleanVersionString(status.installedVersion)
+        val candidateDisplay = ComponentStatusPresentation.versionLabel(candidateVersion, status.id)
+        val installedDisplay = ComponentStatusPresentation.versionLabel(status.installedVersion, status.id)
         val hasUpdate = channelSwitch || ComponentUpdateManager.isNewerVersion(
             candidate = candidateVersion,
             installed = status.installedVersion,
@@ -64,9 +65,9 @@ internal object ComponentStatusTransitions {
             checkState = if (hasUpdate) ComponentCheckState.UPDATE_AVAILABLE else ComponentCheckState.UP_TO_DATE,
             latestVersion = cleanCandidate,
             message = when {
-                channelSwitch -> "Channel switch: v$cleanCandidate (${channelLabel.orEmpty()})"
-                hasUpdate -> "Update available: v$cleanCandidate"
-                else -> "Up to date (v$cleanInstalled)"
+                channelSwitch -> "Channel switch: $candidateDisplay (${channelLabel.orEmpty()})"
+                hasUpdate -> "Update available: $candidateDisplay"
+                else -> "Up to date ($installedDisplay)"
             },
             error = null,
             lastChecked = checkedAt,
@@ -99,13 +100,14 @@ internal object ComponentStatusTransitions {
 
     fun updateSucceeded(status: ComponentStatus, installedVersion: String): ComponentStatus {
         val clean = ComponentUpdateManager.cleanVersionString(installedVersion)
+        val installedDisplay = ComponentStatusPresentation.versionLabel(installedVersion, status.id)
         return status.copy(
             lifecycleState = ComponentLifecycleState.UPDATED,
             updateState = ComponentUpdateState.UPDATE_SUCCESS,
             checkState = ComponentCheckState.UP_TO_DATE,
             installedVersion = installedVersion,
             latestVersion = clean,
-            message = "Updated successfully to v$clean",
+            message = "Updated successfully to $installedDisplay",
             error = null,
         )
     }

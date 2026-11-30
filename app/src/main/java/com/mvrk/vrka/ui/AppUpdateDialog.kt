@@ -668,9 +668,13 @@ fun ComponentStartupUpdateDialog(
                                         .height(IntrinsicSize.Min),
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
+                                    val currentDisplay = com.mvrk.vrka.ComponentStatusPresentation
+                                        .versionLabel(currentClean, item.id)
+                                    val targetDisplay = com.mvrk.vrka.ComponentStatusPresentation
+                                        .versionLabel(targetClean, item.id)
                                     VersionComparisonBlock(
                                         label = stringResource(R.string.component_installed_label),
-                                        version = "v$currentClean",
+                                        version = currentDisplay,
                                         containerColor = VrkaTokens.SurfaceCard,
                                         borderColor = VrkaTokens.BorderSubtle,
                                         labelColor = VrkaTokens.TextSecondary,
@@ -681,7 +685,7 @@ fun ComponentStartupUpdateDialog(
                                     )
                                     VersionComparisonBlock(
                                         label = stringResource(R.string.component_new_label),
-                                        version = "v$targetClean",
+                                        version = targetDisplay,
                                         containerColor = VrkaTokens.AccentContainer,
                                         borderColor = VrkaTokens.Accent.copy(alpha = 0.45f),
                                         labelColor = VrkaTokens.AccentLight,

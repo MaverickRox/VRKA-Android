@@ -245,7 +245,10 @@ internal fun SettingsRuntimeSection(
     var pendingRuntimeConfirmation by remember { mutableStateOf<RuntimeConfirmation?>(null) }
 
     val customActive = runtimeManager.isCustomActive()
-    val stockVersion = runtimeManager.stockVersion().ifBlank { stringResource(R.string.status_unavailable) }
+    val stockVersion = runtimeManager.stockVersion()
+        .takeIf { it.isNotBlank() }
+        ?.let(ComponentUpdateManager::cleanVersionString)
+        ?: stringResource(R.string.status_unavailable)
     val ytdlpComponent = componentMap[ComponentUpdateManager.ID_YTDLP]
     val ytdlpChecking = ytdlpComponent?.isChecking == true || ytdlpComponent?.isUpdating == true
     val ytdlpStatusText = when {
@@ -270,8 +273,7 @@ internal fun SettingsRuntimeSection(
     }
     val activeVersion = ytdlpComponent?.installedVersion
         ?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }
-        ?.let(ComponentUpdateManager::cleanVersionString)
-        ?.let { "v$it" }
+        ?.let { ComponentStatusPresentation.versionLabel(it, ComponentUpdateManager.ID_YTDLP) }
         ?: stockVersion
     val lastCheckedTimestamp = maxOf(ytdlpComponent?.lastChecked ?: 0L, lastAutoCheckTimestamp)
 

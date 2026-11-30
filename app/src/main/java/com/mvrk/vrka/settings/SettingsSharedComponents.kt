@@ -282,9 +282,8 @@ internal fun SettingsToggleRow(
 }
 
 /**
- * Single-choice row. The current value is only shown in the trailing slot while it is short
- * (see [SettingsTokens.MAX_TRAILING_TEXT_CHARS]); longer values move under the title as a summary
- * line so the text column never gets squeezed and words never break mid-word.
+ * Single-choice row. Shows [currentValue] as a summary line inside the weighted text column
+ * below [title] (above optional [summary]), leaving only the chevron in the trailing slot.
  */
 @Composable
 internal fun SettingsChoiceRow(
@@ -296,7 +295,6 @@ internal fun SettingsChoiceRow(
     enabled: Boolean = true,
     highlighted: Boolean = false,
 ) {
-    val valueFitsTrailing = currentValue.length <= SettingsTokens.MAX_TRAILING_TEXT_CHARS
     SettingsHighlightableRowBox(
         highlighted = highlighted,
         onClick = onClick,
@@ -318,13 +316,7 @@ internal fun SettingsChoiceRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (!summary.isNullOrBlank()) {
-                    Text(
-                        text = summary,
-                        style = SettingsTokens.RowSummaryStyle,
-                    )
-                }
-                if (!valueFitsTrailing && currentValue.isNotBlank()) {
+                if (currentValue.isNotBlank()) {
                     Text(
                         text = currentValue,
                         style = if (isValueMono) SettingsTokens.MonoValueStyle else SettingsTokens.RowSummaryStyle.copy(
@@ -332,16 +324,12 @@ internal fun SettingsChoiceRow(
                         ),
                     )
                 }
-            }
-            if (valueFitsTrailing && currentValue.isNotBlank()) {
-                Text(
-                    text = currentValue,
-                    style = if (isValueMono) SettingsTokens.MonoValueStyle else SettingsTokens.TrailingTextStyle,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.End,
-                    modifier = Modifier.widthIn(max = SettingsTokens.MaxTrailingTextWidth),
-                )
+                if (!summary.isNullOrBlank()) {
+                    Text(
+                        text = summary,
+                        style = SettingsTokens.RowSummaryStyle,
+                    )
+                }
             }
             Icon(
                 painter = painterResource(R.drawable.ic_chevron_right),
@@ -866,7 +854,7 @@ internal fun ComponentStatusRow(
             stringResource(R.string.status_resolving)
         comp.installedVersion.isBlank() || comp.installedVersion.equals("Unknown", ignoreCase = true) ->
             stringResource(R.string.status_unavailable)
-        else -> ComponentStatusPresentation.versionLabel(comp.installedVersion)
+        else -> ComponentStatusPresentation.versionLabel(comp.installedVersion, comp.id)
     }
 
     SettingsHighlightableRowBox(highlighted = highlighted) {

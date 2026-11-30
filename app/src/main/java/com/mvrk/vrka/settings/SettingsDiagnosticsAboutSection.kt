@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -465,7 +466,8 @@ internal fun SettingsAboutLinksGroup(
         ?: runtimeManager.stockVersion().ifBlank { unknownText }
     val ublockVer = componentMap[ComponentUpdateManager.ID_UBLOCK]?.installedVersion
         ?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }
-        ?: SecureComponentUpdaterVersionFallback()
+        ?.let { ComponentStatusPresentation.versionLabel(it, ComponentUpdateManager.ID_UBLOCK) }
+        ?: ComponentStatusPresentation.versionLabel(SecureComponentUpdaterVersionFallback(), ComponentUpdateManager.ID_UBLOCK)
     val bundledFallback = stringResource(R.string.status_bundled)
     var ffmpegVer by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(componentVersionsExpanded) {
@@ -603,7 +605,7 @@ internal fun SettingsAboutLinksGroup(
                                     contentColor = SettingsTokens.TitleColor,
                                 ),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                                modifier = Modifier.defaultMinSize(minHeight = 36.dp),
+                                modifier = Modifier.defaultMinSize(minHeight = 36.dp).widthIn(max = 140.dp),
                             ) {
                                 Text(
                                     text = stringResource(R.string.about_action_update),
@@ -611,8 +613,9 @@ internal fun SettingsAboutLinksGroup(
                                         fontSize = 14.sp,
                                         color = SettingsTokens.TitleColor,
                                     ),
-                                    maxLines = 1,
-                                    softWrap = false,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 )
                             }
                             AboutUpdateSeverity.COMPONENT_UPDATES_AVAILABLE -> OutlinedButton(
@@ -620,7 +623,7 @@ internal fun SettingsAboutLinksGroup(
                                 shape = CircleShape,
                                 border = BorderStroke(1.dp, SettingsTokens.Purple),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                                modifier = Modifier.defaultMinSize(minHeight = 36.dp),
+                                modifier = Modifier.defaultMinSize(minHeight = 36.dp).widthIn(max = 140.dp),
                             ) {
                                 Text(
                                     text = stringResource(R.string.about_action_view),
@@ -628,8 +631,9 @@ internal fun SettingsAboutLinksGroup(
                                         fontSize = 14.sp,
                                         color = SettingsTokens.Purple,
                                     ),
-                                    maxLines = 1,
-                                    softWrap = false,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 )
                             }
                             AboutUpdateSeverity.CHECKING -> Box(
@@ -648,7 +652,7 @@ internal fun SettingsAboutLinksGroup(
                                 shape = CircleShape,
                                 border = BorderStroke(1.dp, SettingsTokens.Purple),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
-                                modifier = Modifier.defaultMinSize(minHeight = 36.dp),
+                                modifier = Modifier.defaultMinSize(minHeight = 36.dp).widthIn(max = 140.dp),
                             ) {
                                 Text(
                                     text = stringResource(R.string.about_action_check_now),
@@ -656,8 +660,9 @@ internal fun SettingsAboutLinksGroup(
                                         fontSize = 14.sp,
                                         color = SettingsTokens.Purple,
                                     ),
-                                    maxLines = 1,
-                                    softWrap = false,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 )
                             }
                         }

@@ -27,7 +27,7 @@ class ComponentStatusPresentationTest {
         )
 
         assertEquals("Ready", ComponentStatusPresentation.from(checked).label)
-        assertEquals("v2026.10.01", ComponentStatusPresentation.versionLabel(checked.installedVersion))
+        assertEquals("2026.10.01", ComponentStatusPresentation.versionLabel(checked.installedVersion, checked.id))
     }
 
     @Test
@@ -53,10 +53,10 @@ class ComponentStatusPresentationTest {
             installedVersion = "2026.08.19",
             latestVersion = "2026.08.19",
             checkState = ComponentCheckState.UP_TO_DATE,
-            message = "Up to date (v2026.08.19)",
+            message = "Up to date (2026.08.19)",
         )
 
-        assertEquals("Up to date (v2026.08.19)", checked.message)
+        assertEquals("Up to date (2026.08.19)", checked.message)
         assertEquals("Ready", ComponentStatusPresentation.from(checked).label)
     }
 }

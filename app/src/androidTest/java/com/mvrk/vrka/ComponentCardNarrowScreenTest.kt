@@ -87,13 +87,13 @@ class ComponentCardNarrowScreenTest {
     fun germanUpdateActionWrapsBelowTheVersionTextOnANarrowCard() {
         show(availableWidthDp = 288)
 
-        composeRule.onNodeWithText("v2026.08.19").assertIsDisplayed()
+        composeRule.onNodeWithText("2026.08.19").assertIsDisplayed()
         // The available version appears in the secondary text and in the status/trailing labels.
-        composeRule.onAllNodesWithText("v2026.09.01", substring = true).assertCountEquals(2)
-        composeRule.onAllNodesWithText("v2026.09.01", substring = true).onFirst().assertIsDisplayed()
+        composeRule.onAllNodesWithText("2026.09.01", substring = true).assertCountEquals(2)
+        composeRule.onAllNodesWithText("2026.09.01", substring = true).onFirst().assertIsDisplayed()
         composeRule.onNodeWithText("yt-dlp aktualisieren").assertIsDisplayed()
 
-        val installed = composeRule.onNodeWithText("v2026.08.19")
+        val installed = composeRule.onNodeWithText("2026.08.19")
             .getUnclippedBoundsInRoot()
         val action = composeRule.onNodeWithText("yt-dlp aktualisieren")
             .getUnclippedBoundsInRoot()
