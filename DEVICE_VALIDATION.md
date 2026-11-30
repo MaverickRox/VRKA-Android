@@ -2,19 +2,17 @@
 
 ## v5.2.0 local physical-device & hardware status
 
-Validation date: 2026-11-29. Scope: local `release/5.2.0` branch (`50200` / `"5.2.0"`, debug-signed `devRelease` APKs on package `com.mvrk.vrka`). Historical `v5.1.5`..`v5.1.1` records below are preserved unchanged.
+Validation date: 2026-11-30. Scope: local `release/5.2.0` branch (`50200` / `"5.2.0"`, debug-signed `devRelease` APKs on package `com.mvrk.vrka`). Historical `v5.1.5`..`v5.1.1` records below are preserved unchanged.
 
 - **Target Device Hardware:** Physical **OnePlus 11 5G** (`CPH2447`, serial `897f6ce5`) running official **Android 16** (`SDK 36`, `arm64-v8a`) connected via USB ADB.
 - **Verified on Hardware (`devRelease`, `adb install -r`):**
-  - Round 2 final `devRelease` install (`CPH2447` `897f6ce5`, `adb -s 897f6ce5 install -r` `VRKA-v5.2.0-dev.apk`, `156,768,328` bytes, SHA-256 `c830fbff92949e2c054406f16f706b7910ae5d7653d12f29ea40e56d26496ca9`): `Success` (`versionCode=50200`, `versionName=5.2.0`), cold launch `TotalTime: 498ms` (`WaitTime: 510ms`), `POST_PROMOTED_NOTIFICATIONS: granted=true`, `dumpsys notification` structural output confirms `AppSettings: com.mvrk.vrka ... promoted=true`, `NotificationChannel{mId='vrka_downloads', ... mImportance=2}`, and `NotificationChannel{mId='vrka_live_alerts', ... mImportance=2}`, and `0` `AndroidRuntime` / `FATAL EXCEPTION` logcat lines. Interactive Round 2 checks tracked externally in `notes/DEVICE_TEST_PLAN.md` (`PENDING-DEVICE`).
-  - Step 1 uBlock Origin regression fix verified on hardware: dynamic extension permission allowlisting and `/data/user/0` -> `/data/data` canonical path handling resolved the initialization/update failure in private GeckoView sessions.
-  - Prior Round 1 & Phase 1–7 hardware sanity installs (`TotalTime: 242ms–478ms`, `0` crashes) preserved upgrade state cleanly across `50200` in-place installs.
+  - Round 4 `devRelease` install (`CPH2447` `897f6ce5`, `adb -s 897f6ce5 install -r VRKA-Android-v5.2.0-devRelease-round4.apk`, `156,772,638` bytes, SHA-256 `f38ed721ee48ac17355ba5a7c70576a73b7ef974b47041366a8f8640dd45f975`): `Success` (`versionCode=50200`, `versionName=5.2.0`), cold launch `TotalTime: 363ms` (`WaitTime: 367ms`), `0` `com.mvrk.vrka` crash logcat entries. Interactive Round 4 checks tracked externally in `notes/DEVICE_TEST_PLAN.md` (`PENDING-DEVICE`).
+  - Prior Round 2 & Round 3 sanity installs (`260ms`–`498ms`, `0` crashes) confirmed notification permission & Live Alert promotion flags on Android 16 (`POST_PROMOTED_NOTIFICATIONS: granted=true`, `vrka_downloads` & `vrka_live_alerts`), and uBlock Origin private GeckoView readiness.
 - **Pending Owner / Interactive Hardware Checks (`PENDING-DEVICE`):**
-  - `PENDING-DEVICE`: End-to-end interactive Queue Pause / Resume mid-transfer (`"Resuming…"` state transition, 64 KiB overlap verification, HLS segment checkpoints, encrypted `ResumeCredentialStore` survival across force-close, one-shot expired link refresh, and Diagnostics `Recent Resume Events` inspection).
-  - `PENDING-DEVICE`: Live visual inspection of Android 16 status-bar pill, `Notification.ProgressStyle` purple bar (transparent tracker without OEM arrow artifact), **Classic (recommended)** vs **Live alert card** switch, and playlist title formatting.
-  - `PENDING-DEVICE`: Theme-aware Settings visual sweep across Light / Dark / AMOLED / System default + Font preference + RTL Arabic layout, update frequency/Wi-Fi scheduler, About `Component Versions`, `ComponentStartupUpdateDialog` `1.3x` font scale, and `.imePadding()`.
+  - `PENDING-DEVICE`: Interactive Round 4 visual verification across `notes/DEVICE_TEST_PLAN.md` (Diagnostics Failure Logs empty/populated states, Advanced `Use Custom Commands` & `yt-dlp Build` & `Custom Builds`, About unified status card & `Automatic Checks`, Browser Components & `Clear Browser Session`, `fontScale 1.15/1.3` with `Space Mono`, and Light/Dark/AMOLED/RTL Arabic).
+  - `PENDING-DEVICE`: End-to-end interactive Queue Pause / Resume mid-transfer (`"Resuming…"` state transition, 64 KiB overlap verification, HLS segment checkpoints, encrypted `ResumeCredentialStore` survival across force-close, and one-shot expired link refresh).
   - `PENDING-DEVICE`: End-to-end Video and Audio cover-art thumbnail (`--embed-thumbnail --convert-thumbnails jpg`) playback and MediaStore artwork indexing on device.
-  - `PENDING-DEVICE`: Interactive `connectedDebugAndroidTest` hardware instrumentation run (`RoomMigrationIntegrationTest` v2->v3, `SafPublicationIntegrationTest`, `PublicationStorageIntegrationTest`, `ComponentStartupUpdateDialogTest`) and offline owner production signing (`assembleRelease`, `PENDING-OWNER-SIGNING`).
+  - `PENDING-DEVICE`: Interactive `connectedDebugAndroidTest` hardware instrumentation run (`RoomMigrationIntegrationTest` v2->v3, `SafPublicationIntegrationTest`, `PublicationStorageIntegrationTest`, `ComponentStartupUpdateDialogTest`, `ComponentCardNarrowScreenTest`) and offline owner production signing (`assembleRelease`, `PENDING-OWNER-SIGNING`).
 
 ## v5.1.5 physical hardware & device instrumentation verification
 

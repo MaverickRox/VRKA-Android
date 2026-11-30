@@ -1,7 +1,6 @@
-VRKA 5.2.0 (Round 3)
+VRKA 5.2.0
 
-- One notification per download: pick Live alert (status bar pill + one card) or Classic (one normal notification). No more duplicate notifications.
-- Settings rows share one layout, so titles no longer break mid-word and long values wrap under the title.
-- New Notifications and Live Alerts page with two clear options and the Android permission state.
-- Simpler About page (no version code, no licence rows).
-- Advanced page shows custom commands only when you turn them on, with a smart yt-dlp status card.
+- Durable pause/resume across restarts, multi-connection byte-range transfers, and embedded cover art for video and audio.
+- One notification per download: choose Live Alert (Android 16 status-bar pill + single card) or Classic notification style.
+- Redesigned About page with unified app/component update status and Automatic Checks synced with Components and Updates.
+- Cleaner Advanced (`Use Custom Commands`, compact `yt-dlp Build` card), Browser Fallback (`Browser Components` + `Private Session`), Diagnostics (`Failure Logs`), and full 14-locale polish.
