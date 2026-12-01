@@ -315,8 +315,43 @@ internal object DownloadNotifications {
         }.getOrDefault(false)
     }
 
+    fun openAppDetailsSettingsIntent(context: Context): Intent =
+        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+            .setData(Uri.fromParts("package", context.packageName, null))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+
+    fun openAppNotificationSettingsIntent(context: Context): Intent {
+        val appSettings = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (appSettings.resolveActivity(context.packageManager) != null) {
+            return appSettings
+        }
+        val details = openAppDetailsSettingsIntent(context)
+        return if (details.resolveActivity(context.packageManager) != null) details else appSettings
+    }
+
+    fun openChannelSettingsIntent(context: Context, channelId: String): Intent {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        if (runCatching { manager?.getNotificationChannel(channelId) == null }.getOrDefault(false)) {
+            ensureChannel(context)
+        }
+        val channelSettings = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+            .putExtra(Settings.EXTRA_CHANNEL_ID, channelId)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (channelSettings.resolveActivity(context.packageManager) != null) {
+            return channelSettings
+        }
+        return openAppNotificationSettingsIntent(context)
+    }
+
     fun openPromotionSettingsIntent(context: Context): Intent {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.BAKLAVA) {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            if (runCatching { manager?.getNotificationChannel(LIVE_ALERT_CHANNEL_ID) == null }.getOrDefault(false)) {
+                ensureChannel(context)
+            }
             val promoIntent = Intent(Settings.ACTION_APP_NOTIFICATION_PROMOTION_SETTINGS)
                 .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -324,9 +359,47 @@ internal object DownloadNotifications {
                 return promoIntent
             }
         }
-        return Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return openAppNotificationSettingsIntent(context)
+    }
+
+    internal fun openSettingsSafely(context: Context, primary: Intent, fallback: Intent? = null) {
+        val candidates = listOfNotNull(
+            primary,
+            fallback,
+            openAppNotificationSettingsIntent(context),
+            openAppDetailsSettingsIntent(context),
+        )
+        for (candidate in candidates) {
+            val started = runCatching {
+                context.startActivity(candidate)
+                true
+            }.getOrDefault(false)
+            if (started) return
+        }
+    }
+
+    internal fun openSettingsForReadiness(
+        context: Context,
+        readiness: AlertReadiness,
+        preference: DownloadAlertStyle,
+        source: NotificationReadinessSource = AndroidNotificationReadinessSource(context),
+    ) {
+        when (readiness.action) {
+            AlertReadinessAction.OPEN_APP_NOTIFICATION_SETTINGS ->
+                openSettingsSafely(context, openAppNotificationSettingsIntent(context))
+            AlertReadinessAction.OPEN_LIVE_ALERT_SETTINGS ->
+                openSettingsSafely(
+                    context,
+                    openPromotionSettingsIntent(context),
+                    openAppNotificationSettingsIntent(context),
+                )
+            AlertReadinessAction.OPEN_CHANNEL_SETTINGS -> {
+                val channelId = source.blockedChannelId(preference) ?: CHANNEL_ID
+                openSettingsSafely(context, openChannelSettingsIntent(context, channelId))
+            }
+            AlertReadinessAction.REQUEST_PERMISSION,
+            AlertReadinessAction.NONE -> Unit
+        }
     }
 
     internal fun effectiveAlertStyle(

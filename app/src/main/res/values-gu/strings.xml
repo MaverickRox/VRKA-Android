@@ -479,10 +479,10 @@
     <string name="settings_label_download_alerts">ડાઉનલોડ ચેતવણીઓ</string>
     <string name="settings_label_android_permission">Android પરવાનગી</string>
     <string name="alert_style_live_title">લાઇવ ચેતવણી</string>
-    <string name="alert_style_live_desc">સ્ટેટસ બારમાં પ્રગતિ પિલ અને નોટિફિકેશન પેનલમાં એક કાર્ડ. Android 16 અથવા નવું જરૂરી છે.</string>
+    <string name="alert_style_live_desc">સ્ટેટસ બારમાં પ્રોગ્રેસ પિલ અને નોટિફિકેશન પેનલમાં એક કાર્ડ.</string>
     <string name="alert_style_classic_title">ક્લાસિક</string>
     <string name="alert_style_classic_desc">નોટિફિકેશન પેનલમાં સામાન્ય પ્રગતિ નોટિફિકેશન. સ્ટેટસ બારમાં પિલ નહીં.</string>
-    <string name="alert_style_unavailable_here">આ Android આવૃત્તિ પર ઉપલબ્ધ નથી.</string>
+    <string name="alert_style_unavailable_here">Android 16 અથવા નવું જરૂરી છે.</string>
     <string name="live_alert_permission_title">Android માં લાઇવ ચેતવણીઓ</string>
     <string name="live_alert_permission_summary">VRKA લાઇવ ચેતવણીઓ બતાવી શકે છે કે નહીં તે Android નક્કી કરે છે.</string>
     <string name="live_alert_permission_allowed">મંજૂર</string>
@@ -543,4 +543,19 @@
         <item quantity="one">%1$d આઇટમ દૂર થવાની રાહ જોઈ રહી છે.</item>
         <item quantity="other">%1$d આઇટમ્સ દૂર થવાની રાહ જોઈ રહી છે.</item>
     </plurals>
+    <string name="notification_status_action_needed">પગલું જરૂરી</string>
+    <string name="alert_status_notifications_off_never_asked">VRKA માટે નોટિફિકેશન બંધ છે.</string>
+    <string name="alert_status_notifications_blocked">Android VRKA માટે નોટિફિકેશન બ્લોક કરી રહ્યું છે.</string>
+    <string name="alert_status_live_blocked">Android VRKA માટે લાઇવ એલર્ટ બ્લોક કરી રહ્યું છે.</string>
+    <string name="alert_status_channel_blocked">VRKA ની એક નોટિફિકેશન ચેનલ બંધ છે.</string>
+    <string name="alert_status_live_ready">લાઇવ એલર્ટ તૈયાર છે.</string>
+    <string name="alert_status_using_classic_fallback">આ સુધારે નહીં ત્યાં સુધી ક્લાસિક નોટિફિકેશન વપરાશે.</string>
+    <string name="btn_allow_notifications">નોટિફિકેશનની મંજૂરી આપો</string>
+    <string name="btn_open_notification_settings">નોટિફિકેશન સેટિંગ્સ ખોલો</string>
+    <string name="btn_open_channel_settings">ચેનલ સેટિંગ્સ ખોલો</string>
+    <string name="alert_explain_enable_notifications">એલર્ટ ચાલુ કરવા Android નોટિફિકેશન સેટિંગ્સ ખોલી રહ્યાં છીએ.</string>
+    <string name="alert_explain_enable_live_alerts">લાઇવ એલર્ટની મંજૂરી આપવા Android સેટિંગ્સ ખોલી રહ્યાં છીએ.</string>
+    <string name="alert_explain_enable_channel">ચેનલ ચાલુ કરવા Android ચેનલ સેટિંગ્સ ખોલી રહ્યાં છીએ.</string>
+    <string name="snackbar_notifications_off">નોટિફિકેશન બંધ છે, તેથી એપની બહાર પ્રગતિ દેખાશે નહીં.</string>
+    <string name="btn_turn_on">ચાલુ કરો</string>
 </resources>

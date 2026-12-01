@@ -479,10 +479,10 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="settings_label_download_alerts">Download-Hinweise</string>
     <string name="settings_label_android_permission">Android-Berechtigung</string>
     <string name="alert_style_live_title">Live-Hinweis</string>
-    <string name="alert_style_live_desc">Eine Fortschrittsanzeige in der Statusleiste und eine Karte im Benachrichtigungsfeld. Benötigt Android 16 oder neuer.</string>
+    <string name="alert_style_live_desc">Eine Fortschrittspille in der Statusleiste und eine Karte im Benachrichtigungsfeld.</string>
     <string name="alert_style_classic_title">Klassisch</string>
     <string name="alert_style_classic_desc">Eine normale Fortschrittsbenachrichtigung im Benachrichtigungsfeld. Keine Anzeige in der Statusleiste.</string>
-    <string name="alert_style_unavailable_here">Auf dieser Android-Version nicht verfügbar.</string>
+    <string name="alert_style_unavailable_here">Erfordert Android 16 oder neuer.</string>
     <string name="live_alert_permission_title">Live-Hinweise in Android</string>
     <string name="live_alert_permission_summary">Android entscheidet, ob VRKA Live-Hinweise zeigen darf.</string>
     <string name="live_alert_permission_allowed">Erlaubt</string>
@@ -543,4 +543,19 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
         <item quantity="one">%1$d Element wartet auf Entfernung.</item>
         <item quantity="other">%1$d Elemente warten auf Entfernung.</item>
     </plurals>
+    <string name="notification_status_action_needed">Aktion erforderlich</string>
+    <string name="alert_status_notifications_off_never_asked">Benachrichtigungen für VRKA sind deaktiviert.</string>
+    <string name="alert_status_notifications_blocked">Android blockiert Benachrichtigungen für VRKA.</string>
+    <string name="alert_status_live_blocked">Android blockiert Live-Hinweise für VRKA.</string>
+    <string name="alert_status_channel_blocked">Ein VRKA-Benachrichtigungskanal ist deaktiviert.</string>
+    <string name="alert_status_live_ready">Live-Hinweise sind bereit.</string>
+    <string name="alert_status_using_classic_fallback">Es wird die klassische Benachrichtigung verwendet, bis dies behoben ist.</string>
+    <string name="btn_allow_notifications">Benachrichtigungen erlauben</string>
+    <string name="btn_open_notification_settings">Benachrichtigungseinstellungen öffnen</string>
+    <string name="btn_open_channel_settings">Kanaleinstellungen öffnen</string>
+    <string name="alert_explain_enable_notifications">Android-Benachrichtigungseinstellungen werden geöffnet, damit Sie Hinweise aktivieren können.</string>
+    <string name="alert_explain_enable_live_alerts">Android-Einstellungen werden geöffnet, damit Sie Live-Hinweise erlauben können.</string>
+    <string name="alert_explain_enable_channel">Android-Kanaleinstellungen werden geöffnet, damit Sie den Kanal aktivieren können.</string>
+    <string name="snackbar_notifications_off">Benachrichtigungen sind deaktiviert, daher sehen Sie den Fortschritt nicht außerhalb der App.</string>
+    <string name="btn_turn_on">Aktivieren</string>
 </resources>

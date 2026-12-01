@@ -479,10 +479,10 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="settings_label_download_alerts">Alertas de transferência</string>
     <string name="settings_label_android_permission">Permissão do Android</string>
     <string name="alert_style_live_title">Alerta em direto</string>
-    <string name="alert_style_live_desc">Uma pílula de progresso na barra de estado e um cartão no painel de notificações. Requer Android 16 ou mais recente.</string>
+    <string name="alert_style_live_desc">Uma pílula de progresso na barra de estado e um cartão no painel de notificações.</string>
     <string name="alert_style_classic_title">Clássico</string>
     <string name="alert_style_classic_desc">Uma notificação de progresso normal no painel de notificações. Sem pílula na barra de estado.</string>
-    <string name="alert_style_unavailable_here">Não disponível nesta versão do Android.</string>
+    <string name="alert_style_unavailable_here">Requer Android 16 ou mais recente.</string>
     <string name="live_alert_permission_title">Alertas em direto no Android</string>
     <string name="live_alert_permission_summary">O Android decide se o VRKA pode mostrar alertas em direto.</string>
     <string name="live_alert_permission_allowed">Permitido</string>
@@ -544,4 +544,19 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
         <item quantity="many">%1$d itens a aguardar remoção.</item>
         <item quantity="other">%1$d itens a aguardar remoção.</item>
     </plurals>
+    <string name="notification_status_action_needed">Ação necessária</string>
+    <string name="alert_status_notifications_off_never_asked">As notificações estão desativadas para o VRKA.</string>
+    <string name="alert_status_notifications_blocked">O Android está a bloquear as notificações do VRKA.</string>
+    <string name="alert_status_live_blocked">O Android está a bloquear os alertas em direto do VRKA.</string>
+    <string name="alert_status_channel_blocked">Um canal de notificações do VRKA está desativado.</string>
+    <string name="alert_status_live_ready">Os alertas em direto estão prontos.</string>
+    <string name="alert_status_using_classic_fallback">A utilizar a notificação clássica até corrigir.</string>
+    <string name="btn_allow_notifications">Permitir notificações</string>
+    <string name="btn_open_notification_settings">Abrir definições de notificações</string>
+    <string name="btn_open_channel_settings">Abrir definições do canal</string>
+    <string name="alert_explain_enable_notifications">A abrir as definições de notificações do Android para ativar os alertas.</string>
+    <string name="alert_explain_enable_live_alerts">A abrir as definições do Android para permitir alertas em direto.</string>
+    <string name="alert_explain_enable_channel">A abrir as definições de canal do Android para ativar o canal.</string>
+    <string name="snackbar_notifications_off">As notificações estão desativadas, por isso não verá o progresso fora da app.</string>
+    <string name="btn_turn_on">Ativar</string>
 </resources>

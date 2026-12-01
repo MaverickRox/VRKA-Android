@@ -479,10 +479,10 @@
     <string name="settings_label_download_alerts">ডাউনলোড সতর্কতা</string>
     <string name="settings_label_android_permission">অ্যান্ড্রয়েড অনুমতি</string>
     <string name="alert_style_live_title">লাইভ সতর্কতা</string>
-    <string name="alert_style_live_desc">স্ট্যাটাস বার-এ একটি অগ্রগতি পিল এবং বিজ্ঞপ্তি প্যানেলে একটি কার্ড। Android 16 বা নতুন প্রয়োজন।</string>
+    <string name="alert_style_live_desc">স্ট্যাটাস বার-এ একটি অগ্রগতি পিল এবং বিজ্ঞপ্তি প্যানেলে একটি কার্ড।</string>
     <string name="alert_style_classic_title">ক্লাসিক</string>
     <string name="alert_style_classic_desc">বিজ্ঞপ্তি প্যানেলে একটি সাধারণ অগ্রগতি বিজ্ঞপ্তি। স্ট্যাটাস বারে পিল নেই।</string>
-    <string name="alert_style_unavailable_here">এই Android সংস্করণে উপলব্ধ নয়।</string>
+    <string name="alert_style_unavailable_here">Android 16 বা নতুন প্রয়োজন।</string>
     <string name="live_alert_permission_title">Android-এ লাইভ সতর্কতা</string>
     <string name="live_alert_permission_summary">VRKA লাইভ সতর্কতা দেখাতে পারবে কি না তা Android নির্ধারণ করে।</string>
     <string name="live_alert_permission_allowed">অনুমোদিত</string>
@@ -543,4 +543,19 @@
         <item quantity="one">%1$dটি আইটেম মুছে ফেলার অপেক্ষায় রয়েছে।</item>
         <item quantity="other">%1$dটি আইটেম মুছে ফেলার অপেক্ষায় রয়েছে।</item>
     </plurals>
+    <string name="notification_status_action_needed">পদক্ষেপ প্রয়োজন</string>
+    <string name="alert_status_notifications_off_never_asked">VRKA-এর জন্য বিজ্ঞপ্তি বন্ধ রয়েছে।</string>
+    <string name="alert_status_notifications_blocked">Android VRKA-এর বিজ্ঞপ্তি ব্লক করছে।</string>
+    <string name="alert_status_live_blocked">Android VRKA-এর লাইভ সতর্কতা ব্লক করছে।</string>
+    <string name="alert_status_channel_blocked">VRKA-এর একটি বিজ্ঞপ্তি চ্যানেল বন্ধ রয়েছে।</string>
+    <string name="alert_status_live_ready">লাইভ সতর্কতা প্রস্তুত।</string>
+    <string name="alert_status_using_classic_fallback">এটি ঠিক না হওয়া পর্যন্ত ক্লাসিক বিজ্ঞপ্তি ব্যবহার করা হচ্ছে।</string>
+    <string name="btn_allow_notifications">বিজ্ঞপ্তির অনুমতি দিন</string>
+    <string name="btn_open_notification_settings">বিজ্ঞপ্তি সেটিংস খুলুন</string>
+    <string name="btn_open_channel_settings">চ্যানেল সেটিংস খুলুন</string>
+    <string name="alert_explain_enable_notifications">সতর্কতা চালু করতে Android বিজ্ঞপ্তি সেটিংস খোলা হচ্ছে।</string>
+    <string name="alert_explain_enable_live_alerts">লাইভ সতর্কতার অনুমতি দিতে Android সেটিংস খোলা হচ্ছে।</string>
+    <string name="alert_explain_enable_channel">চ্যানেল চালু করতে Android চ্যানেল সেটিংস খোলা হচ্ছে।</string>
+    <string name="snackbar_notifications_off">বিজ্ঞপ্তি বন্ধ রয়েছে, তাই অ্যাপের বাইরে অগ্রগতি দেখা যাবে না।</string>
+    <string name="btn_turn_on">চালু করুন</string>
 </resources>

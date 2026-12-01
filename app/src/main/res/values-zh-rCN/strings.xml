@@ -479,10 +479,10 @@
     <string name="settings_label_download_alerts">下载提醒</string>
     <string name="settings_label_android_permission">Android 权限</string>
     <string name="alert_style_live_title">实时提醒</string>
-    <string name="alert_style_live_desc">状态栏中的进度胶囊和通知面板中的一张卡片。需要 Android 16 或更高版本。</string>
+    <string name="alert_style_live_desc">状态栏中的进度胶囊以及通知面板中的一张卡片。</string>
     <string name="alert_style_classic_title">经典</string>
     <string name="alert_style_classic_desc">通知面板中的普通进度通知。状态栏中没有胶囊。</string>
-    <string name="alert_style_unavailable_here">此 Android 版本不可用。</string>
+    <string name="alert_style_unavailable_here">需要 Android 16 或更高版本。</string>
     <string name="live_alert_permission_title">Android 中的实时提醒</string>
     <string name="live_alert_permission_summary">Android 决定 VRKA 是否可以显示实时提醒。</string>
     <string name="live_alert_permission_allowed">已允许</string>
@@ -542,4 +542,19 @@
     <plurals name="cleanup_pending_items">
         <item quantity="other">%1$d 个项目等待清理。</item>
     </plurals>
+    <string name="notification_status_action_needed">需要处理</string>
+    <string name="alert_status_notifications_off_never_asked">VRKA 的通知已关闭。</string>
+    <string name="alert_status_notifications_blocked">Android 正在阻止 VRKA 的通知。</string>
+    <string name="alert_status_live_blocked">Android 正在阻止 VRKA 的实时提醒。</string>
+    <string name="alert_status_channel_blocked">某个 VRKA 通知渠道已关闭。</string>
+    <string name="alert_status_live_ready">实时提醒已就绪。</string>
+    <string name="alert_status_using_classic_fallback">在此问题解决前将使用经典通知。</string>
+    <string name="btn_allow_notifications">允许通知</string>
+    <string name="btn_open_notification_settings">打开通知设置</string>
+    <string name="btn_open_channel_settings">打开渠道设置</string>
+    <string name="alert_explain_enable_notifications">正在打开 Android 通知设置以便开启提醒。</string>
+    <string name="alert_explain_enable_live_alerts">正在打开 Android 设置以便允许实时提醒。</string>
+    <string name="alert_explain_enable_channel">正在打开 Android 渠道设置以便开启该渠道。</string>
+    <string name="snackbar_notifications_off">通知已关闭，因此您在应用外无法看到进度。</string>
+    <string name="btn_turn_on">开启</string>
 </resources>

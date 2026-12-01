@@ -157,9 +157,22 @@ class ShareReceiverActivity : ComponentActivity() {
             }
         }
 
+        var permissionRequestedThisSession by remember { mutableStateOf(false) }
+
         val notificationLauncher = rememberLauncherForActivityResult(
             ActivityResultContracts.RequestPermission(),
-        ) {
+        ) { granted ->
+            permissionRequestedThisSession = true
+            lifecycleScope.launch {
+                manager.settingsRepository.setNotificationPermissionAsked(true)
+            }
+            if (!granted) {
+                Toast.makeText(
+                    this@ShareReceiverActivity,
+                    getString(R.string.snackbar_notifications_off),
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
             val download = pendingDownload
             pendingDownload = null
             if (download != null) {
@@ -171,13 +184,22 @@ class ShareReceiverActivity : ComponentActivity() {
         var pendingPlaylistChoiceRequest by remember { mutableStateOf<Pair<DownloadRequest, SizeEstimate?>?>(null) }
 
         fun dispatchDownload(downloadRequest: DownloadRequest, estimate: SizeEstimate?) {
-            val needsPermission =
-                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            val notificationsGranted =
+                Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                     ContextCompat.checkSelfPermission(
                         this@ShareReceiverActivity,
                         Manifest.permission.POST_NOTIFICATIONS,
-                    ) != PackageManager.PERMISSION_GRANTED
-            if (needsPermission) {
+                    ) == PackageManager.PERMISSION_GRANTED
+            val shouldAsk = NotificationPermissionPolicy.shouldAskAutomaticallyOnDownload(
+                sdkInt = Build.VERSION.SDK_INT,
+                notificationsGranted = notificationsGranted,
+                permissionAsked = settings.notificationPermissionAsked || permissionRequestedThisSession,
+            )
+            if (shouldAsk) {
+                permissionRequestedThisSession = true
+                lifecycleScope.launch {
+                    manager.settingsRepository.setNotificationPermissionAsked(true)
+                }
                 pendingDownload = PendingDownload(downloadRequest, estimate)
                 notificationLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             } else {

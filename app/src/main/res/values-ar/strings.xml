@@ -479,10 +479,10 @@
     <string name="settings_label_download_alerts">تنبيهات التنزيل</string>
     <string name="settings_label_android_permission">إذن أندرويد</string>
     <string name="alert_style_live_title">تنبيه مباشر</string>
-    <string name="alert_style_live_desc">شريحة تقدم في شريط الحالة وبطاقة واحدة في لوحة الإشعارات. تتطلب أندرويد 16 أو أحدث.</string>
+    <string name="alert_style_live_desc">شريحة تقدم في شريط الحالة وبطاقة واحدة في لوحة الإشعارات.</string>
     <string name="alert_style_classic_title">كلاسيكي</string>
     <string name="alert_style_classic_desc">إشعار تقدم عادي في لوحة الإشعارات. بدون شريحة في شريط الحالة.</string>
-    <string name="alert_style_unavailable_here">غير متاح في هذا الإصدار من أندرويد.</string>
+    <string name="alert_style_unavailable_here">يتطلب أندرويد 16 أو أحدث.</string>
     <string name="live_alert_permission_title">التنبيهات المباشرة في أندرويد</string>
     <string name="live_alert_permission_summary">يقرر أندرويد ما إذا كان يمكن لـ VRKA إظهار التنبيهات المباشرة.</string>
     <string name="live_alert_permission_allowed">مسموح</string>
@@ -547,4 +547,19 @@
         <item quantity="many">%1$d عنصرًا بانتظار الإزالة.</item>
         <item quantity="other">%1$d عنصر بانتظار الإزالة.</item>
     </plurals>
+    <string name="notification_status_action_needed">يلزم إجراء</string>
+    <string name="alert_status_notifications_off_never_asked">الإشعارات متوقفة لتطبيق VRKA.</string>
+    <string name="alert_status_notifications_blocked">يحظر أندرويد الإشعارات لتطبيق VRKA.</string>
+    <string name="alert_status_live_blocked">يحظر أندرويد التنبيهات المباشرة لتطبيق VRKA.</string>
+    <string name="alert_status_channel_blocked">إحدى قنوات إشعارات VRKA متوقفة.</string>
+    <string name="alert_status_live_ready">التنبيهات المباشرة جاهزة.</string>
+    <string name="alert_status_using_classic_fallback">يتم استخدام الإشعار الكلاسيكي حتى يتم إصلاح ذلك.</string>
+    <string name="btn_allow_notifications">السماح بالإشعارات</string>
+    <string name="btn_open_notification_settings">فتح إعدادات الإشعارات</string>
+    <string name="btn_open_channel_settings">فتح إعدادات القناة</string>
+    <string name="alert_explain_enable_notifications">جارٍ فتح إعدادات إشعارات أندرويد لتتمكن من تشغيل التنبيهات.</string>
+    <string name="alert_explain_enable_live_alerts">جارٍ فتح إعدادات أندرويد لتتمكن من السماح بالتنبيهات المباشرة.</string>
+    <string name="alert_explain_enable_channel">جارٍ فتح إعدادات قناة أندرويد لتتمكن من تشغيل القناة.</string>
+    <string name="snackbar_notifications_off">الإشعارات متوقفة، لذا لن ترى التقدم خارج التطبيق.</string>
+    <string name="btn_turn_on">تشغيل</string>
 </resources>

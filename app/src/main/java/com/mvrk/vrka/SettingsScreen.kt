@@ -74,6 +74,7 @@ internal fun SettingsScreen(
     onClearDiagnostics: () -> Unit = {},
     deadLetterCleanupTasks: List<CleanupTaskSummary> = emptyList(),
     onRetryAllCleanup: suspend () -> Boolean = { true },
+    onShowMessage: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -183,6 +184,7 @@ internal fun SettingsScreen(
                 componentLastAutoCheckTimestamp = componentLastAutoCheck,
                 onOpenCategory = settingsVm::openCategory,
                 onManualCheckRequested = { manualCheckRequested = true },
+                onShowMessage = onShowMessage,
             )
         }
     }
@@ -442,13 +444,36 @@ private fun hubRowAttention(
 ): HubRowAttention = when (category) {
     SettingsCategoryId.NOTIFICATIONS_LIVE_ALERTS -> {
         val context = LocalContext.current
-        val effectiveStyle = DownloadNotifications.effectiveAlertStyle(
-            style = settings.downloadAlertStyle,
-            systemAllowsPromotion = DownloadNotifications.canPostPromotedNotifications(context),
-        )
-        if (settings.downloadAlertStyle == DownloadAlertStyle.LIVE &&
-            effectiveStyle != DownloadAlertStyle.LIVE
+        val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+        var resumeTick by androidx.compose.runtime.remember { mutableStateOf(0) }
+        androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+            val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) {
+                    resumeTick++
+                }
+            }
+            lifecycleOwner.lifecycle.addObserver(observer)
+            onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        }
+        val readiness = remember(
+            context,
+            resumeTick,
+            settings.notificationPermissionAsked,
+            settings.downloadAlertStyle,
         ) {
+            AndroidNotificationReadinessSource(context).evaluateReadiness(
+                permissionAsked = settings.notificationPermissionAsked,
+                preference = settings.downloadAlertStyle,
+            )
+        }
+        val needsAttention = when (readiness.state) {
+            AlertReadinessState.N0,
+            AlertReadinessState.N1,
+            AlertReadinessState.C1 -> true
+            AlertReadinessState.L1 -> settings.downloadAlertStyle == DownloadAlertStyle.LIVE
+            AlertReadinessState.OK -> false
+        }
+        if (needsAttention) {
             HubRowAttention(showDot = true, trailingText = stringResource(R.string.settings_status_off))
         } else {
             HubRowAttention()
@@ -521,6 +546,7 @@ private fun SettingsCategorySubPage(
     componentLastAutoCheckTimestamp: Long = 0L,
     onOpenCategory: (SettingsCategoryId) -> Unit = {},
     onManualCheckRequested: () -> Unit,
+    onShowMessage: (String) -> Unit = {},
 ) {
     val slots: List<SubPageGroupSlot> = when (category) {
         SettingsCategoryId.APPEARANCE_LANGUAGE -> listOf(
@@ -554,6 +580,7 @@ private fun SettingsCategorySubPage(
                     repository = repository,
                     scope = scope,
                     highlightedSettingId = highlightedSettingId,
+                    onShowMessage = onShowMessage,
                 )
             },
         )

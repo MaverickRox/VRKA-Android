@@ -479,10 +479,10 @@
     <string name="settings_label_download_alerts">Avisos de descarga</string>
     <string name="settings_label_android_permission">Permiso de Android</string>
     <string name="alert_style_live_title">Aviso en vivo</string>
-    <string name="alert_style_live_desc">Una píldora de progreso en la barra de estado y una tarjeta en el panel de notificaciones. Requiere Android 16 o superior.</string>
+    <string name="alert_style_live_desc">Una píldora de progreso en la barra de estado y una tarjeta en el panel de notificaciones.</string>
     <string name="alert_style_classic_title">Clásico</string>
     <string name="alert_style_classic_desc">Una notificación de progreso normal en el panel de notificaciones. Sin píldora en la barra de estado.</string>
-    <string name="alert_style_unavailable_here">No disponible en esta versión de Android.</string>
+    <string name="alert_style_unavailable_here">Requiere Android 16 o posterior.</string>
     <string name="live_alert_permission_title">Avisos en vivo en Android</string>
     <string name="live_alert_permission_summary">Android decide si VRKA puede mostrar avisos en vivo.</string>
     <string name="live_alert_permission_allowed">Permitido</string>
@@ -544,4 +544,19 @@
         <item quantity="many">%1$d elementos esperando ser eliminados.</item>
         <item quantity="other">%1$d elementos esperando ser eliminados.</item>
     </plurals>
+    <string name="notification_status_action_needed">Acción necesaria</string>
+    <string name="alert_status_notifications_off_never_asked">Las notificaciones están desactivadas para VRKA.</string>
+    <string name="alert_status_notifications_blocked">Android está bloqueando las notificaciones de VRKA.</string>
+    <string name="alert_status_live_blocked">Android está bloqueando los avisos en vivo de VRKA.</string>
+    <string name="alert_status_channel_blocked">Un canal de notificaciones de VRKA está desactivado.</string>
+    <string name="alert_status_live_ready">Los avisos en vivo están listos.</string>
+    <string name="alert_status_using_classic_fallback">Se usa la notificación clásica hasta que se corrija.</string>
+    <string name="btn_allow_notifications">Permitir notificaciones</string>
+    <string name="btn_open_notification_settings">Abrir ajustes de notificaciones</string>
+    <string name="btn_open_channel_settings">Abrir ajustes del canal</string>
+    <string name="alert_explain_enable_notifications">Abriendo ajustes de notificaciones de Android para activar los avisos.</string>
+    <string name="alert_explain_enable_live_alerts">Abriendo ajustes de Android para permitir avisos en vivo.</string>
+    <string name="alert_explain_enable_channel">Abriendo ajustes de canal de Android para activar el canal.</string>
+    <string name="snackbar_notifications_off">Las notificaciones están desactivadas, así que no verás el progreso fuera de la app.</string>
+    <string name="btn_turn_on">Activar</string>
 </resources>

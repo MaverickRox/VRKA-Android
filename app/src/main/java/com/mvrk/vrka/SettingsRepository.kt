@@ -44,6 +44,7 @@ data class AppSettings(
     val downloadAlertStyle: DownloadAlertStyle = DownloadAlertStylePolicy.freshInstallDefault(
         android.os.Build.VERSION.SDK_INT,
     ),
+    val notificationPermissionAsked: Boolean = false,
     val defaultEmbedThumbnail: Boolean = true,
     val h264CompatibilityMode: Boolean = false,
     val customCommandMode: Boolean = false,
@@ -85,6 +86,7 @@ open class SettingsRepository internal constructor(
         val multiConnectionCount = intPreferencesKey("multi_connection_count")
         // Round 3 Part B2: one style setting; the two Round 2 keys stay readable for migration.
         val downloadAlertStyle = stringPreferencesKey("download_alert_style")
+        val notificationPermissionAsked = booleanPreferencesKey("notification_permission_asked")
         val android16LiveAlertsEnabled = booleanPreferencesKey("android16_live_alerts_enabled")
         val notificationPanelStyle = stringPreferencesKey("notification_panel_style")
         val defaultEmbedThumbnail = booleanPreferencesKey("default_embed_thumbnail")
@@ -201,6 +203,9 @@ open class SettingsRepository internal constructor(
 
     suspend fun setDownloadAlertStyle(value: DownloadAlertStyle) =
         update(Keys.downloadAlertStyle, value.name)
+
+    suspend fun setNotificationPermissionAsked(value: Boolean) =
+        update(Keys.notificationPermissionAsked, value)
 
     suspend fun setDefaultEmbedThumbnail(value: Boolean) =
         update(Keys.defaultEmbedThumbnail, value)
@@ -341,6 +346,7 @@ open class SettingsRepository internal constructor(
             multiConnectionEnabled = multiConnectionEnabled,
             multiConnectionCount = multiConnectionCount,
             downloadAlertStyle = downloadAlertStyle,
+            notificationPermissionAsked = preferences[Keys.notificationPermissionAsked] ?: false,
             defaultEmbedThumbnail = defaultEmbedThumbnail,
             h264CompatibilityMode = preferences[Keys.h264CompatibilityMode] ?: false,
             customCommandMode = preferences[Keys.customCommandMode] ?: false,

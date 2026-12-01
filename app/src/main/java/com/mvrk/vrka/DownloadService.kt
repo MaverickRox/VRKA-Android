@@ -168,9 +168,11 @@ class DownloadService : Service() {
         )
         applyPlanAsForeground(plan)
         plan.classicNotifications.forEach { (id, notification) ->
-            notificationManager.notify(id, notification)
+            runCatching { notificationManager.notify(id, notification) }
         }
-        postedJobNotifications.filterNot(plan.activeIds::contains).forEach(notificationManager::cancel)
+        postedJobNotifications.filterNot(plan.activeIds::contains).forEach { id ->
+            runCatching { notificationManager.cancel(id) }
+        }
         postedJobNotifications.clear()
         postedJobNotifications.addAll(plan.activeIds)
         if (running.isEmpty()) {
@@ -198,9 +200,9 @@ class DownloadService : Service() {
                 style = DownloadAlertStyle.CLASSIC,
             )
             stopForeground(STOP_FOREGROUND_REMOVE)
-            notificationManager.notify(demoted.foregroundId, demoted.foregroundNotification)
+            runCatching { notificationManager.notify(demoted.foregroundId, demoted.foregroundNotification) }
             demoted.classicNotifications.forEach { (id, notification) ->
-                notificationManager.notify(id, notification)
+                runCatching { notificationManager.notify(id, notification) }
             }
             postedJobNotifications.clear()
             postedJobNotifications.addAll(demoted.activeIds)
@@ -228,10 +230,12 @@ class DownloadService : Service() {
         } else {
             stopForeground(STOP_FOREGROUND_REMOVE)
             clearJobNotifications()
-            notificationManager.notify(
-                INTERRUPTED_NOTIFICATION_ID,
-                DownloadNotifications.buildInterrupted(this),
-            )
+            runCatching {
+                notificationManager.notify(
+                    INTERRUPTED_NOTIFICATION_ID,
+                    DownloadNotifications.buildInterrupted(this),
+                )
+            }
         }
         stopSelf()
     }

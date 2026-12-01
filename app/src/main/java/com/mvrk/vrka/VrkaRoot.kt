@@ -186,24 +186,75 @@ fun VrkaRoot(
         }
     }
 
+    val notificationsOffMsg = stringResource(R.string.snackbar_notifications_off)
+    val turnOnLabel = stringResource(R.string.btn_turn_on)
+    val readinessSource = remember(context) { AndroidNotificationReadinessSource(context) }
+    var permissionRequestedThisSession by remember { mutableStateOf(false) }
+
     val notificationPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
-    ) {
+    ) { granted ->
+        permissionRequestedThisSession = true
+        scope.launch {
+            manager.settingsRepository.setNotificationPermissionAsked(true)
+        }
         pendingDownload?.let {
             scope.launch { executeEnqueue(it.request, it.estimate) }
         }
         pendingDownload = null
         pendingAppUpdate?.let(manager.appUpdateManager::downloadAndInstall)
         pendingAppUpdate = null
+        if (!granted) {
+            scope.launch {
+                val action = snackbar.showSnackbar(
+                    message = notificationsOffMsg,
+                    actionLabel = turnOnLabel,
+                    duration = androidx.compose.material3.SnackbarDuration.Long,
+                )
+                if (action == androidx.compose.material3.SnackbarResult.ActionPerformed) {
+                    val latest = readinessSource.evaluateReadiness(
+                        permissionAsked = true,
+                        preference = settings.downloadAlertStyle,
+                    )
+                    if (latest.action == AlertReadinessAction.OPEN_LIVE_ALERT_SETTINGS ||
+                        latest.action == AlertReadinessAction.OPEN_CHANNEL_SETTINGS
+                    ) {
+                        DownloadNotifications.openSettingsForReadiness(
+                            context = context,
+                            readiness = latest,
+                            preference = settings.downloadAlertStyle,
+                            source = readinessSource,
+                        )
+                    } else {
+                        DownloadNotifications.openSettingsSafely(
+                            context,
+                            DownloadNotifications.openAppNotificationSettingsIntent(context),
+                        )
+                    }
+                }
+            }
+        }
     }
 
-    fun enqueue(request: DownloadRequest, estimate: SizeEstimate?) {
-        val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+    fun shouldAskNotificationsOnStart(): Boolean {
+        val granted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(
                 context,
                 Manifest.permission.POST_NOTIFICATIONS,
-            ) != PackageManager.PERMISSION_GRANTED
-        if (needsPermission) {
+            ) == PackageManager.PERMISSION_GRANTED
+        return NotificationPermissionPolicy.shouldAskAutomaticallyOnDownload(
+            sdkInt = Build.VERSION.SDK_INT,
+            notificationsGranted = granted,
+            permissionAsked = settings.notificationPermissionAsked || permissionRequestedThisSession,
+        )
+    }
+
+    fun enqueue(request: DownloadRequest, estimate: SizeEstimate?) {
+        if (shouldAskNotificationsOnStart()) {
+            permissionRequestedThisSession = true
+            scope.launch {
+                manager.settingsRepository.setNotificationPermissionAsked(true)
+            }
             pendingDownload = PendingDownload(request, estimate)
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
@@ -219,12 +270,11 @@ fun VrkaRoot(
     val enqueueFailedMessage = stringResource(R.string.snackbar_enqueue_failed)
 
     fun downloadAppUpdate(release: AppReleaseInfo) {
-        val needsPermission = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(
-                context,
-                Manifest.permission.POST_NOTIFICATIONS,
-            ) != PackageManager.PERMISSION_GRANTED
-        if (needsPermission) {
+        if (shouldAskNotificationsOnStart()) {
+            permissionRequestedThisSession = true
+            scope.launch {
+                manager.settingsRepository.setNotificationPermissionAsked(true)
+            }
             pendingAppUpdate = release
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         } else {
@@ -445,6 +495,9 @@ fun VrkaRoot(
                                             snackbar.showSnackbar(cleanupRetryFailedMsg)
                                         }
                                         ok
+                                    },
+                                    onShowMessage = { message ->
+                                        scope.launch { snackbar.showSnackbar(message) }
                                     },
                                     modifier = Modifier
                                         .fillMaxSize()

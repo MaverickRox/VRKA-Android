@@ -479,10 +479,10 @@
     <string name="settings_label_download_alerts">డౌన్‌లోడ్ హెచ్చరికలు</string>
     <string name="settings_label_android_permission">Android అనుమతి</string>
     <string name="alert_style_live_title">లైవ్ హెచ్చరిక</string>
-    <string name="alert_style_live_desc">స్టేటస్ బార్‌లో పురోగతి పిల్ మరియు నోటిఫికేషన్ ప్యానెల్‌లో ఒక కార్డ్. Android 16 లేదా కొత్తది అవసరం.</string>
+    <string name="alert_style_live_desc">స్టేటస్ బార్‌లో ప్రోగ్రెస్ పిల్ మరియు నోటిఫికేషన్ ప్యానెల్‌లో ఒక కార్డ్.</string>
     <string name="alert_style_classic_title">క్లాసిక్</string>
     <string name="alert_style_classic_desc">నోటిఫికేషన్ ప్యానెల్‌లో సాధారణ పురోగతి నోటిఫికేషన్. స్టేటస్ బార్‌లో పిల్ లేదు.</string>
-    <string name="alert_style_unavailable_here">ఈ Android వెర్షన్‌లో అందుబాటులో లేదు.</string>
+    <string name="alert_style_unavailable_here">Android 16 లేదా కొత్తది అవసరం.</string>
     <string name="live_alert_permission_title">Android లో లైవ్ హెచ్చరికలు</string>
     <string name="live_alert_permission_summary">VRKA లైవ్ హెచ్చరికలను చూపగలదో లేదో Android నిర్ణయిస్తుంది.</string>
     <string name="live_alert_permission_allowed">అనుమతించబడింది</string>
@@ -543,4 +543,19 @@
         <item quantity="one">%1$d అంశం తొలగించడానికి వేచి ఉంది.</item>
         <item quantity="other">%1$d అంశాలు తొలగించడానికి వేచి ఉన్నాయి.</item>
     </plurals>
+    <string name="notification_status_action_needed">చర్య అవసరం</string>
+    <string name="alert_status_notifications_off_never_asked">VRKA కోసం నోటిఫికేషన్‌లు ఆఫ్‌లో ఉన్నాయి.</string>
+    <string name="alert_status_notifications_blocked">VRKA కోసం నోటిఫికేషన్‌లను Android నిరోధిస్తోంది.</string>
+    <string name="alert_status_live_blocked">VRKA కోసం లైవ్ హెచ్చరికలను Android నిరోధిస్తోంది.</string>
+    <string name="alert_status_channel_blocked">ఒక VRKA నోటిఫికేషన్ ఛానెల్ ఆఫ్ చేయబడింది.</string>
+    <string name="alert_status_live_ready">లైవ్ హెచ్చరికలు సిద్ధంగా ఉన్నాయి.</string>
+    <string name="alert_status_using_classic_fallback">ఇది పరిష్కరించబడే వరకు క్లాసిక్ నోటిఫికేషన్ ఉపయోగించబడుతుంది.</string>
+    <string name="btn_allow_notifications">నోటిఫికేషన్‌లను అనుమతించండి</string>
+    <string name="btn_open_notification_settings">నోటిఫికేషన్ సెట్టింగ్‌లను తెరవండి</string>
+    <string name="btn_open_channel_settings">ఛానెల్ సెట్టింగ్‌లను తెరవండి</string>
+    <string name="alert_explain_enable_notifications">హెచ్చరికలను ఆన్ చేయడానికి Android నోటిఫికేషన్ సెట్టింగ్‌లను తెరుస్తోంది.</string>
+    <string name="alert_explain_enable_live_alerts">లైవ్ హెచ్చరికలను అనుమతించడానికి Android సెట్టింగ్‌లను తెరుస్తోంది.</string>
+    <string name="alert_explain_enable_channel">ఛానెల్ ఆన్ చేయడానికి Android ఛానెల్ సెట్టింగ్‌లను తెరుస్తోంది.</string>
+    <string name="snackbar_notifications_off">నోటిఫికేషన్‌లు ఆఫ్‌లో ఉన్నాయి, కాబట్టి యాప్ వెలుపల పురోగతి కనిపించదు.</string>
+    <string name="btn_turn_on">ఆన్ చేయండి</string>
 </resources>

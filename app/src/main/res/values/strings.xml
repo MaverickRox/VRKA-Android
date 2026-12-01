@@ -479,10 +479,10 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="settings_label_download_alerts">Download Alerts</string>
     <string name="settings_label_android_permission">Android Permission</string>
     <string name="alert_style_live_title">Live Alert</string>
-    <string name="alert_style_live_desc">A progress pill in the status bar and one card in the notification panel. Needs Android 16 or newer.</string>
+    <string name="alert_style_live_desc">A progress pill in the status bar and one card in the notification panel.</string>
     <string name="alert_style_classic_title">Classic</string>
     <string name="alert_style_classic_desc">A normal progress notification in the notification panel. No status bar pill.</string>
-    <string name="alert_style_unavailable_here">Not available on this Android version.</string>
+    <string name="alert_style_unavailable_here">Needs Android 16 or newer.</string>
     <string name="live_alert_permission_title">Live Alerts in Android</string>
     <string name="live_alert_permission_summary">Android decides whether VRKA may show Live alerts.</string>
     <string name="live_alert_permission_allowed">Allowed</string>
@@ -543,4 +543,19 @@ Are you sure you want to enable concurrent downloads?</string>
         <item quantity="one">%1$d item waiting to be removed.</item>
         <item quantity="other">%1$d items waiting to be removed.</item>
     </plurals>
+    <string name="notification_status_action_needed">Action Needed</string>
+    <string name="alert_status_notifications_off_never_asked">Notifications are off for VRKA.</string>
+    <string name="alert_status_notifications_blocked">Android is blocking notifications for VRKA.</string>
+    <string name="alert_status_live_blocked">Android is blocking Live alerts for VRKA.</string>
+    <string name="alert_status_channel_blocked">A VRKA notification channel is turned off.</string>
+    <string name="alert_status_live_ready">Live alerts are ready.</string>
+    <string name="alert_status_using_classic_fallback">Using the Classic notification until this is fixed.</string>
+    <string name="btn_allow_notifications">Allow Notifications</string>
+    <string name="btn_open_notification_settings">Open Notification Settings</string>
+    <string name="btn_open_channel_settings">Open Channel Settings</string>
+    <string name="alert_explain_enable_notifications">Opening Android notification settings so you can turn alerts on.</string>
+    <string name="alert_explain_enable_live_alerts">Opening Android settings so you can allow Live alerts.</string>
+    <string name="alert_explain_enable_channel">Opening Android channel settings so you can turn the channel on.</string>
+    <string name="snackbar_notifications_off">Notifications are off, so you will not see progress outside the app.</string>
+    <string name="btn_turn_on">Turn On</string>
 </resources>
