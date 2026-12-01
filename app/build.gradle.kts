@@ -47,6 +47,7 @@ val signingProperties = if (productionSigningRequested) {
     null
 }
 val geckoViewVersion = "161.0.20261118180411"
+val ffmpegVersion = "7.1.1"
 
 extensions.configure<ApplicationExtension> {
     namespace = "com.mvrk.vrka"
@@ -68,6 +69,7 @@ extensions.configure<ApplicationExtension> {
         versionCode = 50200
         versionName = "5.2.0"
         buildConfigField("String", "GECKOVIEW_VERSION", "\"$geckoViewVersion\"")
+        buildConfigField("String", "FFMPEG_VERSION", "\"$ffmpegVersion\"")
 
         ndk {
             abiFilters += "arm64-v8a"

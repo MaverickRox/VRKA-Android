@@ -492,8 +492,6 @@
     <string name="about_check_updates_title">检查更新</string>
     <string name="about_components_summary">yt-dlp、uBlock Origin、GeckoView 和 FFmpeg</string>
     <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
-    <string name="about_release_notes_title">版本说明</string>
-    <string name="about_release_notes_summary">查看更新内容</string>
     <string name="about_report_issue_title">报告问题</string>
     <string name="about_report_issue_summary">打开 GitHub Issues</string>
     <string name="about_unknown">未知</string>

@@ -109,8 +109,6 @@ class SettingsThemeAndScrollTest {
             "about_hide",
             "about_row_source_code",
             "about_source_code_summary",
-            "about_release_notes_title",
-            "about_release_notes_summary",
             "about_report_issue_title",
             "about_report_issue_summary",
             "about_action_check_now",
@@ -132,6 +130,10 @@ class SettingsThemeAndScrollTest {
             assertFalse(
                 "${dir.name}/strings.xml must not contain deleted about_footer_disclaimer",
                 text.contains("about_footer_disclaimer"),
+            )
+            assertFalse(
+                "${dir.name}/strings.xml must not contain removed about_release_notes_* keys",
+                text.contains("about_release_notes_"),
             )
             newRequiredKeys.forEach { key ->
                 assertTrue(

@@ -492,8 +492,6 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="about_check_updates_title">Check for Updates</string>
     <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView and FFmpeg</string>
     <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
-    <string name="about_release_notes_title">Release Notes</string>
-    <string name="about_release_notes_summary">See what changed</string>
     <string name="about_report_issue_title">Report an Issue</string>
     <string name="about_report_issue_summary">Open GitHub Issues</string>
     <string name="about_unknown">Unknown</string>

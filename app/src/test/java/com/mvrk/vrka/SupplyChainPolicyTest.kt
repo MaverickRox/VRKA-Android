@@ -178,6 +178,20 @@ class SupplyChainPolicyTest {
             }
         }
         assertTrue("Native inventory must hash all bundled native/trust-anchor/browser assets", checkedAssets >= 7)
+        val ffmpegComponent = (0 until components.length())
+            .map { components.getJSONObject(it) }
+            .firstOrNull { it.optString("maven").contains(":ffmpeg:") }
+            ?: error("Missing FFmpeg component in docs/native-binaries.json")
+        val expectedFfmpegVersion = ffmpegComponent.getString("ffmpegVersion")
+        assertTrue(
+            "app/build.gradle.kts must pin val ffmpegVersion = \"$expectedFfmpegVersion\"",
+            build.contains("val ffmpegVersion = \"$expectedFfmpegVersion\""),
+        )
+        assertTrue(
+            "app/build.gradle.kts must expose BuildConfig.FFMPEG_VERSION",
+            build.contains("buildConfigField(\"String\", \"FFMPEG_VERSION\", \"\\\"\$ffmpegVersion\\\"\")"),
+        )
+        assertEquals(expectedFfmpegVersion, BuildConfig.FFMPEG_VERSION)
         val inventoryDocs = text("docs/NATIVE_BINARY_INVENTORY.md")
         assertTrue(inventoryDocs.contains("not built reproducibly"))
         assertTrue(inventoryDocs.contains("app/src/main/res/raw/ytdlp"))

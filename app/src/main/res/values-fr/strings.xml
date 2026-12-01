@@ -492,8 +492,6 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="about_check_updates_title">Rechercher des mises à jour</string>
     <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView et FFmpeg</string>
     <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
-    <string name="about_release_notes_title">Notes de version</string>
-    <string name="about_release_notes_summary">Voir ce qui a changé</string>
     <string name="about_report_issue_title">Signaler un problème</string>
     <string name="about_report_issue_summary">Ouvrir les tickets GitHub</string>
     <string name="about_unknown">Inconnu</string>

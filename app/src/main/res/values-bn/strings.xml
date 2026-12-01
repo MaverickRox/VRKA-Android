@@ -492,8 +492,6 @@
     <string name="about_check_updates_title">আপডেট পরীক্ষা করুন</string>
     <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView এবং FFmpeg</string>
     <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
-    <string name="about_release_notes_title">রিলিজ নোট</string>
-    <string name="about_release_notes_summary">কী পরিবর্তিত হয়েছে দেখুন</string>
     <string name="about_report_issue_title">সমস্যা জানান</string>
     <string name="about_report_issue_summary">GitHub Issues খুলুন</string>
     <string name="about_unknown">অজানা</string>

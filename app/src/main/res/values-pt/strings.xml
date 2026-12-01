@@ -492,8 +492,6 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="about_check_updates_title">Procurar atualizações</string>
     <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView e FFmpeg</string>
     <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
-    <string name="about_release_notes_title">Notas de lançamento</string>
-    <string name="about_release_notes_summary">Ver o que mudou</string>
     <string name="about_report_issue_title">Comunicar um problema</string>
     <string name="about_report_issue_summary">Abrir os problemas no GitHub</string>
     <string name="about_unknown">Desconhecido</string>

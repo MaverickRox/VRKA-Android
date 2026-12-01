@@ -492,8 +492,6 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="about_check_updates_title">Verificar atualizações</string>
     <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView e FFmpeg</string>
     <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
-    <string name="about_release_notes_title">Notas de versão</string>
-    <string name="about_release_notes_summary">Veja o que mudou</string>
     <string name="about_report_issue_title">Relatar um problema</string>
     <string name="about_report_issue_summary">Abrir as issues do GitHub</string>
     <string name="about_unknown">Desconhecido</string>

@@ -1,5 +1,7 @@
 package com.mvrk.vrka.engine
 
+import com.mvrk.vrka.BuildConfig
+import com.yausername.ffmpeg.FFmpeg
 import java.net.URI
 
 /**
@@ -7,16 +9,43 @@ import java.net.URI
  */
 object MediaAssembly {
 
-    fun ffmpegVersion(context: android.content.Context): String? = runCatching {
+    private val STRICT_VERSION_PATTERN = Regex("""^(\d+(?:\.\d+){1,3})(?:[-+~._ ].*)?$""")
+
+    /** Parses `ffmpeg -version` stdout strictly, discarding non-zero exits and linker/error text. */
+    internal fun parseFfmpegVersionOutput(exitCode: Int, output: String?): String? {
+        if (exitCode != 0 || output.isNullOrBlank()) return null
+        val firstLine = output.lineSequence()
+            .firstOrNull { it.isNotBlank() }
+            ?.trim()
+            .orEmpty()
+        if (!firstLine.startsWith("ffmpeg version ", ignoreCase = true)) return null
+        val token = firstLine
+            .substring("ffmpeg version ".length)
+            .trim()
+            .substringBefore(' ')
+            .removePrefix("n")
+            .removePrefix("N")
+        return STRICT_VERSION_PATTERN.matchEntire(token)?.groupValues?.get(1)
+    }
+
+    internal fun validatedFfmpegConstant(): String =
+        STRICT_VERSION_PATTERN.matchEntire(BuildConfig.FFMPEG_VERSION.trim())?.groupValues?.get(1)
+            ?: BuildConfig.FFMPEG_VERSION
+
+    internal fun probeFfmpegVersion(context: android.content.Context): String? = runCatching {
+        runCatching { FFmpeg.getInstance().init(context) }
         val ffmpegBin = java.io.File(context.applicationInfo.nativeLibraryDir, "libffmpeg.so")
         if (!ffmpegBin.exists() || !ffmpegBin.canExecute()) return@runCatching null
         val pb = ProcessBuilder(ffmpegBin.absolutePath, "-version").redirectErrorStream(true)
         configureFfmpegEnvironment(pb, context)
         val process = pb.start()
         val out = readProcessOutput(process, timeoutMs = 2_000L, maxChars = 1_024) ?: return@runCatching null
-        val firstLine = out.lineSequence().firstOrNull()?.trim().orEmpty()
-        firstLine.removePrefix("ffmpeg version ").substringBefore(' ').takeIf { it.isNotBlank() }
+        val exitCode = runCatching { process.exitValue() }.getOrDefault(-1)
+        parseFfmpegVersionOutput(exitCode, out)
     }.getOrNull()
+
+    fun ffmpegVersion(context: android.content.Context): String =
+        probeFfmpegVersion(context) ?: validatedFfmpegConstant()
 
     fun durationMilliseconds(file: java.io.File, context: android.content.Context): Long? = runCatching {
         val retriever = android.media.MediaMetadataRetriever()

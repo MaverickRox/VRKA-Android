@@ -492,8 +492,6 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="about_check_updates_title">Nach Updates suchen</string>
     <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView und FFmpeg</string>
     <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
-    <string name="about_release_notes_title">Versionshinweise</string>
-    <string name="about_release_notes_summary">Sieh, was sich geändert hat</string>
     <string name="about_report_issue_title">Problem melden</string>
     <string name="about_report_issue_summary">GitHub Issues öffnen</string>
     <string name="about_unknown">Unbekannt</string>

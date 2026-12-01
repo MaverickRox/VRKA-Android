@@ -462,24 +462,31 @@ internal fun SettingsAboutLinksGroup(
     val cleanVersion = remember { BuildConfig.VERSION_NAME.removeSuffix("-debug") }
     val unknownText = stringResource(R.string.about_unknown)
 
-    val ytdlpVer = componentMap[ComponentUpdateManager.ID_YTDLP]?.installedVersion
-        ?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }
-        ?.let(ComponentUpdateManager::cleanVersionString)
-        ?: runtimeManager.stockVersion().ifBlank { unknownText }
-    val ublockVer = componentMap[ComponentUpdateManager.ID_UBLOCK]?.installedVersion
-        ?.takeIf { it.isNotBlank() && !it.equals("Unknown", ignoreCase = true) }
-        ?.let { ComponentStatusPresentation.versionLabel(it, ComponentUpdateManager.ID_UBLOCK) }
-        ?: ComponentStatusPresentation.versionLabel(SecureComponentUpdaterVersionFallback(), ComponentUpdateManager.ID_UBLOCK)
-    val bundledFallback = stringResource(R.string.status_bundled)
-    var ffmpegVer by remember { mutableStateOf<String?>(null) }
+    val ytdlpVer = ComponentStatusPresentation.validateNumericVersion(
+        componentMap[ComponentUpdateManager.ID_YTDLP]?.installedVersion,
+    ) ?: ComponentStatusPresentation.validateNumericVersion(
+        runtimeManager.stockVersion(),
+    ) ?: unknownText
+    val ublockVer = (
+        ComponentStatusPresentation.validateNumericVersion(
+            componentMap[ComponentUpdateManager.ID_UBLOCK]?.installedVersion,
+        ) ?: ComponentStatusPresentation.validateNumericVersion(
+            SecureComponentUpdaterVersionFallback(),
+        )
+        )?.let { ComponentStatusPresentation.versionLabel(it, ComponentUpdateManager.ID_UBLOCK) }
+        ?: unknownText
+    val ffmpegConstant = remember { MediaAssembly.validatedFfmpegConstant() }
+    var ffmpegVer by remember { mutableStateOf(ffmpegConstant) }
     LaunchedEffect(componentVersionsExpanded) {
-        if (componentVersionsExpanded && ffmpegVer == null) {
+        if (componentVersionsExpanded) {
             ffmpegVer = withContext(Dispatchers.IO) {
                 MediaAssembly.ffmpegVersion(context)
-            } ?: bundledFallback
+            }
         }
     }
-    val geckoVer = remember { BuildConfig.GECKOVIEW_VERSION }
+    val geckoVer = remember {
+        ComponentStatusPresentation.validateNumericVersion(BuildConfig.GECKOVIEW_VERSION) ?: unknownText
+    }
     val resolvedStatus = resolveAboutUpdateStatus(
         appUpdateState = appUpdateState,
         appDownloadState = appDownloadState,
@@ -713,7 +720,7 @@ internal fun SettingsAboutLinksGroup(
                         SettingsInfoRow(title = "GeckoView", value = geckoVer, isValueMono = true)
                         SettingsInfoRow(
                             title = "FFmpeg",
-                            value = ffmpegVer ?: bundledFallback,
+                            value = ffmpegVer,
                             isValueMono = true,
                         )
                     }
@@ -724,21 +731,6 @@ internal fun SettingsAboutLinksGroup(
                     title = stringResource(R.string.about_row_source_code),
                     summary = stringResource(R.string.about_source_code_summary),
                     onClick = { uriHandler.openUri("https://github.com/MaverickRox/VRKA-Android") },
-                    trailing = {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_external_link),
-                            contentDescription = null,
-                            tint = SettingsTokens.ChevronColor,
-                            modifier = Modifier.size(SettingsTokens.ChevronSize),
-                        )
-                    },
-                )
-            }
-            row {
-                SettingsInfoRow(
-                    title = stringResource(R.string.about_release_notes_title),
-                    summary = stringResource(R.string.about_release_notes_summary),
-                    onClick = { uriHandler.openUri("https://github.com/MaverickRox/VRKA-Android/releases") },
                     trailing = {
                         Icon(
                             painter = painterResource(R.drawable.ic_external_link),

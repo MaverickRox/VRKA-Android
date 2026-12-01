@@ -492,8 +492,6 @@
     <string name="about_check_updates_title">புதுப்பிப்புகளைச் சரிபார்</string>
     <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView மற்றும் FFmpeg</string>
     <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
-    <string name="about_release_notes_title">வெளியீட்டுக் குறிப்புகள்</string>
-    <string name="about_release_notes_summary">என்ன மாறியது என்பதைப் பார்</string>
     <string name="about_report_issue_title">சிக்கலைப் புகாரளி</string>
     <string name="about_report_issue_summary">GitHub Issues திற</string>
     <string name="about_unknown">தெரியவில்லை</string>

@@ -85,6 +85,15 @@ internal data class ComponentStatusPresentation(
         }
 
         private val CALENDAR_VERSION_REGEX = Regex("""^20\d{2}\.\d{2}\.\d{2}(?:\..+)?$""")
+        private val STRICT_NUMERIC_VERSION_REGEX = Regex("""^\d+(?:\.\d+){1,3}$""")
+
+        fun validateNumericVersion(rawVersion: String?): String? {
+            val cleaned = rawVersion?.takeIf { it.isNotBlank() }
+                ?.let(ComponentUpdateManager::cleanVersionString)
+                ?.trim()
+                ?: return null
+            return cleaned.takeIf { STRICT_NUMERIC_VERSION_REGEX.matches(it) }
+        }
 
         fun versionLabel(installedVersion: String, componentId: String? = null): String {
             val clean = ComponentUpdateManager.cleanVersionString(installedVersion)

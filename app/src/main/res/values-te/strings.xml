@@ -492,8 +492,6 @@
     <string name="about_check_updates_title">అప్‌డేట్‌లను తనిఖీ చేయి</string>
     <string name="about_components_summary">yt-dlp, uBlock Origin, GeckoView మరియు FFmpeg</string>
     <string name="about_source_code_summary">MaverickRox/VRKA-Android</string>
-    <string name="about_release_notes_title">రిలీజ్ నోట్స్</string>
-    <string name="about_release_notes_summary">ఏమి మారిందో చూడండి</string>
     <string name="about_report_issue_title">సమస్యను నివేదించండి</string>
     <string name="about_report_issue_summary">GitHub Issues తెరవండి</string>
     <string name="about_unknown">తెలియదు</string>
