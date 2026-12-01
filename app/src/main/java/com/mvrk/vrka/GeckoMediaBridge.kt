@@ -14,6 +14,9 @@ class GeckoMediaBridge : WebExtension.MessageDelegate, WebExtension.PortDelegate
     private val _candidates = MutableStateFlow<List<MediaStreamCandidate>>(emptyList())
     val candidates: StateFlow<List<MediaStreamCandidate>> = _candidates.asStateFlow()
 
+    private val _challengeSignal = MutableStateFlow<ChallengeSignal?>(null)
+    val challengeSignal: StateFlow<ChallengeSignal?> = _challengeSignal.asStateFlow()
+
     private var activePort: WebExtension.Port? = null
     private val seenUrls = mutableSetOf<String>()
 
@@ -87,6 +90,21 @@ class GeckoMediaBridge : WebExtension.MessageDelegate, WebExtension.PortDelegate
             } ?: return
 
             val type = json.optString("type")
+            if (type == "CHALLENGE_DETECTED") {
+                val challengeObj = json.optJSONObject("challenge") ?: json
+                val challengeUrl = challengeObj.optString("url").trim()
+                val tabId = challengeObj.optInt("tabId", -1)
+                val statusCode = challengeObj.optInt("statusCode", 0)
+                val reason = challengeObj.optString("reason", "challenge_detected")
+                if (challengeUrl.isNotEmpty() && !CustomCommandPolicy.isHttpUrl(challengeUrl)) return
+                _challengeSignal.value = ChallengeSignal(
+                    url = challengeUrl,
+                    tabId = tabId,
+                    statusCode = statusCode,
+                    reason = reason,
+                )
+                return
+            }
             if (type == "MEDIA_DETECTED") {
                 val candidateObj = json.optJSONObject("candidate") ?: return
                 val url = candidateObj.optString("url").trim()
@@ -120,18 +138,34 @@ class GeckoMediaBridge : WebExtension.MessageDelegate, WebExtension.PortDelegate
                 val durationSeconds = if (candidateObj.has("duration")) candidateObj.optDouble("duration").takeIf { it > 0 } else null
 
                 val headersMap = mutableMapOf<String, String>()
+                var withheldHeaderCount = 0
                 val headersObj = candidateObj.optJSONObject("headers")
                 if (headersObj != null) {
                     val keys = headersObj.keys()
                     while (keys.hasNext()) {
                         val key = keys.next()
                         val value = headersObj.optString(key)
-                        if (value.isNotBlank() && value.length <= 8192 && isAllowedHeader(key) &&
-                            HeaderValidation.isValidHeaderName(key) &&
+                        val trimmedName = key.trim()
+                        if (HeaderValidation.isPlaceholderOrBlankValue(value)) {
+                            if (value.trim().equals(HeaderValidation.REDACTED_PLACEHOLDER, ignoreCase = true)) {
+                                withheldHeaderCount += 1
+                            }
+                            continue
+                        }
+                        if (!HeaderValidation.isAllowedSessionHeader(trimmedName)) {
+                            if (HeaderValidation.isSensitiveHeader(trimmedName) ||
+                                trimmedName.startsWith("x-", ignoreCase = true)
+                            ) {
+                                withheldHeaderCount += 1
+                            }
+                            continue
+                        }
+                        if (value.length <= 8192 &&
+                            HeaderValidation.isValidHeaderName(trimmedName) &&
                             HeaderValidation.validateHeaderValue(value) is HeaderValidationResult.Valid &&
                             headersMap.size < 32
                         ) {
-                            headersMap[HeaderValidation.canonicalHeaderName(key)] = value.trim()
+                            headersMap[HeaderValidation.canonicalHeaderName(trimmedName)] = value.trim()
                         }
                     }
                 }
@@ -153,6 +187,7 @@ class GeckoMediaBridge : WebExtension.MessageDelegate, WebExtension.PortDelegate
                     height = height,
                     durationSeconds = durationSeconds,
                     nuisanceScore = nuisanceScore,
+                    withheldHeaderCount = withheldHeaderCount,
                 )
 
                 val host = runCatching { java.net.URI(candidate.url).host }.getOrNull().orEmpty()
@@ -173,6 +208,7 @@ class GeckoMediaBridge : WebExtension.MessageDelegate, WebExtension.PortDelegate
                             durationSeconds = durationSeconds ?: existing.durationSeconds,
                             nuisanceScore = maxOf(nuisanceScore, existing.nuisanceScore),
                             headers = existing.headers + headersMap,
+                            withheldHeaderCount = maxOf(withheldHeaderCount, existing.withheldHeaderCount),
                         )
                     } else {
                         candidate
@@ -195,22 +231,11 @@ class GeckoMediaBridge : WebExtension.MessageDelegate, WebExtension.PortDelegate
             seenUrls.clear()
         }
         _candidates.value = emptyList()
+        _challengeSignal.value = null
     }
 
-    private fun isAllowedHeader(name: String): Boolean {
-        val lower = name.lowercase()
-        return lower in listOf(
-            "user-agent",
-            "referer",
-            "origin",
-            "range",
-            "cookie",
-            "authorization",
-            "accept",
-            "accept-language",
-            "x-requested-with",
-        ) || (lower.startsWith("x-") && !lower.startsWith("x-moz-") &&
-            lower !in setOf("x-forwarded-for", "x-real-ip", "x-forwarded-host"))
+    fun clearChallengeSignal() {
+        _challengeSignal.value = null
     }
 
     companion object {
@@ -218,6 +243,14 @@ class GeckoMediaBridge : WebExtension.MessageDelegate, WebExtension.PortDelegate
         internal const val EXPECTED_NATIVE_APP = "browser"
     }
 }
+
+data class ChallengeSignal(
+    val url: String = "",
+    val tabId: Int = -1,
+    val statusCode: Int = 0,
+    val reason: String = "challenge_detected",
+    val timestamp: Long = System.currentTimeMillis(),
+)
 
 data class MediaStreamCandidate(
     val id: String,
@@ -236,6 +269,7 @@ data class MediaStreamCandidate(
     val height: Int? = null,
     val durationSeconds: Double? = null,
     val nuisanceScore: Int = 0,
+    val withheldHeaderCount: Int = 0,
     val timestamp: Long = System.currentTimeMillis(),
 ) {
     val displayTitle: String

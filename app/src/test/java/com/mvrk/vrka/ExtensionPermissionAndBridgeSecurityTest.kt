@@ -268,6 +268,60 @@ class ExtensionPermissionAndBridgeSecurityTest {
         assertEquals("https://cdn.example/video.mp4", bridge.candidates.value.single().url)
     }
 
+    @Test
+    fun mediaBridgeDropsRedactedAndNonAllowedHeadersAndValidatesChallengeSender() {
+        val bridge = GeckoMediaBridge()
+        val trustedSender = fakeSender(
+            extensionId = GeckoRuntimeManager.MEDIA_DETECTOR_ID,
+            environmentType = WebExtension.MessageSender.ENV_TYPE_EXTENSION,
+        )
+        val contentScriptSender = fakeSender(
+            extensionId = GeckoRuntimeManager.MEDIA_DETECTOR_ID,
+            environmentType = WebExtension.MessageSender.ENV_TYPE_CONTENT_SCRIPT,
+        )
+
+        val mediaPayload = JSONObject().put("type", "MEDIA_DETECTED").put(
+            "candidate",
+            JSONObject()
+                .put("url", "https://cdn.example/video.mp4")
+                .put("kind", "Video")
+                .put(
+                    "headers",
+                    JSONObject()
+                        .put("Authorization", "[REDACTED]")
+                        .put("X-Auth-Token", "[REDACTED]")
+                        .put("X-Custom-Secret", "raw-secret")
+                        .put("Cookie", "sid=safe")
+                        .put("User-Agent", "Mozilla/5.0"),
+                ),
+        )
+        bridge.onMessage("browser", mediaPayload, trustedSender)
+        val cand = bridge.candidates.value.single()
+        assertFalse(cand.headers.values.any { it.contains("[REDACTED]") })
+        assertFalse(cand.headers.containsKey("Authorization"))
+        assertFalse(cand.headers.containsKey("X-Auth-Token"))
+        assertFalse(cand.headers.containsKey("X-Custom-Secret"))
+        assertEquals("sid=safe", cand.headers["Cookie"])
+        assertEquals(3, cand.withheldHeaderCount)
+
+        val challengePayload = JSONObject().put("type", "CHALLENGE_DETECTED").put(
+            "challenge",
+            JSONObject()
+                .put("url", "https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b")
+                .put("tabId", 12)
+                .put("statusCode", 403)
+                .put("reason", "cf_mitigated"),
+        )
+        bridge.onMessage("browser", challengePayload, contentScriptSender)
+        assertEquals(null, bridge.challengeSignal.value)
+
+        bridge.onMessage("browser", challengePayload, trustedSender)
+        val sig = bridge.challengeSignal.value
+        assertTrue(sig != null)
+        assertEquals(403, sig!!.statusCode)
+        assertEquals("cf_mitigated", sig.reason)
+    }
+
     private fun fakeSender(extensionId: String, environmentType: Int): WebExtension.MessageSender {
         val unsafeClass = Class.forName("sun.misc.Unsafe")
         val theUnsafe = unsafeClass.getDeclaredField("theUnsafe").apply { isAccessible = true }.get(null)

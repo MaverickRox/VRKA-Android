@@ -757,21 +757,16 @@ internal class MultiConnectionHttpDownloader(
         handle: MultiConnectionCancellationHandle,
     ): HopResponse? {
         var currentUrl = url
-        var currentHeaders = headers
+        var currentHeaders = HeaderValidation.sanitizeHeaders(headers, stripTransportControlledHeaders = true)
         var credentialsAllowed = true
 
         for (hop in 0..MAX_REDIRECTS) {
             if (handle.isStopped) return null
             val requestBuilder = Request.Builder().url(currentUrl)
-            currentHeaders.forEach { (name, value) ->
-                if (!name.equals("Range", true) &&
-                    !name.equals("If-Range", true) &&
-                    !name.equals("Accept-Encoding", true)
-                ) {
-                    requestBuilder.header(name, value)
-                }
+            HeaderValidation.sanitizeHeaders(currentHeaders, stripTransportControlledHeaders = true).forEach { (name, value) ->
+                requestBuilder.header(name, value)
             }
-            extraHeaders.forEach { (name, value) -> requestBuilder.header(name, value) }
+            HeaderValidation.sanitizeHeaders(extraHeaders).forEach { (name, value) -> requestBuilder.header(name, value) }
             if (method == "HEAD") {
                 requestBuilder.head()
             } else {

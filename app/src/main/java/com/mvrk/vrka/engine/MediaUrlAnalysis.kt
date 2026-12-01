@@ -73,8 +73,25 @@ fun mediaKind(url: String, contentType: String = ""): CandidateKind {
     } catch (_: Exception) { "" }
     val mime = contentType.lowercase().split(";", limit = 2).first().trim()
 
+    if (mime in setOf(
+            "text/html",
+            "application/xhtml+xml",
+            "text/plain",
+            "application/javascript",
+            "text/javascript",
+            "text/css",
+            "application/json",
+            "text/json",
+        ) || mime.startsWith("image/")
+    ) {
+        return CandidateKind.OTHER
+    }
+
     if (path.endsWith(".m3u8") || mime in setOf(
-            "application/vnd.apple.mpegurl", "application/x-mpegurl"
+            "application/vnd.apple.mpegurl",
+            "application/x-mpegurl",
+            "audio/mpegurl",
+            "audio/x-mpegurl",
         )
     ) return CandidateKind.HLS
 
@@ -82,10 +99,13 @@ fun mediaKind(url: String, contentType: String = ""): CandidateKind {
         return CandidateKind.DASH
     }
 
-    if (mime.startsWith("video/") || mime.startsWith("audio/") ||
-        path.endsWith(".mp4") || path.endsWith(".webm") || path.endsWith(".mov") ||
-        path.endsWith(".mkv") || path.endsWith(".mp3") || path.endsWith(".wav") ||
-        path.endsWith(".flac") || path.endsWith(".m4a")
+    if ((mime.startsWith("video/") && mime != "video/mp2t") ||
+        mime.startsWith("audio/") ||
+        mime == "application/mp4" ||
+        path.endsWith(".mp4") || path.endsWith(".m4v") || path.endsWith(".webm") || path.endsWith(".mov") ||
+        path.endsWith(".mkv") || path.endsWith(".flv") || path.endsWith(".3gp") ||
+        path.endsWith(".mp3") || path.endsWith(".wav") || path.endsWith(".flac") ||
+        path.endsWith(".m4a") || path.endsWith(".aac") || path.endsWith(".ogg") || path.endsWith(".opus")
     ) return CandidateKind.DIRECT
 
     return CandidateKind.OTHER

@@ -67,7 +67,8 @@ internal class HlsDashResumableDownloader(
         if (handle.stopReason == TransferStopReason.PAUSED) return@withContext HlsResumeResult.Paused
         if (handle.stopReason == TransferStopReason.CANCELLED) return@withContext HlsResumeResult.Cancelled
 
-        val manifestFetch = fetchTextOrError(manifestUrl, headers, handle)
+        val sanitizedHeaders = HeaderValidation.sanitizeHeaders(headers, stripTransportControlledHeaders = true)
+        val manifestFetch = fetchTextOrError(manifestUrl, sanitizedHeaders, handle)
         when (manifestFetch) {
             is FetchOutcome.Stopped -> {
                 return@withContext if (manifestFetch.paused) HlsResumeResult.Paused else HlsResumeResult.Cancelled
@@ -168,9 +169,9 @@ internal class HlsDashResumableDownloader(
             val segFile = segmentFiles[idx]
             val tmpFile = PathGuards.requireInside(stagingDirectory, File(stagingDirectory, "hls-seg-$idx.ts.part"))
             val segHeaders = if (HeaderValidation.originOf(segUrl) == initialOrigin) {
-                headers
+                sanitizedHeaders
             } else {
-                headers.filterKeys { name -> !HeaderValidation.isSensitiveHeader(name) }
+                sanitizedHeaders.filterKeys { name -> !HeaderValidation.isSensitiveHeader(name) }
             }
             val request = Request.Builder().url(segUrl).apply {
                 segHeaders.forEach { (k, v) -> header(k, v) }
@@ -273,7 +274,8 @@ internal class HlsDashResumableDownloader(
         handle: MultiConnectionCancellationHandle,
     ): FetchOutcome {
         val request = Request.Builder().url(url).apply {
-            headers.forEach { (k, v) -> header(k, v) }
+            HeaderValidation.sanitizeHeaders(headers, stripTransportControlledHeaders = true)
+                .forEach { (k, v) -> header(k, v) }
         }.build()
         val call = client.newCall(request)
         handle.registerCall(call)

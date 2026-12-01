@@ -38,7 +38,8 @@ data class RequestContext(
         val result = mutableMapOf<String, String>()
 
         // 1. Base headers filtering
-        for ((key, value) in baseHeaders) {
+        val cleanBase = HeaderValidation.sanitizeHeaders(baseHeaders)
+        for ((key, value) in cleanBase) {
             val lowerKey = key.lowercase()
 
             // Range header handling: strip unless explicitly allowed
@@ -61,21 +62,26 @@ data class RequestContext(
             val cookieStrings = cookies.mapNotNull { cookie ->
                 val name = cookie["name"]
                 val value = cookie["value"]
-                if (!name.isNullOrBlank() && value != null) "$name=$value" else null
+                if (!name.isNullOrBlank() && !HeaderValidation.isPlaceholderOrBlankValue(value)) "$name=$value" else null
             }
             if (cookieStrings.isNotEmpty()) {
-                result["Cookie"] = cookieStrings.joinToString("; ")
+                val joined = cookieStrings.joinToString("; ")
+                if (HeaderValidation.validateHeaderValue(joined) is com.mvrk.vrka.HeaderValidationResult.Valid) {
+                    result["Cookie"] = joined
+                }
             }
         }
 
         // 3. Referer injection for cross-origin CDN media (never across HTTPS -> HTTP scheme downgrade):
         // Prefers pageUrl if present; otherwise fallback to targetUrl
         if (!result.containsKey("Referer")) {
-            val ref = pageUrl?.takeIf { it.isNotBlank() } ?: targetUrl
+            val ref = pageUrl?.takeIf { !HeaderValidation.isPlaceholderOrBlankValue(it) } ?: targetUrl
             val downgradedToHttp = ref.startsWith("https://", ignoreCase = true) &&
                 requestUrl.startsWith("http://", ignoreCase = true)
-            if (ref.isNotBlank() && !downgradedToHttp) {
-                result["Referer"] = ref
+            if (ref.isNotBlank() && !downgradedToHttp &&
+                HeaderValidation.validateHeaderValue(ref) is com.mvrk.vrka.HeaderValidationResult.Valid
+            ) {
+                result["Referer"] = ref.trim()
             }
         }
 

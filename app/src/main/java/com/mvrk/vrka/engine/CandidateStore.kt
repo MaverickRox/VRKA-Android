@@ -9,6 +9,7 @@
  */
 package com.mvrk.vrka.engine
 
+import com.mvrk.vrka.HeaderValidation
 import java.security.MessageDigest
 
 /**
@@ -70,6 +71,8 @@ class CandidateStore(
         userStarted: Boolean = false,
         nuisanceScore: Int = 0,
         requiredHeaders: Map<String, String> = emptyMap(),
+        withheldHeaderCount: Int = 0,
+        hintKind: CandidateKind? = null,
     ): MediaCandidate? {
         val now = timestamp ?: (System.nanoTime() / 1_000_000_000.0)
         if (!url.startsWith("http://") && !url.startsWith("https://")) return null
@@ -80,8 +83,20 @@ class CandidateStore(
             if (collapsed != null) return collapsed
         }
 
-        val kind = mediaKind(url, contentType)
-        if (kind == CandidateKind.OTHER) return null
+        val detectedKind = mediaKind(url, contentType)
+        val normalizedMime = contentType.lowercase().split(";", limit = 2).first().trim()
+        val nonMediaHintRejected = normalizedMime in setOf(
+            "text/html", "application/xhtml+xml", "text/plain",
+            "application/javascript", "text/javascript", "text/css",
+            "application/json", "text/json",
+        ) || normalizedMime.startsWith("image/")
+        val kind = if (detectedKind != CandidateKind.OTHER) {
+            detectedKind
+        } else if (!nonMediaHintRejected && hintKind != null && hintKind != CandidateKind.OTHER) {
+            hintKind
+        } else {
+            return null
+        }
 
         val identity = canonicalMediaIdentity(url, kind)
         var candidate = items.values.firstOrNull { it.canonicalIdentity == identity }
@@ -112,8 +127,20 @@ class CandidateStore(
         if (width != null) candidate.width = width
         if (height != null) candidate.height = height
 
-        if (requiredHeaders.isNotEmpty()) {
-            candidate.requiredHeaders.putAll(requiredHeaders)
+        val incomingWithheld = requiredHeaders.entries.count { (name, value) ->
+            (!HeaderValidation.isAllowedSessionHeader(name) &&
+                (HeaderValidation.isSensitiveHeader(name) || name.startsWith("x-", ignoreCase = true))) ||
+                HeaderValidation.REDACTED_PLACEHOLDER.equals(value.trim(), ignoreCase = true)
+        }
+        candidate.withheldHeaderCount = maxOf(candidate.withheldHeaderCount, maxOf(withheldHeaderCount, incomingWithheld))
+
+        val cleanHeaders = HeaderValidation.sanitizeHeaders(
+            headers = requiredHeaders,
+            allowedSessionOnly = true,
+            stripTransportControlledHeaders = true,
+        )
+        if (cleanHeaders.isNotEmpty()) {
+            candidate.requiredHeaders.putAll(cleanHeaders)
         }
         candidate.playerId = playerId.ifEmpty { candidate.playerId }
         candidate.frameId = frameId.ifEmpty { candidate.frameId }

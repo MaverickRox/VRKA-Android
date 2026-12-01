@@ -11,6 +11,16 @@ internal sealed class HeaderValidationResult {
 internal object HeaderValidation {
     private val HEADER_NAME_REGEX = Regex("""^[A-Za-z0-9!#$%&'*+\-.^_`|~]+$""")
 
+    internal const val REDACTED_PLACEHOLDER = "[REDACTED]"
+
+    private val TRANSPORT_CONTROLLED_HEADERS = setOf(
+        "host",
+        "range",
+        "if-range",
+        "content-length",
+        "accept-encoding",
+    )
+
     private val ALLOWED_SESSION_HEADERS = setOf(
         "cookie",
         "origin",
@@ -82,7 +92,39 @@ internal object HeaderValidation {
         "proxy-authorization" -> "Proxy-Authorization"
         "content-type" -> "Content-Type"
         "accept" -> "Accept"
+        "accept-language" -> "Accept-Language"
+        "x-requested-with" -> "X-Requested-With"
+        "range" -> "Range"
         else -> name
+    }
+
+    fun isPlaceholderOrBlankValue(value: String?): Boolean =
+        value.isNullOrBlank() || value.trim().equals(REDACTED_PLACEHOLDER, ignoreCase = true)
+
+    fun isForbiddenCapturedHeader(name: String): Boolean =
+        name.trim().lowercase(Locale.ROOT) in FORBIDDEN_CAPTURED_HEADERS
+
+    fun sanitizeHeaders(
+        headers: Map<String, String>,
+        allowedSessionOnly: Boolean = false,
+        stripTransportControlledHeaders: Boolean = false,
+    ): Map<String, String> {
+        if (headers.isEmpty()) return emptyMap()
+        val sanitized = LinkedHashMap<String, String>(headers.size)
+        for ((rawName, rawValue) in headers) {
+            val trimmedName = rawName.trim()
+            val lowerName = trimmedName.lowercase(Locale.ROOT)
+            if (trimmedName.isBlank() || isPlaceholderOrBlankValue(rawValue)) continue
+            if (lowerName in FORBIDDEN_CAPTURED_HEADERS) continue
+            if (allowedSessionOnly && !isAllowedSessionHeader(lowerName)) continue
+            if (stripTransportControlledHeaders && lowerName in TRANSPORT_CONTROLLED_HEADERS) continue
+            if (validateHeaderName(trimmedName) is HeaderValidationResult.Valid &&
+                validateHeaderValue(rawValue) is HeaderValidationResult.Valid
+            ) {
+                sanitized[canonicalHeaderName(trimmedName)] = rawValue.trim()
+            }
+        }
+        return sanitized
     }
 
     fun isSensitiveHeader(headerName: String): Boolean {
@@ -115,6 +157,7 @@ internal object HeaderValidation {
             val trimmedName = name.trim()
             val trimmedValue = value.trim()
             if (trimmedName.isNotBlank() &&
+                !isPlaceholderOrBlankValue(trimmedValue) &&
                 validateHeaderName(trimmedName) is HeaderValidationResult.Valid &&
                 validateHeaderValue(trimmedValue) is HeaderValidationResult.Valid
             ) {
@@ -140,21 +183,28 @@ internal object HeaderValidation {
         request.customHeaders.forEach { (name, value) ->
             // yt-dlp's global custom headers can reach redirected and manifest-child requests.
             // Cookie has explicit domain scoping in yt-dlp; other credential-like headers do not.
-            if ((!isSensitiveHeader(name) || name.equals("Cookie", ignoreCase = true)) &&
-                validateHeaderName(name) is HeaderValidationResult.Valid &&
+            val trimmedName = name.trim()
+            if ((!isSensitiveHeader(trimmedName) || trimmedName.equals("Cookie", ignoreCase = true)) &&
+                !isForbiddenCapturedHeader(trimmedName) &&
+                !isPlaceholderOrBlankValue(value) &&
+                validateHeaderName(trimmedName) is HeaderValidationResult.Valid &&
                 validateHeaderValue(value) is HeaderValidationResult.Valid
             ) {
-                result[canonicalHeaderName(name.trim())] = value.trim()
+                result[canonicalHeaderName(trimmedName)] = value.trim()
             }
         }
 
         // 2. Dedicated Origin field overrides custom Origin
-        if (request.origin.isNotBlank() && validateHeaderValue(request.origin) is HeaderValidationResult.Valid) {
+        if (!isPlaceholderOrBlankValue(request.origin) &&
+            validateHeaderValue(request.origin) is HeaderValidationResult.Valid
+        ) {
             result["Origin"] = request.origin.trim()
         }
 
         // 3. Dedicated Referer field overrides custom Referer
-        if (request.referer.isNotBlank() && validateHeaderValue(request.referer) is HeaderValidationResult.Valid) {
+        if (!isPlaceholderOrBlankValue(request.referer) &&
+            validateHeaderValue(request.referer) is HeaderValidationResult.Valid
+        ) {
             result["Referer"] = request.referer.trim()
         }
 
@@ -162,17 +212,9 @@ internal object HeaderValidation {
         val browserContextMatches = request.resolvedHeadersOrigin.isNotBlank() &&
             originOf(request.resolvedHeadersOrigin) != null &&
             originOf(request.resolvedHeadersOrigin) == originOf(request.resolvedMediaUrl ?: request.url)
-        if (browserContextMatches) request.resolvedHeaders.forEach { (name, value) ->
-            val trimmedName = name.trim()
-            val lowerName = trimmedName.lowercase(Locale.ROOT)
-            if (isAllowedSessionHeader(lowerName) &&
-                validateHeaderName(trimmedName) is HeaderValidationResult.Valid &&
-                validateHeaderValue(value) is HeaderValidationResult.Valid
-            ) {
-                val trimmedValue = value.trim()
-                if (trimmedValue.isNotBlank()) {
-                    result[canonicalHeaderName(trimmedName)] = trimmedValue
-                }
+        if (browserContextMatches) {
+            sanitizeHeaders(request.resolvedHeaders, allowedSessionOnly = true).forEach { (name, value) ->
+                result[name] = value
             }
         }
 
@@ -257,20 +299,29 @@ internal object HeaderValidation {
             toUrl.startsWith("http://", ignoreCase = true)
         val filtered = LinkedHashMap<String, String>(headers.size)
         for ((name, value) in headers) {
-            val lower = name.trim().lowercase(Locale.ROOT)
+            val trimmedName = name.trim()
+            val lower = trimmedName.lowercase(Locale.ROOT)
+            if (isPlaceholderOrBlankValue(value)) continue
+            if (lower in FORBIDDEN_CAPTURED_HEADERS) continue
+            if (validateHeaderName(trimmedName) !is HeaderValidationResult.Valid ||
+                validateHeaderValue(value) !is HeaderValidationResult.Valid
+            ) {
+                continue
+            }
             if (!stillSameOrigin && isSensitiveHeader(lower)) continue
             if (downgradedToHttp && (lower == "referer" || lower == "origin")) continue
-            filtered[name] = value
+            filtered[canonicalHeaderName(trimmedName)] = value.trim()
         }
         return filtered to stillSameOrigin
     }
 
     /** Binds credentials to the exact origin on which they were observed. */
     fun bindHeadersToHost(headers: Map<String, String>, targetUrl: String, contextUrl: String?): Map<String, String> {
-        if (contextUrl.isNullOrBlank()) return headers.filterNot { (name, _) -> isSensitiveHeader(name) }
+        val cleanHeaders = sanitizeHeaders(headers)
+        if (contextUrl.isNullOrBlank()) return cleanHeaders.filterNot { (name, _) -> isSensitiveHeader(name) }
         val targetOrigin = originOf(targetUrl)
         val contextOrigin = originOf(contextUrl)
-        return if (targetOrigin != null && targetOrigin == contextOrigin) headers else
-            headers.filterNot { (name, _) -> isSensitiveHeader(name) }
+        return if (targetOrigin != null && targetOrigin == contextOrigin) cleanHeaders else
+            cleanHeaders.filterNot { (name, _) -> isSensitiveHeader(name) }
     }
 }

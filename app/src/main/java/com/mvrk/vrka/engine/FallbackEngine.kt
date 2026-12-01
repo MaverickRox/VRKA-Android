@@ -348,31 +348,35 @@ class FallbackEngine(
      * Construct a HandoffBundle from a selected candidate.
      */
     private fun buildHandoffBundle(candidate: MediaCandidate): HandoffBundle {
-        val candidateUa = candidate.requiredHeaders.entries.firstOrNull { it.key.equals("User-Agent", true) }?.value
-        val ua = if (!candidateUa.isNullOrBlank()) candidateUa else com.mvrk.vrka.DownloadRequestFactory.DESKTOP_USER_AGENT
-        val candidateReferer = candidate.requiredHeaders.entries.firstOrNull { it.key.equals("Referer", true) }?.value
-        val ref = if (!candidateReferer.isNullOrBlank()) candidateReferer else targetUrl
-        val origin = candidate.requiredHeaders.entries.firstOrNull { it.key.equals("Origin", true) }?.value.orEmpty()
-        val withheldHeaderCount = candidate.requiredHeaders.keys.count { name ->
-            !HeaderValidation.isAllowedSessionHeader(name) &&
-                (HeaderValidation.isSensitiveHeader(name) || name.startsWith("x-", ignoreCase = true))
+        val candidateUa = candidate.requiredHeaders.entries
+            .firstOrNull { it.key.equals("User-Agent", true) && !HeaderValidation.isPlaceholderOrBlankValue(it.value) }
+            ?.value?.trim()
+        val ua = candidateUa ?: com.mvrk.vrka.DownloadRequestFactory.DESKTOP_USER_AGENT
+        val candidateReferer = candidate.requiredHeaders.entries
+            .firstOrNull { it.key.equals("Referer", true) && !HeaderValidation.isPlaceholderOrBlankValue(it.value) }
+            ?.value?.trim()
+        val ref = candidateReferer ?: targetUrl
+        val origin = candidate.requiredHeaders.entries
+            .firstOrNull { it.key.equals("Origin", true) && !HeaderValidation.isPlaceholderOrBlankValue(it.value) }
+            ?.value?.trim()
+            .orEmpty()
+        val computedWithheld = candidate.requiredHeaders.entries.count { (name, value) ->
+            (!HeaderValidation.isAllowedSessionHeader(name) &&
+                (HeaderValidation.isSensitiveHeader(name) || name.startsWith("x-", ignoreCase = true))) ||
+                HeaderValidation.REDACTED_PLACEHOLDER.equals(value.trim(), ignoreCase = true)
         }
+        val withheldHeaderCount = maxOf(candidate.withheldHeaderCount, computedWithheld)
 
         val scopedTransferHeaders = buildMap {
+            val cleanObserved = HeaderValidation.sanitizeHeaders(
+                headers = candidate.requiredHeaders,
+                allowedSessionOnly = true,
+                stripTransportControlledHeaders = true,
+            )
             put("User-Agent", ua)
-            put("Referer", ref)
+            if (ref.isNotBlank()) put("Referer", ref)
             if (origin.isNotBlank()) put("Origin", origin)
-            for ((k, v) in candidate.requiredHeaders) {
-                if (HeaderValidation.isValidHeaderName(k) &&
-                    HeaderValidation.validateHeaderValue(v) is com.mvrk.vrka.HeaderValidationResult.Valid &&
-                    !k.equals("Host", true) &&
-                    !k.equals("Range", true) &&
-                    !k.equals("If-Range", true) &&
-                    !k.equals("Content-Length", true)
-                ) {
-                    put(k, v)
-                }
-            }
+            putAll(cleanObserved)
         }
 
         return HandoffBundle(
@@ -404,20 +408,18 @@ class FallbackEngine(
         origin: String,
     ): Map<String, String> {
         return buildMap {
-            put("User-Agent", userAgent)
-            put("Referer", referer)
-            if (origin.isNotBlank()) put("Origin", origin)
+            if (!HeaderValidation.isPlaceholderOrBlankValue(userAgent)) put("User-Agent", userAgent.trim())
+            if (!HeaderValidation.isPlaceholderOrBlankValue(referer)) put("Referer", referer.trim())
+            if (!HeaderValidation.isPlaceholderOrBlankValue(origin)) put("Origin", origin.trim())
 
-            // Preserve sanitized, observed request headers for this media candidate.
-            candidate.requiredHeaders.forEach { (key, value) ->
-                if (HeaderValidation.isAllowedSessionHeader(key) &&
-                    HeaderValidation.isValidHeaderName(key) &&
-                    HeaderValidation.validateHeaderValue(value) is com.mvrk.vrka.HeaderValidationResult.Valid &&
-                    !key.equals("Range", true)
-                ) {
-                    put(HeaderValidation.canonicalHeaderName(key), value.trim())
-                }
-            }
+            // Preserve sanitized, allowed session headers without placeholders.
+            putAll(
+                HeaderValidation.sanitizeHeaders(
+                    headers = candidate.requiredHeaders,
+                    allowedSessionOnly = true,
+                    stripTransportControlledHeaders = true,
+                )
+            )
         }
     }
 
@@ -512,6 +514,13 @@ class FallbackEngine(
                 ""
             }
 
+            val hintKind = when (bridgeCandidate.kind.uppercase()) {
+                "HLS" -> CandidateKind.HLS
+                "DASH" -> CandidateKind.DASH
+                "VIDEO", "AUDIO" -> CandidateKind.DIRECT
+                else -> null
+            }
+
             val candidate = store.observe(
                 url = url,
                 contentType = mimeType,
@@ -525,6 +534,8 @@ class FallbackEngine(
                 primaryPlayer = bridgeCandidate.primaryPlayer,
                 nuisanceScore = bridgeCandidate.nuisanceScore,
                 requiredHeaders = bridgeCandidate.headers,
+                withheldHeaderCount = bridgeCandidate.withheldHeaderCount,
+                hintKind = hintKind,
             )
             if (candidate != null) {
                 candidate.requestCount = maxOf(candidate.requestCount, 2)

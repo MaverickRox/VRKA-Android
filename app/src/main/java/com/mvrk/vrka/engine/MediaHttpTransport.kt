@@ -91,14 +91,14 @@ class OkHttpMediaTransport(
         isHead: Boolean = false,
     ): Pair<Response, String> {
         var currentUrl = initialUrl
-        var activeHeaders = headers
+        var activeHeaders = HeaderValidation.sanitizeHeaders(headers)
         var credentialsAllowed = true
         var useHead = isHead
 
         for (redirectCount in 0..MAX_REDIRECTS) {
             val requestBuilder = Request.Builder().url(currentUrl)
             if (useHead) requestBuilder.head()
-            activeHeaders.forEach { (k, v) -> requestBuilder.addHeader(k, v) }
+            HeaderValidation.sanitizeHeaders(activeHeaders).forEach { (k, v) -> requestBuilder.addHeader(k, v) }
 
             val response = effectiveClient.newCall(requestBuilder.build()).execute()
             val code = response.code

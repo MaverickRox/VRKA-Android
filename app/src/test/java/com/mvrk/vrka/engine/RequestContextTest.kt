@@ -118,4 +118,29 @@ class RequestContextTest {
         assertFalse(RequestContext.isSameDomainOrSubdomain("cdn.attacker.co.uk", "site.example.co.uk"))
         assertTrue(RequestContext.isSameDomainOrSubdomain("cdn.site.example", "cdn.site.example"))
     }
+
+    @Test
+    fun `drops redacted placeholder headers on same and cross origin requests`() {
+        val context = RequestContext(
+            targetUrl = "https://cdn.example.com/media.mp4",
+            pageUrl = "https://example.com/watch/1",
+            baseHeaders = mapOf(
+                "Authorization" to "[REDACTED]",
+                "X-Auth-Token" to "[REDACTED]",
+                "Cookie" to "[REDACTED]",
+                "User-Agent" to "VRKA-Agent",
+            ),
+        )
+
+        val sameOrigin = context.resolveHeaders("https://cdn.example.com/media.mp4")
+        assertFalse(sameOrigin.containsKey("Authorization"))
+        assertFalse(sameOrigin.containsKey("X-Auth-Token"))
+        assertFalse(sameOrigin.containsKey("Cookie"))
+        assertEquals("VRKA-Agent", sameOrigin["User-Agent"])
+        assertEquals("https://example.com/watch/1", sameOrigin["Referer"])
+
+        val crossOrigin = context.resolveHeaders("https://other.example.com/media.mp4")
+        assertFalse(crossOrigin.values.any { it.contains("[REDACTED]", ignoreCase = true) })
+        assertEquals("VRKA-Agent", crossOrigin["User-Agent"])
+    }
 }

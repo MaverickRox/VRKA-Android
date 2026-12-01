@@ -82,6 +82,7 @@ data class MediaCandidate(
     var lifecycle: CandidateLifecycle = CandidateLifecycle.OBSERVED,
     var nuisanceScore: Int = 0,
     var requiredHeaders: MutableMap<String, String> = mutableMapOf(),
+    var withheldHeaderCount: Int = 0,
     var evidence: MutableList<CandidateEvidence> = mutableListOf(),
     var rankScore: Double = 0.0,
     var confidenceExplanation: List<String> = emptyList(),

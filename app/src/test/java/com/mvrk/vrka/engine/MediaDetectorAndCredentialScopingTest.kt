@@ -233,6 +233,36 @@ class MediaDetectorAndCredentialScopingTest {
     }
 
     @Test
+    fun `okHttpMediaTransport strips redacted placeholder and forbidden headers from outbound wire requests`() = runBlocking {
+        val observedHeaders = CopyOnWriteArrayList<Map<String, List<String>>>()
+        originAServer.createContext("/clean-wire") { ex ->
+            observedHeaders.add(ex.requestHeaders.toMap())
+            val body = "ok".toByteArray()
+            ex.sendResponseHeaders(200, body.size.toLong())
+            ex.responseBody.write(body)
+            ex.close()
+        }
+
+        val transport = OkHttpMediaTransport()
+        val body = transport.fetchTextBounded(
+            url = "http://127.0.0.1:$portA/clean-wire",
+            headers = mapOf(
+                "Authorization" to "[REDACTED]",
+                "X-Auth-Token" to "[REDACTED]",
+                "Host" to "spoofed.example",
+                "User-Agent" to "VRKA-Clean/1.0",
+            ),
+        )
+        assertEquals("ok", body)
+        val headers = observedHeaders.single()
+        val auth = headers.entries.firstOrNull { it.key.equals("Authorization", true) }?.value
+        val xAuth = headers.entries.firstOrNull { it.key.equals("X-Auth-Token", true) }?.value
+        assertEquals(null, auth)
+        assertEquals(null, xAuth)
+        assertEquals("VRKA-Clean/1.0", headers.entries.firstOrNull { it.key.equals("User-Agent", true) }?.value?.firstOrNull())
+    }
+
+    @Test
     fun `mediaDetectorManifestDropsWebRequestBlockingAndRetainsNecessaryPermissions`() {
         val manifestFile = File(repoRoot(), "app/src/main/assets/extensions/media-detector/manifest.json")
         val json = JSONObject(manifestFile.readText(Charsets.UTF_8))
@@ -428,6 +458,87 @@ class MediaDetectorAndCredentialScopingTest {
             assert.strictEqual(stateAfterBurst.hasReq('cap-0'), false);
             assert.strictEqual(stateAfterBurst.hasReq('cap-79'), true);
             assert.ok(stateAfterBurst.urlSize <= 64, 'urlHeadersMap must stay <= 64, got ' + stateAfterBurst.urlSize);
+
+            // 6. Status/MIME/Challenge filtering & extensionless retention & same-origin redirect preservation
+            const countBeforeFilterChecks = nativeMessages.length;
+
+            // 403 error on .mp4 must NOT be captured
+            listeners.onHeadersReceived[0]({
+                requestId: 'err-403',
+                tabId: 60,
+                statusCode: 403,
+                url: 'https://cdn-c.example/denied.mp4',
+                responseHeaders: [{ name: 'Content-Type', value: 'video/mp4' }]
+            });
+            // 200 text/html on .mp4 URL must NOT be captured
+            listeners.onHeadersReceived[0]({
+                requestId: 'html-200',
+                tabId: 60,
+                statusCode: 200,
+                url: 'https://cdn-c.example/fake.mp4',
+                responseHeaders: [{ name: 'Content-Type', value: 'text/html; charset=utf-8' }]
+            });
+            assert.strictEqual(nativeMessages.length, countBeforeFilterChecks);
+
+            // cf-mitigated challenge emits CHALLENGE_DETECTED and NOT MEDIA_DETECTED
+            listeners.onHeadersReceived[0]({
+                requestId: 'cf-1',
+                tabId: 60,
+                statusCode: 403,
+                url: 'https://example.com/watch',
+                responseHeaders: [
+                    { name: 'Content-Type', value: 'text/html' },
+                    { name: 'cf-mitigated', value: 'challenge' }
+                ]
+            });
+            assert.strictEqual(nativeMessages.length, countBeforeFilterChecks + 1);
+            assert.strictEqual(nativeMessages[nativeMessages.length - 1].type, 'CHALLENGE_DETECTED');
+
+            // Extensionless response with video/mp4 or Content-Disposition IS retained
+            listeners.onHeadersReceived[0]({
+                requestId: 'extless-1',
+                tabId: 60,
+                statusCode: 200,
+                url: 'https://cdn-c.example/stream?id=991',
+                responseHeaders: [{ name: 'Content-Type', value: 'video/mp4' }]
+            });
+            assert.strictEqual(nativeMessages[nativeMessages.length - 1].type, 'MEDIA_DETECTED');
+            assert.strictEqual(nativeMessages[nativeMessages.length - 1].candidate.kind, 'Video');
+
+            listeners.onHeadersReceived[0]({
+                requestId: 'extless-2',
+                tabId: 60,
+                statusCode: 200,
+                url: 'https://cdn-c.example/download/item123',
+                responseHeaders: [
+                    { name: 'Content-Type', value: 'application/octet-stream' },
+                    { name: 'Content-Disposition', value: 'attachment; filename="episode.mp4"' }
+                ]
+            });
+            assert.strictEqual(nativeMessages[nativeMessages.length - 1].type, 'MEDIA_DETECTED');
+            assert.strictEqual(nativeMessages[nativeMessages.length - 1].candidate.kind, 'Video');
+
+            // Same-origin redirect keeps headers cleanly while deleting requestHeadersMap entry
+            listeners.onBeforeSendHeaders[0]({
+                requestId: 'same-redir',
+                tabId: 60,
+                url: 'https://origin-s.example/start',
+                requestHeaders: [{ name: 'Cookie', value: 'sid=same' }]
+            });
+            listeners.onBeforeRedirect[0]({
+                requestId: 'same-redir',
+                tabId: 60,
+                redirectUrl: 'https://origin-s.example/media.mp4'
+            });
+            assert.strictEqual(inspectState().hasReq('same-redir'), false);
+            listeners.onHeadersReceived[0]({
+                requestId: 'same-redir',
+                tabId: 60,
+                statusCode: 200,
+                url: 'https://origin-s.example/media.mp4',
+                responseHeaders: [{ name: 'Content-Type', value: 'video/mp4' }]
+            });
+            assert.strictEqual(nativeMessages[nativeMessages.length - 1].candidate.headers['Cookie'], 'sid=same');
         """.trimIndent()
 
         val tempScript = File.createTempFile("vrka_bg_test_", ".js")

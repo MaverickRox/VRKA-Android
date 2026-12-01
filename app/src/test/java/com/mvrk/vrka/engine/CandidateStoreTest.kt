@@ -250,4 +250,35 @@ class CandidateStoreTest {
         val updated = store.values()[0]
         assertEquals(2, updated.segmentCount)
     }
+
+    @Test
+    fun `observe strips redacted placeholder headers rejects html and retains extensionless hintKind`() {
+        val store = CandidateStore()
+        assertEquals(
+            null,
+            store.observe(
+                url = "https://cdn.example.com/fake.mp4",
+                contentType = "text/html; charset=utf-8",
+                hintKind = CandidateKind.DIRECT,
+            ),
+        )
+
+        val obs = store.observe(
+            url = "https://cdn.example.com/download/blob99",
+            contentType = "application/octet-stream",
+            requiredHeaders = mapOf(
+                "Authorization" to "[REDACTED]",
+                "X-Auth-Token" to "[REDACTED]",
+                "Cookie" to "sid=valid",
+                "User-Agent" to "VRKA/5.2",
+            ),
+            hintKind = CandidateKind.DIRECT,
+        )
+        assertNotNull(obs)
+        assertEquals(CandidateKind.DIRECT, obs!!.kind)
+        assertEquals(2, obs.withheldHeaderCount)
+        assertFalse(obs.requiredHeaders.values.any { it.contains("[REDACTED]") })
+        assertEquals("sid=valid", obs.requiredHeaders["Cookie"])
+        assertEquals("VRKA/5.2", obs.requiredHeaders["User-Agent"])
+    }
 }

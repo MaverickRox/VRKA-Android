@@ -177,4 +177,49 @@ class HeaderValidationTest {
         assertTrue(redacted.contains("[REDACTED]"))
         assertTrue(redacted.contains("Accept: */*"))
     }
+
+    @Test
+    fun redactedPlaceholderAndForbiddenHeadersAreDroppedAcrossSanitizationPaths() {
+        val request = DownloadRequest(
+            url = "https://cdn.example/video.mp4",
+            referer = "[REDACTED]",
+            origin = " ",
+            customHeaders = mapOf(
+                "User-Agent" to "[REDACTED]",
+                "Cookie" to "sid=custom_ok",
+                "Host" to "evil.example",
+            ),
+            resolvedMediaUrl = "https://cdn.example/video.mp4",
+            resolvedHeadersOrigin = "https://cdn.example/video.mp4",
+            resolvedHeaders = mapOf(
+                "Authorization" to "[REDACTED]",
+                "X-Auth-Token" to "[REDACTED]",
+                "Referer" to "https://cdn.example/watch",
+                "User-Agent" to "CleanAgent/1.0",
+            ),
+        )
+
+        val effective = HeaderValidation.resolveEffectiveHeaders(request)
+        assertFalse(effective.values.any { it.contains("[REDACTED]", ignoreCase = true) })
+        assertFalse(effective.containsKey("Authorization"))
+        assertFalse(effective.containsKey("X-Auth-Token"))
+        assertFalse(effective.containsKey("Host"))
+        assertFalse(effective.containsKey("Origin"))
+        assertEquals("https://cdn.example/watch", effective["Referer"])
+        assertEquals("CleanAgent/1.0", effective["User-Agent"])
+        assertEquals("sid=custom_ok", effective["Cookie"])
+
+        val sanitized = HeaderValidation.sanitizeHeaders(
+            headers = mapOf(
+                "Authorization" to "[REDACTED]",
+                "X-Auth-Token" to "[REDACTED]",
+                "Cookie" to "sid=1",
+                "Range" to "bytes=0-1",
+                "User-Agent" to "UA/1",
+            ),
+            allowedSessionOnly = true,
+            stripTransportControlledHeaders = true,
+        )
+        assertEquals(mapOf("Cookie" to "sid=1", "User-Agent" to "UA/1"), sanitized)
+    }
 }
