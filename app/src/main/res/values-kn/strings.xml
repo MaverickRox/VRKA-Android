@@ -11,6 +11,7 @@
     <string name="action_set_location">ಸ್ಥಳವನ್ನು ಹೊಂದಿಸಿ</string>
     <string name="action_share">ಹಂಚಿಕೊಳ್ಳಿ</string>
     <string name="active_download_title">ಸಕ್ರಿಯ ಡೌನ್‌ಲೋಡ್</string>
+    <string name="cd_dismiss_download_strip">ಸಕ್ರಿಯ ಡೌನ್‌ಲೋಡ್ ಪಟ್ಟಿಯನ್ನು ಮರೆಮಾಡಿ</string>
     <string name="app_name">VRKA</string>
     <string name="app_update_downloading">ಆವೃತ್ತಿ %1$s ಡೌನ್‌ಲೋಡ್ ಆಗುತ್ತಿದೆ</string>
     <string name="app_update_notification_channel">ಅಪ್ಲಿಕೇಶನ್ ನವೀಕರಣಗಳು</string>

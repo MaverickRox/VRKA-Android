@@ -11,6 +11,7 @@
     <string name="action_set_location">অবস্থান নির্ধারণ করুন</string>
     <string name="action_share">শেয়ার করুন</string>
     <string name="active_download_title">সক্রিয় ডাউনলোড</string>
+    <string name="cd_dismiss_download_strip">সক্রিয় ডাউনলোড বার সরান</string>
     <string name="app_name">VRKA</string>
     <string name="app_update_downloading">সংস্করণ %1$s ডাউনলোড হচ্ছে</string>
     <string name="app_update_notification_channel">অ্যাপ আপডেট</string>

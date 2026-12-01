@@ -11,6 +11,7 @@
     <string name="action_set_location">设置位置</string>
     <string name="action_share">分享</string>
     <string name="active_download_title">当前下载</string>
+    <string name="cd_dismiss_download_strip">关闭正在进行的下载栏</string>
     <string name="app_name">VRKA</string>
     <string name="app_update_downloading">正在下载版本 %1$s</string>
     <string name="app_update_notification_channel">应用更新通知</string>

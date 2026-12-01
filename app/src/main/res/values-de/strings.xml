@@ -11,6 +11,7 @@
     <string name="action_set_location">Ort festlegen</string>
     <string name="action_share">Teilen</string>
     <string name="active_download_title">Aktiver Download</string>
+    <string name="cd_dismiss_download_strip">Leiste für aktive Downloads schließen</string>
     <string name="app_name">VRKA</string>
     <string name="app_update_downloading">Version %1$s wird heruntergeladen</string>
     <string name="app_update_notification_channel">App-Updates</string>

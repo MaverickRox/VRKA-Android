@@ -48,6 +48,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.graphicsLayer
@@ -284,7 +285,29 @@ fun VrkaRoot(
         }
     }
 
-    val activeJob = jobs.firstOrNull { !it.state.isTerminal }
+    val stripActiveJobs = remember(jobs) { selectStripActiveJobs(jobs) }
+    val stripJobSignature = remember(jobs) { jobs.map { it.id to it.state } }
+    val primaryActiveJob = stripActiveJobs.firstOrNull()
+    val stripController = rememberSaveable(saver = TransientDownloadStripSaver) {
+        TransientDownloadStripController()
+    }
+    LaunchedEffect(destination, stripJobSignature) {
+        stripController.onSnapshot(destination, jobs)
+    }
+    val isQueueTab = destination == VrkaDestination.QUEUE
+    val hasActiveStripJobs = stripActiveJobs.isNotEmpty()
+    val stripVisible = stripController.visible
+    val stripRevealEpoch = stripController.revealEpoch
+    LaunchedEffect(stripVisible, stripRevealEpoch, isQueueTab, hasActiveStripJobs) {
+        if (!stripVisible || isQueueTab || !hasActiveStripJobs) return@LaunchedEffect
+        val remainingMs = stripController.remainingTimeoutMs(stripRevealEpoch)
+        if (remainingMs <= 0L) {
+            stripController.onTimeoutElapsed(stripRevealEpoch)
+            return@LaunchedEffect
+        }
+        kotlinx.coroutines.delay(remainingMs)
+        stripController.onTimeoutElapsed(stripRevealEpoch)
+    }
 
     androidx.compose.runtime.SideEffect {
         android.util.Log.d("VrkaNavPerf", "VrkaRoot destination committed: ${destination.name}")
@@ -525,7 +548,7 @@ fun VrkaRoot(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     AnimatedVisibility(
-                        visible = activeJob != null && destination != VrkaDestination.QUEUE,
+                        visible = stripVisible && primaryActiveJob != null && !isQueueTab,
                         enter = slideInVertically(
                             initialOffsetY = { it },
                             animationSpec = tween(220, easing = FastOutSlowInEasing),
@@ -538,14 +561,16 @@ fun VrkaRoot(
                             .fillMaxWidth()
                             .padding(horizontal = 24.dp, vertical = 6.dp),
                     ) {
-                        if (activeJob != null) {
+                        if (primaryActiveJob != null) {
                             ActiveDownloadStrip(
-                                job = activeJob,
+                                job = primaryActiveJob,
+                                activeJobs = stripActiveJobs,
                                 onClick = {
                                     scope.launch {
                                         pagerState.animateScrollToPage(destinations.indexOf(VrkaDestination.QUEUE))
                                     }
                                 },
+                                onDismiss = { stripController.onUserDismiss() },
                             )
                         }
                     }

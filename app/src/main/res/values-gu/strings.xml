@@ -11,6 +11,7 @@
     <string name="action_set_location">સ્થાન સેટ કરો</string>
     <string name="action_share">શેર કરો</string>
     <string name="active_download_title">સક્રિય ડાઉનલોડ</string>
+    <string name="cd_dismiss_download_strip">સક્રિય ડાઉનલોડ બાર બંધ કરો</string>
     <string name="app_name">VRKA</string>
     <string name="app_update_downloading">સંસ્કરણ %1$s ડાઉનલોડ થઈ રહ્યું છે</string>
     <string name="app_update_notification_channel">એપ અપડેટ્સ</string>

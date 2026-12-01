@@ -11,6 +11,7 @@
     <string name="action_set_location">இருப்பிடத்தை அமை</string>
     <string name="action_share">பகிர்</string>
     <string name="active_download_title">செயலில் உள்ள பதிவிறக்கம்</string>
+    <string name="cd_dismiss_download_strip">செயலில் உள்ள பதிவிறக்கப் பட்டையை மூடு</string>
     <string name="app_name">VRKA</string>
     <string name="app_update_downloading">பதிப்பு %1$s பதிவிறக்குகிறது</string>
     <string name="app_update_notification_channel">பயன்பாட்டுப் புதுப்பிப்புகள்</string>
