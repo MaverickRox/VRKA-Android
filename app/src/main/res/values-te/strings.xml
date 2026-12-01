@@ -474,6 +474,7 @@
     <string name="cleanup_retry_failed">శుభ్రపరిచే మళ్ళీ ప్రయత్నం ప్రారంభం కాలేదు</string>
     <string name="fallback_capturing_streams">మీడియా క్యాప్చర్ అవుతోంది (%1$d స్ట్రీమ్(లు) గమనించబడ్డాయి)</string>
     <string name="fallback_press_play_prompt">సర్వర్ ఎంచుకోండి లేదా మీడియా క్యాప్చర్ చేయడానికి ప్లే నొక్కండి</string>
+    <string name="fallback_verification_required_prompt">కొనసాగించడానికి బ్రౌజర్ విండోలో సైట్ ధృవీకరణను పూర్తి చేయండి</string>
     <string name="notification_queue_title">%1$d డౌన్‌లోడ్‌లు</string>
     <string name="btn_cancel_all">అన్నీ రద్దు చేయి</string>
     <string name="settings_label_download_alerts">డౌన్‌లోడ్ హెచ్చరికలు</string>

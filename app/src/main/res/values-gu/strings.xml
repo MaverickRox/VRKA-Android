@@ -474,6 +474,7 @@
     <string name="cleanup_retry_failed">સફાઈનો ફરી પ્રયાસ શરૂ કરી શકાયો નથી</string>
     <string name="fallback_capturing_streams">મીડિયા કૅપ્ચર થઈ રહ્યું છે (%1$d સ્ટ્રીમ મળ્યા)</string>
     <string name="fallback_press_play_prompt">સર્વર પસંદ કરો અથવા મીડિયા કૅપ્ચર કરવા પ્લે દબાવો</string>
+    <string name="fallback_verification_required_prompt">આગળ વધવા માટે બ્રાઉઝર વિંડોમાં સાઇટ ચકાસણી પૂર્ણ કરો</string>
     <string name="notification_queue_title">%1$d ડાઉનલોડ</string>
     <string name="btn_cancel_all">બધા રદ કરો</string>
     <string name="settings_label_download_alerts">ડાઉનલોડ ચેતવણીઓ</string>

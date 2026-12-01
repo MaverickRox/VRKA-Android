@@ -22,7 +22,8 @@ internal object ResumeFailureFormatter {
                 lower.contains("cf-mitigated") ||
                 lower.contains("cf_mitigated") ||
                 lower.contains("verification challenge") ||
-                lower.contains("site verification required") ->
+                lower.contains("site verification required") ||
+                lower.contains("verification was not completed") ->
                 "Site verification required"
             lower.contains("expired") ||
                 lower.contains("linkexpiredexception") ||
@@ -76,7 +77,9 @@ internal object ResumeFailureFormatter {
                 localizedContext.getString(R.string.diag_reason_rate_limited)
             lower == "site verification required" ||
                 lower.contains("cloudflare") ||
-                lower.contains("cf-mitigated") ->
+                lower.contains("cf-mitigated") ||
+                lower.contains("cf_mitigated") ||
+                lower.contains("verification was not completed") ->
                 localizedContext.getString(R.string.diag_reason_verification_required)
             lower == "browser credentials could not be scoped" ||
                 lower.contains("browser credential/custom header") ->

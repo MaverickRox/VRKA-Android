@@ -136,9 +136,29 @@ class EngineStateMachineTest {
     fun `isBrowserFallback identifies correct states`() {
         assertTrue(EngineDownloadState.BROWSER_STARTING.isBrowserFallback)
         assertTrue(EngineDownloadState.BROWSER_WAITING_FOR_MEDIA.isBrowserFallback)
+        assertTrue(EngineDownloadState.BROWSER_INTERACTION_REQUIRED.isBrowserFallback)
         assertTrue(EngineDownloadState.CANDIDATE_SELECTION_REQUIRED.isBrowserFallback)
         assertFalse(EngineDownloadState.DIRECT_ATTEMPT.isBrowserFallback)
         assertFalse(EngineDownloadState.DOWNLOAD_RUNNING.isBrowserFallback)
+    }
+
+    @Test
+    fun `verification interaction required recovers cleanly to waiting or stabilizing`() {
+        val sm = EngineStateMachine("task-verify")
+        sm.transition(EngineDownloadState.DIRECT_ATTEMPT)
+        sm.transition(EngineDownloadState.DIRECT_FAILED_ELIGIBLE_FOR_FALLBACK)
+        sm.transition(EngineDownloadState.BROWSER_STARTING)
+        sm.transition(EngineDownloadState.BROWSER_WAITING_FOR_MEDIA)
+        sm.transition(EngineDownloadState.BROWSER_INTERACTION_REQUIRED)
+        assertEquals("Interaction required", sm.state.label)
+
+        sm.transition(EngineDownloadState.BROWSER_STABILIZING_CANDIDATES)
+        // Late verification redirect during stabilization must remain valid.
+        sm.transition(EngineDownloadState.BROWSER_INTERACTION_REQUIRED)
+        sm.transition(EngineDownloadState.BROWSER_WAITING_FOR_MEDIA)
+        sm.transition(EngineDownloadState.BROWSER_STABILIZING_CANDIDATES)
+        sm.transition(EngineDownloadState.HANDOFF_PREPARING)
+        assertEquals(EngineDownloadState.HANDOFF_PREPARING, sm.state)
     }
 
     /**

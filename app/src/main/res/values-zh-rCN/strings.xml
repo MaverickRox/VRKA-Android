@@ -474,6 +474,7 @@
     <string name="cleanup_retry_failed">无法启动清理重试</string>
     <string name="fallback_capturing_streams">正在捕获媒体（已检测到 %1$d 个流）</string>
     <string name="fallback_press_play_prompt">选择服务器或点击播放以捕获媒体</string>
+    <string name="fallback_verification_required_prompt">请在浏览器窗口中完成站点验证以继续</string>
     <string name="notification_queue_title">%1$d 个下载</string>
     <string name="btn_cancel_all">全部取消</string>
     <string name="settings_label_download_alerts">下载提醒</string>

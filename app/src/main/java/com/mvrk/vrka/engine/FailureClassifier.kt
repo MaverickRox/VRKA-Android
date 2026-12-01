@@ -199,7 +199,7 @@ fun classifyDownloadError(errorMessage: String): FailureCategory {
     }
 
     // 9. Cloudflare / bot detection (browser-recoverable)
-    if (containsAny(lower, "cloudflare", "cf-chl-", "cf-mitigated", "cf_mitigated", "just a moment...", "just a moment", "attention required", "verification challenge")) {
+    if (containsAny(lower, "cloudflare", "cf-chl-", "cf-mitigated", "cf_mitigated", "just a moment...", "just a moment", "attention required", "verification challenge", "site verification required", "verification was not completed")) {
         return FailureCategory.CLOUDFLARE
     }
 

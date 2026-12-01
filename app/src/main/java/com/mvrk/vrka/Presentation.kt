@@ -202,7 +202,8 @@ internal fun friendlyFailureTitle(job: DownloadJob): String {
             "Download failed during publishing"
         "timed out" in text && ("browser" in text || "webview" in text) ->
             "Browser session timed out"
-        "cloudflare" in text || "cf-mitigated" in text || "cf_mitigated" in text || "site verification required" in text ->
+        "cloudflare" in text || "cf-mitigated" in text || "cf_mitigated" in text ||
+            "site verification required" in text || "verification was not completed" in text ->
             "Site verification required"
         "http 429" in text || "rate limited" in text || "too many requests" in text ->
             "Too many requests (HTTP 429)"
@@ -231,7 +232,8 @@ internal fun friendlyFailureTitle(context: Context, job: DownloadJob): String {
             context.getString(R.string.failure_publishing_title)
         "timed out" in text && ("browser" in text || "webview" in text) ->
             context.getString(R.string.failure_browser_timeout_title)
-        "cloudflare" in text || "cf-mitigated" in text || "cf_mitigated" in text || "site verification required" in text ->
+        "cloudflare" in text || "cf-mitigated" in text || "cf_mitigated" in text ||
+            "site verification required" in text || "verification was not completed" in text ->
             context.getString(R.string.failure_verification_title)
         "http 429" in text || "rate limited" in text || "too many requests" in text ->
             context.getString(R.string.failure_rate_limited_title)
@@ -292,7 +294,8 @@ internal fun friendlyFailureDetail(context: Context, job: DownloadJob): String {
             context.getString(R.string.failure_publishing_detail)
         "timed out" in text && ("browser" in text || "webview" in text) ->
             context.getString(R.string.failure_browser_timeout_detail)
-        "cloudflare" in text || "cf-mitigated" in text || "cf_mitigated" in text || "site verification required" in text ->
+        "cloudflare" in text || "cf-mitigated" in text || "cf_mitigated" in text ||
+            "site verification required" in text || "verification was not completed" in text ->
             context.getString(R.string.failure_verification_detail)
         "http 429" in text || "rate limited" in text || "too many requests" in text ->
             context.getString(R.string.failure_rate_limited_detail)

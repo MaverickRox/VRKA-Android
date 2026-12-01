@@ -4,6 +4,7 @@ import androidx.compose.ui.res.stringResource
 import java.util.UUID
 
 import android.Manifest
+import android.content.Context
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -65,6 +66,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
+import com.mvrk.vrka.engine.EngineDownloadState
 import com.mvrk.vrka.ui.AppUpdateDialog
 import com.mvrk.vrka.update.AppUpdateCheckState
 import com.mvrk.vrka.update.AppReleaseInfo
@@ -620,6 +622,37 @@ fun VrkaRoot(
     }
 }
 
+internal enum class FallbackOverlayPromptMode {
+    VERIFICATION_REQUIRED,
+    CAPTURING_MEDIA,
+    PRESS_PLAY,
+}
+
+internal fun resolveFallbackOverlayPromptMode(
+    engineState: EngineDownloadState,
+    candidateCount: Int,
+    hasVerificationChallenge: Boolean,
+): FallbackOverlayPromptMode = when {
+    engineState == EngineDownloadState.BROWSER_INTERACTION_REQUIRED || hasVerificationChallenge ->
+        FallbackOverlayPromptMode.VERIFICATION_REQUIRED
+    candidateCount > 0 -> FallbackOverlayPromptMode.CAPTURING_MEDIA
+    else -> FallbackOverlayPromptMode.PRESS_PLAY
+}
+
+internal fun resolveFallbackOverlayStatus(
+    context: Context,
+    engineState: EngineDownloadState,
+    candidateCount: Int,
+    hasVerificationChallenge: Boolean,
+): String = when (resolveFallbackOverlayPromptMode(engineState, candidateCount, hasVerificationChallenge)) {
+    FallbackOverlayPromptMode.VERIFICATION_REQUIRED ->
+        context.getString(R.string.fallback_verification_required_prompt)
+    FallbackOverlayPromptMode.CAPTURING_MEDIA ->
+        context.getString(R.string.fallback_capturing_streams, candidateCount)
+    FallbackOverlayPromptMode.PRESS_PLAY ->
+        context.getString(R.string.fallback_press_play_prompt)
+}
+
 @Composable
 private fun FallbackInteractionOverlay(
     fallbackState: ActiveFallbackState,
@@ -628,6 +661,8 @@ private fun FallbackInteractionOverlay(
 ) {
     val session by fallbackState.engine.activeSession.collectAsStateWithLifecycle()
     val candidateCount by fallbackState.engine.candidateCount.collectAsStateWithLifecycle()
+    val engineState by fallbackState.engine.engineState.collectAsStateWithLifecycle()
+    val verificationChallenge by fallbackState.engine.verificationChallenge.collectAsStateWithLifecycle()
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -712,9 +747,19 @@ private fun FallbackInteractionOverlay(
                         }
                     }
 
-                    val statusMessage = when {
-                        candidateCount > 0 -> stringResource(R.string.fallback_capturing_streams, candidateCount)
-                        else -> stringResource(R.string.fallback_press_play_prompt)
+                    val statusMessage = when (
+                        resolveFallbackOverlayPromptMode(
+                            engineState = engineState,
+                            candidateCount = candidateCount,
+                            hasVerificationChallenge = verificationChallenge != null,
+                        )
+                    ) {
+                        FallbackOverlayPromptMode.VERIFICATION_REQUIRED ->
+                            stringResource(R.string.fallback_verification_required_prompt)
+                        FallbackOverlayPromptMode.CAPTURING_MEDIA ->
+                            stringResource(R.string.fallback_capturing_streams, candidateCount)
+                        FallbackOverlayPromptMode.PRESS_PLAY ->
+                            stringResource(R.string.fallback_press_play_prompt)
                     }
                     Text(
                         text = statusMessage,

@@ -474,6 +474,7 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="cleanup_retry_failed">Não foi possível iniciar a nova tentativa de limpeza</string>
     <string name="fallback_capturing_streams">Capturando mídia (%1$d fluxo(s) observado(s))</string>
     <string name="fallback_press_play_prompt">Selecione um servidor ou pressione Reproduzir para capturar a mídia</string>
+    <string name="fallback_verification_required_prompt">Conclua a verificação do site na janela do navegador para continuar</string>
     <string name="notification_queue_title">%1$d downloads</string>
     <string name="btn_cancel_all">Cancelar tudo</string>
     <string name="settings_label_download_alerts">Alertas de download</string>

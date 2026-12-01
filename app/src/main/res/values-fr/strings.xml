@@ -474,6 +474,7 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="cleanup_retry_failed">Impossible de relancer le nettoyage</string>
     <string name="fallback_capturing_streams">Capture du média (%1$d flux observé(s))</string>
     <string name="fallback_press_play_prompt">Choisissez un serveur ou appuyez sur Lecture pour capturer le média</string>
+    <string name="fallback_verification_required_prompt">Terminez la vérification du site dans la fenêtre du navigateur pour continuer</string>
     <string name="notification_queue_title">%1$d téléchargements</string>
     <string name="btn_cancel_all">Tout annuler</string>
     <string name="settings_label_download_alerts">Alertes de téléchargement</string>

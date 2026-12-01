@@ -9,6 +9,7 @@ package com.mvrk.vrka.engine
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import com.mvrk.vrka.ChallengeSignal
 import com.mvrk.vrka.HeaderValidation
 import com.mvrk.vrka.GeckoRuntimeManager
 import kotlinx.coroutines.*
@@ -84,6 +85,87 @@ class FallbackEngine(
     private val _activeSession = MutableStateFlow<GeckoSession?>(null)
     val activeSession: StateFlow<GeckoSession?> = _activeSession.asStateFlow()
 
+    private val _verificationChallenge = MutableStateFlow<ChallengeSignal?>(null)
+    val verificationChallenge: StateFlow<ChallengeSignal?> = _verificationChallenge.asStateFlow()
+
+    internal sealed interface ObservationTickOutcome {
+        data object ContinueWaiting : ObservationTickOutcome
+        data object ProceedToStabilize : ObservationTickOutcome
+        data class TimedOut(val result: FallbackResult.Failed) : ObservationTickOutcome
+    }
+
+    internal fun prepareWaitingObservationForTest() {
+        _verificationChallenge.value = null
+        if (_engineState.value == EngineDownloadState.DIRECT_FAILED_ELIGIBLE_FOR_FALLBACK) {
+            transition(EngineDownloadState.BROWSER_STARTING)
+        }
+        if (_engineState.value == EngineDownloadState.BROWSER_STARTING) {
+            transition(EngineDownloadState.BROWSER_WAITING_FOR_MEDIA)
+        }
+    }
+
+    /**
+     * Evaluates one polling tick of challenge signals and discovered candidates.
+     * Prioritizes user-driven verification prompts while no playable non-widget
+     * media has arrived, and returns to candidate stabilization as soon as real
+     * media streams are observed.
+     */
+    internal fun evaluateObservationTick(
+        challenge: ChallengeSignal?,
+        candidates: List<MediaCandidate> = store.values(),
+        onlyWidgetShaped: Boolean = candidates.isNotEmpty() && store.storeOnlyWidgetShaped(),
+        elapsedSeconds: Double = 0.0,
+        maxWaitSeconds: Double = config.interactionWaitSeconds,
+    ): ObservationTickOutcome {
+        val hasPlayableMedia = candidates.isNotEmpty() && !onlyWidgetShaped
+        if (hasPlayableMedia) {
+            if (_verificationChallenge.value != null) {
+                _verificationChallenge.value = null
+            }
+            transition(EngineDownloadState.BROWSER_STABILIZING_CANDIDATES)
+            return ObservationTickOutcome.ProceedToStabilize
+        }
+
+        if (challenge != null || _verificationChallenge.value != null) {
+            if (challenge != null) {
+                _verificationChallenge.value = challenge
+            }
+            transition(EngineDownloadState.BROWSER_INTERACTION_REQUIRED)
+            if (elapsedSeconds > maxWaitSeconds) {
+                transition(EngineDownloadState.FAILED)
+                return ObservationTickOutcome.TimedOut(
+                    FallbackResult.Failed(
+                        "Site verification was not completed in the browser window within ${maxWaitSeconds.toInt()}s"
+                    )
+                )
+            }
+            return ObservationTickOutcome.ContinueWaiting
+        }
+
+        if (onlyWidgetShaped) {
+            if (elapsedSeconds > maxWaitSeconds) {
+                transition(EngineDownloadState.FAILED)
+                return ObservationTickOutcome.TimedOut(
+                    FallbackResult.Failed(
+                        "The requested media did not appear: only sidebar/live-widget streams were observed. Select the server and press Play in the browser window, then try again."
+                    )
+                )
+            }
+            transition(EngineDownloadState.BROWSER_WAITING_FOR_MEDIA)
+            return ObservationTickOutcome.ContinueWaiting
+        }
+
+        if (elapsedSeconds > maxWaitSeconds) {
+            transition(EngineDownloadState.FAILED)
+            return ObservationTickOutcome.TimedOut(
+                FallbackResult.Failed(
+                    "No playable media was observed in the fallback browser within ${maxWaitSeconds.toInt()}s"
+                )
+            )
+        }
+        return ObservationTickOutcome.ContinueWaiting
+    }
+
     private val ingestedBridgeCandidateIds = HashSet<String>()
     private var session: GeckoSession? = null
 
@@ -150,6 +232,8 @@ class FallbackEngine(
         checkCancelled()
 
         transition(EngineDownloadState.BROWSER_WAITING_FOR_MEDIA)
+        _verificationChallenge.value = null
+        runtimeManager.mediaBridge.clearChallengeSignal()
 
         // Navigate to target URL
         withContext(Dispatchers.Main) {
@@ -172,36 +256,30 @@ class FallbackEngine(
             val elapsed2 = now - observationStart
             val candidates = store.values()
             _candidateCount.value = candidates.size
+            val onlyWidgetShaped = candidates.isNotEmpty() && store.storeOnlyWidgetShaped()
+            val challenge = runtimeManager.mediaBridge.challengeSignal.value
 
-            if (candidates.isEmpty()) {
-                if (elapsed2 > maxWaitSeconds) {
-                    transition(EngineDownloadState.FAILED)
-                    return FallbackResult.Failed(
-                        "No playable media was observed in the fallback browser within ${maxWaitSeconds.toInt()}s"
-                    )
+            when (
+                val tick = evaluateObservationTick(
+                    challenge = challenge,
+                    candidates = candidates,
+                    onlyWidgetShaped = onlyWidgetShaped,
+                    elapsedSeconds = elapsed2,
+                    maxWaitSeconds = maxWaitSeconds,
+                )
+            ) {
+                ObservationTickOutcome.ContinueWaiting -> continue
+                is ObservationTickOutcome.TimedOut -> return tick.result
+                ObservationTickOutcome.ProceedToStabilize -> {
+                    runtimeManager.mediaBridge.clearChallengeSignal()
                 }
-                continue
             }
 
             if (firstCandidateSeen == null) {
                 firstCandidateSeen = now
             }
 
-            // Desktop parity guard: if the store only contains sidebar live-widget media (numeric stream ID cams),
-            // keep waiting for the user to select a server and press Play.
-            if (store.storeOnlyWidgetShaped()) {
-                if (elapsed2 > maxWaitSeconds) {
-                    transition(EngineDownloadState.FAILED)
-                    return FallbackResult.Failed(
-                        "The requested media did not appear: only sidebar/live-widget streams were observed. Select the server and press Play in the browser window, then try again."
-                    )
-                }
-                transition(EngineDownloadState.BROWSER_WAITING_FOR_MEDIA)
-                continue
-            }
-
-            // Candidates exist — attempt ranking and stabilization
-            transition(EngineDownloadState.BROWSER_STABILIZING_CANDIDATES)
+            // Candidates exist — rank and stabilize
             val decision = ranker.decide(candidates, now)
 
             val stabilizationElapsed = now - firstCandidateSeen
@@ -642,6 +720,7 @@ class FallbackEngine(
                 }
             }
             _activeSession.value = null
+            _verificationChallenge.value = null
             val s = session
             session = null
             if (s != null) {

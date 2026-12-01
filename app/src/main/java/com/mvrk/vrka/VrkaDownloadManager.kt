@@ -2671,22 +2671,30 @@ class VrkaDownloadManager internal constructor(
                         append(tail)
                     }
                 }
-                val browserDiscoveryFailed = failurePhase == TransferFailurePhase.BROWSER_DISCOVERY ||
-                    (failureMsg.contains("browser fallback could not find", ignoreCase = true) &&
-                        failurePhase != TransferFailurePhase.RESOLVED_CANDIDATE_TRANSFER &&
-                        failurePhase != TransferFailurePhase.DIRECT_MULTI_CONNECTION &&
-                        failurePhase != TransferFailurePhase.PUBLISHING)
-                val isActualResume = !browserDiscoveryFailed && (
+                val cleanedRawEvidence = cleanErrorOutput(rawErrorEvidence)
+                val classifiedCategory = classifyDownloadError(cleanedRawEvidence)
+                val verificationIncomplete = classifiedCategory == FailureCategory.CLOUDFLARE ||
+                    failureMsg.contains("verification was not completed", ignoreCase = true) ||
+                    cleanedRawEvidence.contains("verification was not completed", ignoreCase = true)
+                val browserDiscoveryFailed = !verificationIncomplete && (
+                    failurePhase == TransferFailurePhase.BROWSER_DISCOVERY ||
+                        (failureMsg.contains("browser fallback could not find", ignoreCase = true) &&
+                            failurePhase != TransferFailurePhase.RESOLVED_CANDIDATE_TRANSFER &&
+                            failurePhase != TransferFailurePhase.DIRECT_MULTI_CONNECTION &&
+                            failurePhase != TransferFailurePhase.PUBLISHING)
+                    )
+                val isActualResume = !browserDiscoveryFailed && !verificationIncomplete && (
                     isResumingJob ||
                         preCurrentJob?.detail?.contains("Refreshing", ignoreCase = true) == true ||
                         error is LinkExpiredException
                     )
-                val category = if (browserDiscoveryFailed) {
-                    FailureCategory.BROWSER_RECOVERABLE
-                } else {
-                    classifyDownloadError(cleanErrorOutput(rawErrorEvidence))
+                val category = when {
+                    verificationIncomplete -> FailureCategory.CLOUDFLARE
+                    browserDiscoveryFailed -> FailureCategory.BROWSER_RECOVERABLE
+                    else -> classifiedCategory
                 }
                 val failureDetail = when {
+                    verificationIncomplete -> "Site verification required"
                     browserDiscoveryFailed -> "Browser fallback could not find a media stream"
                     category == FailureCategory.CLOUDFLARE -> "Site verification required"
                     category == FailureCategory.HTTP && Regex("""\b429\b|rate[- ]?limit|too many requests""", RegexOption.IGNORE_CASE).containsMatchIn(rawErrorEvidence) ->
@@ -2732,7 +2740,8 @@ class VrkaDownloadManager internal constructor(
                         candidateUrl = currentJob?.request?.resolvedMediaUrl.orEmpty(),
                         jobAttempt = currentJob?.attempt ?: 0,
                         quality = currentJob?.request?.quality?.label.orEmpty(),
-                        acquisitionMethod = if (browserDiscoveryFailed ||
+                        acquisitionMethod = if (failurePhase == TransferFailurePhase.BROWSER_DISCOVERY ||
+                            browserDiscoveryFailed ||
                             currentJob?.request?.fromBrowserFallback == true ||
                             currentJob?.request?.resolvedMediaUrl != null
                         ) {
@@ -4382,6 +4391,35 @@ class VrkaDownloadManager internal constructor(
         return runCatching { downloadOnce(job, transferEpoch) }.exceptionOrNull()
     }
 
+    internal fun setActiveFallbackForTest(state: ActiveFallbackState?) {
+        _activeFallback.value = state
+    }
+
+    internal fun escalateFallbackOverlayToVisible(jobId: String) {
+        val active = _activeFallback.value
+        if (active != null && active.jobId == jobId && !active.isVisible) {
+            _activeFallback.value = active.copy(isVisible = true)
+        }
+    }
+
+    internal fun observeVerificationEscalation(jobId: String, engine: FallbackEngine): Job =
+        scope.launch {
+            launch {
+                engine.engineState.collect { state ->
+                    if (state == EngineDownloadState.BROWSER_INTERACTION_REQUIRED) {
+                        escalateFallbackOverlayToVisible(jobId)
+                    }
+                }
+            }
+            launch {
+                engine.verificationChallenge.collect { challenge ->
+                    if (challenge != null) {
+                        escalateFallbackOverlayToVisible(jobId)
+                    }
+                }
+            }
+        }
+
     private suspend fun runFallbackDiscovery(
         jobId: String,
         job: DownloadJob,
@@ -4397,19 +4435,22 @@ class VrkaDownloadManager internal constructor(
         val escalateJob = escalateAfterMs?.let { delayMs ->
             scope.launch {
                 kotlinx.coroutines.delay(delayMs)
-                val active = _activeFallback.value
-                if (active != null && active.jobId == jobId && !active.isVisible) {
-                    _activeFallback.value = active.copy(isVisible = true)
-                }
+                escalateFallbackOverlayToVisible(jobId)
             }
         }
         return try {
             browserFallbackMutex.withLock {
                 activeFallbackEngines[jobId] = engine
                 _activeFallback.value = ActiveFallbackState(jobId, job, engine, isVisible = isVisible)
+                val verificationEscalateJob = if (!isVisible) {
+                    observeVerificationEscalation(jobId, engine)
+                } else {
+                    null
+                }
                 try {
                     engine.execute()
                 } finally {
+                    verificationEscalateJob?.cancel()
                     engine.cleanup()
                     activeFallbackEngines.remove(jobId)
                     if (_activeFallback.value?.jobId == jobId) {

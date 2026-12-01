@@ -121,6 +121,7 @@ private val BASE_TRANSITIONS: Map<EngineDownloadState, Set<EngineDownloadState>>
     ),
     EngineDownloadState.BROWSER_STABILIZING_CANDIDATES to setOf(
         EngineDownloadState.BROWSER_WAITING_FOR_MEDIA,
+        EngineDownloadState.BROWSER_INTERACTION_REQUIRED,
         EngineDownloadState.CANDIDATE_SELECTION_REQUIRED,
         EngineDownloadState.HANDOFF_PREPARING,
         EngineDownloadState.FALLBACK_RECOVERING,

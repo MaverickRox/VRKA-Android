@@ -474,6 +474,7 @@
     <string name="cleanup_retry_failed">ಸ್ವಚ್ಛಗೊಳಿಸುವ ಮರುಪ್ರಯತ್ನವನ್ನು ಪ್ರಾರಂಭಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ</string>
     <string name="fallback_capturing_streams">ಮಾಧ್ಯಮ ಸೆರೆಹಿಡಿಯಲಾಗುತ್ತಿದೆ (%1$d ಸ್ಟ್ರೀಮ್ ಗಮನಿಸಲಾಗಿದೆ)</string>
     <string name="fallback_press_play_prompt">ಸರ್ವರ್ ಆಯ್ಕೆಮಾಡಿ ಅಥವಾ ಮಾಧ್ಯಮ ಸೆರೆಹಿಡಿಯಲು ಪ್ಲೇ ಒತ್ತಿರಿ</string>
+    <string name="fallback_verification_required_prompt">ಮುಂದುವರಿಸಲು ಬ್ರೌಸರ್ ವಿಂಡೋದಲ್ಲಿ ಸೈಟ್ ಪರಿಶೀಲನೆಯನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ</string>
     <string name="notification_queue_title">%1$d ಡೌನ್‌ಲೋಡ್‌ಗಳು</string>
     <string name="btn_cancel_all">ಎಲ್ಲವನ್ನೂ ರದ್ದುಮಾಡಿ</string>
     <string name="settings_label_download_alerts">ಡೌನ್‌ಲೋಡ್ ಎಚ್ಚರಿಕೆಗಳು</string>
