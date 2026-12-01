@@ -354,7 +354,7 @@
     <string name="desc_multi_connection_enabled">સક્ષમ (સમર્થિત ડાયરેક્ટ ફાઇલો માટે વધુમાં વધુ %1$d કનેક્શન)</string>
     <string name="desc_multi_connection_disabled">અક્ષમ (હંમેશા સિંગલ-સ્ટ્રીમ yt-dlp નો ઉપયોગ કરો)</string>
     <string name="label_multi_connection_count">ડાઉનલોડ દીઠ કનેક્શન</string>
-    <string name="desc_multi_connection_helper">માત્ર ડાયરેક્ટ ફાઇલ લિંક્સ અને બ્રાઉઝર પ્રોગ્રેસિવ કેપ્ચર પર લાગુ થાય છે. જો રેન્જ વિનંતી સમર્થિત ન હોય તો આપમેળે yt-dlp પર પાછું વળે છે.</string>
+    <string name="desc_multi_connection_helper">માત્ર ડાયરેક્ટ ફાઇલ લિંક્સ (HTTP/HTTPS) પર લાગુ થાય છે. જો રેન્જ વિનંતી સમર્થિત ન હોય તો આપમેળે yt-dlp પર પાછું વળે છે.</string>
     <string name="live_alert_short_prep">તૈયાર</string>
     <string name="live_alert_short_saving">સાચવો</string>
     <string name="live_alert_short_web">વેબ</string>

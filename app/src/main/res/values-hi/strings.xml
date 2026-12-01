@@ -354,7 +354,7 @@
     <string name="desc_multi_connection_enabled">सक्षम (समर्थित डायरेक्ट फ़ाइलों के लिए अधिकतम %1$d कनेक्शन)</string>
     <string name="desc_multi_connection_disabled">अक्षम (हमेशा सिंगल-स्ट्रीम yt-dlp का उपयोग करें)</string>
     <string name="label_multi_connection_count">प्रति डाउनलोड कनेक्शन</string>
-    <string name="desc_multi_connection_helper">केवल डायरेक्ट फ़ाइल लिंक और ब्राउज़र प्रोग्रेसिव कैप्चर पर लागू होता है। रेंज अनुरोध समर्थित न होने पर स्वचालित रूप से yt-dlp पर वापस चला जाता है।</string>
+    <string name="desc_multi_connection_helper">केवल डायरेक्ट फ़ाइल लिंक (HTTP/HTTPS) पर लागू होता है। रेंज अनुरोध समर्थित न होने पर स्वचालित रूप से yt-dlp पर वापस चला जाता है।</string>
     <string name="live_alert_short_prep">तैयारी</string>
     <string name="live_alert_short_saving">सहेजें</string>
     <string name="live_alert_short_web">वेब</string>

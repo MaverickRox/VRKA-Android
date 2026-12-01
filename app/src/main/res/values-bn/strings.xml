@@ -354,7 +354,7 @@
     <string name="desc_multi_connection_enabled">সক্রিয় (সমর্থিত সরাসরি ফাইলের জন্য সর্বাধিক %1$dটি কানেকশন)</string>
     <string name="desc_multi_connection_disabled">নিষ্ক্রিয় (সবসময় একক-স্ট্রিম yt-dlp ব্যবহার করবে)</string>
     <string name="label_multi_connection_count">প্রতি ডাউনলোডে কানেকশন</string>
-    <string name="desc_multi_connection_helper">শুধুমাত্র সরাসরি ফাইল লিঙ্ক এবং ব্রাউজার প্রগ্রেসিভ ক্যাপচারের জন্য প্রযোজ্য। রেঞ্জ অনুরোধ সমর্থিত না হলে স্বয়ংক্রিয়ভাবে yt-dlp ব্যবহার করবে।</string>
+    <string name="desc_multi_connection_helper">শুধুমাত্র সরাসরি ফাইল লিঙ্কের (HTTP/HTTPS) জন্য প্রযোজ্য। রেঞ্জ অনুরোধ সমর্থিত না হলে স্বয়ংক্রিয়ভাবে yt-dlp ব্যবহার করবে।</string>
     <string name="live_alert_short_prep">প্রস্তুত</string>
     <string name="live_alert_short_saving">সংরক্ষণ</string>
     <string name="live_alert_short_web">ওয়েব</string>

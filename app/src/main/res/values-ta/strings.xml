@@ -354,7 +354,7 @@
     <string name="desc_multi_connection_enabled">இயக்கப்பட்டது (ஆதரிக்கப்படும் நேரடி கோப்புகளுக்கு %1$d இணைப்புகள் வரை)</string>
     <string name="desc_multi_connection_disabled">முடக்கப்பட்டது (எப்போதும் ஒற்றை yt-dlp பரிமாற்றத்தைப் பயன்படுத்தவும்)</string>
     <string name="label_multi_connection_count">பதிவிறக்கத்திற்கு இணைப்புகள்</string>
-    <string name="desc_multi_connection_helper">நேரடி கோப்பு இணைப்புகள் மற்றும் உலாவி முற்போக்கு பிடிப்புகளுக்கு மட்டுமே பொருந்தும். வரம்பு கோரிக்கைகள் ஆதரிக்கப்படாவிட்டால் தானாகவே yt-dlp க்கு மாறும்.</string>
+    <string name="desc_multi_connection_helper">நேரடி கோப்பு இணைப்புகளுக்கு (HTTP/HTTPS) மட்டுமே பொருந்தும். வரம்பு கோரிக்கைகள் ஆதரிக்கப்படாவிட்டால் தானாகவே yt-dlp க்கு மாறும்.</string>
     <string name="live_alert_short_prep">தயார்</string>
     <string name="live_alert_short_saving">சேமி</string>
     <string name="live_alert_short_web">வலை</string>

@@ -354,7 +354,7 @@
     <string name="desc_multi_connection_enabled">Activado (hasta %1$d conexiones para archivos directos compatibles)</string>
     <string name="desc_multi_connection_disabled">Desactivado (usar siempre transferencia simple con yt-dlp)</string>
     <string name="label_multi_connection_count">Conexiones por descarga</string>
-    <string name="desc_multi_connection_helper">Se aplica solo a enlaces directos de archivos y capturas progresivas del navegador. Vuelve automáticamente a yt-dlp si no se admiten rangos.</string>
+    <string name="desc_multi_connection_helper">Se aplica solo a enlaces directos de archivos (HTTP/HTTPS). Vuelve automáticamente a yt-dlp si no se admiten rangos.</string>
     <string name="live_alert_short_prep">Prep.</string>
     <string name="live_alert_short_saving">Guard.</string>
     <string name="live_alert_short_web">Web</string>

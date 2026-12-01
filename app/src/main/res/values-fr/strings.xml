@@ -354,7 +354,7 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="desc_multi_connection_enabled">Activé (jusqu\'à %1$d connexions pour les fichiers directs compatibles)</string>
     <string name="desc_multi_connection_disabled">Désactivé (toujours utiliser le transfert yt-dlp simple)</string>
     <string name="label_multi_connection_count">Connexions par téléchargement</string>
-    <string name="desc_multi_connection_helper">S\'applique uniquement aux liens de fichiers directs et captures progressives du navigateur. Bascule automatiquement vers yt-dlp si les plages ne sont pas prises en charge.</string>
+    <string name="desc_multi_connection_helper">S\'applique uniquement aux liens de fichiers directs (HTTP/HTTPS). Bascule automatiquement vers yt-dlp si les plages ne sont pas prises en charge.</string>
     <string name="live_alert_short_prep">Prép.</string>
     <string name="live_alert_short_saving">Enreg.</string>
     <string name="live_alert_short_web">Web</string>

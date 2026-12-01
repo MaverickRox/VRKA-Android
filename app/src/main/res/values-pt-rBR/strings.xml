@@ -354,7 +354,7 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="desc_multi_connection_enabled">Ativado (até %1$d conexões para arquivos diretos compatíveis)</string>
     <string name="desc_multi_connection_disabled">Desativado (usar sempre transferência única do yt-dlp)</string>
     <string name="label_multi_connection_count">Conexões por download</string>
-    <string name="desc_multi_connection_helper">Aplica-se apenas a links diretos de arquivos e capturas progressivas do navegador. Retorna ao yt-dlp automaticamente se intervalos não forem compatíveis.</string>
+    <string name="desc_multi_connection_helper">Aplica-se apenas a links diretos de arquivos (HTTP/HTTPS). Retorna ao yt-dlp automaticamente se intervalos não forem compatíveis.</string>
     <string name="live_alert_short_prep">Prep.</string>
     <string name="live_alert_short_saving">Salv.</string>
     <string name="live_alert_short_web">Web</string>

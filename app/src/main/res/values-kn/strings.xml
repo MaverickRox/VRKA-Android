@@ -354,7 +354,7 @@
     <string name="desc_multi_connection_enabled">ಸಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ (ಬೆಂಬಲಿತ ನೇರ ಫೈಲ್‌ಗಳಿಗೆ ಗರಿಷ್ಠ %1$d ಸಂಪರ್ಕಗಳು)</string>
     <string name="desc_multi_connection_disabled">ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಲಾಗಿದೆ (ಯಾವಾಗಲೂ ಏಕ-ಸ್ಟ್ರೀಮ್ yt-dlp ಬಳಸಿ)</string>
     <string name="label_multi_connection_count">ಪ್ರತಿ ಡೌನ್‌ಲೋಡ್‌ಗೆ ಸಂಪರ್ಕಗಳು</string>
-    <string name="desc_multi_connection_helper">ನೇರ ಫೈಲ್ ಲಿಂಕ್‌ಗಳು ಮತ್ತು ಬ್ರೌಸರ್ ಪ್ರಗತಿಶೀಲ ಸೆರೆಹಿಡಿಯುವಿಕೆಗೆ ಮಾತ್ರ ಅನ್ವಯಿಸುತ್ತದೆ. ರೇಂಜ್ ವಿನಂತಿ ಬೆಂಬಲಿಸದಿದ್ದರೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ yt-dlp ಗೆ ಹಿಂತಿರುಗುತ್ತದೆ.</string>
+    <string name="desc_multi_connection_helper">ನೇರ ಫೈಲ್ ಲಿಂಕ್‌ಗಳಿಗೆ (HTTP/HTTPS) ಮಾತ್ರ ಅನ್ವಯಿಸುತ್ತದೆ. ರೇಂಜ್ ವಿನಂತಿ ಬೆಂಬಲಿಸದಿದ್ದರೆ ಸ್ವಯಂಚಾಲಿತವಾಗಿ yt-dlp ಗೆ ಹಿಂತಿರುಗುತ್ತದೆ.</string>
     <string name="live_alert_short_prep">ಸಿದ್ಧ</string>
     <string name="live_alert_short_saving">ಉಳಿಸಿ</string>
     <string name="live_alert_short_web">ವೆಬ್</string>

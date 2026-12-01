@@ -354,7 +354,7 @@
     <string name="desc_multi_connection_enabled">مفعّل (حتى %1$d اتصالات للملفات المباشرة المدعومة)</string>
     <string name="desc_multi_connection_disabled">معطّل (استخدام نقل yt-dlp أحادي التدفق دائماً)</string>
     <string name="label_multi_connection_count">عدد الاتصالات لكل تنزيل</string>
-    <string name="desc_multi_connection_helper">ينطبق فقط على روابط الملفات المباشرة والتقاطات المتصفح التدريجية. يعود تلقائياً إلى yt-dlp إذا لم تكن طلبات النطاق مدعومة.</string>
+    <string name="desc_multi_connection_helper">ينطبق فقط على روابط الملفات المباشرة (HTTP/HTTPS). يعود تلقائياً إلى yt-dlp إذا لم تكن طلبات النطاق مدعومة.</string>
     <string name="live_alert_short_prep">تحضير</string>
     <string name="live_alert_short_saving">حفظ</string>
     <string name="live_alert_short_web">ويب</string>

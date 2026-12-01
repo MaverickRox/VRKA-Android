@@ -354,7 +354,7 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="desc_multi_connection_enabled">Enabled (up to %1$d connections for supported direct files)</string>
     <string name="desc_multi_connection_disabled">Disabled (always use single-stream yt-dlp transfer)</string>
     <string name="label_multi_connection_count">Connections per Download</string>
-    <string name="desc_multi_connection_helper">Applies only to direct file links and browser progressive captures. Falls back to yt-dlp automatically if range requests are unsupported.</string>
+    <string name="desc_multi_connection_helper">Applies only to direct non-extractor HTTP(S) file links. Falls back to yt-dlp automatically if range requests are unsupported.</string>
     <string name="live_alert_short_prep">Prep</string>
     <string name="live_alert_short_saving">Save</string>
     <string name="live_alert_short_web">Web</string>

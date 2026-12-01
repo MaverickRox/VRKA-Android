@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.mvrk.vrka.AudioFormat
 import com.mvrk.vrka.JobState
 import com.mvrk.vrka.MediaMode
+import com.mvrk.vrka.R
 import com.mvrk.vrka.SettingsRepository
 import com.mvrk.vrka.VideoQuality
 import com.mvrk.vrka.storage.JobEntity
@@ -496,5 +497,225 @@ class MultiConnectionHttpDownloaderTest {
         assertFalse(DirectHttpLinkClassifier.isDirectHttpFileCandidate("https://example.com/stream/master.m3u8", MediaMode.VIDEO))
         assertFalse(DirectHttpLinkClassifier.isDirectHttpFileCandidate("https://example.com/stream/manifest.mpd", MediaMode.VIDEO))
         assertFalse(DirectHttpLinkClassifier.isDirectHttpFileCandidate("https://example.com/index.html", MediaMode.VIDEO))
+    }
+
+    @Test
+    fun `getFirst negotiation downloads exact file without HEAD or duplicate initial bytes`() = runBlocking {
+        val jobId = "11111111-1111-4111-8111-111111111111"
+        val payload = ByteArray(32 * 1024) { (it * 13).toByte() }
+        val headCount = AtomicInteger(0)
+        val totalServedBytes = AtomicInteger(0)
+
+        val server = startServer()
+        server.createContext("/getfirst.mp4") { ex ->
+            if (ex.requestMethod == "HEAD") {
+                headCount.incrementAndGet()
+                ex.sendResponseHeaders(405, -1)
+                ex.close()
+                return@createContext
+            }
+            val range = ex.requestHeaders.getFirst("Range")!!
+            val bounds = range.removePrefix("bytes=").split("-")
+            val start = bounds[0].toInt()
+            val end = bounds[1].toInt().coerceAtMost(payload.lastIndex)
+            val slice = payload.copyOfRange(start, end + 1)
+            totalServedBytes.addAndGet(slice.size)
+            ex.responseHeaders.add("Content-Type", "video/mp4")
+            ex.responseHeaders.add("Content-Range", "bytes $start-$end/${payload.size}")
+            ex.sendResponseHeaders(206, slice.size.toLong())
+            ex.responseBody.use { it.write(slice) }
+        }
+
+        val downloader = MultiConnectionHttpDownloader(
+            segmentStore = segmentStore,
+            minBytesPerConnection = 1024L,
+        )
+        val res = downloader.download(
+            jobId = jobId,
+            sourceUrl = "http://127.0.0.1:${server.address.port}/getfirst.mp4",
+            pageUrl = null,
+            baseHeaders = emptyMap(),
+            stagingDirectory = stagingDir,
+            mode = MediaMode.VIDEO,
+            audioFormat = AudioFormat.MP3,
+            connectionCount = 4,
+            handle = MultiConnectionCancellationHandle(),
+            onProgress = {},
+        )
+        assertTrue(res is MultiConnectionResult.Completed)
+        val completed = res as MultiConnectionResult.Completed
+        assertEquals(0, headCount.get())
+        assertEquals(payload.size, totalServedBytes.get())
+        assertArrayEquals(payload, completed.outputFile.readBytes())
+    }
+
+    @Test
+    fun `sequential downgrade streams single 200 response directly without second request and cleans partials`() = runBlocking {
+        val jobId = "11111111-1111-4111-8111-111111111111"
+        val payload = ByteArray(12 * 1024) { (it * 7).toByte() }
+        val getCount = AtomicInteger(0)
+
+        val server = startServer()
+        server.createContext("/seq200.mp4") { ex ->
+            getCount.incrementAndGet()
+            ex.responseHeaders.add("Content-Type", "video/mp4")
+            ex.sendResponseHeaders(200, payload.size.toLong())
+            ex.responseBody.use { it.write(payload) }
+        }
+
+        val downloader = MultiConnectionHttpDownloader(
+            segmentStore = segmentStore,
+            minBytesPerConnection = 1024L,
+            allowSequentialFallbackOnNoRange = true,
+        )
+        val res = downloader.download(
+            jobId = jobId,
+            sourceUrl = "http://127.0.0.1:${server.address.port}/seq200.mp4",
+            pageUrl = null,
+            baseHeaders = emptyMap(),
+            stagingDirectory = stagingDir,
+            mode = MediaMode.VIDEO,
+            audioFormat = AudioFormat.MP3,
+            connectionCount = 4,
+            handle = MultiConnectionCancellationHandle(),
+            onProgress = {},
+        )
+        assertTrue("Expected Completed sequential stream, got $res", res is MultiConnectionResult.Completed)
+        val completed = res as MultiConnectionResult.Completed
+        assertEquals(1, getCount.get())
+        assertEquals(1, completed.connectionsUsed)
+        assertArrayEquals(payload, completed.outputFile.readBytes())
+        assertTrue(stagingDir.listFiles()?.none { it.name.endsWith(".part") || it.name.endsWith(".seqpart") } == true)
+    }
+
+    @Test
+    fun `malformed content range and mid-transfer html fallback cleanly without leaving part files`() = runBlocking {
+        val jobId = "11111111-1111-4111-8111-111111111111"
+        val payload = ByteArray(16 * 1024) { 3 }
+        val server = startServer()
+        server.createContext("/badmid.mp4") { ex ->
+            val range = ex.requestHeaders.getFirst("Range").orEmpty()
+            if (range.startsWith("bytes=0-")) {
+                val end = range.removePrefix("bytes=0-").toInt().coerceAtMost(payload.lastIndex)
+                val slice = payload.copyOfRange(0, end + 1)
+                ex.responseHeaders.add("Content-Type", "video/mp4")
+                ex.responseHeaders.add("Content-Range", "bytes 0-$end/${payload.size}")
+                ex.sendResponseHeaders(206, slice.size.toLong())
+                ex.responseBody.use { it.write(slice) }
+            } else {
+                val html = "<html>challenge</html>".toByteArray()
+                ex.responseHeaders.add("Content-Type", "text/html")
+                ex.responseHeaders.add("Content-Range", "bytes 1024-1043/${payload.size}")
+                ex.sendResponseHeaders(206, html.size.toLong())
+                ex.responseBody.use { it.write(html) }
+            }
+        }
+
+        val downloader = MultiConnectionHttpDownloader(
+            segmentStore = segmentStore,
+            minBytesPerConnection = 1024L,
+        )
+        val res = downloader.download(
+            jobId = jobId,
+            sourceUrl = "http://127.0.0.1:${server.address.port}/badmid.mp4",
+            pageUrl = null,
+            baseHeaders = emptyMap(),
+            stagingDirectory = stagingDir,
+            mode = MediaMode.VIDEO,
+            audioFormat = AudioFormat.MP3,
+            connectionCount = 4,
+            handle = MultiConnectionCancellationHandle(),
+            onProgress = {},
+        )
+        assertTrue("Expected FallbackToYtDlp, got $res", res is MultiConnectionResult.FallbackToYtDlp)
+        assertTrue(stagingDir.listFiles()?.none { it.name.endsWith(".part") } == true)
+        assertTrue(segmentStore.forJob(jobId).isEmpty())
+    }
+
+    @Test
+    fun `bounded 429 Retry-After and 503 retries succeed while 401 403 404 410 do not loop`() = runBlocking {
+        val jobId = "11111111-1111-4111-8111-111111111111"
+        val payload = ByteArray(16 * 1024) { 11 }
+        val sleeps = Collections.synchronizedList(mutableListOf<Long>())
+        val attempt429 = AtomicInteger(0)
+        val errHits = Collections.synchronizedMap(mutableMapOf<Int, AtomicInteger>())
+
+        val server = startServer()
+        server.createContext("/retry429.mp4") { ex ->
+            val count = attempt429.incrementAndGet()
+            if (count == 1) {
+                ex.responseHeaders.add("Retry-After", "2")
+                ex.sendResponseHeaders(429, -1)
+                ex.close()
+                return@createContext
+            }
+            if (count == 2) {
+                ex.sendResponseHeaders(503, -1)
+                ex.close()
+                return@createContext
+            }
+            val range = ex.requestHeaders.getFirst("Range")!!
+            val bounds = range.removePrefix("bytes=").split("-")
+            val start = bounds[0].toInt()
+            val end = bounds[1].toInt().coerceAtMost(payload.lastIndex)
+            val slice = payload.copyOfRange(start, end + 1)
+            ex.responseHeaders.add("Content-Type", "video/mp4")
+            ex.responseHeaders.add("Content-Range", "bytes $start-$end/${payload.size}")
+            ex.sendResponseHeaders(206, slice.size.toLong())
+            ex.responseBody.use { it.write(slice) }
+        }
+        for (code in listOf(401, 403, 404, 410)) {
+            val counter = AtomicInteger(0)
+            errHits[code] = counter
+            server.createContext("/err$code.mp4") { ex ->
+                counter.incrementAndGet()
+                ex.sendResponseHeaders(code, -1)
+                ex.close()
+            }
+        }
+
+        val downloader = MultiConnectionHttpDownloader(
+            segmentStore = segmentStore,
+            minBytesPerConnection = 1024L,
+            sleeper = { ms -> sleeps += ms },
+        )
+        val okRes = downloader.download(
+            jobId = jobId,
+            sourceUrl = "http://127.0.0.1:${server.address.port}/retry429.mp4",
+            pageUrl = null,
+            baseHeaders = emptyMap(),
+            stagingDirectory = stagingDir,
+            mode = MediaMode.VIDEO,
+            audioFormat = AudioFormat.MP3,
+            connectionCount = 4,
+            handle = MultiConnectionCancellationHandle(),
+            onProgress = {},
+        )
+        assertTrue(okRes is MultiConnectionResult.Completed)
+        assertTrue(sleeps.any { it == 2000L })
+
+        for (code in listOf(401, 403, 404, 410)) {
+            val errRes = downloader.download(
+                jobId = jobId,
+                sourceUrl = "http://127.0.0.1:${server.address.port}/err$code.mp4",
+                pageUrl = null,
+                baseHeaders = emptyMap(),
+                stagingDirectory = stagingDir,
+                mode = MediaMode.VIDEO,
+                audioFormat = AudioFormat.MP3,
+                connectionCount = 4,
+                handle = MultiConnectionCancellationHandle(),
+                onProgress = {},
+            )
+            assertTrue("Expected Failed on initial HTTP $code, got $errRes", errRes is MultiConnectionResult.Failed)
+            assertEquals("Must not retry HTTP $code", 1, errHits[code]!!.get())
+        }
+    }
+
+    @Test
+    fun `settings helper text accurately reflects direct links without claiming browser captures`() {
+        val helper = context.getString(R.string.desc_multi_connection_helper)
+        assertFalse(helper.contains("browser progressive capture", ignoreCase = true))
+        assertTrue(helper.contains("direct", ignoreCase = true))
     }
 }

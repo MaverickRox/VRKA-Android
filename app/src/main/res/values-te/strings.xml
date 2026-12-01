@@ -354,7 +354,7 @@
     <string name="desc_multi_connection_enabled">సక్రియం చేయబడింది (మద్దతు ఉన్న డైరెక్ట్ ఫైల్‌లకు గరిష్టంగా %1$d కనెక్షన్లు)</string>
     <string name="desc_multi_connection_disabled">నిలిపివేయబడింది (ఎల్లప్పుడూ సింగిల్-స్ట్రీమ్ yt-dlp ఉపయోగించండి)</string>
     <string name="label_multi_connection_count">ఒక డౌన్‌లోడ్‌కు కనెక్షన్లు</string>
-    <string name="desc_multi_connection_helper">డైరెక్ట్ ఫైల్ లింక్‌లు మరియు బ్రౌజర్ ప్రోగ్రెసివ్ క్యాప్చర్‌లకు మాత్రమే వర్తిస్తుంది. రేంజ్ అభ్యర్థనలకు మద్దతు లేకపోతే ఆటోమేటిక్‌గా yt-dlp కి మారుతుంది.</string>
+    <string name="desc_multi_connection_helper">డైరెక్ట్ ఫైల్ లింక్‌లకు (HTTP/HTTPS) మాత్రమే వర్తిస్తుంది. రేంజ్ అభ్యర్థనలకు మద్దతు లేకపోతే ఆటోమేటిక్‌గా yt-dlp కి మారుతుంది.</string>
     <string name="live_alert_short_prep">సిద్ధం</string>
     <string name="live_alert_short_saving">సేవ్</string>
     <string name="live_alert_short_web">వెబ్</string>

@@ -24,13 +24,17 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.RandomAccessFile
+import java.net.SocketTimeoutException
 import java.net.URI
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 
 internal object DirectHttpLinkClassifier {
@@ -165,6 +169,8 @@ internal class MultiConnectionHttpDownloader(
     private val client: OkHttpClient = defaultClient(),
     private val clock: () -> Long = System::currentTimeMillis,
     private val minBytesPerConnection: Long = DEFAULT_MIN_BYTES_PER_CONNECTION,
+    private val sleeper: suspend (Long) -> Unit = { ms -> kotlinx.coroutines.delay(ms) },
+    private val allowSequentialFallbackOnNoRange: Boolean = false,
 ) {
     private data class ResolvedProbe(
         val finalUrl: String,
@@ -174,9 +180,13 @@ internal class MultiConnectionHttpDownloader(
         val contentType: String?,
         val strongEtag: String?,
         val lastModified: String?,
+        val initialResponse: Response? = null,
+        val initialEndByte: Long = -1L,
     )
 
-    private class PreFirstByteFallbackException(val reason: String) : IOException(reason)
+    private class UnusableRangeFallbackException(val reason: String) : IOException(reason)
+
+    private class ValidatorChangedRestartException(val reason: String) : IOException(reason)
 
     private class HttpLinkExpiredException(val statusCode: Int, val reason: String) : IOException(reason)
 
@@ -191,6 +201,32 @@ internal class MultiConnectionHttpDownloader(
         connectionCount: Int,
         handle: MultiConnectionCancellationHandle,
         onProgress: (MultiConnectionProgress) -> Unit,
+    ): MultiConnectionResult = downloadInternal(
+        jobId = jobId,
+        sourceUrl = sourceUrl,
+        pageUrl = pageUrl,
+        baseHeaders = baseHeaders,
+        stagingDirectory = stagingDirectory,
+        mode = mode,
+        audioFormat = audioFormat,
+        connectionCount = connectionCount,
+        handle = handle,
+        onProgress = onProgress,
+        allowCheckpointRestart = true,
+    )
+
+    private suspend fun downloadInternal(
+        jobId: String,
+        sourceUrl: String,
+        pageUrl: String?,
+        baseHeaders: Map<String, String>,
+        stagingDirectory: File,
+        mode: MediaMode,
+        audioFormat: AudioFormat,
+        connectionCount: Int,
+        handle: MultiConnectionCancellationHandle,
+        onProgress: (MultiConnectionProgress) -> Unit,
+        allowCheckpointRestart: Boolean,
     ): MultiConnectionResult = withContext(Dispatchers.IO) {
         if (handle.stopReason == TransferStopReason.PAUSED) return@withContext MultiConnectionResult.Paused
         if (handle.stopReason == TransferStopReason.CANCELLED) return@withContext MultiConnectionResult.Cancelled
@@ -199,19 +235,86 @@ internal class MultiConnectionHttpDownloader(
             SettingsRepository.MIN_MULTI_CONNECTION_COUNT,
             SettingsRepository.MAX_MULTI_CONNECTION_COUNT,
         )
+        val activeConcurrencyCap = AtomicInteger(clampedConnections)
+        val inFlightWorkers = AtomicInteger(0)
 
         val requestContext = RequestContext(
             targetUrl = sourceUrl,
             pageUrl = pageUrl,
-            baseHeaders = baseHeaders,
+            baseHeaders = HeaderValidation.sanitizeHeaders(baseHeaders),
         )
         val initialHeaders = requestContext.resolveHeaders(sourceUrl, allowRange = true)
 
-        val probe = when (val probeOutcome = probeEndpoint(sourceUrl, initialHeaders, handle)) {
-            is ProbeOutcome.Ready -> probeOutcome.probe
-            is ProbeOutcome.Fallback -> return@withContext MultiConnectionResult.FallbackToYtDlp(probeOutcome.reason)
+        val existingSegments = runCatching { segmentStore.forJob(jobId) }.getOrDefault(emptyList())
+        val validResumeSegments = if (existingSegments.isNotEmpty()) {
+            val sorted = existingSegments.sortedBy { it.segmentIndex }
+            val expectedTotal = sorted.sumOf { it.totalBytes }
+            val structurallyOk = isStructurallyValidCheckpoint(sorted, expectedTotal, stagingDirectory)
+            val anyBytesOnDisk = structurallyOk && sorted.any { seg ->
+                val f = File(stagingDirectory, seg.partFilename)
+                f.exists() && f.length() > 0L
+            }
+            if (anyBytesOnDisk) sorted else emptyList()
+        } else {
+            emptyList()
+        }
+
+        val initialOutcome = if (validResumeSegments.isNotEmpty()) {
+            val firstSeg = validResumeSegments.first()
+            val expectedTotal = validResumeSegments.sumOf { it.totalBytes }
+            ProbeOutcome.Ready(
+                ResolvedProbe(
+                    finalUrl = sourceUrl,
+                    scopedHeaders = initialHeaders,
+                    credentialsStillAllowed = true,
+                    totalBytes = expectedTotal,
+                    contentType = null,
+                    strongEtag = firstSeg.etag?.takeIf { !it.startsWith("W/", ignoreCase = true) },
+                    lastModified = firstSeg.lastModified,
+                ),
+            )
+        } else {
+            deleteExistingPartFiles(stagingDirectory, existingSegments)
+            runCatching { segmentStore.deleteForJob(jobId) }
+            negotiateGetFirst(
+                url = sourceUrl,
+                initialHeaders = initialHeaders,
+                requestedConnections = clampedConnections,
+                activeConcurrencyCap = activeConcurrencyCap,
+                handle = handle,
+            )
+        }
+
+        val probe: ResolvedProbe = when (initialOutcome) {
+            is ProbeOutcome.Ready -> initialOutcome.probe
+            is ProbeOutcome.SequentialStream -> {
+                return@withContext streamSequential200Response(
+                    url = initialOutcome.finalUrl,
+                    response = initialOutcome.response,
+                    contentType = initialOutcome.contentType,
+                    totalBytesHint = initialOutcome.totalBytesHint,
+                    stagingDirectory = stagingDirectory,
+                    mode = mode,
+                    audioFormat = audioFormat,
+                    handle = handle,
+                    onProgress = onProgress,
+                )
+            }
+            is ProbeOutcome.Fallback -> {
+                deleteExistingPartFiles(stagingDirectory, existingSegments)
+                runCatching { segmentStore.deleteForJob(jobId) }
+                return@withContext MultiConnectionResult.FallbackToYtDlp(initialOutcome.reason)
+            }
             is ProbeOutcome.LinkExpired -> {
-                return@withContext MultiConnectionResult.LinkExpired(probeOutcome.statusCode, probeOutcome.reason)
+                return@withContext MultiConnectionResult.LinkExpired(initialOutcome.statusCode, initialOutcome.reason)
+            }
+            is ProbeOutcome.Failed -> {
+                deleteExistingPartFiles(stagingDirectory, existingSegments)
+                runCatching { segmentStore.deleteForJob(jobId) }
+                return@withContext MultiConnectionResult.Failed(
+                    error = HttpLinkExpiredException(initialOutcome.statusCode, initialOutcome.reason),
+                    detail = initialOutcome.reason,
+                )
             }
             ProbeOutcome.Paused -> return@withContext MultiConnectionResult.Paused
             ProbeOutcome.Cancelled -> return@withContext MultiConnectionResult.Cancelled
@@ -219,6 +322,8 @@ internal class MultiConnectionHttpDownloader(
 
         val mime = probe.contentType?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT).orEmpty()
         if (mime in NON_DIRECT_MIME_TYPES || mime.startsWith("text/html") || mime.startsWith("application/xhtml")) {
+            runCatching { probe.initialResponse?.close() }
+            cleanupSegmentsAndStore(jobId, validResumeSegments, stagingDirectory)
             return@withContext MultiConnectionResult.FallbackToYtDlp("Unsupported Content-Type: ${probe.contentType}")
         }
 
@@ -233,12 +338,11 @@ internal class MultiConnectionHttpDownloader(
         val maxBySize = (probe.totalBytes / minBytesPerConnection.coerceAtLeast(1L)).toInt().coerceAtLeast(1)
         val targetConnections = clampedConnections.coerceAtMost(maxBySize).coerceAtLeast(1)
 
-        val existingSegments = runCatching { segmentStore.forJob(jobId) }.getOrDefault(emptyList())
         val plan = buildOrResumePlan(
             jobId = jobId,
             probe = probe,
             stagingDirectory = stagingDirectory,
-            existingSegments = existingSegments,
+            existingSegments = validResumeSegments,
             targetConnections = targetConnections,
         )
 
@@ -284,6 +388,12 @@ internal class MultiConnectionHttpDownloader(
                     async(Dispatchers.IO) {
                         semaphore.withPermit {
                             if (handle.isStopped) return@withPermit
+                            val seededResp = if (initialSegment.segmentIndex == 0 && !resumedFromCheckpoint) {
+                                probe.initialResponse
+                            } else {
+                                null
+                            }
+                            val seededEnd = if (seededResp != null) probe.initialEndByte else -1L
                             downloadSegment(
                                 jobId = jobId,
                                 segment = initialSegment,
@@ -295,13 +405,19 @@ internal class MultiConnectionHttpDownloader(
                                 totalDownloaded = totalDownloaded,
                                 overlapVerified = overlapVerified,
                                 overlapMismatchRestarted = overlapMismatchRestarted,
+                                activeConcurrencyCap = activeConcurrencyCap,
+                                inFlightWorkers = inFlightWorkers,
                                 onProgressTick = { emitProgress(force = false) },
+                                allowOverlapRestart = true,
+                                seededResponse = seededResp,
+                                seededEndByte = seededEnd,
                             )
                         }
                     }
                 }.awaitAll()
             }
         } catch (t: Throwable) {
+            runCatching { probe.initialResponse?.close() }
             when (handle.stopReason) {
                 TransferStopReason.PAUSED -> {
                     flushAllSegmentSizesToStore(jobId, segments, stagingDirectory)
@@ -312,17 +428,52 @@ internal class MultiConnectionHttpDownloader(
                 }
                 TransferStopReason.NONE -> Unit
             }
-            if (t is HttpLinkExpiredException) {
-                flushAllSegmentSizesToStore(jobId, segments, stagingDirectory)
-                return@withContext MultiConnectionResult.LinkExpired(t.statusCode, t.reason)
-            }
-            if (t is PreFirstByteFallbackException || (!anyByteWritten.get() && t !is CancellationException)) {
+            if (t is ValidatorChangedRestartException) {
                 cleanupSegmentsAndStore(jobId, segments, stagingDirectory)
-                val reason = (t as? PreFirstByteFallbackException)?.reason ?: (t.message ?: t::class.java.simpleName)
+                if (allowCheckpointRestart) {
+                    return@withContext downloadInternal(
+                        jobId = jobId,
+                        sourceUrl = sourceUrl,
+                        pageUrl = pageUrl,
+                        baseHeaders = baseHeaders,
+                        stagingDirectory = stagingDirectory,
+                        mode = mode,
+                        audioFormat = audioFormat,
+                        connectionCount = connectionCount,
+                        handle = handle,
+                        onProgress = onProgress,
+                        allowCheckpointRestart = false,
+                    )
+                }
+                return@withContext MultiConnectionResult.FallbackToYtDlp(t.reason)
+            }
+            if (t is HttpLinkExpiredException) {
+                if (resumedFromCheckpoint) {
+                    flushAllSegmentSizesToStore(jobId, segments, stagingDirectory)
+                    return@withContext MultiConnectionResult.LinkExpired(t.statusCode, t.reason)
+                }
+                cleanupSegmentsAndStore(jobId, segments, stagingDirectory)
+                return@withContext MultiConnectionResult.Failed(t, t.reason)
+            }
+            if (t is UnusableRangeFallbackException || (!anyByteWritten.get() && t !is CancellationException)) {
+                cleanupSegmentsAndStore(jobId, segments, stagingDirectory)
+                val reason = (t as? UnusableRangeFallbackException)?.reason ?: (t.message ?: t::class.java.simpleName)
+                if (allowSequentialFallbackOnNoRange && t is UnusableRangeFallbackException && reason.contains("HTTP 200", ignoreCase = true)) {
+                    return@withContext downloadSequentialStandalone(
+                        url = probe.finalUrl,
+                        headers = probe.scopedHeaders,
+                        stagingDirectory = stagingDirectory,
+                        mode = mode,
+                        audioFormat = audioFormat,
+                        activeConcurrencyCap = activeConcurrencyCap,
+                        handle = handle,
+                        onProgress = onProgress,
+                    )
+                }
                 return@withContext MultiConnectionResult.FallbackToYtDlp(reason)
             }
             if (t is CancellationException) throw t
-            flushAllSegmentSizesToStore(jobId, segments, stagingDirectory)
+            cleanupSegmentsAndStore(jobId, segments, stagingDirectory)
             return@withContext MultiConnectionResult.Failed(
                 error = t,
                 detail = t.message ?: "Multi-connection transfer failed",
@@ -408,8 +559,12 @@ internal class MultiConnectionHttpDownloader(
         totalDownloaded: AtomicLong,
         overlapVerified: AtomicBoolean,
         overlapMismatchRestarted: AtomicBoolean,
+        activeConcurrencyCap: AtomicInteger,
+        inFlightWorkers: AtomicInteger,
         onProgressTick: () -> Unit,
         allowOverlapRestart: Boolean = true,
+        seededResponse: Response? = null,
+        seededEndByte: Long = -1L,
     ) {
         val partFile = PathGuards.requireInside(stagingDirectory, File(stagingDirectory, segment.partFilename))
         var localWritten = if (partFile.exists()) partFile.length().coerceIn(0L, segment.totalBytes) else 0L
@@ -423,71 +578,103 @@ internal class MultiConnectionHttpDownloader(
                     updatedAt = clock(),
                 )
             }
+            runCatching { seededResponse?.close() }
             return
         }
 
         val overlapLen = if (localWritten > 0L) minOf(localWritten, OVERLAP_BYTES) else 0L
         val rangeStart = segment.startByte + localWritten - overlapLen
         val rangeEnd = segment.endByte
-        val extra = linkedMapOf(
-            "Range" to "bytes=$rangeStart-$rangeEnd",
-            "Accept-Encoding" to "identity",
-        )
-        if (!validator.isNullOrBlank()) {
-            extra["If-Range"] = validator
+
+        val response = if (seededResponse != null && localWritten == 0L && seededEndByte >= segment.startByte) {
+            seededResponse
+        } else {
+            runCatching { seededResponse?.close() }
+            val extra = linkedMapOf(
+                "Range" to "bytes=$rangeStart-$rangeEnd",
+                "Accept-Encoding" to "identity",
+            )
+            if (!validator.isNullOrBlank()) {
+                extra["If-Range"] = validator
+            }
+            while (inFlightWorkers.get() >= activeConcurrencyCap.get() && !handle.isStopped) {
+                sleeper(25L)
+            }
+            if (handle.isStopped) return
+            inFlightWorkers.incrementAndGet()
+            try {
+                executeHopWithRetry(
+                    url = probe.finalUrl,
+                    headers = probe.scopedHeaders,
+                    extraHeaders = extra,
+                    activeConcurrencyCap = activeConcurrencyCap,
+                    handle = handle,
+                )?.response ?: return
+            } finally {
+                inFlightWorkers.decrementAndGet()
+            }
         }
 
-        val response = executeWithOriginScopedRedirects(
-            initialUrl = probe.finalUrl,
-            initialHeaders = probe.scopedHeaders,
-            initialCredentialsAllowed = probe.credentialsStillAllowed,
-            method = "GET",
-            extraHeaders = extra,
-            handle = handle,
-        ) ?: return
-
         var shouldRestartWithoutOverlap = false
+        var needsContinuationTail = false
         response.use { resp ->
             val code = resp.code
             if (code == 401 || code == 403 || code == 404 || code == 410) {
                 throw HttpLinkExpiredException(code, "Range request rejected with HTTP $code")
             }
             if (code == 200) {
-                val reason = if (!validator.isNullOrBlank()) {
-                    "Server returned HTTP 200 instead of 206 (If-Range mismatch or range unsupported)"
-                } else {
-                    "Server returned HTTP 200 instead of 206 (range unsupported)"
+                if (!validator.isNullOrBlank() && localWritten > 0L) {
+                    throw ValidatorChangedRestartException("Server returned HTTP 200 instead of 206 (If-Range mismatch)")
                 }
-                if (!anyByteWritten.get()) {
-                    throw PreFirstByteFallbackException(reason)
-                }
-                throw IOException(reason)
+                throw UnusableRangeFallbackException("Server returned HTTP 200 instead of 206 (range unsupported)")
             }
-            if (code == 412 || code == 416) {
-                val reason = "Range precondition failed (HTTP $code)"
-                if (!anyByteWritten.get()) {
-                    throw PreFirstByteFallbackException(reason)
-                }
-                throw IOException(reason)
+            if (code == 412) {
+                throw ValidatorChangedRestartException("Range precondition failed (HTTP 412)")
+            }
+            if (code == 416) {
+                throw UnusableRangeFallbackException("Range not satisfiable (HTTP 416)")
             }
             if (code != 206) {
-                val reason = "Unexpected HTTP $code for range $rangeStart-$rangeEnd"
-                if (!anyByteWritten.get()) {
-                    throw PreFirstByteFallbackException(reason)
-                }
-                throw IOException(reason)
+                throw UnusableRangeFallbackException("Unexpected HTTP $code for range $rangeStart-$rangeEnd")
+            }
+
+            val respContentType = resp.header("Content-Type")?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT).orEmpty()
+            if (respContentType.startsWith("text/html") || respContentType.startsWith("application/xhtml")) {
+                throw UnusableRangeFallbackException("Server returned HTML payload during transfer ($respContentType)")
+            }
+
+            // Detect remote resource change mid-transfer or on resume before mutating partial files
+            val respStrongEtag = resp.header("ETag")?.trim()?.takeIf { it.isNotBlank() && !it.startsWith("W/", ignoreCase = true) }
+            val respLastMod = resp.header("Last-Modified")?.trim()?.takeIf { it.isNotBlank() }
+            if (probe.strongEtag != null && respStrongEtag != null && respStrongEtag != probe.strongEtag) {
+                throw ValidatorChangedRestartException("Remote ETag changed during transfer")
+            }
+            if (probe.strongEtag == null && probe.lastModified != null && respLastMod != null && respLastMod != probe.lastModified) {
+                throw ValidatorChangedRestartException("Remote Last-Modified changed during transfer")
             }
 
             val contentRange = resp.header("Content-Range").orEmpty()
             val parsedRange = parseContentRange(contentRange)
-            if (parsedRange == null || parsedRange.start != rangeStart ||
+            val expectedWindowEnd = if (seededResponse != null && resp === seededResponse) seededEndByte else rangeEnd
+            if (parsedRange == null ||
+                parsedRange.start != rangeStart ||
+                parsedRange.end < rangeStart ||
+                parsedRange.end > expectedWindowEnd ||
                 (parsedRange.total != null && parsedRange.total != probe.totalBytes)
             ) {
-                val reason = "Invalid Content-Range '$contentRange' for requested $rangeStart-$rangeEnd/${probe.totalBytes}"
-                if (!anyByteWritten.get()) {
-                    throw PreFirstByteFallbackException(reason)
+                if (parsedRange?.total != null && parsedRange.total != probe.totalBytes && localWritten > 0L) {
+                    throw ValidatorChangedRestartException("Remote total size changed from ${probe.totalBytes} to ${parsedRange.total}")
                 }
-                throw IOException(reason)
+                throw UnusableRangeFallbackException("Invalid Content-Range '$contentRange' for requested $rangeStart-$rangeEnd/${probe.totalBytes}")
+            }
+
+            val declaredLength = resp.header("Content-Length")?.trim()?.toLongOrNull()
+            val expectedSliceLength = parsedRange.end - parsedRange.start + 1L
+            if (declaredLength != null && declaredLength != expectedSliceLength) {
+                throw UnusableRangeFallbackException("Mismatched Content-Length $declaredLength for Content-Range $contentRange")
+            }
+            if (parsedRange.end < rangeEnd && !(seededResponse != null && resp === seededResponse)) {
+                needsContinuationTail = true
             }
 
             val body = resp.body
@@ -527,6 +714,7 @@ internal class MultiConnectionHttpDownloader(
                 overlapVerified.set(true)
             }
 
+            val targetBytesAfterWindow = (parsedRange.end - segment.startByte + 1L).coerceAtMost(segment.totalBytes)
             val buffer = ByteArray(IO_BUFFER_SIZE)
             var bytesSinceFlush = 0L
             var lastFlushAtMs = clock()
@@ -536,8 +724,8 @@ internal class MultiConnectionHttpDownloader(
                 if (localWritten > 0L && partFile.length() != localWritten) {
                     fos.channel.truncate(localWritten)
                 }
-                while (!handle.isStopped && localWritten < segment.totalBytes) {
-                    val remaining = (segment.totalBytes - localWritten).toInt().coerceAtMost(buffer.size)
+                while (!handle.isStopped && localWritten < targetBytesAfterWindow) {
+                    val remaining = (targetBytesAfterWindow - localWritten).toInt().coerceAtMost(buffer.size)
                     val read = try {
                         stream.read(buffer, 0, remaining)
                     } catch (e: IOException) {
@@ -581,11 +769,14 @@ internal class MultiConnectionHttpDownloader(
                 )
             }
 
-            if (!handle.isStopped && localWritten < segment.totalBytes) {
-                throw IOException("Segment ${segment.segmentIndex} ended prematurely at $localWritten/${segment.totalBytes} bytes")
+            if (!handle.isStopped && localWritten < targetBytesAfterWindow) {
+                throw IOException("Segment ${segment.segmentIndex} ended prematurely at $localWritten/$targetBytesAfterWindow bytes")
+            }
+            if (localWritten < segment.totalBytes && seededResponse != null && resp === seededResponse) {
+                needsContinuationTail = true
             }
         }
-        if (shouldRestartWithoutOverlap && !handle.isStopped) {
+        if ((shouldRestartWithoutOverlap || needsContinuationTail) && !handle.isStopped) {
             downloadSegment(
                 jobId = jobId,
                 segment = segment,
@@ -597,41 +788,52 @@ internal class MultiConnectionHttpDownloader(
                 totalDownloaded = totalDownloaded,
                 overlapVerified = overlapVerified,
                 overlapMismatchRestarted = overlapMismatchRestarted,
+                activeConcurrencyCap = activeConcurrencyCap,
+                inFlightWorkers = inFlightWorkers,
                 onProgressTick = onProgressTick,
-                allowOverlapRestart = false,
+                allowOverlapRestart = if (shouldRestartWithoutOverlap) false else allowOverlapRestart,
+                seededResponse = null,
+                seededEndByte = -1L,
             )
         }
     }
 
     private sealed class ProbeOutcome {
         data class Ready(val probe: ResolvedProbe) : ProbeOutcome()
+        data class SequentialStream(
+            val finalUrl: String,
+            val response: Response,
+            val contentType: String?,
+            val totalBytesHint: Long?,
+        ) : ProbeOutcome()
         data class Fallback(val reason: String) : ProbeOutcome()
         data class LinkExpired(val statusCode: Int, val reason: String) : ProbeOutcome()
+        data class Failed(val statusCode: Int, val reason: String) : ProbeOutcome()
         data object Paused : ProbeOutcome()
         data object Cancelled : ProbeOutcome()
     }
 
-    private fun probeEndpoint(
+    private suspend fun negotiateGetFirst(
         url: String,
         initialHeaders: Map<String, String>,
+        requestedConnections: Int,
+        activeConcurrencyCap: AtomicInteger,
         handle: MultiConnectionCancellationHandle,
     ): ProbeOutcome {
-        var resolvedUrl = url
-        var resolvedHeaders = initialHeaders
-        var credsAllowed = true
-        var contentLength = -1L
-        var acceptRanges = ""
-        var contentType: String? = null
-        var rawEtag: String? = null
-        var lastModified: String? = null
-        var confirmedRangeSupport = false
-
-        val headResult = runCatching {
-            executeHeadOrRangeHop(
+        val windowSize = if (requestedConnections <= 1) {
+            INITIAL_SINGLE_CONN_WINDOW_BYTES
+        } else {
+            minBytesPerConnection.coerceIn(MIN_NEGOTIATION_WINDOW_BYTES, MAX_NEGOTIATION_WINDOW_BYTES)
+        }
+        val hopResult = runCatching {
+            executeHopWithRetry(
                 url = url,
                 headers = initialHeaders,
-                method = "HEAD",
-                extraHeaders = mapOf("Accept-Encoding" to "identity"),
+                extraHeaders = mapOf(
+                    "Range" to "bytes=0-${windowSize - 1L}",
+                    "Accept-Encoding" to "identity",
+                ),
+                activeConcurrencyCap = activeConcurrencyCap,
                 handle = handle,
             )
         }
@@ -639,107 +841,198 @@ internal class MultiConnectionHttpDownloader(
         if (handle.stopReason == TransferStopReason.PAUSED) return ProbeOutcome.Paused
         if (handle.stopReason == TransferStopReason.CANCELLED) return ProbeOutcome.Cancelled
 
-        headResult.onSuccess { hop ->
-            if (hop != null) {
-                hop.response.use { resp ->
-                    resolvedUrl = hop.finalUrl
-                    resolvedHeaders = hop.scopedHeaders
-                    credsAllowed = hop.credentialsStillAllowed
-                    contentType = resp.header("Content-Type")
-                    if (resp.isSuccessful) {
-                        contentLength = resp.header("Content-Length")?.trim()?.toLongOrNull() ?: -1L
-                        acceptRanges = resp.header("Accept-Ranges")?.trim()?.lowercase(Locale.ROOT).orEmpty()
-                        rawEtag = resp.header("ETag")?.trim()
-                        lastModified = resp.header("Last-Modified")?.trim()
-                        if (acceptRanges == "bytes") {
-                            confirmedRangeSupport = true
-                        }
-                    }
+        val hop = hopResult.getOrElse { err ->
+            return ProbeOutcome.Fallback("Endpoint probe failed before first byte: ${err.message ?: err::class.java.simpleName}")
+        } ?: return ProbeOutcome.Cancelled
+
+        val resp = hop.response
+        val code = resp.code
+        val contentType = resp.header("Content-Type")
+        val mime = contentType?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT).orEmpty()
+        if (mime in NON_DIRECT_MIME_TYPES || mime.startsWith("text/html") || mime.startsWith("application/xhtml")) {
+            resp.close()
+            return ProbeOutcome.Fallback("Non-direct Content-Type: $contentType")
+        }
+
+        when (code) {
+            206 -> {
+                val contentRange = resp.header("Content-Range").orEmpty()
+                val parsed = parseContentRange(contentRange)
+                val declaredLen = resp.header("Content-Length")?.trim()?.toLongOrNull()
+                if (parsed == null ||
+                    parsed.start != 0L ||
+                    parsed.total == null ||
+                    parsed.total <= 0L ||
+                    (declaredLen != null && declaredLen != (parsed.end - parsed.start + 1L))
+                ) {
+                    resp.close()
+                    return ProbeOutcome.Fallback("Server 206 response lacked valid Content-Range or length metadata")
                 }
-            }
-        }
-
-        val preliminaryMime = contentType?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT).orEmpty()
-        if (preliminaryMime in NON_DIRECT_MIME_TYPES ||
-            preliminaryMime.startsWith("text/html") ||
-            preliminaryMime.startsWith("application/xhtml")
-        ) {
-            return ProbeOutcome.Fallback("Non-direct Content-Type from HEAD: $contentType")
-        }
-
-        // If HEAD didn't confirm bytes + length (e.g. 405, missing Accept-Ranges, or missing Content-Length),
-        // perform a zero-payload single-byte range probe without committing to full transfer.
-        if (!confirmedRangeSupport || contentLength <= 0L) {
-            val rangeProbe = runCatching {
-                executeHeadOrRangeHop(
-                    url = resolvedUrl,
-                    headers = resolvedHeaders,
-                    method = "GET",
-                    extraHeaders = mapOf(
-                        "Range" to "bytes=0-0",
-                        "Accept-Encoding" to "identity",
+                val rawEtag = resp.header("ETag")?.trim()
+                val lastModified = resp.header("Last-Modified")?.trim()
+                val strongEtag = rawEtag?.takeIf { it.isNotBlank() && !it.startsWith("W/", ignoreCase = true) }
+                return ProbeOutcome.Ready(
+                    ResolvedProbe(
+                        finalUrl = hop.finalUrl,
+                        scopedHeaders = hop.scopedHeaders,
+                        credentialsStillAllowed = hop.credentialsStillAllowed,
+                        totalBytes = parsed.total,
+                        contentType = contentType,
+                        strongEtag = strongEtag,
+                        lastModified = lastModified?.takeIf { it.isNotBlank() },
+                        initialResponse = resp,
+                        initialEndByte = parsed.end.coerceAtMost(parsed.total - 1L),
                     ),
-                    handle = handle,
                 )
             }
-
-            if (handle.stopReason == TransferStopReason.PAUSED) return ProbeOutcome.Paused
-            if (handle.stopReason == TransferStopReason.CANCELLED) return ProbeOutcome.Cancelled
-
-            val hop = rangeProbe.getOrElse { err ->
-                return ProbeOutcome.Fallback("Endpoint probe failed before first byte: ${err.message ?: err::class.java.simpleName}")
-            } ?: return ProbeOutcome.Cancelled
-
-            hop.response.use { resp ->
-                resolvedUrl = hop.finalUrl
-                resolvedHeaders = hop.scopedHeaders
-                credsAllowed = hop.credentialsStillAllowed
-                contentType = resp.header("Content-Type") ?: contentType
-                rawEtag = resp.header("ETag")?.trim() ?: rawEtag
-                lastModified = resp.header("Last-Modified")?.trim() ?: lastModified
-
-                when (resp.code) {
-                    206 -> {
-                        val parsed = parseContentRange(resp.header("Content-Range").orEmpty())
-                        if (parsed == null || parsed.start != 0L || parsed.total == null || parsed.total <= 0L) {
-                            return ProbeOutcome.Fallback("Server 206 probe lacked deterministic total Content-Range")
-                        }
-                        contentLength = parsed.total
-                        confirmedRangeSupport = true
-                    }
-                    200 -> {
-                        return ProbeOutcome.Fallback("Server returned HTTP 200 to Range probe (no byte-range support)")
-                    }
-                    401, 403, 404, 410 -> {
-                        return ProbeOutcome.LinkExpired(resp.code, "Endpoint probe returned HTTP ${resp.code}")
-                    }
-                    else -> {
-                        return ProbeOutcome.Fallback("Endpoint probe returned HTTP ${resp.code}")
-                    }
+            200 -> {
+                if (allowSequentialFallbackOnNoRange) {
+                    val contentLength = resp.header("Content-Length")?.trim()?.toLongOrNull()?.takeIf { it > 0L }
+                    return ProbeOutcome.SequentialStream(
+                        finalUrl = hop.finalUrl,
+                        response = resp,
+                        contentType = contentType,
+                        totalBytesHint = contentLength,
+                    )
                 }
+                resp.close()
+                return ProbeOutcome.Fallback("Server returned HTTP 200 to Range request (no byte-range support)")
+            }
+            401, 403, 404, 410 -> {
+                resp.close()
+                return ProbeOutcome.Failed(code, "Endpoint probe returned HTTP $code")
+            }
+            else -> {
+                resp.close()
+                return ProbeOutcome.Fallback("Endpoint probe returned HTTP $code")
             }
         }
+    }
 
-        if (!confirmedRangeSupport || contentLength <= 0L) {
-            return ProbeOutcome.Fallback("Byte-range requests or Content-Length unsupported")
+    private suspend fun downloadSequentialStandalone(
+        url: String,
+        headers: Map<String, String>,
+        stagingDirectory: File,
+        mode: MediaMode,
+        audioFormat: AudioFormat,
+        activeConcurrencyCap: AtomicInteger,
+        handle: MultiConnectionCancellationHandle,
+        onProgress: (MultiConnectionProgress) -> Unit,
+    ): MultiConnectionResult {
+        val hop = runCatching {
+            executeHopWithRetry(
+                url = url,
+                headers = headers,
+                extraHeaders = mapOf("Accept-Encoding" to "identity"),
+                activeConcurrencyCap = activeConcurrencyCap,
+                handle = handle,
+            )
+        }.getOrElse { err ->
+            return MultiConnectionResult.FallbackToYtDlp("Sequential retry failed: ${err.message}")
+        } ?: return MultiConnectionResult.Cancelled
+
+        val resp = hop.response
+        if (resp.code in setOf(401, 403, 404, 410)) {
+            val code = resp.code
+            resp.close()
+            return MultiConnectionResult.Failed(HttpLinkExpiredException(code, "Sequential request returned HTTP $code"), "HTTP $code")
         }
-
-        val strongEtag = rawEtag?.takeIf {
-            it.isNotBlank() && !it.startsWith("W/", ignoreCase = true)
+        if (!resp.isSuccessful) {
+            val code = resp.code
+            resp.close()
+            return MultiConnectionResult.FallbackToYtDlp("Sequential request returned HTTP $code")
         }
-        val normalizedLastModified = lastModified?.takeIf { it.isNotBlank() }
-
-        return ProbeOutcome.Ready(
-            ResolvedProbe(
-                finalUrl = resolvedUrl,
-                scopedHeaders = resolvedHeaders,
-                credentialsStillAllowed = credsAllowed,
-                totalBytes = contentLength,
-                contentType = contentType,
-                strongEtag = strongEtag,
-                lastModified = normalizedLastModified,
-            ),
+        val contentType = resp.header("Content-Type")
+        val contentLength = resp.header("Content-Length")?.trim()?.toLongOrNull()?.takeIf { it > 0L }
+        return streamSequential200Response(
+            url = hop.finalUrl,
+            response = resp,
+            contentType = contentType,
+            totalBytesHint = contentLength,
+            stagingDirectory = stagingDirectory,
+            mode = mode,
+            audioFormat = audioFormat,
+            handle = handle,
+            onProgress = onProgress,
         )
+    }
+
+    private fun streamSequential200Response(
+        url: String,
+        response: Response,
+        contentType: String?,
+        totalBytesHint: Long?,
+        stagingDirectory: File,
+        mode: MediaMode,
+        audioFormat: AudioFormat,
+        handle: MultiConnectionCancellationHandle,
+        onProgress: (MultiConnectionProgress) -> Unit,
+    ): MultiConnectionResult {
+        val ext = DirectHttpLinkClassifier.inferOutputExtension(
+            url = url,
+            contentType = contentType,
+            mode = mode,
+            audioFormat = audioFormat,
+        )
+        val outputFile = PathGuards.requireInside(stagingDirectory, File(stagingDirectory, "media.$ext"))
+        val tempFile = PathGuards.requireInside(stagingDirectory, File(stagingDirectory, "${outputFile.name}.seqpart"))
+        if (tempFile.exists()) tempFile.delete()
+        var written = 0L
+        val startedAtMs = clock()
+        var lastEmitAtMs = 0L
+
+        return response.use { resp ->
+            try {
+                val stream = resp.body.byteStream()
+                val buffer = ByteArray(IO_BUFFER_SIZE)
+                FileOutputStream(tempFile).use { fos ->
+                    while (!handle.isStopped) {
+                        val read = stream.read(buffer)
+                        if (read <= 0) break
+                        fos.write(buffer, 0, read)
+                        written += read
+                        val now = clock()
+                        if (now - lastEmitAtMs >= PROGRESS_THROTTLE_MS) {
+                            lastEmitAtMs = now
+                            val elapsed = (now - startedAtMs).coerceAtLeast(1L)
+                            val speed = (written * 1000L) / elapsed
+                            onProgress(MultiConnectionProgress(written, totalBytesHint ?: written, speed, null))
+                        }
+                    }
+                    fos.fd.sync()
+                }
+                when (handle.stopReason) {
+                    TransferStopReason.PAUSED -> {
+                        runCatching { tempFile.delete() }
+                        return@use MultiConnectionResult.Paused
+                    }
+                    TransferStopReason.CANCELLED -> {
+                        runCatching { tempFile.delete() }
+                        return@use MultiConnectionResult.Cancelled
+                    }
+                    TransferStopReason.NONE -> Unit
+                }
+                if (totalBytesHint != null && written != totalBytesHint) {
+                    runCatching { tempFile.delete() }
+                    return@use MultiConnectionResult.FallbackToYtDlp("Sequential body truncated at $written/$totalBytesHint bytes")
+                }
+                Files.move(tempFile.toPath(), outputFile.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                onProgress(MultiConnectionProgress(written, written, 0L, 0L))
+                MultiConnectionResult.Completed(
+                    outputFile = outputFile,
+                    totalBytes = written,
+                    finalUrl = url,
+                    connectionsUsed = 1,
+                    resumedFromCheckpoint = false,
+                    overlapVerified = false,
+                    overlapMismatchRestarted = false,
+                )
+            } catch (t: Throwable) {
+                runCatching { tempFile.delete() }
+                if (t is CancellationException) throw t
+                MultiConnectionResult.FallbackToYtDlp(t.message ?: "Sequential stream failed")
+            }
+        }
     }
 
     private data class HopResponse(
@@ -748,6 +1041,76 @@ internal class MultiConnectionHttpDownloader(
         val credentialsStillAllowed: Boolean,
         val response: Response,
     )
+
+    private suspend fun executeHopWithRetry(
+        url: String,
+        headers: Map<String, String>,
+        extraHeaders: Map<String, String>,
+        activeConcurrencyCap: AtomicInteger,
+        handle: MultiConnectionCancellationHandle,
+    ): HopResponse? {
+        for (attempt in 0..MAX_TRANSIENT_RETRIES) {
+            if (handle.isStopped) return null
+            val result = runCatching {
+                executeHeadOrRangeHop(
+                    url = url,
+                    headers = headers,
+                    method = "GET",
+                    extraHeaders = extraHeaders,
+                    handle = handle,
+                )
+            }
+            if (handle.isStopped) return null
+
+            val err = result.exceptionOrNull()
+            if (err != null) {
+                if (err is SecurityException || attempt >= MAX_TRANSIENT_RETRIES ||
+                    (err !is SocketTimeoutException && err !is IOException)
+                ) {
+                    throw err
+                }
+                sleeper(TRANSIENT_RETRY_BASE_MS shl attempt)
+                continue
+            }
+
+            val hop = result.getOrNull() ?: return null
+            val code = hop.response.code
+            if (code == 429 || code == 500 || code == 502 || code == 503 || code == 504) {
+                val retryAfter = hop.response.header("Retry-After")
+                if (code == 429 || code == 503) {
+                    val cur = activeConcurrencyCap.get()
+                    if (cur > 1) activeConcurrencyCap.compareAndSet(cur, (cur / 2).coerceAtLeast(1))
+                }
+                if (attempt < MAX_TRANSIENT_RETRIES) {
+                    hop.response.close()
+                    val delayMs = if (code == 429 || retryAfter != null) {
+                        parseRetryAfterMs(retryAfter, clock())
+                    } else {
+                        TRANSIENT_RETRY_BASE_MS shl attempt
+                    }
+                    sleeper(delayMs)
+                    continue
+                }
+            }
+            return hop
+        }
+        return null
+    }
+
+    private fun parseRetryAfterMs(headerValue: String?, nowMs: Long): Long {
+        val raw = headerValue?.trim()
+        if (raw.isNullOrBlank()) return DEFAULT_RATE_LIMIT_DELAY_MS
+        raw.toLongOrNull()?.let { seconds ->
+            return (seconds * 1000L).coerceIn(MIN_RETRY_DELAY_MS, MAX_RETRY_AFTER_MS)
+        }
+        val parsedDateMs = runCatching {
+            ZonedDateTime.parse(raw, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli()
+        }.getOrNull()
+        if (parsedDateMs != null) {
+            return (parsedDateMs - nowMs).coerceIn(MIN_RETRY_DELAY_MS, MAX_RETRY_AFTER_MS)
+        }
+        return DEFAULT_RATE_LIMIT_DELAY_MS
+    }
 
     private fun executeHeadOrRangeHop(
         url: String,
@@ -811,28 +1174,6 @@ internal class MultiConnectionHttpDownloader(
         throw IOException("Too many redirects ($MAX_REDIRECTS)")
     }
 
-    private fun executeWithOriginScopedRedirects(
-        initialUrl: String,
-        initialHeaders: Map<String, String>,
-        initialCredentialsAllowed: Boolean,
-        method: String,
-        extraHeaders: Map<String, String>,
-        handle: MultiConnectionCancellationHandle,
-    ): Response? = executeHeadOrRangeHop(
-        url = initialUrl,
-        headers = initialHeaders,
-        method = method,
-        extraHeaders = extraHeaders,
-        handle = handle,
-    )?.let { hop ->
-        // Re-check credentials if executeHeadOrRangeHop stepped further from initialCredentialsAllowed
-        if (!initialCredentialsAllowed && hop.finalUrl != initialUrl) {
-            hop.response
-        } else {
-            hop.response
-        }
-    }
-
     private data class SegmentPlan(
         val segments: List<DownloadSegmentRecord>,
         val resumed: Boolean,
@@ -845,7 +1186,8 @@ internal class MultiConnectionHttpDownloader(
         existingSegments: List<DownloadSegmentRecord>,
         targetConnections: Int,
     ): SegmentPlan {
-        if (existingSegments.isNotEmpty() && isCompatibleCheckpoint(existingSegments, probe, stagingDirectory)) {
+        val valid = existingSegments.isNotEmpty() && isStructurallyValidCheckpoint(existingSegments, probe.totalBytes, stagingDirectory)
+        if (valid) {
             val reconciled = existingSegments.sortedBy { it.segmentIndex }.map { seg ->
                 val partFile = File(stagingDirectory, seg.partFilename)
                 val onDisk = if (partFile.exists()) partFile.length().coerceIn(0L, seg.totalBytes) else 0L
@@ -865,44 +1207,96 @@ internal class MultiConnectionHttpDownloader(
 
         val now = clock()
         val n = targetConnections.coerceAtLeast(1)
-        val baseSize = probe.totalBytes / n
-        val remainder = probe.totalBytes % n
-        var cursor = 0L
         val fresh = ArrayList<DownloadSegmentRecord>(n)
-        for (index in 0 until n) {
-            val length = baseSize + if (index < remainder) 1L else 0L
-            if (length <= 0L) continue
-            val start = cursor
-            val end = cursor + length - 1L
-            cursor = end + 1L
-            val partFilename = "seg-$index.part"
-            PathGuards.requireInside(stagingDirectory, File(stagingDirectory, partFilename))
+        if (probe.initialEndByte >= 0L && probe.initialEndByte < probe.totalBytes - 1L && n >= 2) {
+            // Segment 0 owns the exact byte slice already streamed by the GET-first handshake.
+            val seg0End = probe.initialEndByte
+            val seg0Len = seg0End + 1L
+            val part0 = "seg-0.part"
+            PathGuards.requireInside(stagingDirectory, File(stagingDirectory, part0))
             fresh += DownloadSegmentRecord(
                 jobId = jobId,
-                segmentIndex = index,
+                segmentIndex = 0,
                 url = probe.finalUrl,
-                startByte = start,
-                endByte = end,
+                startByte = 0L,
+                endByte = seg0End,
                 downloadedBytes = 0L,
-                totalBytes = length,
+                totalBytes = seg0Len,
                 etag = probe.strongEtag,
                 lastModified = probe.lastModified,
-                partFilename = partFilename,
+                partFilename = part0,
                 completed = false,
                 updatedAt = now,
             )
+            var cursor = seg0End + 1L
+            val tailBytes = probe.totalBytes - cursor
+            val tailCount = (n - 1).coerceAtLeast(1).coerceAtMost(tailBytes.toInt().coerceAtLeast(1))
+            val baseSize = tailBytes / tailCount
+            val remainder = tailBytes % tailCount
+            for (tailIdx in 0 until tailCount) {
+                val length = baseSize + if (tailIdx < remainder) 1L else 0L
+                if (length <= 0L) continue
+                val start = cursor
+                val end = cursor + length - 1L
+                cursor = end + 1L
+                val segIndex = tailIdx + 1
+                val partFilename = "seg-$segIndex.part"
+                PathGuards.requireInside(stagingDirectory, File(stagingDirectory, partFilename))
+                fresh += DownloadSegmentRecord(
+                    jobId = jobId,
+                    segmentIndex = segIndex,
+                    url = probe.finalUrl,
+                    startByte = start,
+                    endByte = end,
+                    downloadedBytes = 0L,
+                    totalBytes = length,
+                    etag = probe.strongEtag,
+                    lastModified = probe.lastModified,
+                    partFilename = partFilename,
+                    completed = false,
+                    updatedAt = now,
+                )
+            }
+        } else {
+            val baseSize = probe.totalBytes / n
+            val remainder = probe.totalBytes % n
+            var cursor = 0L
+            for (index in 0 until n) {
+                val length = baseSize + if (index < remainder) 1L else 0L
+                if (length <= 0L) continue
+                val start = cursor
+                val end = cursor + length - 1L
+                cursor = end + 1L
+                val partFilename = "seg-$index.part"
+                PathGuards.requireInside(stagingDirectory, File(stagingDirectory, partFilename))
+                fresh += DownloadSegmentRecord(
+                    jobId = jobId,
+                    segmentIndex = index,
+                    url = probe.finalUrl,
+                    startByte = start,
+                    endByte = end,
+                    downloadedBytes = 0L,
+                    totalBytes = length,
+                    etag = probe.strongEtag,
+                    lastModified = probe.lastModified,
+                    partFilename = partFilename,
+                    completed = false,
+                    updatedAt = now,
+                )
+            }
         }
         runCatching { segmentStore.replaceForJob(jobId, fresh) }
         return SegmentPlan(segments = fresh, resumed = false)
     }
 
-    private fun isCompatibleCheckpoint(
+    private fun isStructurallyValidCheckpoint(
         segments: List<DownloadSegmentRecord>,
-        probe: ResolvedProbe,
+        expectedTotalBytes: Long,
         stagingDirectory: File,
     ): Boolean {
+        if (expectedTotalBytes <= 0L) return false
         val sorted = segments.sortedBy { it.segmentIndex }
-        if (sorted.sumOf { it.totalBytes } != probe.totalBytes) return false
+        if (sorted.sumOf { it.totalBytes } != expectedTotalBytes) return false
         var expectedStart = 0L
         for ((idx, seg) in sorted.withIndex()) {
             if (seg.segmentIndex != idx) return false
@@ -914,17 +1308,7 @@ internal class MultiConnectionHttpDownloader(
             if (file.exists() && file.length() > seg.totalBytes) return false
             expectedStart = seg.endByte + 1L
         }
-        if (expectedStart != probe.totalBytes) return false
-
-        val savedEtag = sorted.first().etag
-        val savedLastMod = sorted.first().lastModified
-        if (probe.strongEtag != null || savedEtag != null) {
-            return probe.strongEtag != null && savedEtag == probe.strongEtag
-        }
-        if (probe.lastModified != null || savedLastMod != null) {
-            return probe.lastModified != null && savedLastMod == probe.lastModified
-        }
-        return true
+        return expectedStart == expectedTotalBytes
     }
 
     private fun deleteExistingPartFiles(stagingDirectory: File, segments: List<DownloadSegmentRecord>) {
@@ -983,9 +1367,17 @@ internal class MultiConnectionHttpDownloader(
 
     companion object {
         private const val MAX_REDIRECTS = 5
+        private const val MAX_TRANSIENT_RETRIES = 2
         private const val IO_BUFFER_SIZE = 32 * 1024
         private const val CHECKPOINT_FLUSH_BYTES = 256L * 1024L
         private const val CHECKPOINT_FLUSH_INTERVAL_MS = 2_000L
+        private const val MIN_NEGOTIATION_WINDOW_BYTES = 512L
+        private const val MAX_NEGOTIATION_WINDOW_BYTES = 4096L
+        private const val INITIAL_SINGLE_CONN_WINDOW_BYTES = 99_999_999L
+        private const val MIN_RETRY_DELAY_MS = 100L
+        private const val DEFAULT_RATE_LIMIT_DELAY_MS = 500L
+        private const val MAX_RETRY_AFTER_MS = 10_000L
+        private const val TRANSIENT_RETRY_BASE_MS = 250L
         const val OVERLAP_BYTES = 65_536L
         private const val PROGRESS_THROTTLE_MS = 250L
         const val DEFAULT_MIN_BYTES_PER_CONNECTION = 64L * 1024L

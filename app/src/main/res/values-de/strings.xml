@@ -354,7 +354,7 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="desc_multi_connection_enabled">Aktiviert (bis zu %1$d Verbindungen für unterstützte Direktdateien)</string>
     <string name="desc_multi_connection_disabled">Deaktiviert (immer Einzelstream über yt-dlp verwenden)</string>
     <string name="label_multi_connection_count">Verbindungen pro Download</string>
-    <string name="desc_multi_connection_helper">Gilt nur für direkte Dateilinks und progressive Browser-Funde. Wechselt automatisch zu yt-dlp, falls Range-Anfragen nicht unterstützt werden.</string>
+    <string name="desc_multi_connection_helper">Gilt nur für direkte Dateilinks (HTTP/HTTPS). Wechselt automatisch zu yt-dlp, falls Range-Anfragen nicht unterstützt werden.</string>
     <string name="live_alert_short_prep">Vorb.</string>
     <string name="live_alert_short_saving">Speich.</string>
     <string name="live_alert_short_web">Web</string>
