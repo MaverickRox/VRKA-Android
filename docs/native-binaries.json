@@ -162,7 +162,7 @@
       ],
       "sha256": {
         "manifest.json": "319df67ea278e8871fda80ff206159283570d038f81a32e24fb58eab6575ea7a",
-        "background.js": "c2b355a56de0ca862e4845deda24d20fe4e03fdd601ffc3595805b464caea0a5",
+        "background.js": "8204ffd965439a1b2d1e4940974fc6b0cd407660bf5b3212dd04940c421ac3e4",
         "content.js": "f91959c16d57ba5727129b04e1c6889ee108ec9aa23a2da282d336f280d66d7f"
       },
       "upstream": "VRKA Android repository",
