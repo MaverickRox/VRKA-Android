@@ -109,6 +109,7 @@ class VrkaDownloadManager internal constructor(
     private val allowMultiConnectionWithCustomExecutorForTesting: Boolean = false,
     private val customResumeCredentialStore: ResumeCredentialStore? = null,
     private val customHlsResumableDownloader: HlsDashResumableDownloader? = null,
+    private val transferJobWasScheduledOverrideForTesting: Boolean = false,
 ) {
     constructor(
         context: Context,
@@ -150,7 +151,9 @@ class VrkaDownloadManager internal constructor(
     private val store = customStore ?: repository?.jobPersistence ?: JobStore(context)
     /** Set when a user-initiated transfer job is pending or has already started this process. */
     private val transferJobWasScheduled =
-        DownloadTransferRuntime.wasTransferJobInvoked || DownloadTransferScheduler.isScheduled(context)
+        transferJobWasScheduledOverrideForTesting ||
+            DownloadTransferRuntime.wasTransferJobInvoked ||
+            DownloadTransferScheduler.isScheduled(context)
     internal val publisher = customPublisher ?: OutputPublisher(
         context = context,
         settingsRepository = settingsRepository,
@@ -265,19 +268,39 @@ class VrkaDownloadManager internal constructor(
         }
     }
 
-    private fun pickFresherJob(liveJob: DownloadJob, persistedJob: DownloadJob): DownloadJob = when {
-        persistedJob.recoveryRequired && !liveJob.recoveryRequired -> persistedJob
-        persistedJob.attempt > liveJob.attempt -> persistedJob
-        liveJob.attempt > persistedJob.attempt -> liveJob
-        persistedJob.state == JobState.DONE && liveJob.state != JobState.DONE -> persistedJob
-        liveJob.state.isTerminal && !persistedJob.state.isTerminal -> liveJob
-        !liveJob.state.isTerminal && persistedJob.state.isTerminal -> persistedJob
-        liveJob.updatedAt > persistedJob.updatedAt -> liveJob
-        !liveJob.state.isTerminal && !persistedJob.state.isTerminal &&
-            liveJob.updatedAt == persistedJob.updatedAt &&
-            (liveJob.progress > persistedJob.progress ||
-                (persistedJob.state == JobState.QUEUED && liveJob.state != JobState.QUEUED)) -> liveJob
-        else -> persistedJob
+    private fun pickFresherJob(liveJob: DownloadJob, persistedJob: DownloadJob): DownloadJob {
+        val winner = when {
+            persistedJob.recoveryRequired && !liveJob.recoveryRequired -> persistedJob
+            persistedJob.attempt > liveJob.attempt -> persistedJob
+            liveJob.attempt > persistedJob.attempt -> liveJob
+            persistedJob.state == JobState.DONE && liveJob.state != JobState.DONE -> persistedJob
+            liveJob.state.isTerminal && !persistedJob.state.isTerminal -> liveJob
+            !liveJob.state.isTerminal && persistedJob.state.isTerminal -> persistedJob
+            liveJob.updatedAt > persistedJob.updatedAt -> liveJob
+            !liveJob.state.isTerminal && !persistedJob.state.isTerminal &&
+                liveJob.updatedAt == persistedJob.updatedAt &&
+                (liveJob.progress > persistedJob.progress ||
+                    (persistedJob.state == JobState.QUEUED && liveJob.state != JobState.QUEUED)) -> liveJob
+            else -> persistedJob
+        }
+        // Durable Room snapshots omit resolvedMediaUrl/resolvedHeaders by security design; preserve
+        // live in-memory ephemeral credentials across persistence reloads for the same non-terminal attempt.
+        if (winner === persistedJob &&
+            !winner.state.isTerminal &&
+            winner.attempt == liveJob.attempt &&
+            winner.request.resolvedMediaUrl == null &&
+            liveJob.request.resolvedMediaUrl != null
+        ) {
+            return winner.copy(
+                request = winner.request.copy(
+                    resolvedMediaUrl = liveJob.request.resolvedMediaUrl,
+                    resolvedHeaders = winner.request.resolvedHeaders.ifEmpty { liveJob.request.resolvedHeaders },
+                    resolvedHeadersOrigin = winner.request.resolvedHeadersOrigin.ifBlank { liveJob.request.resolvedHeadersOrigin },
+                    fromBrowserFallback = winner.request.fromBrowserFallback || liveJob.request.fromBrowserFallback,
+                ),
+            )
+        }
+        return winner
     }
     /** Serializes snapshot selection, retention, write, and durable verification. */
     private val persistenceLock = Any()
@@ -1288,10 +1311,19 @@ class VrkaDownloadManager internal constructor(
                     in resumeIds -> {
                         val creds = runCatching { resumeCredentialStore.load(job.id) }.getOrNull()
                         val restoredRequest = if (creds != null && job.request.resolvedMediaUrl == null && !creds.isExpired()) {
+                            val restoredHeaders = HeaderValidation.sanitizeHeaders(
+                                creds.headers.ifEmpty { creds.scopedTransferHeaders },
+                                allowedSessionOnly = true,
+                                stripTransportControlledHeaders = true,
+                            )
                             job.request.copy(
                                 resolvedMediaUrl = creds.mediaUrl,
-                                resolvedHeaders = creds.headers,
+                                resolvedHeaders = restoredHeaders,
+                                resolvedHeadersOrigin = HeaderValidation.originOf(creds.mediaUrl).orEmpty(),
+                                fromBrowserFallback = job.request.fromBrowserFallback || creds.fromBrowserFallback,
                             )
+                        } else if (creds != null && creds.fromBrowserFallback && !job.request.fromBrowserFallback) {
+                            job.request.copy(fromBrowserFallback = true)
                         } else {
                             job.request
                         }
@@ -1572,18 +1604,33 @@ class VrkaDownloadManager internal constructor(
         val request = if (preservePartial) {
             val activeUrl = previous.request.resolvedMediaUrl ?: creds?.mediaUrl
             val unexpiredUrl = activeUrl?.takeUnless { UrlExpirationPolicy.isExpiredOrNearExpiry(it) }
+            val restoredHeaders = if (unexpiredUrl != null) {
+                HeaderValidation.sanitizeHeaders(
+                    previous.request.resolvedHeaders.ifEmpty {
+                        creds?.headers.orEmpty().ifEmpty { creds?.scopedTransferHeaders.orEmpty() }
+                    },
+                    allowedSessionOnly = true,
+                    stripTransportControlledHeaders = true,
+                )
+            } else {
+                emptyMap()
+            }
             previous.request.copy(
                 resolvedMediaUrl = unexpiredUrl,
-                resolvedHeaders = if (unexpiredUrl != null) {
-                    previous.request.resolvedHeaders.ifEmpty { creds?.headers.orEmpty() }
+                resolvedHeaders = restoredHeaders,
+                resolvedHeadersOrigin = if (unexpiredUrl != null) {
+                    HeaderValidation.originOf(unexpiredUrl).orEmpty()
                 } else {
-                    emptyMap()
+                    ""
                 },
+                fromBrowserFallback = previous.request.fromBrowserFallback || (creds?.fromBrowserFallback == true),
             )
         } else {
             previous.request.copy(
                 resolvedMediaUrl = null,
                 resolvedHeaders = emptyMap(),
+                resolvedHeadersOrigin = "",
+                fromBrowserFallback = false,
             )
         }
         // The logical job identity is stable across retries: late callbacks from an
@@ -2752,6 +2799,7 @@ class VrkaDownloadManager internal constructor(
         targetUrl: String,
         isBrowserFallbackDirect: Boolean,
     ): Boolean {
+        if (job.request.fromBrowserFallback) return false
         if (customDownloadExecutor != null && !allowMultiConnectionWithCustomExecutorForTesting) return false
         val settings = settingsRepository.settings.value
         if (!settings.multiConnectionEnabled) return false
@@ -3813,7 +3861,11 @@ class VrkaDownloadManager internal constructor(
         if (!PathGuards.isInsideDirectory(stagingRoot, child)) return@withContext true
         if (child.canonicalFile.parentFile != stagingRoot.canonicalFile) return@withContext true
         val job = current(jobId)
-        val backend = if (job?.request?.resolvedMediaUrl != null) "MEDIA_ENGINE" else "YTDLP"
+        val backend = when {
+            job?.request?.fromBrowserFallback == true -> "YTDLP_BROWSER_FALLBACK"
+            job?.request?.resolvedMediaUrl != null -> "MEDIA_ENGINE"
+            else -> "YTDLP"
+        }
         val attempt = job?.attempt ?: 1
         val childExists = child.exists()
         val stagingSize = if (childExists) runCatching { child.walkTopDown().filter { it.isFile }.sumOf { it.length() } }.getOrDefault(0L) else 0L
@@ -4193,6 +4245,7 @@ class VrkaDownloadManager internal constructor(
                     headers = bundle.headers,
                     scopedTransferHeaders = bundle.scopedTransferHeaders,
                     expiryEpochSeconds = UrlExpirationPolicy.extractExpiryEpochSeconds(bundle.mediaUrl),
+                    fromBrowserFallback = true,
                 )
             )
         }
@@ -4201,10 +4254,17 @@ class VrkaDownloadManager internal constructor(
     private fun restoreCredentialsIfPresent(job: DownloadJob): DownloadJob {
         if (job.request.resolvedMediaUrl != null) return job
         val creds = runCatching { resumeCredentialStore.load(job.id) }.getOrNull() ?: return job
+        val sanitizedHeaders = HeaderValidation.sanitizeHeaders(
+            job.request.resolvedHeaders.ifEmpty { creds.headers.ifEmpty { creds.scopedTransferHeaders } },
+            allowedSessionOnly = true,
+            stripTransportControlledHeaders = true,
+        )
         val updated = job.copy(
             request = job.request.copy(
                 resolvedMediaUrl = creds.mediaUrl,
-                resolvedHeaders = job.request.resolvedHeaders.ifEmpty { creds.headers },
+                resolvedHeaders = sanitizedHeaders,
+                resolvedHeadersOrigin = HeaderValidation.originOf(creds.mediaUrl).orEmpty(),
+                fromBrowserFallback = job.request.fromBrowserFallback || creds.fromBrowserFallback,
             )
         )
         replace(updated, persist = false)
@@ -4219,6 +4279,31 @@ class VrkaDownloadManager internal constructor(
         transferEpoch: Long,
         currentStageSetter: (String) -> Unit,
     ): Throwable? {
+        // Restore yt-dlp as the default transfer engine for all Browser Fallback acquisitions
+        // (DIRECT, HLS, DASH) regardless of multiConnectionEnabled. MultiConnectionHttpDownloader
+        // remains dedicated to eligible direct non-extractor HTTP(S) URLs entered by the user.
+        if (job.request.fromBrowserFallback) {
+            currentStageSetter("Browser Fallback yt-dlp Transfer")
+            val effectiveJob = if (job.request.resolvedMediaUrl == targetUrl &&
+                job.request.resolvedHeadersOrigin.isNotBlank()
+            ) {
+                job
+            } else {
+                val safeHeaders = HeaderValidation.sanitizeHeaders(
+                    job.request.resolvedHeaders.ifEmpty { scopedHeaders },
+                    allowedSessionOnly = true,
+                    stripTransportControlledHeaders = true,
+                )
+                job.copy(
+                    request = DownloadRequestFactory.browserFallbackRequest(
+                        request = job.request,
+                        mediaUrl = targetUrl,
+                        headers = safeHeaders,
+                    ),
+                )
+            }
+            return runCatching { downloadOnce(effectiveJob, transferEpoch) }.exceptionOrNull()
+        }
         if (customDownloadExecutor == null &&
             (mediaKind == CandidateKind.HLS || MediaAssembly.isHlsPlaylist(targetUrl))
         ) {

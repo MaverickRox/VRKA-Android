@@ -50,8 +50,9 @@ internal object DownloadRequestFactory {
             origin = "",
             customHeaders = emptyMap(),
             resolvedMediaUrl = mediaUrl,
-            resolvedHeaders = headers,
+            resolvedHeaders = HeaderValidation.sanitizeHeaders(headers, allowedSessionOnly = true, stripTransportControlledHeaders = true),
             resolvedHeadersOrigin = HeaderValidation.originOf(mediaUrl).orEmpty(),
+            fromBrowserFallback = true,
         )
     }
 

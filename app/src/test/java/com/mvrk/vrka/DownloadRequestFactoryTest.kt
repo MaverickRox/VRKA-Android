@@ -629,6 +629,40 @@ class DownloadRequestFactoryTest {
         assertTrue("Stem must be valid NFC normalized Unicode", isNfc)
     }
 
+    @Test
+    fun browserFallbackRequestSetsProvenanceOriginScopeAndYtDlpCommandArgs() {
+        val base = DownloadRequest(
+            url = "https://page.example.com/watch/42",
+            mode = MediaMode.VIDEO,
+            quality = VideoQuality.P1080,
+            isPlaylist = false,
+            customHeaders = mapOf("X-Custom" to "user-only"),
+        )
+        val fallbackReq = DownloadRequestFactory.browserFallbackRequest(
+            request = base,
+            mediaUrl = "https://cdn.example.com/media/video.mp4?token=abc",
+            headers = mapOf(
+                "User-Agent" to "FallbackAgent/1.0",
+                "Referer" to "https://page.example.com/watch/42",
+                "Cookie" to "sid=ok",
+                "Authorization" to "[REDACTED]",
+            ),
+        )
+        assertTrue(fallbackReq.fromBrowserFallback)
+        assertEquals("https://cdn.example.com:443", fallbackReq.resolvedHeadersOrigin)
+        assertFalse(fallbackReq.resolvedHeaders.values.any { it.contains("[REDACTED]") })
+        assertFalse(fallbackReq.resolvedHeaders.containsKey("Authorization"))
+        assertEquals("sid=ok", fallbackReq.resolvedHeaders["Cookie"])
+
+        val cmd = built(fallbackReq).buildCommand()
+        assertEquals("https://cdn.example.com/media/video.mp4?token=abc", cmd.last())
+        assertTrue(cmd.contains("--no-playlist"))
+        assertTrue(cmd.any { it == "Cookie:sid=ok" })
+        assertTrue(cmd.any { it == "User-Agent:FallbackAgent/1.0" })
+        assertTrue(cmd.any { it == "Referer:https://page.example.com/watch/42" })
+        assertFalse(cmd.any { it.contains("[REDACTED]") })
+    }
+
     private fun built(request: DownloadRequest) =
         DownloadRequestFactory.download(
             DownloadJob(id = "test-job", request = request),

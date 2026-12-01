@@ -50,6 +50,7 @@ internal object JobJsonCodec {
         .put("playlistGroupId", request.playlistGroupId)
         .put("playlistItemId", request.playlistItemId)
         .put("playlistTitle", request.playlistTitle)
+        .put("fromBrowserFallback", request.fromBrowserFallback)
         .toString()
 
     fun decodeRequest(text: String): DownloadRequest {
@@ -101,6 +102,7 @@ internal object JobJsonCodec {
             playlistGroupId = if (json.isNull("playlistGroupId")) null else json.optString("playlistGroupId").takeIf { it.isNotBlank() && it != "null" },
             playlistItemId = if (json.isNull("playlistItemId")) null else json.optString("playlistItemId").takeIf { it.isNotBlank() && it != "null" },
             playlistTitle = json.optString("playlistTitle"),
+            fromBrowserFallback = json.optBoolean("fromBrowserFallback", false),
         )
     }
 

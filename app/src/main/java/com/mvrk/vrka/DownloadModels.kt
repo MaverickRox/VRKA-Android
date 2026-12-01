@@ -225,6 +225,7 @@ data class DownloadRequest(
     val resolvedMediaUrl: String? = null,
     val resolvedHeaders: Map<String, String> = emptyMap(),
     val resolvedHeadersOrigin: String = "",
+    val fromBrowserFallback: Boolean = false,
 )
 
 @Immutable

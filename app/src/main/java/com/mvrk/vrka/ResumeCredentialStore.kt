@@ -25,6 +25,7 @@ internal data class ResumeCredentialBundle(
     val expiryEpochSeconds: Long? = null,
     val overlapSha256: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
+    val fromBrowserFallback: Boolean = false,
 ) {
     fun isExpired(nowMillis: Long = System.currentTimeMillis()): Boolean {
         if ((nowMillis - createdAt) > ResumeCredentialStore.DEFAULT_TTL_MILLIS) return true
@@ -180,6 +181,7 @@ internal class ResumeCredentialStore(
         bundle.expiryEpochSeconds?.let { put("expiryEpochSeconds", it) }
         bundle.overlapSha256?.let { put("overlapSha256", it) }
         put("createdAt", bundle.createdAt)
+        put("fromBrowserFallback", bundle.fromBrowserFallback)
     }.toString()
 
     private fun decodeJson(raw: String): ResumeCredentialBundle {
@@ -197,6 +199,7 @@ internal class ResumeCredentialStore(
             expiryEpochSeconds = if (obj.has("expiryEpochSeconds")) obj.getLong("expiryEpochSeconds") else null,
             overlapSha256 = obj.optString("overlapSha256").takeIf { it.isNotBlank() },
             createdAt = obj.optLong("createdAt", System.currentTimeMillis()),
+            fromBrowserFallback = obj.optBoolean("fromBrowserFallback", false),
         )
     }
 
