@@ -154,8 +154,8 @@ internal fun SettingsAppearanceSection(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .selectable(
+                                .vrkaSelectable(
+                                    shape = RoundedCornerShape(10.dp),
                                     selected = isSystemSelected,
                                     onClick = {
                                         showLanguageDialog = false
@@ -206,8 +206,8 @@ internal fun SettingsAppearanceSection(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .selectable(
+                                .vrkaSelectable(
+                                    shape = RoundedCornerShape(10.dp),
                                     selected = isSelected,
                                     onClick = {
                                         showLanguageDialog = false

@@ -551,7 +551,9 @@ internal fun JobsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { clearAllDeleteFilesChecked = !clearAllDeleteFilesChecked },
+                            .vrkaClickable(shape = RoundedCornerShape(8.dp)) {
+                                clearAllDeleteFilesChecked = !clearAllDeleteFilesChecked
+                            },
                     ) {
                         Checkbox(
                             checked = clearAllDeleteFilesChecked,
@@ -613,15 +615,16 @@ private fun JobCard(
 ) {
     val context = LocalContext.current
     val sizeLabel = downloadSizeLabel(context, job)
+    val cardShape = RoundedCornerShape(14.dp)
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = cardShape,
         color = if (isSelected) VrkaTokens.SurfaceInset else VrkaTokens.SurfaceCard,
         border = BorderStroke(1.dp, if (isSelected) VrkaTokens.BorderActive else VrkaTokens.BorderSubtle),
         modifier = Modifier
             .fillMaxWidth()
             .then(
                 if (isSelectionMode && onToggleSelect != null) {
-                    Modifier.clickable(onClick = onToggleSelect)
+                    Modifier.vrkaClickable(shape = cardShape, onClick = onToggleSelect)
                 } else Modifier
             ),
     ) {

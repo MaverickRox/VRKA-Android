@@ -90,8 +90,8 @@ internal fun VrkaSwitch(
     Box(
         modifier = modifier
             .size(width = SwitchTouchWidth, height = SwitchTouchHeight)
-            .clip(RoundedCornerShape(SwitchTouchHeight / 2))
-            .toggleable(
+            .vrkaToggleable(
+                shape = RoundedCornerShape(SwitchTouchHeight / 2),
                 value = checked,
                 enabled = enabled,
                 role = Role.Switch,

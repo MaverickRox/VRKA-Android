@@ -15,7 +15,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,7 +32,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
@@ -55,6 +53,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -93,15 +93,22 @@ internal fun SettingsGroupCard(
     val rows = scope.build()
     if (rows.isEmpty()) return
 
+    val cardShape = RoundedCornerShape(SettingsTokens.GroupCardCornerRadius)
     Surface(
-        shape = RoundedCornerShape(SettingsTokens.GroupCardCornerRadius),
+        shape = cardShape,
         color = SettingsTokens.GroupCardSurface,
         border = BorderStroke(1.dp, SettingsTokens.DividerColor),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(cardShape),
     ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(cardShape),
+        ) {
             rows.forEachIndexed { index, rowContent ->
                 if (index > 0) {
                     SettingsInsetDivider(hasLeadingIcon = hasLeadingIcon)
@@ -147,6 +154,7 @@ internal fun SettingsHighlightableRowBox(
     enabled: Boolean = true,
     modifier: Modifier = Modifier,
     minHeight: Dp = SettingsTokens.RowMinHeight,
+    shape: Shape = RectangleShape,
     content: @Composable () -> Unit,
 ) {
     val highlightBg by animateColorAsState(
@@ -155,7 +163,7 @@ internal fun SettingsHighlightableRowBox(
         label = "setting_row_highlight",
     )
     val clickableModifier = if (onClick != null) {
-        Modifier.clickable(enabled = enabled, onClick = onClick)
+        Modifier.vrkaClickable(shape = shape, enabled = enabled, onClick = onClick)
     } else {
         Modifier
     }
@@ -639,8 +647,9 @@ internal fun SettingsSelectableOptionCard(
     unavailableNote: String? = null,
     modifier: Modifier = Modifier,
 ) {
+    val cardShape = RoundedCornerShape(20.dp)
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = cardShape,
         color = if (selected) {
             SettingsTokens.PurplePrimary.copy(alpha = 0.08f)
         } else {
@@ -655,7 +664,8 @@ internal fun SettingsSelectableOptionCard(
         modifier = modifier
             .fillMaxWidth()
             .alpha(if (enabled) 1f else 0.5f)
-            .selectable(
+            .vrkaSelectable(
+                shape = cardShape,
                 selected = selected,
                 enabled = enabled,
                 role = Role.RadioButton,
@@ -753,7 +763,8 @@ internal fun <T> SettingsChoiceSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .defaultMinSize(minHeight = SettingsTokens.RowMinHeight)
-                            .selectable(
+                            .vrkaSelectable(
+                                shape = RoundedCornerShape(12.dp),
                                 selected = selected,
                                 onClick = {
                                     onSelect(option.value)
@@ -761,7 +772,7 @@ internal fun <T> SettingsChoiceSheet(
                                 },
                                 role = Role.RadioButton,
                             )
-                            .padding(vertical = 12.dp),
+                            .padding(horizontal = 8.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(SettingsTokens.RowChildGap),
                     ) {

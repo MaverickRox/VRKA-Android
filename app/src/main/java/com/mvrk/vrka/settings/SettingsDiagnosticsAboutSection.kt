@@ -267,7 +267,9 @@ internal fun SettingsDiagnosticsSection(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { includeSourceUrl = !includeSourceUrl }
+                            .vrkaClickable(shape = RoundedCornerShape(8.dp)) {
+                                includeSourceUrl = !includeSourceUrl
+                            }
                             .padding(vertical = 4.dp),
                     ) {
                         Checkbox(

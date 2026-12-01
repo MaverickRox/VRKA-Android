@@ -246,4 +246,68 @@ class SettingsThemeAndScrollTest {
             )
         }
     }
+
+    /**
+     * Source-scan guard (Round 6 Task 2): in the settings package and shared UI components, every
+     * `.clickable` / `.selectable` / `.toggleable` call must either use `vrkaClickable` /
+     * `vrkaSelectable` / `vrkaToggleable`, live inside one of those helper definitions, or be
+     * directly preceded by `.clip(` in the preceding few lines of its modifier chain.
+     */
+    @Test
+    fun settingsAndSharedUiClipPressHighlightsBeforeClickOrSelect() {
+        val mainRoot = listOf(File("src/main/java"), File("app/src/main/java"))
+            .first { it.isDirectory }
+        val files = buildList {
+            File(mainRoot, "com/mvrk/vrka/settings")
+                .listFiles { f -> f.extension == "kt" }
+                ?.sortedBy { it.name }
+                ?.let(::addAll)
+            listOf(
+                "com/mvrk/vrka/SettingsScreen.kt",
+                "com/mvrk/vrka/VrkaDesignSystem.kt",
+                "com/mvrk/vrka/VrkaSwitch.kt",
+                "com/mvrk/vrka/ActiveDownloadStrip.kt",
+                "com/mvrk/vrka/HomeScreen.kt",
+                "com/mvrk/vrka/JobsScreen.kt",
+            ).forEach { add(File(mainRoot, it)) }
+        }
+
+        val rawCallPattern = Regex("""\.(clickable|selectable|toggleable)\s*[({]""")
+        val helperDefPattern = Regex("""fun\s+Modifier\.vrka(Clickable|Selectable|Toggleable)\b""")
+        val violations = mutableListOf<String>()
+
+        for (file in files) {
+            assertTrue("Missing UI file ${file.path}", file.isFile)
+            val lines = file.readLines()
+            lines.forEachIndexed { idx, line ->
+                if (!rawCallPattern.containsMatchIn(line)) return@forEachIndexed
+
+                // Allow the helper definitions themselves (within 15 lines of `fun Modifier.vrka...`).
+                val helperLookbackStart = (idx - 15).coerceAtLeast(0)
+                val insideHelperDef = (helperLookbackStart..idx).any { j ->
+                    helperDefPattern.containsMatchIn(lines[j])
+                }
+                if (insideHelperDef) return@forEachIndexed
+
+                // Require `.clip(` on the same line or directly above in the modifier chain.
+                val clipLookbackStart = (idx - 3).coerceAtLeast(0)
+                val precededByClip = (clipLookbackStart..idx).any { j ->
+                    val candidate = if (j == idx) {
+                        line.substringBefore(".clickable").substringBefore(".selectable").substringBefore(".toggleable")
+                    } else {
+                        lines[j]
+                    }
+                    candidate.contains(".clip(")
+                }
+                if (!precededByClip) {
+                    violations += "${file.name}:${idx + 1}: ${line.trim()}"
+                }
+            }
+        }
+
+        assertTrue(
+            "Unclipped press highlight modifier(s) found; use vrkaClickable/vrkaSelectable/vrkaToggleable or .clip(shape) first:\n${violations.joinToString("\n")}",
+            violations.isEmpty(),
+        )
+    }
 }

@@ -21,6 +21,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -73,7 +75,9 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -450,6 +454,54 @@ fun VrkaChip(
     }
 }
 
+/** Clips the composable to [shape] before applying click handling so press highlights stay inside rounded bounds. */
+internal fun Modifier.vrkaClickable(
+    shape: Shape,
+    enabled: Boolean = true,
+    role: Role? = null,
+    onClickLabel: String? = null,
+    onClick: () -> Unit,
+): Modifier = this
+    .clip(shape)
+    .clickable(
+        enabled = enabled,
+        role = role,
+        onClickLabel = onClickLabel,
+        onClick = onClick,
+    )
+
+/** Clips the composable to [shape] before applying selection handling so press highlights stay inside rounded bounds. */
+internal fun Modifier.vrkaSelectable(
+    shape: Shape,
+    selected: Boolean,
+    enabled: Boolean = true,
+    role: Role? = null,
+    onClick: () -> Unit,
+): Modifier = this
+    .clip(shape)
+    .selectable(
+        selected = selected,
+        enabled = enabled,
+        role = role,
+        onClick = onClick,
+    )
+
+/** Clips the composable to [shape] before applying toggle handling so press highlights stay inside rounded bounds. */
+internal fun Modifier.vrkaToggleable(
+    shape: Shape,
+    value: Boolean,
+    enabled: Boolean = true,
+    role: Role? = null,
+    onValueChange: (Boolean) -> Unit,
+): Modifier = this
+    .clip(shape)
+    .toggleable(
+        value = value,
+        enabled = enabled,
+        role = role,
+        onValueChange = onValueChange,
+    )
+
 @Composable
 fun VrkaPrimaryButton(
     text: String,
@@ -618,11 +670,13 @@ fun VrkaGlassCard(
             )
             .then(
                 if (onClick != null) {
-                    Modifier.clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onClick,
-                    )
+                    Modifier
+                        .clip(shape)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onClick,
+                        )
                 } else Modifier
             )
             .padding(contentPadding),
@@ -1120,6 +1174,7 @@ private fun VrkaNavItem(
     Box(
         modifier = modifier
             .fillMaxHeight()
+            .clip(CircleShape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,

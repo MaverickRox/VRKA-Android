@@ -395,8 +395,7 @@ internal fun HomeScreen(
                     Box(
                         modifier = Modifier
                             .size(44.dp)
-                            .clip(CircleShape)
-                            .clickable {
+                            .vrkaClickable(shape = CircleShape) {
                                 url = ""
                                 validation = ""
                             },
@@ -654,8 +653,7 @@ internal fun HomeScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable { advanced = !advanced }
+                    .vrkaClickable(shape = RoundedCornerShape(8.dp)) { advanced = !advanced }
                     .padding(vertical = 6.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
@@ -1173,8 +1171,7 @@ private fun OptionToggle(label: String, checked: Boolean, onChange: (Boolean) ->
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(8.dp))
-            .clickable { onChange(!checked) }
+            .vrkaClickable(shape = RoundedCornerShape(8.dp)) { onChange(!checked) }
             .padding(vertical = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
@@ -1389,7 +1386,9 @@ internal fun DownloadConfirmationDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onToggleSkipFuture(!skipFutureEstimates) }
+                            .vrkaClickable(shape = RoundedCornerShape(8.dp)) {
+                                onToggleSkipFuture(!skipFutureEstimates)
+                            }
                             .padding(vertical = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -1448,7 +1447,9 @@ internal fun DownloadConfirmationDialog(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable { onToggleSetDefault(!setAsDefault) }
+                            .vrkaClickable(shape = RoundedCornerShape(8.dp)) {
+                                onToggleSetDefault(!setAsDefault)
+                            }
                             .padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
