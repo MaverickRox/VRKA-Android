@@ -32,6 +32,7 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -340,17 +341,19 @@ internal fun SettingsAboutHeader() {
             modifier = Modifier.size(96.dp),
         )
         Spacer(Modifier.height(16.dp))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
         ) {
             Text(
                 text = stringResource(R.string.app_name),
                 style = SettingsTokens.HubTitleStyle.copy(fontSize = 24.sp),
+                modifier = Modifier.align(Alignment.CenterVertically),
             )
             Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = SettingsTokens.Purple.copy(alpha = 0.12f),
+                modifier = Modifier.align(Alignment.CenterVertically),
             ) {
                 Text(
                     text = "v$cleanVersion",
@@ -611,7 +614,7 @@ internal fun SettingsAboutLinksGroup(
                                 shape = CircleShape,
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = SettingsTokens.PurplePrimary,
-                                    contentColor = SettingsTokens.TitleColor,
+                                    contentColor = MaterialTheme.colorScheme.onPrimary,
                                 ),
                                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
                                 modifier = Modifier.defaultMinSize(minHeight = 36.dp).widthIn(max = 140.dp),
@@ -620,7 +623,7 @@ internal fun SettingsAboutLinksGroup(
                                     text = stringResource(R.string.about_action_update),
                                     style = SettingsTokens.RowTitleStyle.copy(
                                         fontSize = 14.sp,
-                                        color = SettingsTokens.TitleColor,
+                                        color = MaterialTheme.colorScheme.onPrimary,
                                     ),
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis,

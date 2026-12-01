@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -274,7 +275,7 @@ internal fun SettingsLiveAlertsSection(
                                     shape = CircleShape,
                                     colors = ButtonDefaults.buttonColors(
                                         containerColor = SettingsTokens.PurplePrimary,
-                                        contentColor = SettingsTokens.TitleColor,
+                                        contentColor = MaterialTheme.colorScheme.onPrimary,
                                     ),
                                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                                     modifier = Modifier
@@ -283,7 +284,7 @@ internal fun SettingsLiveAlertsSection(
                                 ) {
                                     Text(
                                         text = stringResource(buttonRes),
-                                        style = SettingsTokens.RowTitleStyle.copy(color = SettingsTokens.TitleColor),
+                                        style = SettingsTokens.RowTitleStyle.copy(color = MaterialTheme.colorScheme.onPrimary),
                                         textAlign = TextAlign.Center,
                                         maxLines = 3,
                                         overflow = TextOverflow.Ellipsis,

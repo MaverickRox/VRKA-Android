@@ -125,4 +125,44 @@ class UiThemeAndPolishAuditTest {
             assertTrue("$name must set android:autoMirrored=\"true\"", content.contains("android:autoMirrored=\"true\""))
         }
     }
+
+    @Test
+    fun phaseEPolishInvariantsArePreserved() {
+        val mainRoot = resolveSourceRoot()
+        val aboutText = File(mainRoot, "java/com/mvrk/vrka/settings/SettingsDiagnosticsAboutSection.kt").readText()
+        val liveAlertsText = File(mainRoot, "java/com/mvrk/vrka/settings/SettingsLiveAlertsSection.kt").readText()
+        val engineBrowserText = File(mainRoot, "java/com/mvrk/vrka/settings/SettingsEngineBrowserSection.kt").readText()
+        val settingsScreenText = File(mainRoot, "java/com/mvrk/vrka/SettingsScreen.kt").readText().replace("\r\n", "\n")
+        val vrkaRootText = File(mainRoot, "java/com/mvrk/vrka/VrkaRoot.kt").readText()
+
+        assertTrue(
+            "SettingsDiagnosticsAboutSection must use onPrimary for PurplePrimary filled buttons",
+            aboutText.contains("contentColor = MaterialTheme.colorScheme.onPrimary"),
+        )
+        assertTrue(
+            "SettingsLiveAlertsSection must use onPrimary for PurplePrimary filled buttons",
+            liveAlertsText.contains("contentColor = MaterialTheme.colorScheme.onPrimary"),
+        )
+        assertTrue(
+            "SettingsEngineBrowserSection must use onPrimary for Update All button",
+            engineBrowserText.contains("contentColor = MaterialTheme.colorScheme.onPrimary"),
+        )
+        assertFalse(
+            "PurplePrimary button labels must not revert to SettingsTokens.TitleColor",
+            Regex("""PurplePrimary[\s\S]{0,420}SettingsTokens\.TitleColor""").containsMatchIn(aboutText) ||
+                Regex("""PurplePrimary[\s\S]{0,420}SettingsTokens\.TitleColor""").containsMatchIn(liveAlertsText),
+        )
+        assertTrue(
+            "SettingsAboutHeader must wrap with FlowRow for large fontScale",
+            aboutText.contains("FlowRow("),
+        )
+        assertTrue(
+            "SettingsSearchResultRow must allow up to 2 lines",
+            settingsScreenText.contains("text = result.title,\n                    style = SettingsTokens.RowTitleStyle,\n                    maxLines = 2,"),
+        )
+        assertTrue(
+            "VrkaRoot SnackbarHost must apply navigationBarsPadding()",
+            Regex("""SnackbarHost\([\s\S]{0,240}\.navigationBarsPadding\(\)""").containsMatchIn(vrkaRootText),
+        )
+    }
 }

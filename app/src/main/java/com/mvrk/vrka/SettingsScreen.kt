@@ -410,13 +410,13 @@ private fun SettingsSearchResultRow(
                 Text(
                     text = result.title,
                     style = SettingsTokens.RowTitleStyle,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = result.breadcrumb,
                     style = SettingsTokens.RowSummaryStyle,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
