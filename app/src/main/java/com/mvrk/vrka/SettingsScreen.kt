@@ -87,6 +87,7 @@ internal fun SettingsScreen(
     val updateManager = remember { ComponentUpdateManager.getInstance(context) }
     val componentMap by updateManager.components.collectAsStateWithLifecycle()
     val batchState by updateManager.batchState.collectAsStateWithLifecycle()
+    val batchUpdateResult by updateManager.batchUpdateResult.collectAsStateWithLifecycle()
     val geckoManager = remember { GeckoRuntimeManager.getInstance(context) }
     val geckoReady by geckoManager.isReady.collectAsStateWithLifecycle()
     val uBlockActive by geckoManager.uBlockActive.collectAsStateWithLifecycle()
@@ -168,6 +169,7 @@ internal fun SettingsScreen(
                 updateManager = updateManager,
                 componentMap = componentMap,
                 batchState = batchState,
+                batchUpdateResult = batchUpdateResult,
                 runtimeManager = runtimeManager,
                 geckoReady = geckoReady,
                 uBlockActive = uBlockActive,
@@ -530,6 +532,7 @@ private fun SettingsCategorySubPage(
     updateManager: ComponentUpdateManager,
     componentMap: Map<String, ComponentStatus>,
     batchState: BatchOperationState,
+    batchUpdateResult: ComponentBatchResult? = null,
     runtimeManager: YtDlpRuntimeManager,
     geckoReady: Boolean,
     uBlockActive: Boolean,
@@ -699,6 +702,7 @@ private fun SettingsCategorySubPage(
                     updateManager = updateManager,
                     componentMap = componentMap,
                     batchState = batchState,
+                    batchUpdateResult = batchUpdateResult,
                     scope = scope,
                     highlightedSettingId = highlightedSettingId,
                 )

@@ -38,6 +38,16 @@
     <string name="btn_open_queue">فتح قائمة الانتظار</string>
     <string name="btn_open">فتح</string>
     <string name="btn_check_all_updates">التحقق من جميع التحديثات</string>
+    <string name="btn_update_all">تحديث الكل</string>
+    <string name="update_all_need_check">تحقق من التحديثات أولاً</string>
+    <string name="update_all_up_to_date">جميع المكونات محدثة</string>
+    <string name="update_all_check_failed">فشل التحقق من التحديثات. أعد التحقق أولاً.</string>
+    <string name="update_all_ready_count">%1$d تحديث(ات) جاهزة: %2$s</string>
+    <string name="update_all_checking_status">جارٍ التحقق من تحديثات المكونات…</string>
+    <string name="update_all_updating_status">جارٍ تحديث المكونات المؤهلة…</string>
+    <string name="update_all_result_partial">تم تحديث: %1$s · فشل: %2$s</string>
+    <string name="update_all_result_failed">فشل التحديث: %1$s</string>
+    <string name="update_all_result_success">تم التحديث: %1$s</string>
     <string name="btn_checking_updates">جارٍ التحقق من التحديثات...</string>
     <string name="btn_choose_location">اختيار الموقع</string>
     <string name="btn_clear">مسح</string>

@@ -16,6 +16,7 @@ internal object ComponentStatusTransitions {
 
     fun beginCheck(status: ComponentStatus): ComponentStatus = status.copy(
         latestVersion = null,
+        isChannelSwitch = false,
         checkState = ComponentCheckState.CHECKING,
         downloadUrl = null,
         expectedSha256 = null,
@@ -63,6 +64,7 @@ internal object ComponentStatusTransitions {
         )
         return status.copy(
             checkState = if (hasUpdate) ComponentCheckState.UPDATE_AVAILABLE else ComponentCheckState.UP_TO_DATE,
+            isChannelSwitch = channelSwitch,
             latestVersion = cleanCandidate,
             message = when {
                 channelSwitch -> "Channel switch: $candidateDisplay (${channelLabel.orEmpty()})"
@@ -105,6 +107,7 @@ internal object ComponentStatusTransitions {
             lifecycleState = ComponentLifecycleState.UPDATED,
             updateState = ComponentUpdateState.UPDATE_SUCCESS,
             checkState = ComponentCheckState.UP_TO_DATE,
+            isChannelSwitch = false,
             installedVersion = installedVersion,
             latestVersion = clean,
             message = "Updated successfully to $installedDisplay",

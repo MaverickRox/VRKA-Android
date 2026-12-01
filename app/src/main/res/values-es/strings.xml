@@ -38,6 +38,16 @@
     <string name="btn_open_queue">Abrir cola</string>
     <string name="btn_open">Abrir</string>
     <string name="btn_check_all_updates">Comprobar todas las actualizaciones</string>
+    <string name="btn_update_all">Actualizar todo</string>
+    <string name="update_all_need_check">Comprueba las actualizaciones primero</string>
+    <string name="update_all_up_to_date">Todos los componentes están actualizados</string>
+    <string name="update_all_check_failed">Error al comprobar actualizaciones. Vuelve a comprobar primero.</string>
+    <string name="update_all_ready_count">%1$d actualización(es) lista(s): %2$s</string>
+    <string name="update_all_checking_status">Comprobando actualizaciones de componentes…</string>
+    <string name="update_all_updating_status">Actualizando componentes elegibles…</string>
+    <string name="update_all_result_partial">Actualizado: %1$s · Error: %2$s</string>
+    <string name="update_all_result_failed">Error de actualización: %1$s</string>
+    <string name="update_all_result_success">Actualizado: %1$s</string>
     <string name="btn_checking_updates">Buscando actualizaciones...</string>
     <string name="btn_choose_location">Elegir ubicación</string>
     <string name="btn_clear">Borrar</string>

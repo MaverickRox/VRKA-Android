@@ -38,6 +38,16 @@
     <string name="btn_open_queue">ಸರದಿ ತೆರೆಯಿರಿ</string>
     <string name="btn_open">ತೆರೆಯಿರಿ</string>
     <string name="btn_check_all_updates">ಎಲ್ಲಾ ನವೀಕರಣಗಳನ್ನು ಪರಿಶೀಲಿಸಿ</string>
+    <string name="btn_update_all">ಎಲ್ಲವನ್ನೂ ನವೀಕರಿಸಿ</string>
+    <string name="update_all_need_check">ಮೊದಲು ನವೀಕರಣಗಳನ್ನು ಪರಿಶೀಲಿಸಿ</string>
+    <string name="update_all_up_to_date">ಎಲ್ಲಾ ಘಟಕಗಳು ನವೀಕೃತವಾಗಿವೆ</string>
+    <string name="update_all_check_failed">ನವೀಕರಣ ಪರಿಶೀಲನೆ ವಿಫಲವಾಗಿದೆ. ಮೊದಲು ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ.</string>
+    <string name="update_all_ready_count">%1$d ನವೀಕರಣ(ಗಳು) ಸಿದ್ಧ: %2$s</string>
+    <string name="update_all_checking_status">ಘಟಕದ ನವೀಕರಣಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…</string>
+    <string name="update_all_updating_status">ಅರ್ಹ ಘಟಕಗಳನ್ನು ನವೀಕರಿಸಲಾಗುತ್ತಿದೆ…</string>
+    <string name="update_all_result_partial">ನವೀಕರಿಸಲಾಗಿದೆ: %1$s · ವಿಫಲ: %2$s</string>
+    <string name="update_all_result_failed">ನವೀಕರಣ ವಿಫಲವಾಗಿದೆ: %1$s</string>
+    <string name="update_all_result_success">ನವೀಕರಿಸಲಾಗಿದೆ: %1$s</string>
     <string name="btn_checking_updates">ನವೀಕರಣಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ...</string>
     <string name="btn_choose_location">ಸ್ಥಳವನ್ನು ಆರಿಸಿ</string>
     <string name="btn_clear">ತೆರವುಗೊಳಿಸು</string>

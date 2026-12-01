@@ -2,14 +2,25 @@ package com.mvrk.vrka
 
 import android.content.Context
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -24,8 +35,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,6 +62,255 @@ private sealed interface RuntimeConfirmation {
     data class Update(val id: String, val repo: String, val owner: String, val expectedSha256: String) : RuntimeConfirmation
 }
 
+internal enum class ComponentsFooterTone {
+    NEUTRAL,
+    ACCENT,
+    OK,
+    WARNING,
+    ERROR,
+}
+
+internal data class ComponentsFooterStatusText(
+    val text: String,
+    val tone: ComponentsFooterTone,
+)
+
+internal fun shouldStackComponentFooterActions(
+    checkTextWidthPx: Int,
+    updateTextWidthPx: Int,
+    chromePerButtonPx: Int,
+    gapPx: Int,
+    availableWidthPx: Int,
+): Boolean = availableWidthPx > 0 && (
+    checkTextWidthPx.toLong() + chromePerButtonPx + gapPx + updateTextWidthPx.toLong() + chromePerButtonPx >
+        availableWidthPx.toLong()
+    )
+
+internal fun resolveComponentsFooterStatus(
+    context: Context,
+    uiState: UpdateAllUiState,
+    componentMap: Map<String, ComponentStatus>,
+): ComponentsFooterStatusText = when {
+    uiState.availability == UpdateAllUiAvailability.UPDATING -> ComponentsFooterStatusText(
+        text = context.getString(R.string.update_all_updating_status),
+        tone = ComponentsFooterTone.ACCENT,
+    )
+    uiState.availability == UpdateAllUiAvailability.CHECKING -> ComponentsFooterStatusText(
+        text = context.getString(R.string.update_all_checking_status),
+        tone = ComponentsFooterTone.ACCENT,
+    )
+    uiState.lastBatchResult != null -> {
+        val batch = uiState.lastBatchResult
+        val updatedNames = batch.updatedIds.joinToString(", ") { componentMap[it]?.name ?: it }
+        val failedNames = batch.failedIds.joinToString(", ") { componentMap[it]?.name ?: it }
+        when {
+            batch.isPartialFailure -> ComponentsFooterStatusText(
+                text = context.getString(R.string.update_all_result_partial, updatedNames, failedNames),
+                tone = ComponentsFooterTone.WARNING,
+            )
+            batch.failedIds.isNotEmpty() -> ComponentsFooterStatusText(
+                text = context.getString(R.string.update_all_result_failed, failedNames),
+                tone = ComponentsFooterTone.ERROR,
+            )
+            batch.updatedIds.isNotEmpty() && uiState.availability == UpdateAllUiAvailability.ALL_UP_TO_DATE ->
+                ComponentsFooterStatusText(
+                    text = context.getString(R.string.update_all_result_success, updatedNames),
+                    tone = ComponentsFooterTone.OK,
+                )
+            else -> resolveAvailabilityStatusText(context, uiState, componentMap)
+        }
+    }
+    else -> resolveAvailabilityStatusText(context, uiState, componentMap)
+}
+
+private fun resolveAvailabilityStatusText(
+    context: Context,
+    uiState: UpdateAllUiState,
+    componentMap: Map<String, ComponentStatus>,
+): ComponentsFooterStatusText = when (uiState.availability) {
+    UpdateAllUiAvailability.READY_TO_UPDATE -> {
+        val names = uiState.eligibleIds.joinToString(", ") { componentMap[it]?.name ?: it }
+        ComponentsFooterStatusText(
+            text = context.getString(R.string.update_all_ready_count, uiState.eligibleIds.size, names),
+            tone = ComponentsFooterTone.ACCENT,
+        )
+    }
+    UpdateAllUiAvailability.ALL_UP_TO_DATE -> ComponentsFooterStatusText(
+        text = context.getString(R.string.update_all_up_to_date),
+        tone = ComponentsFooterTone.NEUTRAL,
+    )
+    UpdateAllUiAvailability.CHECK_FAILED_RETRY_NEEDED -> ComponentsFooterStatusText(
+        text = context.getString(R.string.update_all_check_failed),
+        tone = ComponentsFooterTone.ERROR,
+    )
+    UpdateAllUiAvailability.NEED_CHECK_FIRST -> ComponentsFooterStatusText(
+        text = context.getString(R.string.update_all_need_check),
+        tone = ComponentsFooterTone.NEUTRAL,
+    )
+    UpdateAllUiAvailability.CHECKING -> ComponentsFooterStatusText(
+        text = context.getString(R.string.update_all_checking_status),
+        tone = ComponentsFooterTone.ACCENT,
+    )
+    UpdateAllUiAvailability.UPDATING -> ComponentsFooterStatusText(
+        text = context.getString(R.string.update_all_updating_status),
+        tone = ComponentsFooterTone.ACCENT,
+    )
+}
+
+@Composable
+internal fun ComponentsFooterActionsRow(
+    checkActionText: String,
+    updateActionText: String,
+    checkEnabled: Boolean,
+    updateEnabled: Boolean,
+    isChecking: Boolean,
+    isUpdating: Boolean,
+    footerStatus: ComponentsFooterStatusText,
+    highlighted: Boolean = false,
+    onCheckAll: () -> Unit,
+    onUpdateAll: () -> Unit,
+) {
+    val labelStyle = SettingsTokens.RowTitleStyle.copy(fontSize = 14.sp)
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val buttonChromePx = with(density) { (36.dp + if (isChecking || isUpdating) 24.dp else 0.dp).roundToPx() }
+    val gapPx = with(density) { 10.dp.roundToPx() }
+
+    val statusColor = when (footerStatus.tone) {
+        ComponentsFooterTone.OK -> SettingsTokens.StatusOk
+        ComponentsFooterTone.WARNING -> SettingsTokens.StatusWarning
+        ComponentsFooterTone.ERROR -> SettingsTokens.StatusError
+        ComponentsFooterTone.ACCENT -> SettingsTokens.Purple
+        ComponentsFooterTone.NEUTRAL -> SettingsTokens.SummaryColor
+    }
+
+    SettingsHighlightableRowBox(highlighted = highlighted) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                val checkTextWidthPx = textMeasurer.measure(
+                    text = checkActionText,
+                    style = labelStyle,
+                    softWrap = false,
+                    maxLines = 1,
+                ).size.width
+                val updateTextWidthPx = textMeasurer.measure(
+                    text = updateActionText,
+                    style = labelStyle,
+                    softWrap = false,
+                    maxLines = 1,
+                ).size.width
+                val stack = shouldStackComponentFooterActions(
+                    checkTextWidthPx = checkTextWidthPx,
+                    updateTextWidthPx = updateTextWidthPx,
+                    chromePerButtonPx = buttonChromePx,
+                    gapPx = gapPx,
+                    availableWidthPx = constraints.maxWidth,
+                )
+
+                val checkButton: @Composable (Modifier) -> Unit = { mod ->
+                    OutlinedButton(
+                        onClick = onCheckAll,
+                        enabled = checkEnabled,
+                        shape = CircleShape,
+                        border = BorderStroke(
+                            1.dp,
+                            if (checkEnabled) SettingsTokens.Purple else SettingsTokens.DividerColor,
+                        ),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                        modifier = mod.defaultMinSize(minHeight = 44.dp),
+                    ) {
+                        if (isChecking) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = SettingsTokens.Purple,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        Text(
+                            text = checkActionText,
+                            style = labelStyle.copy(
+                                color = if (checkEnabled) SettingsTokens.Purple else SettingsTokens.SummaryColor,
+                            ),
+                            maxLines = if (stack) 2 else 1,
+                            softWrap = stack,
+                            overflow = TextOverflow.Clip,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+
+                val updateButton: @Composable (Modifier) -> Unit = { mod ->
+                    Button(
+                        onClick = onUpdateAll,
+                        enabled = updateEnabled,
+                        shape = CircleShape,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = SettingsTokens.PurplePrimary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            disabledContainerColor = SettingsTokens.DividerColor,
+                            disabledContentColor = SettingsTokens.SummaryColor,
+                        ),
+                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                        modifier = mod
+                            .defaultMinSize(minHeight = 44.dp)
+                            .semantics { stateDescription = footerStatus.text },
+                    ) {
+                        if (isUpdating) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(16.dp),
+                                strokeWidth = 2.dp,
+                                color = SettingsTokens.Purple,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                        }
+                        Text(
+                            text = updateActionText,
+                            style = labelStyle.copy(
+                                color = if (updateEnabled) {
+                                    MaterialTheme.colorScheme.onPrimary
+                                } else {
+                                    SettingsTokens.SummaryColor
+                                },
+                            ),
+                            maxLines = if (stack) 2 else 1,
+                            softWrap = stack,
+                            overflow = TextOverflow.Clip,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+
+                if (stack) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        checkButton(Modifier.fillMaxWidth())
+                        updateButton(Modifier.fillMaxWidth())
+                    }
+                } else {
+                    val checkWeight = (checkTextWidthPx + buttonChromePx).toFloat().coerceAtLeast(1f)
+                    val updateWeight = (updateTextWidthPx + buttonChromePx).toFloat().coerceAtLeast(1f)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        checkButton(Modifier.weight(checkWeight))
+                        updateButton(Modifier.weight(updateWeight))
+                    }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = footerStatus.text,
+                style = SettingsTokens.RowSummaryStyle.copy(color = statusColor),
+            )
+        }
+    }
+}
+
 @Composable
 internal fun SettingsComponentsGroup(
     settings: AppSettings,
@@ -54,20 +318,33 @@ internal fun SettingsComponentsGroup(
     updateManager: ComponentUpdateManager,
     componentMap: Map<String, ComponentStatus>,
     batchState: BatchOperationState,
+    batchUpdateResult: ComponentBatchResult? = null,
     scope: CoroutineScope,
     highlightedSettingId: String?,
 ) {
+    val context = LocalContext.current
     var showChannelDialog by remember { mutableStateOf(false) }
     var showFrequencyDialog by remember { mutableStateOf(false) }
 
-    val isBusy = batchState.isInProgress ||
-        componentMap.values.any { it.isChecking || it.isUpdating }
-    val checkActionText = when {
-        batchState == BatchOperationState.UPDATING || componentMap.values.any { it.isUpdating } ->
-            stringResource(R.string.btn_updating_components)
-        batchState == BatchOperationState.CHECKING || componentMap.values.any { it.isChecking } ->
-            stringResource(R.string.btn_checking_updates)
-        else -> stringResource(R.string.btn_check_all_updates)
+    val updateAllState = resolveUpdateAllUiState(
+        componentMap = componentMap,
+        batchState = batchState,
+        lastBatchResult = batchUpdateResult,
+    )
+    val footerStatus = resolveComponentsFooterStatus(context, updateAllState, componentMap)
+    val isChecking = updateAllState.availability == UpdateAllUiAvailability.CHECKING
+    val isUpdating = updateAllState.availability == UpdateAllUiAvailability.UPDATING
+    val isBusy = isChecking || isUpdating
+
+    val checkActionText = if (isChecking) {
+        stringResource(R.string.btn_checking_updates)
+    } else {
+        stringResource(R.string.btn_check_all_updates)
+    }
+    val updateActionText = if (isUpdating) {
+        stringResource(R.string.btn_updating_components)
+    } else {
+        stringResource(R.string.btn_update_all)
     }
 
     val stableLabel = stringResource(R.string.channel_stable)
@@ -93,6 +370,7 @@ internal fun SettingsComponentsGroup(
                     SettingsActionRow(
                         title = stringResource(R.string.settings_action_retry_component, comp.name),
                         trailingText = stringResource(R.string.action_retry),
+                        enabled = !isBusy,
                         onClick = {
                             if (comp.updateState == ComponentUpdateState.UPDATE_FAILED) {
                                 updateManager.applyUpdate(
@@ -110,6 +388,7 @@ internal fun SettingsComponentsGroup(
                     SettingsActionRow(
                         title = stringResource(R.string.settings_action_update_component, comp.name),
                         trailingText = comp.latestVersion,
+                        enabled = !isBusy,
                         onClick = {
                             updateManager.applyUpdate(
                                 comp.id,
@@ -123,11 +402,22 @@ internal fun SettingsComponentsGroup(
             }
         }
         row {
-            SettingsActionRow(
-                title = checkActionText,
-                enabled = !isBusy,
+            ComponentsFooterActionsRow(
+                checkActionText = checkActionText,
+                updateActionText = updateActionText,
+                checkEnabled = !isBusy,
+                updateEnabled = !isBusy && updateAllState.enabled,
+                isChecking = isChecking,
+                isUpdating = isUpdating,
+                footerStatus = footerStatus,
                 highlighted = highlightedSettingId == SettingsRegistry.ID_COMPONENTS_UPDATES,
-                onClick = { updateManager.checkAllUpdates(settings.updatePreference) },
+                onCheckAll = { updateManager.checkAllUpdates(settings.updatePreference) },
+                onUpdateAll = {
+                    updateManager.applyAllUpdates(
+                        channel = settings.updatePreference,
+                        wifiOnly = settings.updateWifiOnly,
+                    )
+                },
             )
         }
     }

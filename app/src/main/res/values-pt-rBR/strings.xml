@@ -38,6 +38,16 @@
     <string name="btn_open_queue">Abrir fila</string>
     <string name="btn_open">Abrir</string>
     <string name="btn_check_all_updates">Verificar todas as atualizações</string>
+    <string name="btn_update_all">Atualizar tudo</string>
+    <string name="update_all_need_check">Verifique as atualizações primeiro</string>
+    <string name="update_all_up_to_date">Todos os componentes estão atualizados</string>
+    <string name="update_all_check_failed">Falha ao verificar atualizações. Verifique novamente primeiro.</string>
+    <string name="update_all_ready_count">%1$d atualização(ões) pronta(s): %2$s</string>
+    <string name="update_all_checking_status">Verificando atualizações dos componentes…</string>
+    <string name="update_all_updating_status">Atualizando componentes elegíveis…</string>
+    <string name="update_all_result_partial">Atualizado: %1$s · Falhou: %2$s</string>
+    <string name="update_all_result_failed">Falha na atualização: %1$s</string>
+    <string name="update_all_result_success">Atualizado: %1$s</string>
     <string name="btn_checking_updates">Verificando atualizações...</string>
     <string name="btn_choose_location">Escolher local</string>
     <string name="btn_clear">Limpar</string>

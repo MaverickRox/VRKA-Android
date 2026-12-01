@@ -38,6 +38,16 @@
     <string name="btn_open_queue">કતાર ખોલો</string>
     <string name="btn_open">ખોલો</string>
     <string name="btn_check_all_updates">બધા અપડેટ્સ તપાસો</string>
+    <string name="btn_update_all">બધા અપડેટ કરો</string>
+    <string name="update_all_need_check">પહેલાં અપડેટ્સ તપાસો</string>
+    <string name="update_all_up_to_date">બધા ઘટકો અપ ટુ ડેટ છે</string>
+    <string name="update_all_check_failed">અપડેટ તપાસ નિષ્ફળ. પહેલાં ફરીથી તપાસો.</string>
+    <string name="update_all_ready_count">%1$d અપડેટ(્સ) તૈયાર: %2$s</string>
+    <string name="update_all_checking_status">ઘટક અપડેટ્સ તપાસી રહ્યું છે…</string>
+    <string name="update_all_updating_status">યોગ્ય ઘટકો અપડેટ કરી રહ્યું છે…</string>
+    <string name="update_all_result_partial">અપડેટ થયેલ: %1$s · નિષ્ફળ: %2$s</string>
+    <string name="update_all_result_failed">અપડેટ નિષ્ફળ: %1$s</string>
+    <string name="update_all_result_success">અપડેટ થયેલ: %1$s</string>
     <string name="btn_checking_updates">અપડેટ્સ ચકાસી રહ્યું છે...</string>
     <string name="btn_choose_location">સ્થાન પસંદ કરો</string>
     <string name="btn_clear">સાફ કરો</string>

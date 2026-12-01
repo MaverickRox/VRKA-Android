@@ -38,6 +38,16 @@
     <string name="btn_open_queue">打开队列</string>
     <string name="btn_open">打开</string>
     <string name="btn_check_all_updates">检查所有组件更新</string>
+    <string name="btn_update_all">全部更新</string>
+    <string name="update_all_need_check">请先检查更新</string>
+    <string name="update_all_up_to_date">所有组件均为最新</string>
+    <string name="update_all_check_failed">检查更新失败，请先重新检查。</string>
+    <string name="update_all_ready_count">%1$d 个可用更新：%2$s</string>
+    <string name="update_all_checking_status">正在检查组件更新…</string>
+    <string name="update_all_updating_status">正在更新符合条件的组件…</string>
+    <string name="update_all_result_partial">已更新：%1$s · 失败：%2$s</string>
+    <string name="update_all_result_failed">更新失败：%1$s</string>
+    <string name="update_all_result_success">已更新：%1$s</string>
     <string name="btn_checking_updates">正在检查更新...</string>
     <string name="btn_choose_location">选择位置</string>
     <string name="btn_clear">清除</string>

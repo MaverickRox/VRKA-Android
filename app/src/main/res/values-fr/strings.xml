@@ -38,6 +38,16 @@
     <string name="btn_open_queue">Ouvrir la file d\'attente</string>
     <string name="btn_open">Ouvrir</string>
     <string name="btn_check_all_updates">Vérifier toutes les mises à jour</string>
+    <string name="btn_update_all">Tout mettre à jour</string>
+    <string name="update_all_need_check">Vérifiez d’abord les mises à jour</string>
+    <string name="update_all_up_to_date">Tous les composants sont à jour</string>
+    <string name="update_all_check_failed">Échec de la vérification. Vérifiez à nouveau d’abord.</string>
+    <string name="update_all_ready_count">%1$d mise(s) à jour prête(s) : %2$s</string>
+    <string name="update_all_checking_status">Recherche des mises à jour des composants…</string>
+    <string name="update_all_updating_status">Mise à jour des composants éligibles…</string>
+    <string name="update_all_result_partial">Mis à jour : %1$s · Échec : %2$s</string>
+    <string name="update_all_result_failed">Échec de mise à jour : %1$s</string>
+    <string name="update_all_result_success">Mis à jour : %1$s</string>
     <string name="btn_checking_updates">Vérification des mises à jour...</string>
     <string name="btn_choose_location">Choisir l\'emplacement</string>
     <string name="btn_clear">Effacer</string>

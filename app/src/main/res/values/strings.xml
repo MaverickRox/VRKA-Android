@@ -38,6 +38,16 @@
     <string name="btn_open_queue">Open Queue</string>
     <string name="btn_open">Open</string>
     <string name="btn_check_all_updates">Check All Updates</string>
+    <string name="btn_update_all">Update All</string>
+    <string name="update_all_need_check">Check for updates first</string>
+    <string name="update_all_up_to_date">All components are up to date</string>
+    <string name="update_all_check_failed">Update check failed. Check for updates again first.</string>
+    <string name="update_all_ready_count">%1$d update(s) ready: %2$s</string>
+    <string name="update_all_checking_status">Checking for component updates…</string>
+    <string name="update_all_updating_status">Updating eligible components…</string>
+    <string name="update_all_result_partial">Updated: %1$s · Failed: %2$s</string>
+    <string name="update_all_result_failed">Update failed: %1$s</string>
+    <string name="update_all_result_success">Updated: %1$s</string>
     <string name="btn_checking_updates">Checking Updates…</string>
     <string name="btn_choose_location">Choose Location</string>
     <string name="btn_clear">Clear</string>

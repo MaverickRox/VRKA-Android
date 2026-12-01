@@ -38,6 +38,16 @@
     <string name="btn_open_queue">క్యూ తెరవండి</string>
     <string name="btn_open">తెరవండి</string>
     <string name="btn_check_all_updates">అన్ని నవీకరణలను తనిఖీ చేయి</string>
+    <string name="btn_update_all">అన్నీ నవీకరించు</string>
+    <string name="update_all_need_check">ముందుగా నవీకరణల కోసం తనిఖీ చేయండి</string>
+    <string name="update_all_up_to_date">అన్ని భాగాలు తాజాగా ఉన్నాయి</string>
+    <string name="update_all_check_failed">నవీకరణ తనిఖీ విఫలమైంది. ముందుగా మళ్ళీ తనిఖీ చేయండి.</string>
+    <string name="update_all_ready_count">%1$d నవీకరణ(లు) సిద్ధంగా ఉన్నాయి: %2$s</string>
+    <string name="update_all_checking_status">భాగ నవీకరణలను తనిఖీ చేస్తోంది…</string>
+    <string name="update_all_updating_status">అర్హమైన భాగాలను నవీకరిస్తోంది…</string>
+    <string name="update_all_result_partial">నవీకరించినవి: %1$s · విఫలమైనవి: %2$s</string>
+    <string name="update_all_result_failed">నవీకరణ విఫలమైంది: %1$s</string>
+    <string name="update_all_result_success">నవీకరించినవి: %1$s</string>
     <string name="btn_checking_updates">నవీకరణలను తనిఖీ చేస్తోంది...</string>
     <string name="btn_choose_location">స్థానాన్ని ఎంచుకోండి</string>
     <string name="btn_clear">క్లియర్ చేయి</string>

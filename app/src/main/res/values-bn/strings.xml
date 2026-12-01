@@ -38,6 +38,16 @@
     <string name="btn_open_queue">সারি খুলুন</string>
     <string name="btn_open">খুলুন</string>
     <string name="btn_check_all_updates">সমস্ত আপডেট পরীক্ষা করুন</string>
+    <string name="btn_update_all">সব আপডেট করুন</string>
+    <string name="update_all_need_check">প্রথমে আপডেট পরীক্ষা করুন</string>
+    <string name="update_all_up_to_date">সব কম্পোনেন্ট আপ টু ডেট আছে</string>
+    <string name="update_all_check_failed">আপডেট পরীক্ষা ব্যর্থ হয়েছে। আগে আবার পরীক্ষা করুন।</string>
+    <string name="update_all_ready_count">%1$dটি আপডেট প্রস্তুত: %2$s</string>
+    <string name="update_all_checking_status">কম্পোনেন্ট আপডেট পরীক্ষা করা হচ্ছে…</string>
+    <string name="update_all_updating_status">যোগ্য কম্পোনেন্ট আপডেট করা হচ্ছে…</string>
+    <string name="update_all_result_partial">আপডেট হয়েছে: %1$s · ব্যর্থ: %2$s</string>
+    <string name="update_all_result_failed">আপডেট ব্যর্থ: %1$s</string>
+    <string name="update_all_result_success">আপডেট হয়েছে: %1$s</string>
     <string name="btn_checking_updates">আপডেট পরীক্ষা করা হচ্ছে...</string>
     <string name="btn_choose_location">অবস্থান নির্বাচন করুন</string>
     <string name="btn_clear">মুছুন</string>

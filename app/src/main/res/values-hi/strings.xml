@@ -38,6 +38,16 @@
     <string name="btn_open_queue">कतार खोलें</string>
     <string name="btn_open">खोलें</string>
     <string name="btn_check_all_updates">सभी अपडेट जांचें</string>
+    <string name="btn_update_all">सभी अपडेट करें</string>
+    <string name="update_all_need_check">पहले अपडेट की जांच करें</string>
+    <string name="update_all_up_to_date">सभी घटक अप टू डेट हैं</string>
+    <string name="update_all_check_failed">अपडेट जांच विफल। पहले फिर से जांच करें।</string>
+    <string name="update_all_ready_count">%1$d अपडेट तैयार: %2$s</string>
+    <string name="update_all_checking_status">घटक अपडेट की जांच हो रही है…</string>
+    <string name="update_all_updating_status">पात्र घटक अपडेट हो रहे हैं…</string>
+    <string name="update_all_result_partial">अपडेट हुए: %1$s · विफल: %2$s</string>
+    <string name="update_all_result_failed">अपडेट विफल: %1$s</string>
+    <string name="update_all_result_success">अपडेट हुए: %1$s</string>
     <string name="btn_checking_updates">अपडेट जांच रहा है...</string>
     <string name="btn_choose_location">स्थान चुनें</string>
     <string name="btn_clear">साफ़ करें</string>
