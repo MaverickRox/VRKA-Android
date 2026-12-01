@@ -47,8 +47,10 @@ computed from the checked-in assets.
 
 ## Android 16 KB Page-Size Alignment Audit (`v5.2.0`)
 
+On devices that use 16 KB memory pages, FFmpeg (merging, thumbnail embedding, conversions) may not start because five bundled WebP libraries are 4 KB aligned. This does not affect the usual 4 KB devices. Planned for v5.3.
+
 Verified on `VRKA-v5.2.0-devRelease-after-phase7.apk` with Android SDK `zipalign -c -v -P 16 4` and NDK `llvm-readelf -l`:
 
 - **Top-level APK packaging & `lib/arm64-v8a/*.so`:** `zipalign -c -v -P 16 4` passes (`Verification successful`; `useLegacyPackaging = true`). All **21 / 21** top-level ELF binaries in `lib/arm64-v8a/` (`15` GeckoView, `2` `youtubedl-android:library`, `2` `youtubedl-android:ffmpeg`, `2` AndroidX) have `PT_LOAD` `p_align = 0x4000` (16 KB).
 - **Extracted Python payload (`lib/arm64-v8a/libpython.zip.so`):** All **140 / 140** runtime ELF binaries have `PT_LOAD` `p_align = 0x4000` (16 KB).
-- **Extracted FFmpeg payload (`lib/arm64-v8a/libffmpeg.zip.so`):** **107 / 112** runtime ELF binaries are `0x4000` aligned; **5 / 112** upstream prebuilt WebP shared libraries remain `0x1000` (4 KB) aligned (`usr/lib/libsharpyuv.so`, `usr/lib/libwebp.so`, `usr/lib/libwebpdecoder.so`, `usr/lib/libwebpdemux.so`, `usr/lib/libwebpmux.so`). `libavcodec.so.61.19.101` links against `libwebp.so` and `libwebpmux.so` (`DT_NEEDED`), so pure 16 KB kernels without 4 KB page-size compatibility fallback require rebuilding the upstream FFmpeg AAR/Termux payload with `-Wl,-z,max-page-size=16384` (planned for **v5.3**).
+- **Extracted FFmpeg payload (`lib/arm64-v8a/libffmpeg.zip.so`):** **107 / 112** runtime ELF binaries are `0x4000` aligned; **5 / 112** upstream prebuilt WebP shared libraries remain `0x1000` (4 KB) aligned (`usr/lib/libsharpyuv.so`, `usr/lib/libwebp.so`, `usr/lib/libwebpdecoder.so`, `usr/lib/libwebpdemux.so`, `usr/lib/libwebpmux.so`). `libavcodec.so.61.19.101` links against `libwebp.so` and `libwebpmux.so` (`DT_NEEDED`), while upstream `io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1` remains the latest Maven Central / upstream release (`gradle/verification-metadata.xml` unchanged). Rebuilding those WebP dependencies with `-Wl,-z,max-page-size=16384` is planned for **v5.3**.

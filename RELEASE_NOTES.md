@@ -10,3 +10,6 @@
 ## Upgrading to v5.2.0
 - **From `v5.1.5`, `v5.1.4`, `v5.1.3`, or `v5.1.2`:** Update through **Settings -> About -> Check Now**, or install `VRKA-Android-v5.2.0.apk` directly over your existing installation without uninstalling (`versionCode 50200`, Queue, History, Settings, and custom templates preserved).
 - **From `v5.0.2` or older:** Install `VRKA-Android-v5.1.2.apk` manually over your existing install without uninstalling, launch once, then update to `v5.2.0`.
+
+## Known Limitations (v5.2.0)
+- **16 KB Page-Size Devices:** On devices that use 16 KB memory pages, FFmpeg (merging, thumbnail embedding, conversions) may not start because five bundled WebP libraries are 4 KB aligned. This does not affect the usual 4 KB devices. Planned for v5.3. See [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for all boundaries.
