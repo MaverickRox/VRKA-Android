@@ -13,9 +13,9 @@ computed from the checked-in assets.
 | youtubedl-android FFmpeg | prebuilt AAR (direct, `GPL-3.0-or-later`) | 0.18.1 (FFmpeg 7.1.1) | Maven Central / termux-packages | `libffmpeg.so` (317,120 B), `libffmpeg.zip.so` (35,624,931 B), `libffprobe.so` (233,664 B) (ARM64; configured `--enable-gpl --enable-version3`, NDK r28c) | SHA-256 in verification metadata & native-binaries.json |
 | AndroidX Graphics Path | prebuilt AAR (transitive, `Apache-2.0`) | 1.1.0 | Google Maven | `libandroidx.graphics.path.so` (all `PT_LOAD` `0x4000` aligned) | SHA-256 in verification metadata & lockfile |
 | AndroidX DataStore Core | prebuilt AAR (transitive, `Apache-2.0`) | 1.3.0 | Google Maven | `libdatastore_shared_counter.so` (all `PT_LOAD` `0x4000` aligned) | SHA-256 in verification metadata & lockfile |
-| Stock yt-dlp runtime | bundled raw resource (`app/src/main/res/raw/ytdlp`, `Unlicense`) | `2026.08.19` | upstream yt-dlp zipapp | overrides AAR `res/raw/ytdlp` | SHA-256 of checked-in asset; OpenPGP for updates |
+| Stock yt-dlp runtime | bundled raw resource (`app/src/main/res/raw/ytdlp`, `Unlicense`) | `2026.08.19` (updatable in-app via verified updater, e.g. `2026.11.23`) | upstream yt-dlp zipapp | overrides AAR `res/raw/ytdlp` | SHA-256 of checked-in asset; OpenPGP for updates |
 | yt-dlp OpenPGP key | bundled raw resource (`app/src/main/res/raw/ytdlp_pubkey.asc`) | pinned upstream key | upstream yt-dlp release signing key | trust anchor for `SecureComponentUpdater` | SHA-256 of checked-in asset |
-| uBlock Origin | signed Firefox XPI asset (`GPL-3.0`) | pinned bundled XPI (`1.74.0`) | upstream uBlock release (AMO signed) | `app/src/main/assets/extensions/ublock.xpi` | Pinned version allowlist + XPI PKCS#7/CMS + AMO CA SPKI + SHA-256 |
+| uBlock Origin | signed Firefox XPI asset (`GPL-3.0`) | pinned bundled XPI (`1.74.0`; updatable in-app via AMO, e.g. `1.77.4`) | upstream uBlock release (AMO signed) | `app/src/main/assets/extensions/ublock.xpi` | Monotonic floor (`>= 1.74.0`) + XPI PKCS#7/CMS + AMO CA SPKI + SHA-256 |
 | VRKA Media Detector | first-party JS extension (`GPL-3.0`) | repository source | this repository | `manifest.json`, `background.js`, `content.js` | source review; LF asset hashes |
 | Release public key | ASC resource | pinned v5.1.4–v5.2.0 trust anchor | this repository | `app/src/main/res/raw/vrka_release_pubkey.asc` | SHA-256 and fingerprint checks |
 
@@ -49,7 +49,7 @@ computed from the checked-in assets.
 
 On devices that use 16 KB memory pages, FFmpeg (merging, thumbnail embedding, conversions) may not start because five bundled WebP libraries are 4 KB aligned. This does not affect the usual 4 KB devices. Planned for v5.3.
 
-Verified on `VRKA-v5.2.0-devRelease-after-phase7.apk` with Android SDK `zipalign -c -v -P 16 4` and NDK `llvm-readelf -l`:
+Verified against the v5.2.0 `arm64-v8a` build with Android SDK `zipalign -c -v -P 16 4` and NDK `llvm-readelf -l`:
 
 - **Top-level APK packaging & `lib/arm64-v8a/*.so`:** `zipalign -c -v -P 16 4` passes (`Verification successful`; `useLegacyPackaging = true`). All **21 / 21** top-level ELF binaries in `lib/arm64-v8a/` (`15` GeckoView, `2` `youtubedl-android:library`, `2` `youtubedl-android:ffmpeg`, `2` AndroidX) have `PT_LOAD` `p_align = 0x4000` (16 KB).
 - **Extracted Python payload (`lib/arm64-v8a/libpython.zip.so`):** All **140 / 140** runtime ELF binaries have `PT_LOAD` `p_align = 0x4000` (16 KB).

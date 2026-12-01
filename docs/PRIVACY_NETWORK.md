@@ -17,11 +17,12 @@ tracking"; the network paths below still exist and are disclosed here.
 | Websites loaded in GeckoView Browser Fallback | GeckoView private session, uBlock Origin, VRKA Media Detector | User initiates Browser Fallback | Normal browser HTTP(S) traffic, cookies/site storage for that private session, page requests | Site-specific cookies; no VRKA account ID |
 | User-entered custom runtime repository | `YtDlpRuntimeManager` through `SecureComponentUpdater.HttpTransport` | User adds/updates a custom runtime | GitHub API request and download of the `yt-dlp` asset | No app-generated ID |
 
-The GitHub requests necessarily reveal the user's IP address and normal HTTP metadata to GitHub,
+The GitHub and AMO requests necessarily reveal the user's IP address and normal HTTP metadata to those hosts,
 as any HTTPS client does. VRKA does not add an advertising ID, Android ID, account token, or
-device fingerprint. Update checks can occur automatically at startup; they can be avoided by
-using a network-restricted device, but the application does not provide a separate "disable
-update checks" switch. Manual checks are initiated from Settings.
+device fingerprint. Under **Settings -> About / Components and updates -> Automatic Checks**, users
+can select **On every launch**, **Once a day** (default), **Once a week**, or **Manual only** (which
+disables background startup update checks), and can restrict component downloads to Wi-Fi via
+**Download over Wi-Fi only**. Manual checks can also be started directly from Settings.
 
 ## Local and diagnostic data
 

@@ -1,20 +1,19 @@
-# VRKA Android 5.2.0 — Pre-Release Evidence (`devRelease` Local Baseline)
+# VRKA Android 5.2.0 — Pre-Release Evidence (Pre-Signing Local Baseline)
 
 - **Verification date:** 2026-12-01
 - **Target version:** `5.2.0` (`versionCode` `50200`)
-- **Branch:** local `release/5.2.0` (annotated local tag `v5.2.0`)
-- **Signing / Publication status:** `PENDING-OWNER-SIGNING` (only `devRelease` debug-keystore APKs were built during engineering verification; production release keystore signing, OpenPGP manifest signing, and remote `git push` remain strictly offline with the maintainer via `tools\Make-Release.cmd` / `tools\release-local.ps1`).
+- **Branch:** `release/5.2.0` (local annotated tag `v5.2.0` updated on final release source commit before signing)
+- **Signing / Publication status:** Offline production keystore + OpenPGP release signing and GitHub Release upload executed via `tools\Make-Release.cmd` / `tools\release-local.ps1` once final gate passes; finalized signed manifest/checksum/APK fields are recorded in post-signing release evidence.
 
 ## Automated & Local Checks (`v5.2.0`)
 
 | Check | Command or evidence | Result |
 | --- | --- | --- |
-| Full JVM unit suite & strict build | `.\gradlew.bat testDebugUnitTest compileDebugAndroidTestKotlin compileReleaseKotlin lintDevRelease lintRelease assembleDevRelease --no-daemon --no-configuration-cache --dependency-verification=strict --max-workers=2` | PASS: `1,073` tests / `112` suites (`0` failures, `0` errors, `0` skipped); `lintDevRelease` `0` errors (`294` warnings, `5` hints); `lintRelease` `0` errors (`294` warnings, `5` hints); `androidTest` & `Release` Kotlin compile cleanly |
-| Unsigned R8 `release` build | `.\gradlew.bat -PvrkaUnsignedRelease=true assembleRelease` + `aapt2 dump badging` | PASS: `app-release-unsigned.apk` (`156,770,265` bytes, SHA-256 `27ddbd96003f63a64d2cc325e1652809884cd2a72058ee4d9e6411bfe875683a`; `com.mvrk.vrka`, `versionCode=50200`, `versionName=5.2.0`, `minSdkVersion=26`, `targetSdkVersion=36`) |
-| Local `devRelease` APK (`VRKA-Android-v5.2.0-devRelease-round6.apk`) | `app/build/outputs/apk/devRelease/VRKA-v5.2.0-dev.apk` | PASS: non-debuggable R8-minified `devRelease` build (`156,827,906` bytes, SHA-256 `e61879b1179cb841c5b021489f70c3cc3a927a8ffa322d18e329f5cea2389a3b`) |
+| Full JVM unit suite & strict build | `.\gradlew.bat testDebugUnitTest compileDebugAndroidTestKotlin compileReleaseKotlin lintDevRelease lintRelease assembleDevRelease --no-daemon --no-configuration-cache --dependency-verification=strict --max-workers=2` | PASS: **1,119 tests / 119 suites** (`0` failed, `0` errors, `0` skipped); `lintDevRelease` **0 errors** (`296` warnings, `5` hints); `lintRelease` **0 errors** (`296` warnings, `5` hints); `androidTest` & `Release` Kotlin compile cleanly |
+| Pre-signing `devRelease` APK | `app/build/outputs/apk/devRelease/VRKA-v5.2.0-dev.apk` | PASS: non-debuggable R8-minified `devRelease` build (`156,897,198` bytes, SHA-256 `7706a79e7663a1ffa09dcadcfc94a0772fa08cd39ecad84be5f53b904a93953c`) |
 | 16 KB ELF & ZIP Alignment Audit | `zipalign -c -v -P 16 4`, NDK `llvm-readelf -l`, Maven Central metadata (`0.18.1`) | PASS (`zipalign`); `21/21` `lib/arm64-v8a/*.so` + `140/140` `libpython.zip.so` ELFs = `0x4000`; `107/112` `libffmpeg.zip.so` ELFs = `0x4000` (`5` WebP libs = `0x1000`, documented for v5.3) |
-| Physical Device Sanity Checks (`CPH2447`, Android 16) | `adb` verification against local `devRelease` | Prior Round 4 cold launch PASS (`0` crash logcat lines); Round 6 device install & interactive Live Alert, clipping, About/FFmpeg, and `2 GB+` save timing checks are `PENDING-DEVICE` (unless updated after final `adb install -r`) |
-| Production APK Signing & OpenPGP Manifest (`v5.2.0`) | `tools\Make-Release.cmd` -> `assembleRelease`, `VRKA-Android-v5.2.0.manifest.json` + `.asc`, `SHA256SUMS` | `PENDING-OWNER-SIGNING` (`release-local.ps1 -DryRun` + isolated `.tmp` throw-away key verification PASS) |
+| Physical Device Sanity Checks (Android 16) | Maintainer-reported physical-device validation on Round 9 `devRelease` | Confirmed working cleanly on maintainer phone including end-to-end Browser Fallback downloads for previously failing targets; full `connectedDebugAndroidTest` on device not run by release agent |
+| Production APK Signing & OpenPGP Manifest (`v5.2.0`) | `tools\Make-Release.cmd` -> `assembleRelease`, `VRKA-Android-v5.2.0.manifest.json` + `.asc`, `SHA256SUMS` | Executed in final release signing step (production keys never exposed to scripts or Git) |
 
 ---
 

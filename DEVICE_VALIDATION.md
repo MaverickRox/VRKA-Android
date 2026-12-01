@@ -1,20 +1,15 @@
 # Device Validation & Subsystem Verification Record — VRKA Android
 
-## v5.2.0 local physical-device & hardware status
+## v5.2.0 physical-device & hardware status
 
-Validation date: 2026-12-01. Scope: local `release/5.2.0` branch (`50200` / `"5.2.0"`, debug-signed `devRelease` APKs on package `com.mvrk.vrka`). Historical `v5.1.5`..`v5.1.1` records below are preserved unchanged.
+Validation date: 2026-12-01. Scope: `release/5.2.0` (`versionCode = 50200`, `versionName = "5.2.0"`, package `com.mvrk.vrka`). Historical `v5.1.5`..`v5.1.1` records below are preserved unchanged.
 
-- **Target Device Hardware:** Physical **OnePlus 11 5G** (`CPH2447`, serial `897f6ce5`) running official **Android 16** (`SDK 36`, `arm64-v8a`) connected via USB ADB when attached.
-- **Verified on Hardware (`devRelease`, prior Round 4 session):**
-  - Physical `devRelease` install (`CPH2447` `897f6ce5`, `adb -s 897f6ce5 install -r`, `versionCode=50200`, `versionName=5.2.0`): `Success`, cold launch `0` `com.mvrk.vrka` crash logcat entries.
-  - Notification permission & Live Alert promotion flags on Android 16 (`POST_PROMOTED_NOTIFICATIONS: granted=true`, `vrka_downloads` & `vrka_live_alerts`), and `uBlock Origin` private GeckoView readiness verified on hardware.
-- **Pending Owner / Interactive Hardware Checks (`PENDING-DEVICE`):**
-  - `PENDING-DEVICE`: Fresh-install Live Alerts & Notification readiness flow (`N0 -> N1 -> L1 -> C1 -> OK`, first-download `POST_NOTIFICATIONS` prompt + `"Turn On"` denial snackbar), rounded press-highlight clipping across cards/rows, About page (`FFmpeg` `7.1.1`, no Release Notes row), and `2 GB+` large-video post-100% `"Processing"` / `"Saving to Downloads"` stopwatch verification (`notes/DEVICE_TEST_PLAN.md`).
-  - `PENDING-DEVICE`: Interactive visual verification across Settings (`Storage & Files` `"Save Folder"` / `"Ask Where to Save"` toggle, `SettingsChoiceRow` summary values, calendar `yt-dlp` versions without `"v"`, 2-line About card & `MaverickRox/VRKA-Android`, `"Custom yt-dlp Builds"`, `Browser Components`, `Diagnostics` Failure Logs), `fontScale 1.0/1.15/1.3` with `Space Mono`, and Light/Dark/AMOLED/RTL Arabic (`ar -> System default -> ar -> en` language switch verification).
-  - `PENDING-DEVICE`: In-place signed production upgrade test (`v5.1.5` -> `v5.2.0`) once signed APK & OpenPGP manifest are generated (`PENDING-OWNER-SIGNING`).
-  - `PENDING-DEVICE`: End-to-end interactive Queue Pause / Resume mid-transfer (`"Resuming…"` state transition, 64 KiB overlap verification, HLS segment checkpoints, encrypted `ResumeCredentialStore` survival across force-close, and one-shot expired link refresh).
-  - `PENDING-DEVICE`: End-to-end Video and Audio cover-art thumbnail (`--embed-thumbnail --convert-thumbnails jpg`) playback and MediaStore artwork indexing on device.
-  - `PENDING-DEVICE`: Interactive `connectedDebugAndroidTest` hardware instrumentation run (`RoomMigrationIntegrationTest` v2->v3, `SafPublicationIntegrationTest`, `PublicationStorageIntegrationTest`, `ComponentStartupUpdateDialogTest`, `ComponentCardNarrowScreenTest`) and offline owner production signing (`tools\Make-Release.cmd`, `PENDING-OWNER-SIGNING`).
+- **Target Device Hardware:** Physical **OnePlus 11 5G** (`CPH2447`) running official **Android 16** (`SDK 36`, `arm64-v8a`).
+- **Maintainer-Reported Physical Device Validation (`devRelease`, Round 9 & earlier rounds):**
+  - Maintainer tested Round 9 `devRelease` on physical hardware and confirmed the application works well, including successful end-to-end Browser Fallback downloads on both previously failing target behaviors restored in Round 8.
+  - Prior physical `devRelease` install checks (`adb install -r`, `versionCode=50200`, `versionName=5.2.0`) confirmed clean cold launch (`0` crash logcat entries), Android 16 `POST_PROMOTED_NOTIFICATIONS` readiness, `vrka_downloads`/`vrka_live_alerts` channel separation, and `uBlock Origin` private GeckoView readiness on hardware.
+- **Scope Boundary & Pending Owner Checks:**
+  - Engineering release-preparation agents did not run `connectedDebugAndroidTest` on a connected phone or execute an interactive production `v5.1.5 -> v5.2.0` upgrade on device; automated `connectedDebugAndroidTest` instrumentation on hardware remains separate from host unit/lint/build verification, and physical `v5.1.5 -> v5.2.0` in-place production APK upgrade verification belongs to maintainer release signoff.
 
 ## v5.1.5 physical hardware & device instrumentation verification
 

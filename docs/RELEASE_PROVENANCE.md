@@ -1,3 +1,10 @@
+# v5.2.0 Release Provenance Target (`versionCode 50200`)
+
+- Annotated release tag `v5.2.0` (`"VRKA Android v5.2.0"`) targets the exact finalized `release/5.2.0` APK source commit (`source_commit`).
+- Production build assets: `VRKA-Android-v5.2.0.apk`, `VRKA-Android-v5.2.0.manifest.json` (`metadata_revision >= 9`, `min_updater_version = "5.1.0"`), `VRKA-Android-v5.2.0.manifest.json.asc` (RSA-4096 `0xD519380BEBA1B9F7`), `VRKA-Release-Public-Key.asc`, and `SHA256SUMS` (post-signing hashes recorded in [RELEASE_EVIDENCE.md](../RELEASE_EVIDENCE.md)).
+
+---
+
 # v5.1.5 Release Provenance
 
 ## Canonical v5.1.5 objects
@@ -44,7 +51,7 @@
 | Checksums | `SHA256SUMS`; SHA-256 `ce78a365f64c7b51c43e67c113666b0dc59f8a13d7b5de5b55594b30fa89089a` |
 | Release R8 mapping backup (private) | `81,677,479` bytes; SHA-256 `1a745660c1bd6af6e99344ca53c5f5bbfd47080418c560fff48e29a411f7c38a` (archived off-repo, never uploaded) |
 
-For `v5.1.4`, CI (`42988201135`) ran and passed on the exact source commit `6717da543df98fca33cdce78f8bc098edf6cef60` before the production APK was built cleanly from `6717da543df98fca33cdce78f8bc098edf6cef60`, and the annotated `v5.1.4` tag points directly at `6717da543df98fca33cdce78f8bc098edf6cef60`. No GitHub-hosted artifact provenance attestation exists for the locally signed production APK (`F:\vrka-release.p12` remains offline on the maintainer workstation).
+For `v5.1.4`, CI (`42988201135`) ran and passed on the exact source commit `6717da543df98fca33cdce78f8bc098edf6cef60` before the production APK was built cleanly from `6717da543df98fca33cdce78f8bc098edf6cef60`, and the annotated `v5.1.4` tag points directly at `6717da543df98fca33cdce78f8bc098edf6cef60`. No GitHub-hosted artifact provenance attestation exists for the locally signed production APK (the private signing keystore remains offline with the maintainer).
 
 ---
 

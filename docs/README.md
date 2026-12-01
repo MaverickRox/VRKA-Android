@@ -8,7 +8,7 @@ Welcome to the documentation hub for **VRKA Android** (`com.mvrk.vrka`).
 - **Developers:** [Build & Test Guide](developer/BUILD_AND_TEST.md) • [Production Architecture](../CURRENT_PRODUCTION_ARCHITECTURE.md) • [Storage Architecture](STORAGE_ARCHITECTURE.md) • [Legacy Storage Migration](STORAGE_MIGRATION.md)
 - **Security & Privacy:** [Security Policy](../SECURITY.md) • [Security Review](../SECURITY_REVIEW.md) • [Privacy & Network Transparency](PRIVACY_NETWORK.md) • [Updater & Custom Runtime Model](security/UPDATER_AND_CUSTOM_RUNTIME_MODEL.md)
 - **Supply Chain & Keys:** [Dependency Management](DEPENDENCY_MANAGEMENT.md) • [Native Binary Inventory](NATIVE_BINARY_INVENTORY.md) • [CI/CD Security](CI_CD_SECURITY.md) • [Key Custody & Rotation](KEY_MANAGEMENT.md)
-- **Release & Evidence:** [Release Process](release/RELEASE_PROCESS.md) • [Release Provenance](RELEASE_PROVENANCE.md) • [Release Evidence](../RELEASE_EVIDENCE.md) • [Device Validation](../DEVICE_VALIDATION.md) • [Test Results](../TEST_RESULTS.md) • [Known Limitations](../KNOWN_LIMITATIONS.md)
+- **Release & Evidence:** [Release Provenance](RELEASE_PROVENANCE.md) • [Release Evidence](../RELEASE_EVIDENCE.md) • [Device Validation](../DEVICE_VALIDATION.md) • [Test Results](../TEST_RESULTS.md) • [Known Limitations](../KNOWN_LIMITATIONS.md)
 - **Historical Archive:** [Archived v5.0 & v5.1.0 Documentation](archive/README.md)
 
 ## Quick Decision Guide

@@ -1,19 +1,14 @@
-VRKA Android is a native media downloader and passive web stream discovery application for Android devices.
+VRKA Android is a native media downloader and passive web stream discovery application for Android devices (API 26-36, arm64-v8a).
 
-Built with Jetpack Compose, Kotlin Coroutines, yt-dlp and FFmpeg, VRKA performs media transfers locally. When an eligible direct extraction fails, its embedded Mozilla GeckoView browser can discover media candidates; VRKA hands a selected candidate to the same yt-dlp transfer path.
+Built with Jetpack Compose, Kotlin Coroutines, yt-dlp, FFmpeg, and Mozilla GeckoView, VRKA performs extraction and media processing directly on your device. When an eligible direct extraction fails, GeckoView can load the page in an ephemeral private session with uBlock Origin and hand a selected stream back to yt-dlp.
 
 Key Features:
-- Direct media extraction and downloads using yt-dlp, with optional local FFmpeg processing.
-- Full interface localization supporting 14 languages (Arabic, Bengali, Simplified Chinese, English, French, German, Gujarati, Hindi, Kannada, Portuguese Brazil, Portuguese Portugal, Spanish, Tamil, Telugu) and System Default.
-- Preflight download size estimation for direct downloads and Android Share Sheet.
-- Quality selection, actual-resolution tracking, video/audio formats, subtitle download and embedding on the normal yt-dlp path, and optional H.264 conversion.
-- Persistent job queue and history with optional 2–4 job concurrency; sequential mode remains the default.
-- Android share-sheet URL intake and sharing of published output files.
-- Custom Referer and Origin fields with validation and CRLF injection protection.
-- Sensitive-data redaction for authorization tokens, cookies, and secret headers in diagnostics and history.
-- GeckoView Browser Fallback for eligible anti-bot or client-side player failures. Site compatibility varies.
-- A VRKA media-detector WebExtension discovers and ranks stream candidates; uBlock Origin filters browser requests.
-- Browser Fallback transfers use yt-dlp. FFmpeg handles local processing; VRKA does not use an app-owned native HLS/DASH transfer engine.
-- Application updates require canonical stable release tags and exact APK names, validate each HTTPS redirect, and verify package, version, version code, and signing certificate before installation.
-- Local on-device processing with no application telemetry or cloud tracking.
-- Component updates for yt-dlp and uBlock Origin are verified before installation, with support for custom yt-dlp runtimes.
+- Direct yt-dlp extraction with Video resolution selection (up to 2160p / Best, Prefer 60 FPS), Audio extraction (MP3 128-320 kbps, Opus, WAV), JPG cover-art embedding, subtitles on the yt-dlp path, trimming, playlist ranges, and optional H.264 compatibility mode.
+- Durable pause and resume across restarts (Room v3 checkpoints, 64 KiB overlap verification, expired-link refresh) and hardened multi-connection HTTP for eligible direct links.
+- Browser Fallback via private GeckoView + uBlock Origin + VRKA Media Detector with multi-candidate failover, interactive challenge prompts, origin-scoped credentials, and yt-dlp handoff.
+- Android 16 Live Alerts and Classic progress notifications (one notification per download, unified permission readiness) plus a 5-second transient Queue summary strip off the Queue tab.
+- Searchable 10-section Settings with Light, Dark, AMOLED, and System themes, Space Mono or System fonts, 14 languages (with Arabic RTL), verified in-app component updates (Check All Updates and sequential Update All for yt-dlp and uBlock Origin), and crash-safe MediaStore/SAF saving.
+- Cryptographically verified OpenPGP self-updater (pinned RSA-4096 anchor), strict option allowlist for custom yt-dlp command templates, and developer-gated SHA-256 custom runtime support.
+- Local processing with no application analytics or crash-reporting SDKs.
+
+Known compatibility note: Five WebP shared libraries bundled inside FFmpeg remain 4 KB aligned; on 16 KB page-size devices, FFmpeg merging/conversion may not start until v5.3.

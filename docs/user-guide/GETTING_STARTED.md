@@ -11,7 +11,7 @@
 Official releases are published only at:
 [https://github.com/MaverickRox/VRKA-Android/releases](https://github.com/MaverickRox/VRKA-Android/releases)
 
-Before installing a manually downloaded official release APK (prior official release: `v5.1.5`; target release: `v5.2.0`), compare its SHA-256 digest against the release `SHA256SUMS` file or [RELEASE_EVIDENCE.md](../../RELEASE_EVIDENCE.md):
+Before installing a manually downloaded official release APK (current `v5.2.0`, prior `v5.1.5`), compare its SHA-256 digest against the release `SHA256SUMS` file or [RELEASE_EVIDENCE.md](../../RELEASE_EVIDENCE.md):
 
 **Windows (PowerShell):**
 ```powershell
@@ -27,7 +27,7 @@ All official production releases share package ID `com.mvrk.vrka` and the same R
 
 ## 2. Fresh Install or Upgrade
 
-- **Fresh installation (official GitHub release):** Open the verified release APK (`VRKA-Android-v5.2.0.apk`, or prior `v5.1.5`) on your device and allow installation from your file manager or browser when prompted, or run `adb install VRKA-Android-v5.2.0.apk`. Grant notifications when prompted before your first download (or later in **Settings -> Notifications and Live alerts**) so Android 16 Live Alerts or classic progress notifications can appear.
+- **Fresh installation (official GitHub release):** Open the verified release APK (`VRKA-Android-v5.2.0.apk`) on your device and allow installation from your file manager or browser when prompted, or run `adb install VRKA-Android-v5.2.0.apk`. Grant notifications when prompted before your first download (or later in **Settings -> Notifications and Live alerts**) so Android 16 Live Alerts or classic progress notifications can appear.
 - **Upgrading from v5.1.5, v5.1.4, v5.1.3, or v5.1.2 (in-app or manual):**
   Update directly through **Settings -> About -> Check Now** or install the newer official release APK directly over the existing installation without uninstalling. Your Queue, History, Settings, and custom templates are preserved.
   *(If upgrading from v5.1.2 to v5.1.3 or newer, VRKA automatically migrates legacy JSON storage into Room on first launch.)*
@@ -35,7 +35,7 @@ All official production releases share package ID `com.mvrk.vrka` and the same R
   Due to a historical filename validation bug inside the old `v5.0.2` client, its in-app updater cannot complete a direct self-update.
   1. Download **`VRKA-Android-v5.1.2.apk`** from the [v5.1.2 release page](https://github.com/MaverickRox/VRKA-Android/releases/tag/v5.1.2).
   2. Install it over `v5.0.2` **without uninstalling**.
-  3. Open VRKA once so it finishes migrating, then update normally to `v5.1.5` or `v5.2.0` via the in-app updater or GitHub Releases.
+  3. Open VRKA once so it finishes migrating, then update normally to `v5.2.0` via the in-app updater or GitHub Releases.
 
 ## 3. Configure Your Download Folder
 

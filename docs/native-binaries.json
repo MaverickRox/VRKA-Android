@@ -149,7 +149,7 @@
       "sourceUrl": "https://github.com/gorhill/uBlock",
       "license": "GPL-3.0",
       "origin": "signed upstream Firefox XPI",
-      "update": "component updater enforces pinned version allowlist, XPI structure validation, Mozilla AMO PKCS#7/CMS signature and pinned CA SPKI verification, and expected SHA-256",
+      "update": "component updater enforces monotonic floor (>= 1.74.0), XPI structure validation, Mozilla AMO PKCS#7/CMS signature and pinned CA SPKI verification, and expected SHA-256 (verified through 1.77.4 via AMO)",
       "vulnerabilityMonitoring": "GitHub Dependabot alerts do not track this bundled XPI; monitor upstream releases manually"
     },
     {

@@ -18,8 +18,8 @@ This document defines the architecture of **VRKA Android v5.2.0** (`versionCode 
 VRKA Android is a native Android media downloader and passive web stream discovery application built with **Jetpack Compose** and **Kotlin Coroutines**. It has no application analytics, advertising, or telemetry SDK and does not upload History, diagnostics, or queue data to an application backend. Documented update checks and user-requested media/browser traffic are described in [docs/PRIVACY_NETWORK.md](docs/PRIVACY_NETWORK.md).
 
 The 5.1.0 and 5.1.1 releases established the following core architectural pillars, retained and hardened through 5.2.0:
-- **Primary Transfer Engine**: `yt-dlp` is the primary extraction and transfer engine for extractor downloads, playlists, subtitles, and fallback HLS/DASH streams, paired with an opt-in multi-connection OkHttp byte-range engine (`1`–`16` connections, default `8`) for direct non-extractor links and progressive Browser Fallback `DIRECT` streams (auto-falling back to `yt-dlp` if byte-range requests are unsupported).
-- **Browser Fallback Engine**: Mozilla `GeckoView` operates in a task-scoped private session to load protected pages and observe media streams.
+- **Primary Transfer Engine**: `yt-dlp` is the primary extraction and transfer engine for extractor downloads, playlists, subtitles on the `yt-dlp` path, and Browser Fallback transfers (`fromBrowserFallback = true` routes `DIRECT`, `HLS`, and `DASH` candidates through `yt-dlp`). An opt-in multi-connection OkHttp byte-range engine (`1`–`16` connections, default `8`) handles eligible direct user-submitted non-extractor HTTP(S) links and eligible non-Browser-Fallback resumes with GET-first range/validator checks and safe sequential fallback to `yt-dlp`.
+- **Browser Fallback Engine**: Mozilla `GeckoView` operates in a task-scoped private session to load protected pages, observe media streams, and surface interactive challenge prompts without bypassing anti-bot controls.
 - **Media Candidate Discovery**: An internal first-party `VRKA Media Detector` WebExtension passively intercepts media requests and DOM elements, passing candidates to native Kotlin via `GeckoMediaBridge`.
 - **Integrated Content Filtering**: Bundled `uBlock Origin` filters ad, tracking, and popup requests inside GeckoView during fallback discovery.
 - **Local Media Processing**: `FFmpeg` handles local audio extraction, container remuxing, stream validation, and optional H.264 transcoding.
@@ -149,11 +149,11 @@ When direct `yt-dlp` extraction fails due to anti-bot challenges (e.g., Cloudfla
 5. **Candidate Ranking & Selection**:
    The candidate store collects, de-duplicates, and ranks stream candidates based on container quality, audio/video streams, resolution, and reported bitrate.
 6. **yt-dlp Execution**:
-   VRKA probes the top-ranked candidate with `yt-dlp` and executes the transfer using standard yt-dlp requests.
+   VRKA propagates `fromBrowserFallback = true` provenance (`DownloadRequest`, `JobJsonCodec`, `ResumeCredentialStore`, `DownloadRequestFactory`), probes top-ranked candidates sequentially with clean per-candidate staging isolation, and transfers `DIRECT`, `HLS`, and `DASH` candidates through standard `yt-dlp` requests with typed failure phase reporting (`TransferFailurePhase`) and interactive challenge prompts when verification pages appear.
    > [!IMPORTANT]
    > User-defined custom yt-dlp template arguments and custom HTTP headers from normal mode are strictly isolated and not passed into Browser Fallback requests to ensure web player tokens and signatures are not corrupted.
 7. **Local Packaging & Publication**:
-   `FFmpeg` muxes streams, validates the container, and `OutputPublisher` saves the completed media file. Browser Fallback does not fetch subtitles; subtitle options apply to normal downloads.
+   `FFmpeg` muxes streams, validates the container, and `OutputPublisher` saves the completed media file.
 
 ---
 
@@ -161,13 +161,13 @@ When direct `yt-dlp` extraction fails due to anti-bot challenges (e.g., Cloudfla
 
 | Component | Nature | Role & Execution Boundary | Update Mechanism |
 |---|---|---|---|
-| **Mozilla GeckoView** | Core Engine | Headless / sandboxed browser engine hosting fallback navigation and extensions (`161.0.20261118180411`). | Static Gradle dependency (`geckoview-arm64-v8a`). Not updated via component updater. |
+| **Mozilla GeckoView** | Core Engine | Headless / sandboxed browser engine hosting fallback navigation and extensions (`161.0.20261118180411`). | Static Gradle dependency (`geckoview-arm64-v8a`). Never downloaded or updated by **Update All**. |
 | **VRKA Media Detector** | First-Party WebExtension | Passive media observation (`media-detector@vrka.mvrk.com`). Shipped in `assets/extensions/media-detector/`. | Shipped with application APK. |
-| **uBlock Origin** | Third-Party WebExtension | Network request and tracker filtering (`uBlock0@raymondhill.net` v1.74.0). Shipped as `assets/extensions/ublock.xpi`. | Updated in-app via `ComponentUpdateManager`. |
-| **yt-dlp** | Core Transfer Engine | Primary media extractor and downloader for both normal and browser fallback acquisitions. | Updated in-app via `ComponentUpdateManager` or custom runtime selection. |
-| **FFmpeg** | Local Media Engine | Local audio extraction, container muxing, validation, and optional H.264 transcoding. | Shipped via `youtubedl-android:ffmpeg` (`arm64-v8a`). |
+| **uBlock Origin** | Third-Party WebExtension | Network request and tracker filtering (`uBlock0@raymondhill.net`; `1.74.0` bundled at `assets/extensions/ublock.xpi`, updatable via AMO e.g. to `1.77.4`). | Updated in-app via `ComponentUpdateManager` (single check or sequential **Update All**). |
+| **yt-dlp** | Core Transfer Engine | Primary media extractor and downloader for both normal and browser fallback acquisitions (`2026.08.19` bundled; updatable in-app e.g. to `2026.11.23`). | Updated in-app via `ComponentUpdateManager` (**Update All**) or developer-gated custom runtime selection. |
+| **FFmpeg** | Local Media Engine | Local audio extraction (`7.1.1`), container muxing, validation, and optional H.264 transcoding. | Shipped via `youtubedl-android:ffmpeg` (`arm64-v8a`). Never downloaded or updated by **Update All**. |
 | **Puemos Extension** | **RETIRED** | **Completely removed from production.** No assets shipped, no runtime registration, no update mechanism. | One-time migration cleanup deletes legacy files from existing installs. |
-| **Dormant Transfer Prototype** | Prototype Code | `VrkaDownloadManager.downloadViaMediaEngine` and `MediaEngineRouter` exist in source only with no callers. | Dormant; not used in production. |
+| **Dormant Transfer Prototypes** | Dormant Source Modules | `HlsDashResumableDownloader`, `VrkaDownloadManager.downloadViaMediaEngine`, and `MediaEngineRouter` have zero active production callers in v5.2.0. | Dormant; not routed in production. |
 
 ---
 
@@ -223,12 +223,12 @@ VRKA Android 5.2.0 retains the independent, cryptographically authenticated self
 ## 7. Component Updaters (yt-dlp & uBlock Origin)
 
 In-app component updates are managed independently from application self-updates:
-- **Target Components**: `yt-dlp` and `uBlock Origin` only.
-- **Background Execution**: Backed by `WorkManager` to ensure update downloads survive activity destruction.
-- **Concurrency Protection**: Strict single-flight locking per component prevents duplicate or spam requests.
-- **Dynamic Version Introspection**: `InstalledComponentVersionReader` dynamically reads `yt_dlp/version.py` directly from the active zipapp runtime or from bundled `R.raw.ytdlp` using `ZipFile` stream inspection.
+- **Target Components**: `yt-dlp` and `uBlock Origin` only (`Update All` orchestrates sequential updates strictly across those two downloadable components and never downloads or overwrites bundled `GeckoView` or `FFmpeg`).
+- **Background Execution**: Backed by `WorkManager` (supporting optional Wi-Fi-only `NetworkType.UNMETERED` constraint and `UpdateCheckFrequency` schedule) to ensure update downloads survive activity destruction.
+- **Concurrency Protection**: Strict mutex/single-flight guards prevent overlapping check or batch update races.
+- **Dynamic Version Introspection**: `InstalledComponentVersionReader` dynamically reads `yt_dlp/version.py` directly from the active zipapp runtime or from bundled `R.raw.ytdlp` using `ZipFile` stream inspection, and validates `FFmpeg -version` output cleanly (`MediaAssembly` / `BuildConfig.FFMPEG_VERSION`).
 - **Network Guards**: Bounded connect (6s) and read (6s) timeouts, an 8-second per-component deadline, and a 64 KiB response cap protect against slow or hanging connections.
-- **Custom Runtime Controls (`YtDlpRuntimeManager`)**: Custom `yt-dlp` binaries require a verified SHA-256 pin for trusted activation, gate the verified status pill strictly on `verifiedAt > 0L`, warn and require confirmation before installing unverified or experimental binaries, repair corrupted local runtime files on re-install/update when the upstream binary hash matches the recorded digest while still rejecting silent upstream mutations, and reset active working state cleanly on activation failures.
+- **Custom Runtime Controls (`YtDlpRuntimeManager`)**: Custom `yt-dlp` builds are gated behind `customRuntimesEnabled = false` by default, require a caller-supplied 64-char expected SHA-256 checksum, gate verified status strictly on `verifiedAt > 0L`, warn and require confirmation displaying repository owner + digest before installing unverified binaries, repair corrupted local runtime files on re-install/update when the upstream binary hash matches the recorded digest while still rejecting silent upstream mutations, and revert cleanly to **Stock** on activation failures.
 
 ---
 

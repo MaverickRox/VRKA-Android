@@ -1,73 +1,104 @@
 <div align="center">
   <img src="docs/assets/vrka-wolf-256.png" alt="VRKA Android Logo" width="128" />
   <h1>VRKA Android</h1>
-  <p><b>Native on-device Android media downloader &amp; passive web stream discovery</b></p>
+  <p><b>Native Android media downloader &amp; passive browser-assisted stream discovery</b></p>
   <p>
-    <a href="https://github.com/MaverickRox/VRKA-Android/releases/latest"><b>Latest Target Release (v5.2.0)</b></a> •
-    <a href="docs/README.md"><b>Documentation Hub</b></a> •
+    <a href="https://github.com/MaverickRox/VRKA-Android/releases/latest"><b>Download APK (Releases)</b></a> •
+    <a href="docs/README.md"><b>Documentation</b></a> •
     <a href="docs/user-guide/GETTING_STARTED.md"><b>Getting Started</b></a> •
     <a href="CHANGELOG.md"><b>Changelog</b></a> •
     <a href="SECURITY.md"><b>Security Policy</b></a> •
     <a href="LICENSE"><b>GPL-3.0</b></a>
   </p>
   <p>
+    <a href="https://github.com/MaverickRox/VRKA-Android/releases/latest"><img src="https://img.shields.io/github/v/release/MaverickRox/VRKA-Android?style=flat-square&label=Release&color=6F30D5" alt="Latest GitHub Release" /></a>
+    <a href="https://github.com/MaverickRox/VRKA-Android/releases"><img src="https://img.shields.io/github/downloads/MaverickRox/VRKA-Android/total?style=flat-square&label=Downloads&color=2EA043" alt="Total GitHub Release Downloads" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0 License" /></a>
     <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026--36)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 8.0+ (API 26-36)" />
-    <img src="https://img.shields.io/badge/ABI-arm64--v8a-7B61FF?style=flat-square" alt="arm64-v8a" />
-    <img src="https://img.shields.io/badge/Languages-14-0A7EA4?style=flat-square" alt="14 supported languages" />
-    <img src="https://img.shields.io/github/downloads/MaverickRox/VRKA-Android/total?style=flat-square&label=Downloads&color=2EA043" alt="GitHub total downloads" />
-    <img src="https://img.shields.io/badge/License-GPL--3.0-blue?style=flat-square" alt="GPL-3.0" />
+    <img src="https://img.shields.io/badge/ABI-arm64--v8a-7B61FF?style=flat-square" alt="ARM64 arm64-v8a" />
+    <img src="https://img.shields.io/badge/Languages-14%20(RTL)-0A7EA4?style=flat-square" alt="14 Locales with RTL" />
   </p>
 </div>
 
-> [!IMPORTANT]
-> **VRKA v5.2.0 (`versionCode 50200`) Release & Upgrade Guide:**
-> - **Current Version (`v5.2.0`):** Adds durable pause/resume and opt-in multi-connection direct transfers, video cover-art thumbnail embedding, Android 16 promoted live progress alerts (with in-context permission requests and one-tap status readiness), hierarchical searchable Settings with 14-language ICU formatting, rounded press-highlight clipping, validated component version display, offline extension cryptographic hardening, and fast kernel-assisted MediaStore publication (`ParcelFileDescriptor` + `FileChannel.transferTo`, 3-sample integrity checks, and single-pass media probing).
-> - **16 KB Page-Size Note:** On devices that use 16 KB memory pages, FFmpeg (merging, thumbnail embedding, conversions) may not start because five bundled WebP libraries are 4 KB aligned. This does not affect the usual 4 KB devices. Planned for v5.3.
-> - **Upgrading Official Published Installs (from `v5.1.5`, `v5.1.4`, `v5.1.3`, or `v5.1.2`):** Update directly through **Settings -> About -> Check Now** or install `VRKA-Android-v5.2.0.apk` over your existing install without uninstalling. Existing Queue, History, Settings, and custom templates are preserved intact.
-> - **From v5.0.2 or older:** Due to a historical staging filename bug in the old v5.0.2 client, its in-app updater cannot self-execute this upgrade. First install [`VRKA-Android-v5.1.2.apk`](https://github.com/MaverickRox/VRKA-Android/releases/tag/v5.1.2) manually over v5.0.2 **without uninstalling**, open the app once, then update normally to `v5.2.0` or newer.
-> - **Prior Releases:** See [CHANGELOG.md](CHANGELOG.md) or [GitHub Releases](https://github.com/MaverickRox/VRKA-Android/releases) for historical release notes. Prior official published releases: [`v5.1.5`](https://github.com/MaverickRox/VRKA-Android/releases/tag/v5.1.5), [`v5.1.4`](https://github.com/MaverickRox/VRKA-Android/releases/tag/v5.1.4).
+---
+
+## Download & Distribution
+
+- **Official Releases:** Download signed APKs, manifests, detached OpenPGP signatures, and checksums from [GitHub Releases](https://github.com/MaverickRox/VRKA-Android/releases/latest).
+- **Package Identity:** `com.mvrk.vrka` • Android `8.0+` (API `26`–`36`) • `arm64-v8a` only • Current branch/source target: **v5.2.0** (`versionCode 50200`; prior published releases: [`v5.1.5`](https://github.com/MaverickRox/VRKA-Android/releases/tag/v5.1.5), [`v5.1.4`](https://github.com/MaverickRox/VRKA-Android/releases/tag/v5.1.4)).
+
+<p>
+  <a href="https://orionstore.net/"><img src="https://img.shields.io/badge/Orion%20Store-Available-6F30D5?style=for-the-badge&labelColor=14141F" alt="Available on Orion Store" /></a>
+  <a href="https://fmhy.net/mobile#android-youtube-apps"><img src="https://cdn.jsdelivr.net/gh/JMcrafter26/badges@main/src/assets/available/fmhy/cozy.svg" alt="Featured on FMHY" height="55" /></a>
+</p>
+
+[![As seen on Open Source Alternatives](https://www.opensourcealternatives.to/badge-osa.svg)](https://www.opensourcealternatives.to)
+
+<sub><b>Orion Store:</b> Search for <b>VRKA - Video Downloader</b> inside <a href="https://orionstore.net/">Orion Store</a>. <b>FMHY:</b> Listed in the <a href="https://fmhy.net/mobile#android-youtube-apps">Android YouTube Apps</a> index (index entry only; not an endorsement). <b>Open Source Alternatives:</b> Submission badge added as requested during project submission review (approval pending).</sub>
 
 ---
 
-## Overview
+## What VRKA Does
 
-**VRKA Android** is a full-featured mobile version of desktop [**VRKA**](https://github.com/MaverickRox/VRKA), built natively in Jetpack Compose. All media extraction, remuxing, and optional transcoding happen directly on your phone using bundled `yt-dlp`, `FFmpeg`, and an embedded Mozilla `GeckoView` private fallback browser.
+**VRKA Android** is a native Kotlin and Jetpack Compose mobile counterpart of desktop [**VRKA**](https://github.com/MaverickRox/VRKA). All media extraction, stream remuxing, and optional local transcoding run directly on your device using bundled `yt-dlp`, `FFmpeg`, and a task-scoped private Mozilla `GeckoView` session.
 
-VRKA includes no application analytics, advertising, or crash-reporting SDKs, and does not upload History, queue state, or diagnostics to an application backend. Network requests are strictly limited to documented GitHub release/component checks, user-requested downloads, and user-initiated Browser Fallback pages; see [docs/PRIVACY_NETWORK.md](docs/PRIVACY_NETWORK.md).
+## Capabilities (`v5.2.0`)
 
-### Why VRKA
-
-- **Unified On-Device Engine:** Direct extraction with `yt-dlp` plus local `FFmpeg` muxing, MP3 (`128`–`320 kbps`), Opus, WAV, subtitle embedding, trimming, playlist ranges, and optional H.264 Compatibility Mode.
-- **Resolution-Aware Size Estimation:** Pre-download confirmation uses the exact `-f` format selector and 60 FPS sort executed by the transfer; unavailable sizes are shown honestly instead of invented.
-- **Browser Fallback When Sites Block Direct Requests:** Launches a task-scoped private `GeckoView` session with bundled `uBlock Origin` (`1.74.0`) and the first-party `VRKA Media Detector` WebExtension, handing chosen streams back to `yt-dlp`.
-- **Crash-Safe Room Storage:** Single SQLite/Room (`VrkaDatabase`) authority for Queue, History, retry attempts, publication transactions, and cleanup obligations.
-- **Hardened Self-Updater & Supply Chain:** OpenPGP-signed release manifests verified against a pinned RSA-4096 trust anchor (`0xD519380BEBA1B9F7`), anti-rollback revision checks, expiration enforcement, and APK SHA-256 + version-code + certificate verification.
-- **14 Languages + AMOLED Liquid Glass UI:** Localized across 14 languages (including full RTL layout for Arabic) with hardware-accelerated backdrop blur and AGSL shader refraction on API 33+.
-
----
-
-## Documentation Hub
-
-| Audience | Recommended Starting Points |
-|---|---|
-| **Users** | [Getting Started](docs/user-guide/GETTING_STARTED.md) • [Features & Settings](docs/user-guide/FEATURES_AND_SETTINGS.md) • [Troubleshooting](docs/user-guide/TROUBLESHOOTING.md) |
-| **Developers** | [Documentation Index](docs/README.md) • [Build & Test Guide](docs/developer/BUILD_AND_TEST.md) • [Production Architecture](CURRENT_PRODUCTION_ARCHITECTURE.md) • [Storage Architecture](docs/STORAGE_ARCHITECTURE.md) |
-| **Security & Auditors** | [Security Policy](SECURITY.md) • [Security Review](SECURITY_REVIEW.md) • [Updater & Runtime Security Model](docs/security/UPDATER_AND_CUSTOM_RUNTIME_MODEL.md) • [Privacy & Network](docs/PRIVACY_NETWORK.md) |
-| **Supply Chain & Release** | [Release Notes](RELEASE_NOTES.md) • [Release Provenance](docs/RELEASE_PROVENANCE.md) • [Release Evidence](RELEASE_EVIDENCE.md) • [Dependency Management](docs/DEPENDENCY_MANAGEMENT.md) • [CI/CD Security](docs/CI_CD_SECURITY.md) |
+| Area | Capabilities |
+| --- | --- |
+| **Extraction & Formats** | Direct `yt-dlp` extraction across video (`Best available`, `2160p`–`360p`, `Prefer 60 FPS`) and audio (`MP3` `128`–`320 kbps`, `Opus`, `WAV`), bounded playlists, composite playlist/single-video choice, trim sections, subtitle download/embedding on the `yt-dlp` path, resolution-accurate size confirmation, and opt-in multi-connection HTTP (`1`–`16`, default `8`) strictly for eligible direct HTTP(S) file links with GET-first range/validator checks and sequential fallback. |
+| **Browser-Assisted Discovery** | When an eligible extraction hits client-side players or anti-bot gates, VRKA launches a private `GeckoView` session with bundled `uBlock Origin` (`1.74.0` bundled; updatable in-app e.g. to `1.77.4`) and the first-party `VRKA Media Detector` WebExtension, offers user-driven challenge verification overlays without bypassing protections, performs ranked candidate failover, and routes selected `DIRECT`, `HLS`, and `DASH` candidates through `yt-dlp`. |
+| **Audio & Video Processing** | Local `FFmpeg` (`7.1.1` via `youtubedl-android` `0.18.1`) container muxing, JPG cover-art thumbnail embedding across Video and non-WAV Audio, stream validation, and optional H.264 (`libx264`) Compatibility Mode. |
+| **Queue, Resume & History** | Durable SQLite/Room (`VrkaDatabase`) authority with `PAUSED` queue persistence (`Room` v3 `download_segments`), `64 KiB` overlap checks, encrypted temporary candidate storage, one-shot link refresh, optional `2`–`4` job concurrency (sequential default), kernel-assisted `FileChannel.transferTo` export to `Downloads/VRKA` (MediaStore API 29+) or SAF (API 26–28), sampled read-back verification, and clear `Processing` / `Saving to Downloads` progress. |
+| **Notifications & UI** | Android 16 (API 36+) `Live Alert` promoted status-bar pill + card and `Classic` progress notifications (one notification per download), unified permission readiness status & one-tap settings fix, 5-second transient `ActiveDownloadStrip` off the Queue tab, searchable 10-section Settings (`30` settings), Light/Dark/AMOLED/System themes, `Space Mono`/System font, and 14 languages (including Arabic RTL). |
+| **Updates & Components** | OpenPGP-signed GitHub release self-updater (`0xD519380BEBA1B9F7`), configurable **Automatic Checks** schedule (`Every launch`, `Daily`, `Weekly`, `Manual only`), Wi-Fi-only update toggle, validated **About -> Component Versions**, sequential **Update All** (`yt-dlp` & `uBlock Origin` only; never bundled `GeckoView`/`FFmpeg`), and developer-gated custom `yt-dlp` builds with SHA-256 verification. |
+| **Privacy & Security** | No application analytics, advertising, or crash-reporting SDKs; option-allowlist custom `yt-dlp` templates (no shell execution); real-path UUID staging containment; RFC 7230 header validation and credential redaction; explicit permission allowlists for bundled extensions. |
 
 ---
 
-## Key Features in Detail
+## Installation & Upgrading
 
-### Media Pipeline & Controls
-- **Formats & Options:** Video (`Best`, `2160p`, `1440p`, `1080p`, `720p`, `480p`, `360p`), `Prefer 60 FPS`, Audio (`MP3` `128–320 kbps`, `Opus`, `WAV`), trim sections, subtitles, and bounded playlist ranges.
-- **H.264 Compatibility Mode:** Optional local `libx264` conversion for broader hardware/app compatibility (off by default).
-- **Custom Headers & Diagnostics:** RFC 7230-validated headers with CRLF rejection; sensitive credentials redacted (`[REDACTED]`). Failed jobs retain sanitized local failure context only (never uploaded automatically); explicit opt-in warns before exporting unredacted failure URLs.
-- **Custom Command Templates:** Safe `argv` template builder blocking shell execution (`--exec*`, `--downloader*`), output/path overrides (`-o`, `-P`), insecure TLS flags, and persistent credential headers (`Cookie`, `Authorization`), re-validated cleanly at request build time via shared `CustomCommandPolicy` helpers.
-- **Custom `yt-dlp` Runtimes:** Stock bundled `yt-dlp` (`app/src/main/res/raw/ytdlp`) uses OpenPGP component verification (`SecureComponentUpdater`). Optional third-party GitHub `owner/repo` zipapp runtimes require explicit untrusted-runtime warning confirmation displaying the repo, version, and SHA-256, CPython `--version` execution in staging, and continuous on-disk SHA-256 re-verification with fail-closed fallback to stock.
+- **Requirements:** `arm64-v8a` device running Android `8.0+` (API `26`–`36`); package ID `com.mvrk.vrka`.
+- **Upgrading from `v5.1.5`, `v5.1.4`, `v5.1.3`, or `v5.1.2`:** Update in-app via **Settings -> About -> Check Now**, or install `VRKA-Android-v5.2.0.apk` directly over your existing official install without uninstalling. Queue, History, Settings, and custom command templates are preserved.
+- **Upgrading from `v5.0.2` or older:** Due to a historical staging filename validation bug in the old `v5.0.2` client, install [`VRKA-Android-v5.1.2.apk`](https://github.com/MaverickRox/VRKA-Android/releases/tag/v5.1.2) manually over `v5.0.2` **without uninstalling**, open the app once, and then update normally to `v5.2.0`.
+- **Release Notes & History:** See [RELEASE_NOTES.md](RELEASE_NOTES.md) and [CHANGELOG.md](CHANGELOG.md).
 
-### Supported Languages (14 + System Default)
-Arabic (`ar`, full RTL), Bengali (`bn`), Simplified Chinese (`zh-rCN`), English (`en`), French (`fr`), German (`de`), Gujarati (`gu`), Hindi (`hi`), Kannada (`kn`), Portuguese Brazil (`pt-rBR`), Portuguese Portugal (`pt-rPT`), Spanish (`es`), Tamil (`ta`), and Telugu (`te`). See [docs/developer/BUILD_AND_TEST.md](docs/developer/BUILD_AND_TEST.md) and [CURRENT_PRODUCTION_ARCHITECTURE.md](CURRENT_PRODUCTION_ARCHITECTURE.md) for localization parity guarantees.
+## Release Verification
+
+Verify downloaded production assets using [SHA256SUMS](SHA256SUMS), the release manifest (`VRKA-Android-vX.Y.Z.manifest.json`), detached OpenPGP signature (`VRKA-Android-vX.Y.Z.manifest.json.asc`), and pinned public key [VRKA-Release-Public-Key.asc](VRKA-Release-Public-Key.asc):
+
+- **Signing Certificate SHA-256:** `9BEFDBF4FB00ACEDB72F866CE4016944C95EA99448E205768383B310CA11E1FA`
+- **Pinned OpenPGP Trust Anchor:** `0xD519380BEBA1B9F7` (`71165A658B3A8612AC2568C6D519380BEBA1B9F7`)
+
+```bash
+gpg --import VRKA-Release-Public-Key.asc
+gpg --verify VRKA-Android-v5.2.0.manifest.json.asc VRKA-Android-v5.2.0.manifest.json
+sha256sum -c SHA256SUMS --ignore-missing
+```
+
+---
+
+## Documentation Navigation
+
+| Audience | Links |
+| --- | --- |
+| **Users** | [Getting Started](docs/user-guide/GETTING_STARTED.md) • [Features & Settings](docs/user-guide/FEATURES_AND_SETTINGS.md) • [Troubleshooting](docs/user-guide/TROUBLESHOOTING.md) • [Known Limitations](KNOWN_LIMITATIONS.md) |
+| **Developers** | [Documentation Hub](docs/README.md) • [Build & Test Guide](docs/developer/BUILD_AND_TEST.md) • [Production Architecture](CURRENT_PRODUCTION_ARCHITECTURE.md) • [Storage Architecture](docs/STORAGE_ARCHITECTURE.md) |
+| **Security & Audits** | [Security Policy](SECURITY.md) • [Security Review](SECURITY_REVIEW.md) • [Privacy & Network](docs/PRIVACY_NETWORK.md) • [Updater & Command Model](docs/security/UPDATER_AND_CUSTOM_RUNTIME_MODEL.md) |
+| **Supply Chain & Release** | [Release Notes](RELEASE_NOTES.md) • [Release Provenance](docs/RELEASE_PROVENANCE.md) • [Release Evidence](RELEASE_EVIDENCE.md) • [Device Validation](DEVICE_VALIDATION.md) • [Test Results](TEST_RESULTS.md) • [Dependency Management](docs/DEPENDENCY_MANAGEMENT.md) • [CI/CD Security](docs/CI_CD_SECURITY.md) |
+
+---
+
+## Privacy, Security & DRM Boundaries
+
+- VRKA contains **no application analytics**, advertising, or telemetry SDK and never uploads Queue, History, or diagnostic logs to an application backend. Network traffic is strictly limited to user-requested downloads, user-initiated Browser Fallback sessions, and documented GitHub/AMO update checks; see [docs/PRIVACY_NETWORK.md](docs/PRIVACY_NETWORK.md).
+- VRKA **never bypasses** DRM encryption, interactive login/payment walls, CAPTCHAs, or anti-bot protections.
+
+## Known Limitations
+
+- **16 KB Page-Size Devices (`arm64-v8a`):** While top-level APK ZIP alignment (`zipalign -P 16`) passes, five bundled WebP shared libraries inside the `FFmpeg` archive (`libsharpyuv.so`, `libwebp.so`, `libwebpdecoder.so`, `libwebpdemux.so`, `libwebpmux.so`) remain 4 KB aligned (`0x1000`). On 16 KB page-size devices, FFmpeg merging/conversion/cover-art tasks may fail to start until the planned **v5.3** rebuild. Standard 4 KB page-size devices are unaffected.
+- **API 26–28 Storage:** Android 8.0–9.0 requires selecting a Storage Access Framework folder before starting downloads.
+- See [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) for full details.
 
 ---
 
@@ -75,75 +106,53 @@ Arabic (`ar`, full RTL), Bengali (`bn`), Simplified Chinese (`zh-rCN`), English 
 
 ```mermaid
 flowchart TD
-    subgraph UI["Jetpack Compose UI (14 Languages / Liquid Glass)"]
+    subgraph UI["Jetpack Compose UI (14 Languages / Liquid Glass / Live Alerts)"]
         Home["Download Screen"]
-        Queue["Queue"]
+        Queue["Queue &amp; Transient Strip"]
         History["History"]
-        Settings["Settings & Diagnostics"]
+        Settings["Settings &amp; Diagnostics"]
     end
 
-    subgraph Core["Core Pipeline & Durable Storage"]
+    subgraph Core["Core Pipeline &amp; Durable Storage"]
         DM["VrkaDownloadManager"]
-        DRF["DownloadRequestFactory<br/><i>Shared CustomCommandPolicy &amp; Header Redaction</i>"]
+        DRF["DownloadRequestFactory<br/><i>CustomCommandPolicy Allowlist &amp; Header Redaction</i>"]
         RTM["YtDlpRuntimeManager<br/><i>SHA-256 Pinned Stock / Custom Runtime</i>"]
-        DB[("VrkaDatabase (Room / SQLite)<br/><i>Jobs, Attempts, Publication &amp; Cleanup</i>")]
-        CACHE["StateFlow Cache"]
+        MCONN["MultiConnectionHttpDownloader<br/><i>Direct HTTP(S) Links Only (Opt-In)</i>"]
+        DB[("VrkaDatabase (Room v3 / SQLite)<br/><i>Jobs, Segments, Attempts, Publication &amp; Cleanup</i>")]
         FGS["Foreground DownloadService"]
     end
 
     subgraph Fallback["GeckoView Browser Fallback"]
-        FBC["BrowserFallbackCoordinator"]
-        GV["Private GeckoView Session<br/><i>uBlock Origin 1.74.0 + VRKA Media Detector</i>"]
-        RANK["Candidate Ranker &amp; Size Preflight"]
+        FBC["BrowserFallbackCoordinator &amp; FallbackEngine"]
+        GV["Private GeckoView 161 Session<br/><i>uBlock Origin + VRKA Media Detector</i>"]
+        RANK["Candidate Ranker &amp; Challenge Overlay"]
     end
 
-    subgraph Export["Processing & Android Publication"]
-        FFMPEG["FFmpeg (Audio / Remux / Optional H.264)"]
-        PUB["OutputPublisher (MediaStore API 29+ / SAF)"]
+    subgraph Export["Processing &amp; Android Publication"]
+        FFMPEG["FFmpeg 7.1.1 (Remux / Cover Art / Optional H.264)"]
+        PUB["OutputPublisher (MediaStore TransferTo / SAF)"]
     end
 
-    subgraph SecurityUpdates["Self-Updater & Component Updaters"]
+    subgraph SecurityUpdates["Self-Updater &amp; Component Updaters"]
         AUM["AppUpdateManager + ReleaseManifestVerifier<br/><i>Pinned RSA-4096 OpenPGP (0xD519380BEBA1B9F7)</i>"]
-        CUM["ComponentUpdateManager<br/><i>Stock yt-dlp &amp; uBlock Origin</i>"]
+        CUM["ComponentUpdateManager<br/><i>Sequential Update All: yt-dlp &amp; uBlock Origin</i>"]
     end
 
     Home --> DM
     Queue --> DM
     DM --- DB
-    DB -->|committed rows| CACHE
-    CACHE --- History
+    DB --> History
     DM --- FGS
-    DM --> DRF
-    DRF --> RTM
-    RTM --> FFMPEG
-    RTM -.->|Eligible 403 / JS player failure| FBC
-    FBC --> GV --> RANK --> DRF
+    DM -->|Direct file URLs| MCONN -.->|Fallback| DRF
+    DM --> DRF --> RTM --> FFMPEG
+    RTM -.->|Eligible extraction failure| FBC --> GV --> RANK -->|fromBrowserFallback| DRF
     FFMPEG --> PUB --> DB
     Settings -.-> AUM
     Settings -.-> CUM
 ```
 
-See [CURRENT_PRODUCTION_ARCHITECTURE.md](CURRENT_PRODUCTION_ARCHITECTURE.md), [docs/STORAGE_ARCHITECTURE.md](docs/STORAGE_ARCHITECTURE.md), and [docs/security/UPDATER_AND_CUSTOM_RUNTIME_MODEL.md](docs/security/UPDATER_AND_CUSTOM_RUNTIME_MODEL.md) for full details.
-
----
-
-## Building & Verifying Locally
-
-See [docs/developer/BUILD_AND_TEST.md](docs/developer/BUILD_AND_TEST.md) for complete setup and API 36 emulator test commands. Quick summary:
-
-```powershell
-# Full CI-equivalent offline/strict verification on Windows (set JAVA_HOME / ANDROID_HOME first)
-.\gradlew.bat --no-daemon --no-configuration-cache --dependency-verification=strict `
-  testDebugUnitTest lintDebug lintRelease compileDebugAndroidTestKotlin compileReleaseKotlin `
-  assembleDebug assembleDebugAndroidTest assembleDevRelease
-```
-
-Production release signing is strictly isolated (`assembleRelease` fails closed without external `signing.properties` / `VRKA_SIGNING_PROPERTIES`; debug/CI builds never read production credentials). Supply-chain controls (repository allowlisting, no `mavenLocal()`, lockfiles, SHA-256 dependency verification metadata, SHA-pinned GitHub Actions, and native asset inventory) are documented in [docs/DEPENDENCY_MANAGEMENT.md](docs/DEPENDENCY_MANAGEMENT.md) and [docs/CI_CD_SECURITY.md](docs/CI_CD_SECURITY.md).
-
----
-
 ## Origin, Attribution & License
 
-- **Mobile Edition:** Full-featured Android version of desktop [**VRKA**](https://github.com/MaverickRox/VRKA) by [MaverickRox](https://github.com/MaverickRox).
-- **Third-Party Software & Demo Assets:** Uses `yt-dlp` (Unlicense), Mozilla `GeckoView` (MPL-2.0), `uBlock Origin` (GPL-3.0), `FFmpeg` (GPL-3.0-or-later), `Space Mono` (OFL-1.1), `Mornye` switch component (LGPL-3.0 / GPL-3.0). Full attribution is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **Mobile Edition:** Native Android edition of desktop [**VRKA**](https://github.com/MaverickRox/VRKA) by [MaverickRox](https://github.com/MaverickRox).
+- **Third-Party Software:** Uses `yt-dlp` (Unlicense), Mozilla `GeckoView` (MPL-2.0), `uBlock Origin` (GPL-3.0), `FFmpeg` (GPL-3.0-or-later), `Space Mono` (OFL-1.1), `Mornye` switch component (LGPL-3.0 / GPL-3.0), and `liquid_glass_easy` spring parameters (MIT). Full attribution and GNU GPL-3.0 Section 6 source offer are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - **License:** Free software under [GNU General Public License v3.0](LICENSE).

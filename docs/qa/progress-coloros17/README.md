@@ -2,7 +2,7 @@
 
 ## Provenance
 
-- Reference: `F:\VID_20261030_142946.mp4` (H.264, 1280x708, 60 fps, 2.3 s). In video frame 18
+- Reference: `VID_20261030_142946.mp4` (H.264, 1280x708, 60 fps, 2.3 s). In video frame 18
   the track spans x=62..1220 and the fill head is at x=707, a measured fill of 55.7 %. Frames
   006, 018 and 023 are included as source frames.
 - Captures: `ProgressPreviewCaptureTest` on the Android 16 (API 36) emulator, 1080 px wide with

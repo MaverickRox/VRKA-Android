@@ -1,6 +1,6 @@
 # Updater, Command Policy, and Custom Runtime Security Model
 
-This document summarizes the three application-level security boundaries enforced by VRKA Android (`v5.1.4`):
+This document summarizes the three application-level security boundaries enforced by VRKA Android (`v5.2.0`):
 
 ## 1. Cryptographically Authenticated App Self-Updater
 
@@ -32,7 +32,7 @@ This document summarizes the three application-level security boundaries enforce
 
 ## 3. Custom `yt-dlp` Runtime Verification (`YtDlpRuntimeManager`)
 
-- **Stock vs Custom boundary:** Bundled/component-updated stock `yt-dlp` is verified against the upstream `ytdlp_pubkey.asc` trust anchor (`SecureComponentUpdater`). Custom forks from GitHub (`owner/repo`) do not have upstream OpenPGP release guarantees for VRKA, so they bypass stock provenance and run with application UID privileges.
-- **Explicit user risk acknowledgment & SHA-256 confirmation:** Installing or activating a custom runtime requires confirming the **"Untrusted custom runtime"** modal displaying repository, version, and full SHA-256 digest (`SettingsScreen`).
+- **Stock vs Custom boundary (disabled by default):** Bundled/component-updated stock `yt-dlp` is verified against the upstream `ytdlp_pubkey.asc` trust anchor (`SecureComponentUpdater`). Custom forks require enabling `Custom yt-dlp Builds` in **Settings -> Advanced** (`customRuntimesEnabled = false` by default; toggling off reverts to Stock) and bypass stock provenance with application UID privileges.
+- **Explicit user risk acknowledgment, owner attribution & required SHA-256 input:** Installing or updating a custom runtime requires supplying the expected 64-character SHA-256 digest upfront (`CustomRuntimeSource.normalizeSha256`) and confirming the **"Untrusted custom runtime"** modal displaying repository owner, repository, version, and full SHA-256 digest (`SettingsEngineBrowserSection`).
 - **Pre-install staging checks:** Enforces GitHub `owner/repo` syntax, rejects upstream stock repos, caps asset size (`<= 64 MiB`), validates exact release asset byte length, checks that same-tag upstream binaries have not mutated silently (`existing.sha256 == downloadedSha256`), executes `--version` via bundled `libpython.so` in staging before promoting, and atomically replaces the binary.
 - **Fail-closed continuous SHA-256 verification:** Every `activeBinary()`, `applyActiveRuntime()`, and `activateCustom()` call re-computes the SHA-256 digest of the on-disk custom binary against the persisted verified record (`verifiedAt > 0L`). Any missing or modified file reverts cleanly to **stock `yt-dlp`**, while corrupt local copies can be repaired by reinstalling the verified upstream tag when its hash matches.

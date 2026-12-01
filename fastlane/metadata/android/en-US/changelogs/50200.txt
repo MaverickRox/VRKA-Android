@@ -1,9 +1,8 @@
-VRKA 5.2.0
+VRKA Android 5.2.0:
 
-- Durable pause/resume across restarts, multi-connection byte-range transfers, and embedded cover art for video and audio.
-- One notification per download: choose Live Alert (Android 16 status-bar pill + single card) or Classic notification style.
-- Redesigned About card with unified update status, Automatic Checks, Ask Where to Save toggle, calendar yt-dlp versions, and reliable 14-locale runtime switching.
-- Live Alerts: notification permission requested in context, clear status and one-tap fix for blocked notifications, Live Alerts or channels; preference no longer depends on permission state.
-- Pressed highlights follow rounded shapes app-wide.
-- About: Release Notes row removed; FFmpeg version no longer shows an error word; versions are validated.
-- Faster saving: kernel-assisted copy, sampled verification, single probe, clearer Processing and Saving states.
+- Browser Fallback reliability: routes DIRECT, HLS, and DASH candidates through yt-dlp with multi-candidate failover, challenge prompts, truthful failure reporting, fixed uBlock Origin checks, and stricter header isolation.
+- Pause, resume, and direct speedups: persistent pause/resume with 64 KiB overlap checks, encrypted temporary candidate state, expired-link refresh, and hardened multi-connection HTTP strictly for eligible direct links.
+- Android 16 Live Alerts & transient banner: selectable Live Alert or Classic style, one notification per download, readiness card with one-tap permission fixes, and a 5-second dismissible download strip off the Queue tab.
+- Redesigned Settings & updates: searchable 10-section hub (Light/Dark/AMOLED/System, Space Mono, 14 locales + RTL), verified sequential Update All (yt-dlp and uBlock Origin only), adaptive About versions, Video/Audio cover art, and faster MediaStore publishing.
+- Security & components: allowlist custom command policy, real-path staging confinement, developer-gated custom builds with SHA-256 verification, GeckoView 161.0.20261118180411, and FFmpeg 7.1.1.
+- Note: On 16 KB page-size devices, five WebP libraries inside FFmpeg remain 4 KB aligned (planned for v5.3).
