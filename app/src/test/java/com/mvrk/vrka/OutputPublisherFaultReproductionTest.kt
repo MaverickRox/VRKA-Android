@@ -366,17 +366,35 @@ class OutputPublisherFaultReproductionTest {
     }
 
     @Test
-    fun integrityTier_over32MiB_recordsSizeVerifiedWithoutFalseHashPromotion() {
-        seedJob("job-large-tier")
+    fun integrityTier_mediaStoreUsesSampledVerification_safUsesFullReadback() {
+        // Round 6 Task 4: MediaStore happy-path saves verify size + 3 sampled byte regions
+        // (first/mid/last 8 MiB -> SIZE_VERIFIED) without reading the entire file back through Java.
+        // SAF folders still perform full read-back verification (HASH_VERIFIED).
+        seedJob("job-ms-sampled")
         val smallFile = stagedFile("small.mp4", 512)
         publisher.publishAll(
             files = listOf(smallFile to "Small.mp4"),
             destinationTreeUri = null,
-            jobId = "job-large-tier",
+            jobId = "job-ms-sampled",
             attemptNumber = 1,
         )
-        val smallEntry = repository.publicationStore.entriesForJob("job-large-tier").single()
-        assertEquals("HASH_VERIFIED", smallEntry.verificationLevel)
+        val msEntry = repository.publicationStore.entriesForJob("job-ms-sampled").single()
+        assertEquals("SIZE_VERIFIED", msEntry.verificationLevel)
+        assertEquals("Sampled MediaStore verification must not falsely populate full-file observedSha256", null, msEntry.observedSha256)
+        assertEquals(0, ops.readBackCalls)
+        assertEquals(1, baseOps.readByteSamplesCalls)
+
+        seedJob("job-saf-full", PublicationJournalRecoveryTest.TREE)
+        ops.readBackCalls = 0
+        publisher.publishAll(
+            files = listOf(smallFile to "SmallSaf.mp4"),
+            destinationTreeUri = PublicationJournalRecoveryTest.TREE,
+            jobId = "job-saf-full",
+            attemptNumber = 1,
+        )
+        val safEntry = repository.publicationStore.entriesForJob("job-saf-full").single()
+        assertEquals("HASH_VERIFIED", safEntry.verificationLevel)
+        assertNotNull(safEntry.observedSha256)
         assertEquals(1, ops.readBackCalls)
 
         seedJob("job-large-over32")
@@ -395,7 +413,7 @@ class OutputPublisherFaultReproductionTest {
         val largeEntry = repository.publicationStore.entriesForJob("job-large-over32").single()
         assertEquals("SIZE_VERIFIED", largeEntry.verificationLevel)
         assertEquals("Large >32 MiB must not falsify observedSha256", null, largeEntry.observedSha256)
-        assertEquals("Large >32 MiB with valid provider SIZE skips full readback", 0, ops.readBackCalls)
+        assertEquals("Large >32 MiB with valid provider samples skips full readback", 0, ops.readBackCalls)
     }
 
     @Test

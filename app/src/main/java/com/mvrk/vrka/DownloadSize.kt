@@ -312,6 +312,15 @@ internal fun downloadSizeDisplay(job: DownloadJob): DownloadSizeDisplay {
     }
 }
 
+internal fun savingProgressBytesLabel(rawContext: Context, job: DownloadJob): String? {
+    if (job.state != JobState.POSTPROCESSING || !isSavingToDownloadsDetail(job.detail)) return null
+    val total = job.reportedTotalBytes?.takeIf { it > 0L } ?: return null
+    val downloaded = (job.downloadedBytes ?: 0L).coerceIn(0L, total)
+    val context = LocaleHelper.localizedContext(rawContext)
+    val locale = LocaleHelper.activeLocale(context)
+    return "${formatDownloadBytes(downloaded, locale)} / ${formatDownloadBytes(total, locale)}"
+}
+
 internal fun downloadSizeLabel(rawContext: Context, job: DownloadJob): String? {
     val context = LocaleHelper.localizedContext(rawContext)
     val locale = LocaleHelper.activeLocale(context)

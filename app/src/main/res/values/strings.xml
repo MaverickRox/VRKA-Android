@@ -556,4 +556,6 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="alert_explain_enable_channel">Opening Android channel settings so you can turn the channel on.</string>
     <string name="snackbar_notifications_off">Notifications are off, so you will not see progress outside the app.</string>
     <string name="btn_turn_on">Turn On</string>
+    <string name="status_saving_to_downloads">Saving to Downloads</string>
+    <string name="error_insufficient_storage_for_save">Not enough free storage space to save %1$s (need %2$s, %3$s free). The file was kept in app storage.</string>
 </resources>

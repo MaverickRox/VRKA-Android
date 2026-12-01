@@ -66,6 +66,11 @@ class StorageInvariantsAndFaultInjectionTest {
             delegate.readBack(uri)?.let { rb ->
                 if (corruptReadback) rb.copy(sha256 = "0".repeat(64)) else rb
             }
+
+        override fun readByteSamples(uri: Uri, totalSize: Long, windowBytes: Int) =
+            delegate.readByteSamples(uri, totalSize, windowBytes)?.map { sample ->
+                if (corruptReadback) sample.copy(sha256 = "0".repeat(64)) else sample
+            }
     }
 
     private lateinit var context: Context

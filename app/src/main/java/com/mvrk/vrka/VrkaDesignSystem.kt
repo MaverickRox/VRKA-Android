@@ -1534,6 +1534,7 @@ internal fun VrkaGlowProgressBar(
     modifier: Modifier = Modifier,
     contentDescription: String? = null,
     trackHeight: Dp = 4.dp,
+    indeterminate: Boolean = false,
 ) {
     val reduceMotion = remember { !android.animation.ValueAnimator.areAnimatorsEnabled() }
     val resolvedContentDescription = contentDescription
@@ -1550,7 +1551,21 @@ internal fun VrkaGlowProgressBar(
     // starts at full speed, so frequent updates restarting it do not make the bar stutter.
     val animatedProgress = remember { Animatable(0f) }
     val settled = remember { Animatable(0f) }
-    LaunchedEffect(target) {
+    LaunchedEffect(target, indeterminate) {
+        if (indeterminate) {
+            settled.snapTo(0f)
+            if (reduceMotion) {
+                animatedProgress.snapTo(0.35f)
+                return@LaunchedEffect
+            }
+            while (true) {
+                animatedProgress.snapTo(0.08f)
+                animatedProgress.animateTo(
+                    0.92f,
+                    tween(durationMillis = 1_100, easing = LinearOutSlowInEasing),
+                )
+            }
+        }
         val finished = target >= 1f
         if (reduceMotion) {
             animatedProgress.snapTo(target)
@@ -1580,7 +1595,11 @@ internal fun VrkaGlowProgressBar(
                 this.contentDescription = resolvedContentDescription
                 // ProgressBarRangeInfo supplies the determinate progress role/class to
                 // accessibility services; Compose has no separate Role.ProgressBar value.
-                progressBarRangeInfo = ProgressBarRangeInfo(target, 0f..1f, 0)
+                progressBarRangeInfo = if (indeterminate) {
+                    ProgressBarRangeInfo.Indeterminate
+                } else {
+                    ProgressBarRangeInfo(target, 0f..1f, 0)
+                }
             }
             // Not clipped: the cone fades out past these bounds, behind neighbouring text.
             .drawWithCache {

@@ -556,4 +556,6 @@
     <string name="alert_explain_enable_channel">चैनल चालू करने के लिए Android चैनल सेटिंग्स खोली जा रही हैं।</string>
     <string name="snackbar_notifications_off">नोटिफ़िकेशन बंद हैं, इसलिए ऐप के बाहर प्रोग्रेस नहीं दिखेगी।</string>
     <string name="btn_turn_on">चालू करें</string>
+    <string name="status_saving_to_downloads">डाउनलोड में सहेजा जा रहा है</string>
+    <string name="error_insufficient_storage_for_save">%1$s सहेजने के लिए पर्याप्त खाली स्टोरेज नहीं है (%2$s आवश्यक, %3$s खाली)। फ़ाइल ऐप स्टोरेज में सुरक्षित रखी गई है।</string>
 </resources>

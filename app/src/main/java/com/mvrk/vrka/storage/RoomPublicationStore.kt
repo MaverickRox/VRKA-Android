@@ -98,6 +98,43 @@ internal class RoomPublicationStore(
         )
     }
 
+    override fun completeCopyAndVerification(
+        transactionId: String,
+        copiedBytes: Long,
+        verificationLevel: String,
+        observedSha256: String?,
+    ) = mutate(transactionId) {
+        it.copy(
+            copiedBytes = copiedBytes,
+            verificationLevel = verificationLevel.ifBlank { it.verificationLevel.ifBlank { "SIZE_VERIFIED" } },
+            observedSha256 = observedSha256 ?: it.observedSha256,
+            publicationPhase = if (it.publicationPhase == PublicationPhase.FINALIZED) {
+                PublicationPhase.FINALIZED
+            } else {
+                PublicationPhase.COPIED
+            },
+            status = if (it.publicationPhase == PublicationPhase.FINALIZED) {
+                it.status
+            } else {
+                PublicationTransactionStatus.IN_PROGRESS
+            },
+        )
+    }
+
+    override fun completeFinalization(
+        transactionId: String,
+        intendedFilename: String?,
+        newUri: String?,
+    ) = mutate(transactionId) {
+        it.copy(
+            intendedFilename = intendedFilename?.takeIf { name -> name.isNotBlank() } ?: it.intendedFilename,
+            publicationPhase = PublicationPhase.FINALIZED,
+            status = PublicationTransactionStatus.COMPLETED,
+            providerUri = newUri ?: it.providerUri,
+            verificationLevel = if (it.verificationLevel.isBlank()) "SIZE_VERIFIED" else it.verificationLevel,
+        )
+    }
+
     override fun updateRecorded(transactionId: String) = mutate(transactionId) {
         it.copy(publicationPhase = PublicationPhase.FINALIZED, status = PublicationTransactionStatus.COMPLETED)
     }

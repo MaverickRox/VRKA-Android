@@ -557,4 +557,6 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="alert_explain_enable_channel">Abrindo configurações de canal do Android para ativar o canal.</string>
     <string name="snackbar_notifications_off">As notificações estão desativadas, então você não verá o progresso fora do app.</string>
     <string name="btn_turn_on">Ativar</string>
+    <string name="status_saving_to_downloads">Salvando em Downloads</string>
+    <string name="error_insufficient_storage_for_save">Sem espaço livre suficiente para salvar %1$s (necessário %2$s, %3$s livre). O arquivo foi mantido no armazenamento do app.</string>
 </resources>

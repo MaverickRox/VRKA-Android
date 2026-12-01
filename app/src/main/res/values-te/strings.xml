@@ -556,4 +556,6 @@
     <string name="alert_explain_enable_channel">ఛానెల్ ఆన్ చేయడానికి Android ఛానెల్ సెట్టింగ్‌లను తెరుస్తోంది.</string>
     <string name="snackbar_notifications_off">నోటిఫికేషన్‌లు ఆఫ్‌లో ఉన్నాయి, కాబట్టి యాప్ వెలుపల పురోగతి కనిపించదు.</string>
     <string name="btn_turn_on">ఆన్ చేయండి</string>
+    <string name="status_saving_to_downloads">డౌన్‌లోడ్‌లలో సేవ్ చేస్తోంది</string>
+    <string name="error_insufficient_storage_for_save">%1$s సేవ్ చేయడానికి తగినంత ఖాళీ స్థలం లేదు (%2$s అవసరం, %3$s ఖాళీ). ఫైల్ యాప్ స్టోరేజ్‌లో ఉంచబడింది.</string>
 </resources>

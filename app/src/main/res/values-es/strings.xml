@@ -557,4 +557,6 @@
     <string name="alert_explain_enable_channel">Abriendo ajustes de canal de Android para activar el canal.</string>
     <string name="snackbar_notifications_off">Las notificaciones están desactivadas, así que no verás el progreso fuera de la app.</string>
     <string name="btn_turn_on">Activar</string>
+    <string name="status_saving_to_downloads">Guardando en Descargas</string>
+    <string name="error_insufficient_storage_for_save">No hay suficiente espacio libre para guardar %1$s (se necesitan %2$s, %3$s libres). El archivo se conservó en el almacenamiento de la app.</string>
 </resources>

@@ -556,4 +556,6 @@
     <string name="alert_explain_enable_channel">ಚಾನಲ್ ಆನ್ ಮಾಡಲು Android ಚಾನಲ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆಯಲಾಗುತ್ತಿದೆ.</string>
     <string name="snackbar_notifications_off">ಅಧಿಸೂಚನೆಗಳು ಆಫ್ ಆಗಿವೆ, ಆದ್ದರಿಂದ ಆ್ಯಪ್ ಹೊರಗೆ ಪ್ರಗತಿ ಕಾಣಿಸುವುದಿಲ್ಲ.</string>
     <string name="btn_turn_on">ಆನ್ ಮಾಡಿ</string>
+    <string name="status_saving_to_downloads">ಡೌನ್‌ಲೋಡ್‌ಗಳಿಗೆ ಉಳಿಸಲಾಗುತ್ತಿದೆ</string>
+    <string name="error_insufficient_storage_for_save">%1$s ಉಳಿಸಲು ಸಾಕಷ್ಟು ಖಾಲಿ ಸಂಗ್ರಹ ಸ್ಥಳವಿಲ್ಲ (%2$s ಅಗತ್ಯವಿದೆ, %3$s ಖಾಲಿ ಇದೆ). ಫೈಲ್ ಅನ್ನು ಆ್ಯಪ್ ಸಂಗ್ರಹಣೆಯಲ್ಲಿ ಇರಿಸಲಾಗಿದೆ.</string>
 </resources>

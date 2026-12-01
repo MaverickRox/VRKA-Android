@@ -556,4 +556,6 @@
     <string name="alert_explain_enable_channel">চ্যানেল চালু করতে Android চ্যানেল সেটিংস খোলা হচ্ছে।</string>
     <string name="snackbar_notifications_off">বিজ্ঞপ্তি বন্ধ রয়েছে, তাই অ্যাপের বাইরে অগ্রগতি দেখা যাবে না।</string>
     <string name="btn_turn_on">চালু করুন</string>
+    <string name="status_saving_to_downloads">ডাউনলোডে সেভ করা হচ্ছে</string>
+    <string name="error_insufficient_storage_for_save">%1$s সেভ করার জন্য পর্যাপ্ত ফাঁকা স্টোরেজ নেই (%2$s প্রয়োজন, %3$s ফাঁকা)। ফাইলটি অ্যাপ স্টোরেজে রাখা হয়েছে।</string>
 </resources>

@@ -556,4 +556,6 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="alert_explain_enable_channel">Android-Kanaleinstellungen werden geöffnet, damit Sie den Kanal aktivieren können.</string>
     <string name="snackbar_notifications_off">Benachrichtigungen sind deaktiviert, daher sehen Sie den Fortschritt nicht außerhalb der App.</string>
     <string name="btn_turn_on">Aktivieren</string>
+    <string name="status_saving_to_downloads">Wird unter Downloads gespeichert</string>
+    <string name="error_insufficient_storage_for_save">Nicht genug freier Speicherplatz zum Speichern von %1$s (%2$s benötigt, %3$s frei). Die Datei wurde im App-Speicher behalten.</string>
 </resources>

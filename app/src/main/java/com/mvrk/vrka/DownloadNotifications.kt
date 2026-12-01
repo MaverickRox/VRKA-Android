@@ -41,9 +41,10 @@ internal class NotificationUpdateThrottle(
             JobSignature(
                 id = it.id,
                 state = it.state,
-                percent = determinateProgressPercent(it.state, it.progress),
+                percent = determinateProgressPercent(it),
                 resumingOrRefreshing = isResumingState(it) || isRefreshingLinkState(it),
                 playlistIndex = it.playlistItemIndex,
+                postProcessStage = postProcessStageKey(it),
             )
         }
         val stateOrJobsChanged =
@@ -52,7 +53,8 @@ internal class NotificationUpdateThrottle(
                     prev.id != next.id ||
                         prev.state != next.state ||
                         prev.resumingOrRefreshing != next.resumingOrRefreshing ||
-                        prev.playlistIndex != next.playlistIndex
+                        prev.playlistIndex != next.playlistIndex ||
+                        prev.postProcessStage != next.postProcessStage
                 }
         val percentChanged = current != lastSignature
         val elapsedOk = lastPostedAtMs == Long.MIN_VALUE || (nowMs - lastPostedAtMs) >= minIntervalMs
@@ -75,10 +77,23 @@ internal class NotificationUpdateThrottle(
         val percent: Int?,
         val resumingOrRefreshing: Boolean,
         val playlistIndex: Int?,
+        val postProcessStage: String,
     )
 
     companion object {
         const val DEFAULT_INTERVAL_MS = 1_000L
+
+        internal fun postProcessStageKey(job: DownloadJob): String {
+            if (job.state != JobState.POSTPROCESSING) return ""
+            val d = job.detail.lowercase()
+            return when {
+                d.contains("saving to downloads") || d.contains("publishing") -> "saving"
+                d.contains("validating") -> "validating"
+                d.contains("converting") -> "converting"
+                d.contains("processing") -> "processing"
+                else -> "merging"
+            }
+        }
 
         internal fun isResumingState(job: DownloadJob): Boolean =
             job.detail.contains("resuming", ignoreCase = true) ||
@@ -86,7 +101,7 @@ internal class NotificationUpdateThrottle(
                     (job.downloadedBytes ?: 0L) > 0L &&
                     normalizeDownloadSpeedText(job.speed).isBlank() &&
                     (job.etaSeconds == null || job.etaSeconds < 0L) &&
-                    determinateProgressPercent(job.state, job.progress) != null)
+                    determinateProgressPercent(job) != null)
 
         internal fun isRefreshingLinkState(job: DownloadJob): Boolean =
             job.detail.contains("refreshing link", ignoreCase = true)
@@ -472,7 +487,7 @@ internal object DownloadNotifications {
             val totalSum = exactTotals.sumOf { it.second }.coerceAtLeast(1L)
             return ((dlSum * 100L) / totalSum).toInt().coerceIn(0, 100)
         }
-        val percentages = jobs.mapNotNull { determinateProgressPercent(it.state, it.progress) }
+        val percentages = jobs.mapNotNull(::determinateProgressPercent)
         if (percentages.isEmpty()) return null
         return (percentages.sum() / percentages.size).coerceIn(0, 100)
     }
@@ -518,10 +533,13 @@ internal object DownloadNotifications {
         JobState.POSTPROCESSING -> when {
             job.detail.contains("Validating", ignoreCase = true) ->
                 context.getString(R.string.status_validating)
-            job.detail.contains("Publishing", ignoreCase = true) ->
-                context.getString(R.string.status_publishing)
+            job.detail.contains("Saving to Downloads", ignoreCase = true) ||
+                job.detail.contains("Publishing", ignoreCase = true) ->
+                context.getString(R.string.status_saving_to_downloads)
             job.detail.contains("Converting", ignoreCase = true) ->
                 context.getString(R.string.status_converting)
+            job.detail.contains("Processing", ignoreCase = true) ->
+                context.getString(R.string.status_processing)
             job.request.trimStart.isNotBlank() || job.request.trimEnd.isNotBlank() ->
                 context.getString(R.string.status_trimming)
             job.request.mode == MediaMode.AUDIO ->
@@ -588,6 +606,12 @@ internal object DownloadNotifications {
                     }
                     downloadSizeLabel(context, job)?.takeIf(String::isNotBlank)?.let(::add)
                 }
+                JobState.POSTPROCESSING -> {
+                    determinateProgressPercent(job)?.let { pct ->
+                        add("${pct}%")
+                        savingProgressBytesLabel(context, job)?.takeIf(String::isNotBlank)?.let(::add)
+                    }
+                }
                 JobState.PREPARING, JobState.QUEUED -> {
                     if (!NotificationUpdateThrottle.isResumingState(job) &&
                         !NotificationUpdateThrottle.isRefreshingLinkState(job)
@@ -604,7 +628,7 @@ internal object DownloadNotifications {
     internal fun shortAlertText(context: Context, job: DownloadJob?): String = when {
         job == null -> context.getString(R.string.live_alert_short_prep)
         job.state == JobState.DOWNLOADING -> {
-            determinateProgressPercent(job.state, job.progress)?.let { "${it}%" }
+            determinateProgressPercent(job)?.let { "${it}%" }
                 ?: context.getString(R.string.live_alert_short_prep)
         }
         job.state == JobState.PAUSED -> {
@@ -614,7 +638,10 @@ internal object DownloadNotifications {
                 context.getString(R.string.live_alert_short_paused)
             }
         }
-        job.state == JobState.POSTPROCESSING -> context.getString(R.string.live_alert_short_saving)
+        job.state == JobState.POSTPROCESSING -> {
+            determinateProgressPercent(job)?.let { "${it}%" }
+                ?: context.getString(R.string.live_alert_short_saving)
+        }
         job.state == JobState.BROWSER_FALLBACK -> context.getString(R.string.live_alert_short_web)
         job.state == JobState.WAITING_FOR_USER -> context.getString(R.string.live_alert_short_wait)
         else -> context.getString(R.string.live_alert_short_prep)
@@ -668,7 +695,16 @@ internal object DownloadNotifications {
         }
         val speedText = normalizeDownloadSpeedText(job.speed)
         val etaVal = job.etaSeconds?.takeIf { it >= 0L }
-        val percent = determinateProgressPercent(job.state, job.progress)
+        val percent = determinateProgressPercent(job)
+        if (job.state == JobState.POSTPROCESSING) {
+            val postParts = buildList {
+                percent?.let { add("$it%") }
+                savingProgressBytesLabel(context, job)?.takeIf(String::isNotBlank)?.let(::add)
+            }
+            return postParts.joinToString(MIDDLE_DOT_SEPARATOR).ifBlank {
+                classicStatusWord(context, job)
+            }
+        }
         if (speedText.isBlank() && etaVal == null &&
             NotificationUpdateThrottle.isResumingState(job)
         ) {
@@ -744,7 +780,7 @@ internal object DownloadNotifications {
         openIntent: PendingIntent,
     ): Notification {
         val brandColor = ContextCompat.getColor(context, R.color.vrka_purple)
-        val percent = job?.let { determinateProgressPercent(it.state, it.progress) }
+        val percent = job?.let(::determinateProgressPercent)
         val shortText = shortAlertText(context, job)
         val extras = Bundle().apply {
             putBoolean(Notification.EXTRA_REQUEST_PROMOTED_ONGOING, true)
@@ -896,7 +932,7 @@ internal object DownloadNotifications {
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
 
         if (job != null) {
-            val percent = determinateProgressPercent(job.state, job.progress)
+            val percent = determinateProgressPercent(job)
             if (percent != null) {
                 builder.setProgress(100, percent, false)
             } else {

@@ -556,4 +556,6 @@
     <string name="alert_explain_enable_channel">ચેનલ ચાલુ કરવા Android ચેનલ સેટિંગ્સ ખોલી રહ્યાં છીએ.</string>
     <string name="snackbar_notifications_off">નોટિફિકેશન બંધ છે, તેથી એપની બહાર પ્રગતિ દેખાશે નહીં.</string>
     <string name="btn_turn_on">ચાલુ કરો</string>
+    <string name="status_saving_to_downloads">ડાઉનલોડ્સમાં સાચવી રહ્યાં છીએ</string>
+    <string name="error_insufficient_storage_for_save">%1$s સાચવવા માટે પૂરતી ખાલી જગ્યા નથી (%2$s જરૂરી, %3$s ઉપલબ્ધ). ફાઇલ એપ સ્ટોરેજમાં સુરક્ષિત રાખી છે.</string>
 </resources>

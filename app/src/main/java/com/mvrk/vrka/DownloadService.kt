@@ -35,6 +35,28 @@ internal fun determinateProgressPercent(state: JobState, progress: Float): Int? 
         null
     }
 
+internal fun isSavingToDownloadsDetail(detail: String): Boolean =
+    detail.contains("Saving to Downloads", ignoreCase = true)
+
+internal fun isDeterminatePostProcessing(job: DownloadJob): Boolean {
+    if (job.state != JobState.POSTPROCESSING) return false
+    if (!job.progress.isFinite() || job.progress < 0f) return false
+    val d = job.detail.lowercase()
+    return when {
+        d.contains("saving to downloads") ->
+            (job.reportedTotalBytes != null && job.reportedTotalBytes > 0L) || job.progress > 0f
+        d.contains("converting") && d.contains("%") -> true
+        d.contains("processing") && d.contains("%") -> true
+        else -> false
+    }
+}
+
+internal fun determinateProgressPercent(job: DownloadJob): Int? = when {
+    job.state == JobState.DOWNLOADING -> determinateProgressPercent(job.state, job.progress)
+    isDeterminatePostProcessing(job) -> job.progress.toInt().coerceIn(0, 100)
+    else -> null
+}
+
 class DownloadService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val manager by lazy { applicationContext.vrkaApplication.downloads }

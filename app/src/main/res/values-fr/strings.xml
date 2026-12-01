@@ -557,4 +557,6 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="alert_explain_enable_channel">Ouverture des paramètres de canal Android pour activer le canal.</string>
     <string name="snackbar_notifications_off">Les notifications sont désactivées, vous ne verrez pas la progression hors de l\'application.</string>
     <string name="btn_turn_on">Activer</string>
+    <string name="status_saving_to_downloads">Enregistrement dans Téléchargements</string>
+    <string name="error_insufficient_storage_for_save">Espace de stockage insuffisant pour enregistrer %1$s (%2$s requis, %3$s disponible). Le fichier a été conservé dans l\'application.</string>
 </resources>

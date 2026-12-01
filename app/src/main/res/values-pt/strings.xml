@@ -557,4 +557,6 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="alert_explain_enable_channel">A abrir as definições de canal do Android para ativar o canal.</string>
     <string name="snackbar_notifications_off">As notificações estão desativadas, por isso não verá o progresso fora da app.</string>
     <string name="btn_turn_on">Ativar</string>
+    <string name="status_saving_to_downloads">A guardar em Transferências</string>
+    <string name="error_insufficient_storage_for_save">Sem espaço livre suficiente para guardar %1$s (necessário %2$s, %3$s livre). O ficheiro foi mantido no armazenamento da app.</string>
 </resources>

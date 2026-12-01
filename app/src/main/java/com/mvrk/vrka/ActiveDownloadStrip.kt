@@ -97,36 +97,42 @@ internal fun ActiveDownloadStrip(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    val stripContext = LocalContext.current
+                    val isIndeterminatePost =
+                        job.state == JobState.POSTPROCESSING && !isDeterminatePostProcessing(job)
                     Row(
                         modifier = Modifier.padding(top = 2.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Text(
-                            text = jobStatusLabel(LocalContext.current, job),
+                            text = jobStatusLabel(stripContext, job),
                             style = MaterialTheme.typography.labelSmall,
                             color = VrkaTokens.AccentLight,
                             fontWeight = FontWeight.SemiBold,
                         )
-                        Text(
-                            text = "•",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = VrkaTokens.TextTertiary,
-                        )
-                        Text(
-                            text = if (job.speed.isNotBlank()) "${job.progress.toInt()}%  (${job.speed})" else "${job.progress.toInt()}%",
-                            fontFamily = VrkaMonoFamily,
-                            fontSize = 11.sp,
-                            color = VrkaTokens.TextSecondary,
-                            maxLines = 1,
-                            // The bar's range semantics already announce progress. Keep
-                            // speed available without repeating the percentage.
-                            modifier = Modifier.clearAndSetSemantics {
-                                if (job.speed.isNotBlank()) contentDescription = job.speed
-                            },
-                        )
+                        if (!isIndeterminatePost) {
+                            Text(
+                                text = "•",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = VrkaTokens.TextTertiary,
+                            )
+                            Text(
+                                text = if (job.speed.isNotBlank()) "${job.progress.toInt()}%  (${job.speed})" else "${job.progress.toInt()}%",
+                                fontFamily = VrkaMonoFamily,
+                                fontSize = 11.sp,
+                                color = VrkaTokens.TextSecondary,
+                                maxLines = 1,
+                                // The bar's range semantics already announce progress. Keep
+                                // speed available without repeating the percentage.
+                                modifier = Modifier.clearAndSetSemantics {
+                                    if (job.speed.isNotBlank()) contentDescription = job.speed
+                                },
+                            )
+                        }
                     }
-                    downloadSizeLabel(LocalContext.current, job)?.let { size ->
+                    (savingProgressBytesLabel(stripContext, job)
+                        ?: downloadSizeLabel(stripContext, job))?.let { size ->
                         Text(
                             text = size,
                             fontFamily = VrkaMonoFamily,
@@ -141,10 +147,13 @@ internal fun ActiveDownloadStrip(
             }
 
             if (job.state == JobState.DOWNLOADING || job.state == JobState.POSTPROCESSING) {
+                val isIndeterminatePost =
+                    job.state == JobState.POSTPROCESSING && !isDeterminatePostProcessing(job)
                 VrkaGlowProgressBar(
-                    progress = job.progress / 100f,
+                    progress = if (isIndeterminatePost) 0f else job.progress / 100f,
                     contentDescription = stringResource(R.string.progress_accessibility_label),
                     trackHeight = 3.dp,
+                    indeterminate = isIndeterminatePost,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 8.dp),

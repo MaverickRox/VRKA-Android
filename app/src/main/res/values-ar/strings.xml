@@ -560,4 +560,6 @@
     <string name="alert_explain_enable_channel">جارٍ فتح إعدادات قناة أندرويد لتتمكن من تشغيل القناة.</string>
     <string name="snackbar_notifications_off">الإشعارات متوقفة، لذا لن ترى التقدم خارج التطبيق.</string>
     <string name="btn_turn_on">تشغيل</string>
+    <string name="status_saving_to_downloads">جارٍ الحفظ في التنزيلات</string>
+    <string name="error_insufficient_storage_for_save">لا توجد مساحة تخزين فارغة كافية لحفظ %1$s (المطلوب %2$s، المتاح %3$s). تم الاحتفاظ بالملف في مساحة التطبيق.</string>
 </resources>

@@ -93,8 +93,10 @@ internal fun jobStatusLabel(job: DownloadJob): String = when {
         normalizeDownloadSpeedText(job.speed).isBlank() &&
         (job.etaSeconds == null || job.etaSeconds < 0L) -> "Resuming…"
     job.state == JobState.POSTPROCESSING && job.detail.contains("Validating", true) -> "Validating output"
-    job.state == JobState.POSTPROCESSING && job.detail.contains("Publishing", true) -> "Publishing"
+    job.state == JobState.POSTPROCESSING && job.detail.contains("Saving to Downloads", true) -> "Saving to Downloads"
+    job.state == JobState.POSTPROCESSING && job.detail.contains("Publishing", true) -> "Saving to Downloads"
     job.state == JobState.POSTPROCESSING && job.detail.contains("Converting", true) -> "Converting"
+    job.state == JobState.POSTPROCESSING && job.detail.contains("Processing", true) -> "Processing"
     job.state == JobState.POSTPROCESSING &&
         (job.request.trimStart.isNotBlank() || job.request.trimEnd.isNotBlank()) -> "Trimming"
     job.state == JobState.POSTPROCESSING && job.request.mode == MediaMode.AUDIO -> "Converting"
@@ -115,8 +117,10 @@ internal fun jobStatusLabel(context: Context, job: DownloadJob): String = when {
         normalizeDownloadSpeedText(job.speed).isBlank() &&
         (job.etaSeconds == null || job.etaSeconds < 0L) -> context.getString(R.string.status_resuming)
     job.state == JobState.POSTPROCESSING && job.detail.contains("Validating", true) -> context.getString(R.string.status_validating)
-    job.state == JobState.POSTPROCESSING && job.detail.contains("Publishing", true) -> context.getString(R.string.status_publishing)
+    job.state == JobState.POSTPROCESSING && job.detail.contains("Saving to Downloads", true) -> context.getString(R.string.status_saving_to_downloads)
+    job.state == JobState.POSTPROCESSING && job.detail.contains("Publishing", true) -> context.getString(R.string.status_saving_to_downloads)
     job.state == JobState.POSTPROCESSING && job.detail.contains("Converting", true) -> context.getString(R.string.status_converting)
+    job.state == JobState.POSTPROCESSING && job.detail.contains("Processing", true) -> context.getString(R.string.status_processing)
     job.state == JobState.POSTPROCESSING &&
         (job.request.trimStart.isNotBlank() || job.request.trimEnd.isNotBlank()) -> context.getString(R.string.status_trimming)
     job.state == JobState.POSTPROCESSING && job.request.mode == MediaMode.AUDIO -> context.getString(R.string.status_converting)
@@ -161,7 +165,7 @@ internal fun jobProgressSummary(job: DownloadJob): String {
         }
     }
     return buildList {
-        if (job.state == JobState.DOWNLOADING || job.state == JobState.POSTPROCESSING) {
+        if (job.state == JobState.DOWNLOADING || isDeterminatePostProcessing(job)) {
             add("${job.progress.toInt()}%")
         }
         speedText.takeIf(String::isNotBlank)?.let(::add)
@@ -182,9 +186,10 @@ internal fun jobProgressSummary(context: Context, job: DownloadJob): String {
         }
     }
     return buildList {
-        if (job.state == JobState.DOWNLOADING || job.state == JobState.POSTPROCESSING) {
+        if (job.state == JobState.DOWNLOADING || isDeterminatePostProcessing(job)) {
             add("${job.progress.toInt()}%")
         }
+        savingProgressBytesLabel(context, job)?.let(::add)
         speedText.takeIf(String::isNotBlank)?.let(::add)
         etaVal?.let { add(formatEtaCompact(context, it)) }
     }.joinToString(" • ").ifBlank { job.detail }
@@ -214,7 +219,9 @@ internal fun friendlyFailureTitle(job: DownloadJob): String {
 internal fun friendlyFailureTitle(context: Context, job: DownloadJob): String {
     val text = "${job.detail} ${job.error}".lowercase()
     return when {
-        "publish" in text || "mediastore" in text || "output file" in text ->
+        isLocalizedInsufficientStorageMessage(context, job.error) ||
+            "saving to downloads" in text ||
+            "publish" in text || "mediastore" in text || "output file" in text ->
             context.getString(R.string.failure_publishing_title)
         "timed out" in text && ("browser" in text || "webview" in text) ->
             context.getString(R.string.failure_browser_timeout_title)
@@ -230,6 +237,19 @@ internal fun friendlyFailureTitle(context: Context, job: DownloadJob): String {
         "browser fallback closed" in text -> context.getString(R.string.failure_browser_closed_title)
         else -> context.getString(R.string.failure_generic_title)
     }
+}
+
+private fun isLocalizedInsufficientStorageMessage(context: Context, error: String): Boolean {
+    if (error.isBlank()) return false
+    if (error.contains("free storage", ignoreCase = true) || error.contains("insufficient", ignoreCase = true)) {
+        return true
+    }
+    val prefix = runCatching {
+        context.getString(R.string.error_insufficient_storage_for_save, "__X__", "__Y__", "__Z__")
+            .substringBefore("__X__")
+            .trim()
+    }.getOrDefault("")
+    return prefix.length >= 4 && error.startsWith(prefix)
 }
 
 internal fun friendlyFailureDetail(job: DownloadJob): String {
@@ -248,9 +268,12 @@ internal fun friendlyFailureDetail(job: DownloadJob): String {
 }
 
 internal fun friendlyFailureDetail(context: Context, job: DownloadJob): String {
+    if (isLocalizedInsufficientStorageMessage(context, job.error)) {
+        return job.error
+    }
     val text = "${job.detail} ${job.error}".lowercase()
     return when {
-        "publish" in text || "mediastore" in text || "output file" in text ->
+        "saving to downloads" in text || "publish" in text || "mediastore" in text || "output file" in text ->
             context.getString(R.string.failure_publishing_detail)
         "timed out" in text && ("browser" in text || "webview" in text) ->
             context.getString(R.string.failure_browser_timeout_detail)

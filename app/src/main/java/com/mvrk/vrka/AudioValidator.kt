@@ -19,112 +19,22 @@ internal data class AudioStreamInfo(
 )
 
 internal object AudioValidator {
-    private val COVER_ART_IMAGE_CODECS = setOf(
-        "mjpeg", "png", "webp", "bmp", "gif", "tiff", "jpeg2000", "apng",
-    )
-
-    internal fun isCoverArtStream(codecName: String, attachedPicDisposition: Int): Boolean {
-        if (attachedPicDisposition == 1) return true
-        return codecName.trim().lowercase() in COVER_ART_IMAGE_CODECS
-    }
+    internal fun isCoverArtStream(codecName: String, attachedPicDisposition: Int): Boolean =
+        com.mvrk.vrka.engine.MediaProbeParser.isCoverArtStream(codecName, attachedPicDisposition)
 
     internal fun parseFfprobeReport(output: String): AudioStreamInfo {
-        if (output.isBlank()) return AudioStreamInfo(hasAudio = false)
-
-        val streamMaps = mutableListOf<Map<String, String>>()
-        val formatMap = LinkedHashMap<String, String>()
-        var currentSection: String? = null
-        var currentStream = LinkedHashMap<String, String>()
-        var hasStructuredSections = false
-
-        for (rawLine in output.lines()) {
-            val line = rawLine.trim()
-            if (line.isEmpty()) continue
-            when (line) {
-                "[STREAM]" -> {
-                    hasStructuredSections = true
-                    currentSection = "STREAM"
-                    currentStream = LinkedHashMap()
-                }
-                "[/STREAM]" -> {
-                    if (currentSection == "STREAM" && currentStream.isNotEmpty()) {
-                        streamMaps += currentStream
-                    }
-                    currentSection = null
-                }
-                "[FORMAT]" -> {
-                    hasStructuredSections = true
-                    currentSection = "FORMAT"
-                }
-                "[/FORMAT]" -> {
-                    currentSection = null
-                }
-                else -> {
-                    val idx = line.indexOf('=')
-                    if (idx > 0) {
-                        val key = line.substring(0, idx).trim()
-                        val value = line.substring(idx + 1).trim()
-                        when (currentSection) {
-                            "STREAM" -> currentStream[key] = value
-                            "FORMAT" -> formatMap[key] = value
-                            else -> formatMap[key] = value
-                        }
-                    }
-                }
-            }
-        }
-        if (currentSection == "STREAM" && currentStream.isNotEmpty()) {
-            streamMaps += currentStream
-        }
-        if (!hasStructuredSections && formatMap.isNotEmpty()) {
-            streamMaps += formatMap
-        }
-
-        var primaryAudio: Map<String, String>? = null
-        var hasRealVideo = false
-        var hasCover = false
-
-        for (stream in streamMaps) {
-            val codecType = stream["codec_type"].orEmpty().lowercase()
-            val codecName = stream["codec_name"].orEmpty()
-            val attachedPic = stream["DISPOSITION:attached_pic"]?.toIntOrNull()
-                ?: stream["attached_pic"]?.toIntOrNull()
-                ?: 0
-
-            when {
-                codecType == "audio" || (codecType.isEmpty() && codecName.isNotBlank() && !isCoverArtStream(codecName, attachedPic)) -> {
-                    if (primaryAudio == null) {
-                        primaryAudio = stream
-                    }
-                }
-                codecType == "video" -> {
-                    if (isCoverArtStream(codecName, attachedPic)) {
-                        hasCover = true
-                    } else {
-                        hasRealVideo = true
-                    }
-                }
-                attachedPic == 1 -> {
-                    hasCover = true
-                }
-            }
-        }
-
-        val audio = primaryAudio
-        val hasAudio = audio != null && (audio["codec_type"] == "audio" || !audio["codec_name"].isNullOrBlank())
-        val durationSec = (formatMap["duration"] ?: audio?.get("duration"))?.toDoubleOrNull() ?: 0.0
-        val bitrate = (audio?.get("bit_rate") ?: formatMap["bit_rate"])?.toLongOrNull() ?: 0L
-
+        val parsed = com.mvrk.vrka.engine.MediaProbeParser.parseFfprobeOutput(output)
+            ?: return AudioStreamInfo(hasAudio = false)
         return AudioStreamInfo(
-            hasAudio = hasAudio,
-            formatName = formatMap["format_name"].orEmpty(),
-            codecName = audio?.get("codec_name").orEmpty(),
-            durationMs = (durationSec * 1000).toLong(),
-            bitrateBps = bitrate,
-            sampleRate = audio?.get("sample_rate")?.toIntOrNull() ?: 0,
-            bitDepth = audio?.get("bits_per_raw_sample")?.toIntOrNull() ?: 0,
-            hasRealVideoStream = hasRealVideo,
-            hasCoverArt = hasCover,
+            hasAudio = parsed.hasAudioStream,
+            formatName = parsed.formatName,
+            codecName = parsed.audioCodec,
+            durationMs = parsed.durationMs,
+            bitrateBps = parsed.audioBitrateBps,
+            sampleRate = parsed.audioSampleRate,
+            bitDepth = parsed.audioBitDepth,
+            hasRealVideoStream = parsed.hasRealVideoStream,
+            hasCoverArt = parsed.hasCoverArt,
         )
     }
 
@@ -133,13 +43,30 @@ internal object AudioValidator {
         format: AudioFormat,
         expectedBitrateKbps: Int?,
         context: Context,
+        probeCache: com.mvrk.vrka.engine.MediaProbeCache? = null,
         onProcessStarted: (Process) -> Unit = {},
     ): AudioStreamInfo {
         require(file.isFile && file.length() > 0) {
             "Audio output file is missing or empty: ${file.name}"
         }
 
-        val info = probeWithFfprobe(file, context, onProcessStarted) ?: probeWithMediaMetadataRetriever(file)
+        val probed = probeCache?.probe(file, context, onProcessStarted)
+            ?: com.mvrk.vrka.engine.MediaProbeParser.probeFile(file, context, onProcessStarted)
+        val info = if (probed != null) {
+            AudioStreamInfo(
+                hasAudio = probed.hasAudioStream,
+                formatName = probed.formatName,
+                codecName = probed.audioCodec,
+                durationMs = probed.durationMs,
+                bitrateBps = probed.audioBitrateBps,
+                sampleRate = probed.audioSampleRate,
+                bitDepth = probed.audioBitDepth,
+                hasRealVideoStream = probed.hasRealVideoStream,
+                hasCoverArt = probed.hasCoverArt,
+            )
+        } else {
+            probeWithMediaMetadataRetriever(file)
+        }
 
         check(info.hasAudio) {
             "Audio validation failed: Output file ${file.name} does not contain a recognized audio stream."
@@ -194,47 +121,6 @@ internal object AudioValidator {
             }
         }
         return info
-    }
-
-    private fun probeWithFfprobe(
-        file: File,
-        context: Context,
-        onProcessStarted: (Process) -> Unit,
-    ): AudioStreamInfo? {
-        return runCatching {
-            val nativeDir = context.applicationInfo.nativeLibraryDir
-            val probeBin = File(nativeDir, "libffprobe.so")
-            if (!probeBin.exists() || !probeBin.canExecute()) return null
-            val ffmpegUsrLib = File(context.noBackupFilesDir, "youtubedl-android/packages/ffmpeg/usr/lib")
-            val pythonUsrLib = File(context.noBackupFilesDir, "youtubedl-android/packages/python/usr/lib")
-            com.mvrk.vrka.engine.MediaAssembly.fixUsrLibSymlinks(ffmpegUsrLib)
-            com.mvrk.vrka.engine.MediaAssembly.fixUsrLibSymlinks(pythonUsrLib)
-
-            val pb = ProcessBuilder(
-                probeBin.absolutePath,
-                "-v", "error",
-                "-show_entries", "stream=codec_type,codec_name,sample_rate,bits_per_raw_sample,bit_rate:stream_disposition=attached_pic:format=format_name,duration,bit_rate",
-                file.absolutePath,
-            )
-            val ldPath = buildList {
-                if (ffmpegUsrLib.exists()) add(ffmpegUsrLib.absolutePath)
-                if (pythonUsrLib.exists()) add(pythonUsrLib.absolutePath)
-                add(nativeDir)
-            }.joinToString(":")
-            pb.environment()["LD_LIBRARY_PATH"] = ldPath
-            pb.redirectErrorStream(true)
-
-            val process = pb.start()
-            onProcessStarted(process)
-            val output = com.mvrk.vrka.engine.MediaAssembly.readProcessOutput(
-                process,
-                timeoutMs = 10_000L,
-                maxChars = 16_384,
-            ) ?: return null
-            if (process.exitValue() != 0) return null
-
-            parseFfprobeReport(output)
-        }.getOrNull()
     }
 
     private fun probeWithMediaMetadataRetriever(file: File): AudioStreamInfo {

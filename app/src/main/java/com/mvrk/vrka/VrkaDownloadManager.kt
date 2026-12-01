@@ -3035,47 +3035,52 @@ class VrkaDownloadManager internal constructor(
                         speedPattern.find(line)?.groupValues?.getOrNull(1).orEmpty(),
                     )
                     val parsedEta = eta.takeIf { it >= 0 }
-                    val isPostProcessing = line.contains("[Merger]", true) ||
-                        line.contains("[ExtractAudio]", true) ||
-                        line.contains("[Metadata]", true)
+                    val isPostProcessing = !isCommandLineEcho && (
+                        line.contains("[Merger]", true) ||
+                            line.contains("[Fixup", true) ||
+                            line.contains("[ExtractAudio]", true) ||
+                            line.contains("[Metadata]", true) ||
+                            line.contains("[EmbedThumbnail]", true) ||
+                            line.contains("[EmbedSubtitle]", true) ||
+                            line.contains("[VideoConvertor]", true)
+                        )
                     val detail = when {
-                        isPostProcessing -> "Post-processing"
+                        isPostProcessing -> "Processing"
                         resumeExisting && !transferStarted && parsedSpeed.isBlank() && parsedEta == null -> "Resuming…"
                         else -> "Downloading"
                     }
-                    if (detail == "Post-processing") {
+                    if (isPostProcessing) {
                         activeStreamKind = null
                         pendingStreamMetadata.clear()
                     }
-                    val effectiveProgress = if (
+                    val effectiveProgress = when {
+                        isPostProcessing -> 0f
                         resumeExisting &&
-                        !transferStarted &&
-                        progress <= 0f &&
-                        job.progress > 0f
-                    ) {
-                        job.progress
-                    } else {
-                        progress.coerceIn(0f, 100f)
+                            !transferStarted &&
+                            progress <= 0f &&
+                            job.progress > 0f -> job.progress
+                        else -> progress.coerceIn(0f, 100f)
                     }
                     update(
                         job.id,
-                        state = if (detail == "Post-processing") {
+                        state = if (isPostProcessing) {
                             JobState.POSTPROCESSING
                         } else {
                             JobState.DOWNLOADING
                         },
                         progress = effectiveProgress,
-                        downloadedBytes = sizeUpdate?.currentDownloadedBytes,
-                        reportedTotalBytes = sizeUpdate?.currentTotalBytes,
-                        reportedTotalIsExact = sizeUpdate?.currentIsExact,
-                        activeStream = if (detail == "Post-processing") {
+                        downloadedBytes = if (isPostProcessing) null else sizeUpdate?.currentDownloadedBytes,
+                        reportedTotalBytes = if (isPostProcessing) null else sizeUpdate?.currentTotalBytes,
+                        reportedTotalIsExact = if (isPostProcessing) null else sizeUpdate?.currentIsExact,
+                        activeStream = if (isPostProcessing) {
                             null
                         } else {
                             activeStreamKind ?: ActiveStream.MEDIA
                         },
-                        resetTransferScope = detail == "Post-processing",
-                        speed = parsedSpeed,
-                        etaSeconds = parsedEta,
+                        resetSize = isPostProcessing,
+                        resetTransferScope = isPostProcessing,
+                        speed = if (isPostProcessing) "" else parsedSpeed,
+                        etaSeconds = if (isPostProcessing) null else parsedEta,
                         detail = detail,
                         expectedAttempt = job.attempt,
                     )
@@ -3116,8 +3121,10 @@ class VrkaDownloadManager internal constructor(
         update(
             job.id,
             state = JobState.POSTPROCESSING,
-            progress = 100f,
-            detail = if (job.request.mode == MediaMode.VIDEO) "Merging output" else "Processing audio",
+            progress = 0f,
+            speed = "",
+            etaSeconds = null,
+            detail = "Processing",
             resetSize = true,
             resetTransferScope = true,
             persist = false,
@@ -3129,9 +3136,10 @@ class VrkaDownloadManager internal constructor(
             overriddenOutputs = overriddenOutputs,
         )
         markPublishStarted(job.id)
+        val probeCache = MediaProbeCache()
 
         if (job.request.mode == MediaMode.VIDEO && job.request.h264CompatibilityMode) {
-            outputs = transcodeVideosToH264(job, outputs, directory)
+            outputs = transcodeVideosToH264(job, outputs, directory, probeCache)
         }
         var jobSubStatus = com.mvrk.vrka.subtitle.SubtitleStatus.NONE
         var jobSubNote = ""
@@ -3139,7 +3147,7 @@ class VrkaDownloadManager internal constructor(
         if (job.request.downloadSubtitles && outputs.isNotEmpty()) {
             val primaryVideo = outputs.firstOrNull { it.extension in listOf("mp4", "mkv", "webm", "mov") }
             if (primaryVideo != null && job.request.mode == MediaMode.VIDEO && job.request.embedSubtitles &&
-                verifySubtitlePresence(job.id, primaryVideo)
+                verifySubtitlePresence(job.id, primaryVideo, probeCache)
             ) {
                 jobSubStatus = com.mvrk.vrka.subtitle.SubtitleStatus.EMBEDDED_VERIFIED
                 jobSubNote = "subtitles embedded"
@@ -3163,9 +3171,9 @@ class VrkaDownloadManager internal constructor(
         if (customStreamValidation != null) {
             customStreamValidation.invoke(job, outputs)
         } else if (job.request.mode == MediaMode.VIDEO) {
-            requireVideoStreams(job, outputs, resolutionTracker)
+            requireVideoStreams(job, outputs, resolutionTracker, probeCache)
         } else {
-            requireAudioStreams(job, outputs)
+            requireAudioStreams(job, outputs, probeCache)
         }
         // Final on-disk size is the most accurate number for the queue; per-stream progress
         // totals only describe the last video/audio download.
@@ -3283,10 +3291,11 @@ class VrkaDownloadManager internal constructor(
             when (result) {
                 is EngineExecutionResult.Success -> {
                     val outputs = listOf(result.outputFile)
+                    val probeCache = MediaProbeCache()
                     if (job.request.mode == MediaMode.VIDEO) {
-                        requireVideoStreams(job, outputs)
+                        requireVideoStreams(job, outputs, probeCache = probeCache)
                     } else {
-                        requireAudioStreams(job, outputs)
+                        requireAudioStreams(job, outputs, probeCache = probeCache)
                     }
                     publishAndCommitOutputs(
                         job = job,
@@ -3319,10 +3328,19 @@ class VrkaDownloadManager internal constructor(
     ) {
         if (isCancelled(job.id)) throw CancellationException("Download cancelled")
         val freshJob = current(job.id) ?: job
+        // Subtitle isolation and ordering: primary media files first, sidecars (.srt, .vtt, .ass, .ssa) after
+        val sortedOutputs = DownloadAccounting.sortOutputsPrimaryFirst(outputs)
+        val totalPublishBytes = sortedOutputs.sumOf { it.length().coerceAtLeast(0L) }
         update(
             freshJob.id,
             state = JobState.POSTPROCESSING,
-            detail = "Publishing to Downloads",
+            progress = 0f,
+            speed = "",
+            etaSeconds = null,
+            downloadedBytes = 0L,
+            reportedTotalBytes = totalPublishBytes.takeIf { it > 0L },
+            reportedTotalIsExact = totalPublishBytes > 0L,
+            detail = "Saving to Downloads",
             persist = false,
             expectedAttempt = freshJob.attempt,
         )
@@ -3336,9 +3354,6 @@ class VrkaDownloadManager internal constructor(
             stagingBytes = outputs.sumOf { it.length() },
             phase = "STARTING",
         )
-
-        // Subtitle isolation and ordering: primary media files first, sidecars (.srt, .vtt, .ass, .ssa) after
-        val sortedOutputs = DownloadAccounting.sortOutputsPrimaryFirst(outputs)
 
         val planned = sortedOutputs.mapIndexed { index, file ->
             val finalName = preferredOutputName(freshJob, file, index, sortedOutputs.size)
@@ -3365,13 +3380,34 @@ class VrkaDownloadManager internal constructor(
             jobId = freshJob.id,
             attemptNumber = freshJob.attempt,
             shouldContinue = { !isCancelled(freshJob.id) },
+            onProgress = { copiedBytes, reportedTotal ->
+                val effectiveTotal = reportedTotal.takeIf { it > 0L } ?: totalPublishBytes
+                val pct = if (effectiveTotal > 0L) {
+                    (copiedBytes.toDouble() * 100.0 / effectiveTotal.toDouble()).toFloat().coerceIn(0f, 100f)
+                } else {
+                    0f
+                }
+                update(
+                    freshJob.id,
+                    state = JobState.POSTPROCESSING,
+                    progress = pct,
+                    speed = "",
+                    etaSeconds = null,
+                    downloadedBytes = copiedBytes,
+                    reportedTotalBytes = effectiveTotal.takeIf { it > 0L },
+                    reportedTotalIsExact = effectiveTotal > 0L,
+                    detail = "Saving to Downloads",
+                    persist = false,
+                    expectedAttempt = freshJob.attempt,
+                )
+            },
             onPublished = { index, total ->
                 update(
                     freshJob.id,
                     detail = if (total == 1) {
-                        "Publishing file"
+                        "Saving to Downloads"
                     } else {
-                        "Publishing ${index + 1} of $total"
+                        "Saving to Downloads (${index + 1}/$total)"
                     },
                     expectedAttempt = freshJob.attempt,
                 )
@@ -3533,13 +3569,14 @@ class VrkaDownloadManager internal constructor(
         job: DownloadJob,
         outputs: List<File>,
         directory: File,
+        probeCache: MediaProbeCache? = null,
     ): List<File> {
         val videoFiles = outputs.filter { it.extension.lowercase() in setOf("mp4", "mkv", "webm", "mov", "m4v", "ts") }
         if (videoFiles.isEmpty()) return outputs
         val codecs = videoFiles.associateWith { input ->
             if (isCancelled(job.id)) throw CancellationException("H.264 conversion cancelled")
             try {
-                MediaAssembly.videoCodecName(input, context) { process -> activeMediaProcesses[job.id] = process }
+                MediaAssembly.videoCodecName(input, context, probeCache) { process -> activeMediaProcesses[job.id] = process }
             } finally {
                 activeMediaProcesses.remove(job.id)
             }
@@ -3575,7 +3612,7 @@ class VrkaDownloadManager internal constructor(
             )
             val output = File(directory, ".vrka_h264_${UUID.randomUUID()}.mkv")
             val command = MediaAssembly.buildH264CompatibilityCommand(context, input, output)
-            val durationUs = MediaAssembly.durationMilliseconds(input, context)?.times(1_000L)
+            val durationUs = MediaAssembly.durationMilliseconds(input, context, probeCache)?.times(1_000L)
             val completed = MediaAssembly.executeFfmpeg(
                 command,
                 context,
@@ -3598,7 +3635,7 @@ class VrkaDownloadManager internal constructor(
                 throw CancellationException("H.264 conversion cancelled")
             }
             check(completed && output.isFile && output.length() > 0L) { "FFmpeg could not convert the video to H.264." }
-            check(MediaAssembly.isH264Codec(MediaAssembly.videoCodecName(output, context).orEmpty())) {
+            check(MediaAssembly.isH264Codec(MediaAssembly.videoCodecName(output, context, probeCache).orEmpty())) {
                 "FFmpeg output validation failed: the converted file is not H.264."
             }
             replacements[input] = output
@@ -3608,13 +3645,17 @@ class VrkaDownloadManager internal constructor(
 
 
 
-    private fun requireAudioStreams(job: DownloadJob, outputs: List<File>) {
+    private fun requireAudioStreams(
+        job: DownloadJob,
+        outputs: List<File>,
+        probeCache: MediaProbeCache? = null,
+    ) {
         val expectedBitrate = if (job.request.audioFormat == AudioFormat.MP3) job.request.mp3Bitrate else null
         val audioFiles = outputs.filter { it.extension.lowercase() in AUDIO_EXTENSIONS }
         check(audioFiles.isNotEmpty()) { "Audio mode produced no audio file; refusing to publish custom-command output." }
         audioFiles.forEach { file ->
             try {
-                AudioValidator.validateAudioOutput(file, job.request.audioFormat, expectedBitrate, context) { process ->
+                AudioValidator.validateAudioOutput(file, job.request.audioFormat, expectedBitrate, context, probeCache) { process ->
                     activeMediaProcesses[job.id] = process
                 }
             } finally {
@@ -3623,8 +3664,12 @@ class VrkaDownloadManager internal constructor(
         }
     }
 
-    private fun verifySubtitlePresence(jobId: String, file: File): Boolean = try {
-        MediaAssembly.verifySubtitlePresence(file, context) { process ->
+    private fun verifySubtitlePresence(
+        jobId: String,
+        file: File,
+        probeCache: MediaProbeCache? = null,
+    ): Boolean = try {
+        MediaAssembly.verifySubtitlePresence(file, context, probeCache) { process ->
             activeMediaProcesses[jobId] = process
         }
     } finally {
@@ -3635,31 +3680,41 @@ class VrkaDownloadManager internal constructor(
         job: DownloadJob,
         outputs: List<File>,
         resolutionTracker: ActualResolutionTracker = ActualResolutionTracker(),
+        probeCache: MediaProbeCache? = null,
     ) {
         if (job.request.mode != MediaMode.VIDEO) return
         val videoFiles = outputs.filter { it.extension.lowercase() in VIDEO_EXTENSIONS }
         check(videoFiles.isNotEmpty()) { "Video mode produced no video file; refusing to publish custom-command output." }
         videoFiles.forEach { file ->
-            val media = runCatching {
-                val retriever = MediaMetadataRetriever()
-                try {
-                    retriever.setDataSource(file.absolutePath)
-                    val width = retriever
-                        .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
-                        ?.toIntOrNull()
-                    val height = retriever
-                        .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
-                        ?.toIntOrNull()
-                    Triple(
-                        retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO) == "yes" ||
-                            width?.let { it > 0 } == true,
-                        width,
-                        height,
-                    )
-                } finally {
-                    retriever.release()
-                }
-            }.getOrDefault(Triple(false, null, null))
+            val probed = try {
+                probeCache?.probe(file, context) { process -> activeMediaProcesses[job.id] = process }
+            } finally {
+                activeMediaProcesses.remove(job.id)
+            }
+            val media = if (probed != null) {
+                Triple(probed.hasRealVideoStream, probed.videoWidth, probed.videoHeight)
+            } else {
+                runCatching {
+                    val retriever = MediaMetadataRetriever()
+                    try {
+                        retriever.setDataSource(file.absolutePath)
+                        val width = retriever
+                            .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
+                            ?.toIntOrNull()
+                        val height = retriever
+                            .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
+                            ?.toIntOrNull()
+                        Triple(
+                            retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO) == "yes" ||
+                                width?.let { it > 0 } == true,
+                            width,
+                            height,
+                        )
+                    } finally {
+                        retriever.release()
+                    }
+                }.getOrDefault(Triple(false, null, null))
+            }
             check(media.first) {
                 "Video mode produced no video stream; refusing to publish an audio-only file."
             }

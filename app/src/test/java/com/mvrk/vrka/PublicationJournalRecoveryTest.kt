@@ -117,6 +117,11 @@ class PublicationJournalRecoveryTest {
         var byteLimit: Long? = null
         var crashAfterInsertBeforeUri = false
         var crashAfterCreateBeforeUri = false
+        var enableParcelFileDescriptor = false
+        var simulatedAvailableSpaceBytes: Long? = null
+        var readBackCalls = 0
+        var readByteSamplesCalls = 0
+        var pfdOpenCalls = 0
 
         override fun insertMediaStore(
             collection: Uri,
@@ -253,13 +258,49 @@ class PublicationJournalRecoveryTest {
             return mediaItems[uri.toString()]?.displayName ?: safItems[uri.toString()]?.displayName
         }
 
+        override fun openParcelFileDescriptor(uri: Uri, mode: String): android.os.ParcelFileDescriptor? {
+            if (!enableParcelFileDescriptor) return null
+            providerOperationCount++
+            pfdOpenCalls++
+            val file = mediaItems[uri.toString()]?.file ?: safItems[uri.toString()]?.file ?: return null
+            val pfdMode = when {
+                mode.contains("w", ignoreCase = true) && mode.contains("r", ignoreCase = true) ->
+                    android.os.ParcelFileDescriptor.MODE_READ_WRITE
+                mode.contains("w", ignoreCase = true) ->
+                    android.os.ParcelFileDescriptor.MODE_READ_WRITE
+                else -> android.os.ParcelFileDescriptor.MODE_READ_ONLY
+            }
+            return android.os.ParcelFileDescriptor.open(file, pfdMode)
+        }
+
+        override fun readByteSamples(uri: Uri, totalSize: Long, windowBytes: Int): List<RegionSample>? {
+            providerOperationCount++
+            readByteSamplesCalls++
+            val file = mediaItems[uri.toString()]?.file ?: safItems[uri.toString()]?.file ?: return null
+            if (!file.exists() || file.length() != totalSize) return null
+            return runCatching { SampledIntegrityVerifier.sampleFile(file, windowBytes) }.getOrNull()
+        }
+
+        override fun availableBytesForDestination(destinationTreeUri: String?): Long? =
+            simulatedAvailableSpaceBytes
+
         override fun readBack(uri: Uri): ProviderReadback? {
             providerOperationCount++
+            readBackCalls++
             val file = mediaItems[uri.toString()]?.file ?: safItems[uri.toString()]?.file ?: return null
-            val bytes = file.readBytes()
-            val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
-                .joinToString("") { "%02x".format(it) }
-            return ProviderReadback(bytes.size.toLong(), digest)
+            val digest = MessageDigest.getInstance("SHA-256")
+            val buffer = ByteArray(64 * 1024)
+            var total = 0L
+            file.inputStream().use { input ->
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read <= 0) break
+                    digest.update(buffer, 0, read)
+                    total += read
+                }
+            }
+            val hex = digest.digest().joinToString("") { "%02x".format(it) }
+            return ProviderReadback(total, hex)
         }
 
         override fun querySafCapabilities(tree: Uri): SafCapabilities {

@@ -555,4 +555,6 @@
     <string name="alert_explain_enable_channel">正在打开 Android 渠道设置以便开启该渠道。</string>
     <string name="snackbar_notifications_off">通知已关闭，因此您在应用外无法看到进度。</string>
     <string name="btn_turn_on">开启</string>
+    <string name="status_saving_to_downloads">正在保存到下载</string>
+    <string name="error_insufficient_storage_for_save">没有足够的可用存储空间保存 %1$s（需要 %2$s，可用 %3$s）。文件已保留在应用存储中。</string>
 </resources>

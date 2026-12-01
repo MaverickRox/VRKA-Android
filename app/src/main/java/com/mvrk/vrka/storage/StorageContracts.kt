@@ -48,6 +48,36 @@ internal interface PublicationStore {
 
     fun updateFinalized(transactionId: String, newUri: String? = null)
 
+    /**
+     * Atomically records copy completion and verification metadata in one store update.
+     * Defaults to sequential calls for non-transactional test/legacy stores.
+     */
+    fun completeCopyAndVerification(
+        transactionId: String,
+        copiedBytes: Long,
+        verificationLevel: String,
+        observedSha256: String?,
+    ) {
+        updateDataCopied(transactionId, copiedBytes)
+        updateVerification(transactionId, verificationLevel, observedSha256)
+        updateValidated(transactionId)
+    }
+
+    /**
+     * Atomically records the finalized provider display name and completion phase in one store
+     * update. Defaults to sequential calls for non-transactional test/legacy stores.
+     */
+    fun completeFinalization(
+        transactionId: String,
+        intendedFilename: String?,
+        newUri: String? = null,
+    ) {
+        if (!intendedFilename.isNullOrBlank()) {
+            updateIntendedFilename(transactionId, intendedFilename)
+        }
+        updateFinalized(transactionId, newUri)
+    }
+
     fun updateRecorded(transactionId: String)
 
     fun markInterrupted(transactionId: String)

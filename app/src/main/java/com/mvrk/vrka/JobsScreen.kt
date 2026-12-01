@@ -739,52 +739,60 @@ private fun JobCard(
                     job.state == JobState.POSTPROCESSING ||
                     job.state == JobState.PAUSED
                 ) {
+                    val context = LocalContext.current
+                    val postDeterminate = isDeterminatePostProcessing(job)
+                    val isIndeterminatePost = job.state == JobState.POSTPROCESSING && !postDeterminate
+                    val savingBytesText = savingProgressBytesLabel(context, job)
                     VrkaGlowProgressBar(
-                        progress = job.progress / 100f,
+                        progress = if (isIndeterminatePost) 0f else job.progress / 100f,
                         contentDescription = stringResource(R.string.progress_accessibility_label),
                         trackHeight = 4.dp,
+                        indeterminate = isIndeterminatePost,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 10.dp),
                     )
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            text = "${job.progress.toInt()}%",
-                            fontFamily = VrkaMonoFamily,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = VrkaTokens.AccentLight,
-                            // The progress bar exposes the same value to TalkBack; hide the
-                            // duplicate visible percentage node from the semantics tree.
-                            modifier = Modifier.clearAndSetSemantics { },
-                        )
-                        Text(
-                            text = when {
-                                job.state == JobState.DOWNLOADING &&
-                                    normalizeDownloadSpeedText(job.speed).isBlank() &&
-                                    (job.etaSeconds == null || job.etaSeconds < 0L) &&
-                                    job.detail.contains("refreshing link", true) ->
-                                    stringResource(R.string.status_refreshing_link)
-                                job.state == JobState.DOWNLOADING &&
-                                    normalizeDownloadSpeedText(job.speed).isBlank() &&
-                                    (job.etaSeconds == null || job.etaSeconds < 0L) &&
-                                    (job.detail.contains("resuming", true) || (job.downloadedBytes ?: 0L) > 0L || job.progress > 0f) ->
-                                    stringResource(R.string.status_resuming)
-                                else -> listOfNotNull(
-                                    normalizeDownloadSpeedText(job.speed).takeIf(String::isNotBlank),
-                                    job.etaSeconds?.let(::formatEtaCompact),
-                                ).joinToString(" • ")
-                            },
-                            fontFamily = VrkaMonoFamily,
-                            fontSize = 11.sp,
-                            color = VrkaTokens.TextSecondary,
-                        )
+                    if (!isIndeterminatePost) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = "${job.progress.toInt().coerceIn(0, 100)}%",
+                                fontFamily = VrkaMonoFamily,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = VrkaTokens.AccentLight,
+                                // The progress bar exposes the same value to TalkBack; hide the
+                                // duplicate visible percentage node from the semantics tree.
+                                modifier = Modifier.clearAndSetSemantics { },
+                            )
+                            Text(
+                                text = when {
+                                    savingBytesText != null -> savingBytesText
+                                    job.state == JobState.DOWNLOADING &&
+                                        normalizeDownloadSpeedText(job.speed).isBlank() &&
+                                        (job.etaSeconds == null || job.etaSeconds < 0L) &&
+                                        job.detail.contains("refreshing link", true) ->
+                                        stringResource(R.string.status_refreshing_link)
+                                    job.state == JobState.DOWNLOADING &&
+                                        normalizeDownloadSpeedText(job.speed).isBlank() &&
+                                        (job.etaSeconds == null || job.etaSeconds < 0L) &&
+                                        (job.detail.contains("resuming", true) || (job.downloadedBytes ?: 0L) > 0L || job.progress > 0f) ->
+                                        stringResource(R.string.status_resuming)
+                                    else -> listOfNotNull(
+                                        normalizeDownloadSpeedText(job.speed).takeIf(String::isNotBlank),
+                                        job.etaSeconds?.let(::formatEtaCompact),
+                                    ).joinToString(" • ")
+                                },
+                                fontFamily = VrkaMonoFamily,
+                                fontSize = 11.sp,
+                                color = VrkaTokens.TextSecondary,
+                            )
+                        }
                     }
-                    if (sizeLabel != null) {
+                    if (sizeLabel != null && savingBytesText == null) {
                         Text(
                             text = sizeLabel,
                             fontFamily = VrkaMonoFamily,
