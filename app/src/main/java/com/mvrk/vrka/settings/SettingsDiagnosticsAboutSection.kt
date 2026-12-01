@@ -710,20 +710,16 @@ internal fun SettingsAboutLinksGroup(
             }
             if (componentVersionsExpanded) {
                 row {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = SettingsTokens.RowStartPadding),
-                    ) {
-                        SettingsInfoRow(title = "yt-dlp", value = ytdlpVer, isValueMono = true)
-                        SettingsInfoRow(title = "uBlock Origin", value = ublockVer, isValueMono = true)
-                        SettingsInfoRow(title = "GeckoView", value = geckoVer, isValueMono = true)
-                        SettingsInfoRow(
-                            title = "FFmpeg",
-                            value = ffmpegVer,
-                            isValueMono = true,
-                        )
-                    }
+                    SettingsInfoRow(title = "yt-dlp", value = ytdlpVer, isValueMono = true)
+                }
+                row {
+                    SettingsInfoRow(title = "uBlock Origin", value = ublockVer, isValueMono = true)
+                }
+                row {
+                    SettingsInfoRow(title = "GeckoView", value = geckoVer, isValueMono = true)
+                }
+                row {
+                    SettingsInfoRow(title = "FFmpeg", value = ffmpegVer, isValueMono = true)
                 }
             }
             row {

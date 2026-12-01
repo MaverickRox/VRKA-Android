@@ -17,6 +17,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -56,12 +57,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -497,9 +500,18 @@ internal fun SettingsActionRow(
     }
 }
 
+internal fun shouldStackInfoRow(
+    titleWidthPx: Int,
+    valueWidthPx: Int,
+    gapPx: Int,
+    availableWidthPx: Int,
+): Boolean = availableWidthPx > 0 && (titleWidthPx.toLong() + gapPx.toLong() + valueWidthPx.toLong() > availableWidthPx.toLong())
+
 /**
- * Key-value info row (Round 3 Part A3): 13sp secondary label on the left (max 140dp wide) and a
- * 14sp value on the right that may wrap to two lines. Horizontal padding matches every other row.
+ * Adaptive key-value info row: renders a compact two-column row when both label and value fit
+ * cleanly on a single line, and switches to a deliberate full-width stacked layout whenever the
+ * combined width would squeeze, clip, or mid-word-wrap either element (e.g., long component
+ * versions with wide monospace typography or large font scales).
  */
 @Composable
 internal fun SettingsInfoRow(
@@ -527,38 +539,123 @@ internal fun SettingsInfoRow(
             horizontalArrangement = Arrangement.spacedBy(SettingsTokens.RowChildGap),
         ) {
             leading?.invoke()
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Text(
-                    text = title,
-                    style = if (isKeyValue) SettingsTokens.InfoLabelStyle else SettingsTokens.RowTitleStyle,
-                    maxLines = if (isKeyValue) 2 else 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = if (isKeyValue) {
-                        Modifier.widthIn(max = SettingsTokens.InfoLabelMaxWidth)
-                    } else {
-                        Modifier
-                    },
-                )
-                if (!summary.isNullOrBlank()) {
-                    Text(
-                        text = summary,
-                        style = if (isSummaryMono) SettingsTokens.MonoValueStyle else SettingsTokens.RowSummaryStyle,
-                    )
-                }
-            }
             if (isKeyValue) {
-                Text(
-                    text = value.orEmpty(),
-                    style = if (isValueMono) SettingsTokens.InfoValueMonoStyle else SettingsTokens.InfoValueStyle,
-                    color = valueColor ?: SettingsTokens.TitleColor,
-                    textAlign = TextAlign.End,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.widthIn(max = SettingsTokens.InfoValueMaxWidth),
-                )
+                val resolvedValue = value.orEmpty()
+                val titleStyle = SettingsTokens.InfoLabelStyle
+                val summaryStyle = if (isSummaryMono) SettingsTokens.MonoValueStyle else SettingsTokens.RowSummaryStyle
+                val valueStyle = if (isValueMono) SettingsTokens.InfoValueMonoStyle else SettingsTokens.InfoValueStyle
+                val resolvedValueColor = valueColor ?: SettingsTokens.TitleColor
+                val textMeasurer = rememberTextMeasurer()
+                val density = LocalDensity.current
+                val gapPx = with(density) { SettingsTokens.RowChildGap.roundToPx() }
+
+                BoxWithConstraints(modifier = Modifier.weight(1f)) {
+                    val titleWidthPx = textMeasurer.measure(
+                        text = title,
+                        style = titleStyle,
+                        softWrap = false,
+                        maxLines = 1,
+                    ).size.width
+                    val summaryWidthPx = if (!summary.isNullOrBlank()) {
+                        textMeasurer.measure(
+                            text = summary,
+                            style = summaryStyle,
+                            softWrap = false,
+                            maxLines = 1,
+                        ).size.width
+                    } else {
+                        0
+                    }
+                    val valueWidthPx = textMeasurer.measure(
+                        text = resolvedValue,
+                        style = valueStyle,
+                        softWrap = false,
+                        maxLines = 1,
+                    ).size.width
+                    val stack = shouldStackInfoRow(
+                        titleWidthPx = maxOf(titleWidthPx, summaryWidthPx),
+                        valueWidthPx = valueWidthPx,
+                        gapPx = gapPx,
+                        availableWidthPx = constraints.maxWidth,
+                    )
+
+                    if (stack) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Text(
+                                text = title,
+                                style = titleStyle,
+                                maxLines = Int.MAX_VALUE,
+                            )
+                            if (!summary.isNullOrBlank()) {
+                                Text(
+                                    text = summary,
+                                    style = summaryStyle,
+                                )
+                            }
+                            Text(
+                                text = resolvedValue,
+                                style = valueStyle,
+                                color = resolvedValueColor,
+                                textAlign = TextAlign.Start,
+                                maxLines = Int.MAX_VALUE,
+                            )
+                        }
+                    } else {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(end = SettingsTokens.RowChildGap),
+                                verticalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Text(
+                                    text = title,
+                                    style = titleStyle,
+                                    maxLines = 2,
+                                )
+                                if (!summary.isNullOrBlank()) {
+                                    Text(
+                                        text = summary,
+                                        style = summaryStyle,
+                                    )
+                                }
+                            }
+                            Text(
+                                text = resolvedValue,
+                                style = valueStyle,
+                                color = resolvedValueColor,
+                                textAlign = TextAlign.End,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        }
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = title,
+                        style = SettingsTokens.RowTitleStyle,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (!summary.isNullOrBlank()) {
+                        Text(
+                            text = summary,
+                            style = if (isSummaryMono) SettingsTokens.MonoValueStyle else SettingsTokens.RowSummaryStyle,
+                        )
+                    }
+                }
             }
             trailing?.invoke()
             if (showChevron) {
