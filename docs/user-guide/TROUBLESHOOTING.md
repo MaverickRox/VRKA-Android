@@ -29,9 +29,6 @@ Open **Settings -> Notifications and Live alerts**. If notifications, Android 16
 ### "Not enough free storage space to save..."
 VRKA checks destination free space before publishing so large files are not partially copied and lost. Free up space on device storage or select a folder on another storage volume; your processed file stays preserved in app storage until you retry or remove the job.
 
-### FFmpeg fails on a 16 KB page-size device
-On devices that use 16 KB memory pages, FFmpeg (merging, thumbnail embedding, conversions) may not start because five bundled WebP libraries are 4 KB aligned. This does not affect the usual 4 KB devices. Planned for v5.3.
-
 ### Download stuck or failed recovery notices in History / Diagnostics
 Open **Settings -> Diagnostics**.
 - If Room quarantined a corrupt legacy record, it appears as a safe recovery entry in History without private URLs.

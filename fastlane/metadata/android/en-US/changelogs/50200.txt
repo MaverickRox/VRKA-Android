@@ -1,8 +1,5 @@
 VRKA Android 5.2.0:
-
-- Browser Fallback reliability: routes DIRECT, HLS, and DASH candidates through yt-dlp with multi-candidate failover, challenge prompts, truthful failure reporting, fixed uBlock Origin checks, and stricter header isolation.
-- Pause, resume, and direct speedups: persistent pause/resume with 64 KiB overlap checks, encrypted temporary candidate state, expired-link refresh, and hardened multi-connection HTTP strictly for eligible direct links.
-- Android 16 Live Alerts & transient banner: selectable Live Alert or Classic style, one notification per download, readiness card with one-tap permission fixes, and a 5-second dismissible download strip off the Queue tab.
-- Redesigned Settings & updates: searchable 10-section hub (Light/Dark/AMOLED/System, Space Mono, 14 locales + RTL), verified sequential Update All (yt-dlp and uBlock Origin only), adaptive About versions, Video/Audio cover art, and faster MediaStore publishing.
-- Security & components: allowlist custom command policy, real-path staging confinement, developer-gated custom builds with SHA-256 verification, GeckoView 161.0.20261118180411, and FFmpeg 7.1.1.
-- Note: On 16 KB page-size devices, five WebP libraries inside FFmpeg remain 4 KB aligned (planned for v5.3).
+- More reliable Browser Fallback stream detection, candidate failover, challenge prompts, and fixed uBlock Origin checks.
+- Persistent pause/resume, expired-link refresh, and faster multi-connection HTTP for eligible direct links.
+- Android 16 Live Alerts, Classic notifications, one-tap permission fixes, and a 5s transient download strip.
+- Searchable 10-section Settings (themes, Space Mono, 14 locales + RTL), verified Update All, cover art, and faster MediaStore saving.

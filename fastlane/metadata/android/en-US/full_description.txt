@@ -10,5 +10,3 @@ Key Features:
 - Searchable 10-section Settings with Light, Dark, AMOLED, and System themes, Space Mono or System fonts, 14 languages (with Arabic RTL), verified in-app component updates (Check All Updates and sequential Update All for yt-dlp and uBlock Origin), and crash-safe MediaStore/SAF saving.
 - Cryptographically verified OpenPGP self-updater (pinned RSA-4096 anchor), strict option allowlist for custom yt-dlp command templates, and developer-gated SHA-256 custom runtime support.
 - Local processing with no application analytics or crash-reporting SDKs.
-
-Known compatibility note: Five WebP shared libraries bundled inside FFmpeg remain 4 KB aligned; on 16 KB page-size devices, FFmpeg merging/conversion may not start until v5.3.
