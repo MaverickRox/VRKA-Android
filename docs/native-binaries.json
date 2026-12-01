@@ -66,6 +66,7 @@
       "artifact": "ffmpeg-0.18.1.aar",
       "sha256": "0a87ffa6cf912b0fe76c1a99b9107f543ee2f247935fae2c71f0822eb7bc5f49",
       "ffmpegVersion": "7.1.1",
+      "limitation16Kb": "On devices that use 16 KB memory pages, FFmpeg (merging, thumbnail embedding, conversions) may not start because five bundled WebP libraries are 4 KB aligned. This does not affect the usual 4 KB devices. Planned for v5.3.",
       "nativeLibraries": [
         "libffmpeg.so",
         "libffmpeg.zip.so",

@@ -3,3 +3,7 @@ VRKA 5.2.0
 - Durable pause/resume across restarts, multi-connection byte-range transfers, and embedded cover art for video and audio.
 - One notification per download: choose Live Alert (Android 16 status-bar pill + single card) or Classic notification style.
 - Redesigned About card with unified update status, Automatic Checks, Ask Where to Save toggle, calendar yt-dlp versions, and reliable 14-locale runtime switching.
+- Live Alerts: notification permission requested in context, clear status and one-tap fix for blocked notifications, Live Alerts or channels; preference no longer depends on permission state.
+- Pressed highlights follow rounded shapes app-wide.
+- About: Release Notes row removed; FFmpeg version no longer shows an error word; versions are validated.
+- Faster saving: kernel-assisted copy, sampled verification, single probe, clearer Processing and Saving states.

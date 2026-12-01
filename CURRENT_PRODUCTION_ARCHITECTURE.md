@@ -1,6 +1,6 @@
 # VRKA Android 5.2.0 — Current Architecture
 
-This document defines the architecture of **VRKA Android v5.2.0** (`versionCode 50200`, local release preparation relative to `v5.1.5` / published `v5.1.4`). Release-specific build, cryptographic, and test evidence is recorded in [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md). Subsystem verification and device validation evidence are recorded in [DEVICE_VALIDATION.md](DEVICE_VALIDATION.md).
+This document defines the architecture of **VRKA Android v5.2.0** (`versionCode 50200`, local release preparation building on `v5.1.5`). Release-specific build, cryptographic, and test evidence is recorded in [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md). Subsystem verification and device validation evidence are recorded in [DEVICE_VALIDATION.md](DEVICE_VALIDATION.md).
 
 > [!NOTE]
 > **v5.1.3 introduced and v5.2.0 retains (with v5.1.5 Issue #23 remediation and v5.2.0 pause/resume durability) the Room/SQLite storage authority.** The v5.1.2 APK used JSON `JobStore`,
@@ -88,11 +88,16 @@ VRKA Android 5.2.0 retains complete interface localization across **14 distinct 
    - `yt-dlp` executes stream extraction and downloading directly to an isolated temporary staging directory (`cacheDir/staging/<jobId>`).
    - Progress callbacks stream bytes transferred, ETA, speed, and percentage to the foreground notification and Compose UI.
 3. **Local Post-Processing & Packaging**:
+   - During FFmpeg container muxing, thumbnail embedding, or audio extraction, VRKA clears stale transfer counters and displays an indeterminate `"Processing"` state until packaging completes.
+   - A job-scoped `MediaProbeCache` runs at most one `-show_streams -show_format` `ffprobe` pass per staged file to satisfy codec, duration, video/audio stream validation, and subtitle verification together.
    - If audio extraction is requested, `FFmpeg` extracts and encodes the selected format (MP3 with selectable 128–320 kbps bitrate, native Opus stream-copy with transcode fallback, or uncompressed 16-bit PCM WAV).
    - If H.264 Compatibility Mode is active and the video codec is not H.264, `FFmpeg` transcodes video via `libx264` while copying audio/subtitle tracks.
 4. **Validation & MediaStore Export**:
-   - Staged files are verified: non-zero byte size, valid container headers, and expected format.
-   - `OutputPublisher` publishes the final file to the user's destination directory (`Downloads/VRKA` or user-selected SAF tree), and commits the terminal `DONE` record, ordered outputs, reconciliation, and staging cleanup task atomically in Room (with `StateFlow` cache refreshed after commit).
+   - Before creating a provider item, `OutputPublisher` checks that available destination storage meets `>= 1.05x` staged size.
+   - `OutputPublisher` streams staged outputs through `ParcelFileDescriptor` + `FileChannel.transferTo` (6 MiB chunks, `FileUtils.copy` fallback on API 29+, throttled `"Saving to Downloads"` byte progress, `>= 64 MiB` journal checkpoints, single final `fsync`) and batches per-phase Room publication updates.
+   - MediaStore happy-path outputs verify exact byte length and 3 sampled SHA-256 windows (`first`/`mid`/`last` 8 MiB), escalating automatically to full read-back verification on any mismatch, crash recovery, strict audit, or SAF destination before committing `DONE` atomically in Room.
+5. **Contextual Live Alert & UI Clipping Contract**:
+   - `AlertReadiness` separates user preference (`DownloadAlertStyle.LIVE` vs `CLASSIC`) from OS permission/promotion/channel state (`N0`, `N1`, `L1`, `C1`, `OK`), requests `POST_NOTIFICATIONS` at most once in context before service start, and renders one-tap Settings remediation on Android 16+. Interactive surfaces clip press highlights to their rounded shapes via `vrkaClickable` / `vrkaSelectable` / `vrkaToggleable`.
 
 ---
 

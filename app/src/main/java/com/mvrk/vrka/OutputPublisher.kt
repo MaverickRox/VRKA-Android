@@ -1347,7 +1347,9 @@ internal class OutputPublisher(
                             }
                         }
                         if (!useChannelLoop) {
-                            if (sdkInt >= Build.VERSION_CODES.Q) {
+                            if (sdkInt >= Build.VERSION_CODES.Q &&
+                                Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                            ) {
                                 FileUtils.copy(srcIn.fd, descriptor.fileDescriptor)
                                 copied = total
                             } else {

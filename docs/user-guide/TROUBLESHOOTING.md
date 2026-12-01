@@ -4,7 +4,7 @@
 
 ### Updating from v5.0.2 fails with "APK filename does not match the expected release"
 **Cause:** v5.0.2 shipped a client-side staging filename bug that rejects self-downloaded updates.
-**Fix:** Do **not** uninstall VRKA. Download [`VRKA-Android-v5.1.2.apk`](https://github.com/MaverickRox/VRKA-Android/releases/tag/v5.1.2) manually, install it over v5.0.2, launch VRKA once, and then update to the latest release (`v5.1.4` or newer). Your History and Settings stay intact.
+**Fix:** Do **not** uninstall VRKA. Download [`VRKA-Android-v5.1.2.apk`](https://github.com/MaverickRox/VRKA-Android/releases/tag/v5.1.2) manually, install it over v5.0.2, launch VRKA once, and then update to the latest release (`v5.1.5` or `v5.2.0`). Your History and Settings stay intact.
 
 ### App Update check says "Release manifest verification failed" or "Missing mandatory OpenPGP signed manifest assets"
 **Cause:** Either the release asset is missing `.manifest.json` / `.manifest.json.asc`, the device clock is significantly wrong (causing manifest `issued_at` skew or `expires_at` failure), or a network proxy altered the response.
@@ -21,7 +21,16 @@
 Some live streams (HLS/DASH manifests without `Content-Length` or `filesize_approx`) and third-party hosts do not declare byte sizes upfront. VRKA displays `"Unavailable"` rather than inventing an estimate; tapping **Download** still transfers the media normally.
 
 ### "Destination permission required" on Android 8 / 9 (API 26–28) or SAF folders
-If the granted SAF document tree permission was revoked or the SD card/USB location became unavailable, go to **Settings -> Destination -> Change** and re-grant the folder.
+If the granted SAF document tree permission was revoked or the SD card/USB location became unavailable, go to **Settings -> Storage and files -> Save Folder -> Destination** and re-grant the folder.
+
+### Live Alerts or progress notifications are not showing
+Open **Settings -> Notifications and Live alerts**. If notifications, Android 16 Live Alerts promotion, or a notification channel are turned off, the status card shows **Action Needed** with a one-tap button to grant or open the exact Android Settings screen.
+
+### "Not enough free storage space to save..."
+VRKA checks destination free space before publishing so large files are not partially copied and lost. Free up space on device storage or select a folder on another storage volume; your processed file stays preserved in app storage until you retry or remove the job.
+
+### FFmpeg fails on a 16 KB page-size device
+On devices that use 16 KB memory pages, FFmpeg (merging, thumbnail embedding, conversions) may not start because five bundled WebP libraries are 4 KB aligned. This does not affect the usual 4 KB devices. Planned for v5.3.
 
 ### Download stuck or failed recovery notices in History / Diagnostics
 Open **Settings -> Diagnostics**.

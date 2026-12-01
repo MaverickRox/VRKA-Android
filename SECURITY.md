@@ -11,7 +11,7 @@
 | 5.1.2 | :white_check_mark: | Prior stable release; supported upgrade bridge for v5.0.2 |
 | 5.1.1 | :white_check_mark: | Prior stable release |
 | 5.1.0 | :white_check_mark: | Prior stable release |
-| 5.0.2 and older | :x: | Unsupported; use the one-time v5.1.2 bridge, then update to v5.1.4 or newer |
+| 5.0.2 and older | :x: | Unsupported; use the one-time v5.1.2 bridge, then update to v5.1.5 or newer |
 
 ## Reporting a Vulnerability
 
@@ -68,7 +68,7 @@ that there is no application analytics/telemetry upload.
 - GeckoView navigates in a task-scoped private session. `ExtensionPermissionPolicy` allowlists only `uBlock0@raymondhill.net` and `media-detector@vrka.mvrk.com` (never granting technical/interaction telemetry, unknown extensions, optional permission prompts, or silent permission expansion across updates), and `GeckoMediaBridge` verifies both the native app identity (`"browser"`) and extension sender identity before accepting candidate messages. The Settings clear action clears GeckoView cookies, DOM storage, auth sessions, site data, caches and the in-memory candidate bridge. It does not cancel an active task.
 - Exported `MainActivity` intent routing treats `EXTRA_FALLBACK_JOB_ID`, `EXTRA_OPEN_QUEUE`, and `ACTION_OPEN_APP_UPDATE`/`EXTRA_OPEN_APP_UPDATE` as untrusted inputs: fallback extras require a canonical UUID matching an active `BROWSER_FALLBACK` job, queue extras require existing jobs, update restoration requires a valid pending/ready update, and all notification `PendingIntent`s are explicit and `FLAG_IMMUTABLE`.
 - Gradle builds pin the wrapper distribution SHA-256 (`distributionSha256Sum`) and run `gradle/actions/wrapper-validation` pinned by full commit SHA in CI alongside verified dependency locking.
-- Room cleanup operations suspend on `Dispatchers.IO` without `runBlocking`, and synchronous Room persistence wrappers enforce `RoomBlockingIoGuard` to fail fast rather than blocking the Android main thread.
+- Room cleanup operations suspend on `Dispatchers.IO` without `runBlocking`, synchronous Room persistence wrappers enforce `RoomBlockingIoGuard` to fail fast rather than blocking the Android main thread, and `OutputPublisher` checks available destination free space (`>= 1.05x`) before creation and verifies MediaStore outputs via size + 3-sample (`first`/`mid`/`last` 8 MiB) digests (escalating to full read-back on mismatch, crash recovery, and all SAF folder exports).
 - User URLs are validated HTTP(S) inputs. They remain individual argv values; no shell is used.
 - Failed-download diagnostics may retain the original submitted source URL for reproducibility, but credential-like query values, embedded signed CDN URLs, and source-userinfo are redacted. Successful downloads do not add source URLs. Diagnostic export shows a warning and requires an explicit opt-in to include the full original source URL. Avoid sharing diagnostic exports containing site or account identifiers.
 - yt-dlp is the normal and Browser Fallback transfer engine. FFmpeg is used for local processing, probing and validation. The active browser extensions are the VRKA media detector and uBlock Origin. Dormant Media3 and gated N_m3u8DL-RE code are not advertised or routed as active download capabilities.

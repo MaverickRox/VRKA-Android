@@ -30,16 +30,16 @@ Always keep `--dependency-verification=strict` enabled when running verification
 
 ### Windows (PowerShell)
 ```powershell
-.\gradlew.bat --no-daemon --no-configuration-cache --dependency-verification=strict `
-  testDebugUnitTest lintDebug lintRelease compileDebugAndroidTestKotlin compileReleaseKotlin `
-  assembleDebug assembleDebugAndroidTest assembleDevRelease
+.\gradlew.bat --no-daemon --no-configuration-cache --dependency-verification=strict --max-workers=2 `
+  testDebugUnitTest compileDebugAndroidTestKotlin compileReleaseKotlin `
+  lintDevRelease lintRelease assembleDevRelease
 ```
 
 ### Linux / macOS (Bash)
 ```bash
 ./gradlew --no-daemon --no-configuration-cache --dependency-verification=strict \
-  testDebugUnitTest lintDebug lintRelease compileDebugAndroidTestKotlin compileReleaseKotlin \
-  assembleDebug assembleDebugAndroidTest assembleDevRelease
+  testDebugUnitTest compileDebugAndroidTestKotlin compileReleaseKotlin \
+  lintDevRelease lintRelease assembleDevRelease
 ```
 
 Confirm lockfile hygiene afterward:

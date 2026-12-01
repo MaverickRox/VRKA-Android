@@ -13,6 +13,11 @@ Feature, reliability, dependency-refresh, and UI overhaul release (`versionCode 
 - **Video & Audio Cover-Art Thumbnails:** Enabled `--embed-thumbnail --convert-thumbnails jpg` and cover-art toggles for Video as well as non-WAV Audio, isolated unsupported container post-processing failures (`.webm`/`.avi`) without triggering Browser Fallback, and updated `AudioValidator` so `DISPOSITION:attached_pic` streams never trigger false video-stream rejections.
 - **uBlock Origin & Dependency Modernization:** Fixed uBlock Origin XPI update/extension permission regression (`PathGuards` `/data/user/0` symlink canonicalization, dynamic manifest permission allowlist, private browsing support) and upgraded GeckoView (`161.0.20261118180411`), AndroidX/Compose BOM (`2026.11.01`), BouncyCastle (`1.87`), Coroutines (`1.11.0`), OkHttp (`5.5.1`), Room (`2.8.5`), Media3 (`1.11.1`), WorkManager (`2.12.0`), and Robolectric (`4.18.1`).
 - **App-Wide Polish, Large-Font Scaling & Native 16 KB Audit:** Swept Settings sub-pages and root screens (`HomeScreen`, `JobsScreen`, `ActiveDownloadStrip`, `ShareConfigSheet`, `AppUpdateDialog`, `VrkaRoot`, `VrkaDesignSystem`) for uniform `24.dp`/`8.dp` spacing, Part-A `SettingsStatusChip` rows, `heightIn` flexibility at `fontScale 1.3` with `Space Mono`, RTL `autoMirrored` vectors, and 14-locale string parity (`0` lint errors); audited all ELFs with `zipalign -c -P 16 4` and NDK `llvm-readelf` (`21/21` top-level `lib/arm64-v8a/*.so` and `140/140` `libpython.zip.so` ELFs at `0x4000`; `107/112` `libffmpeg.zip.so` ELFs at `0x4000` with 5 WebP `.so`s at `0x1000` tracked for v5.3).
+- **Live Alerts, Rounded Highlights, Validated Versions & Faster Saving (Round 6):**
+  - Live Alerts: notification permission requested in context, clear status and one-tap fix for blocked notifications, Live Alerts or channels; preference no longer depends on permission state.
+  - Pressed highlights follow rounded shapes app-wide.
+  - About: Release Notes row removed; FFmpeg version no longer shows an error word; versions are validated.
+  - Faster saving: kernel-assisted copy, sampled verification, single probe, clearer Processing and Saving states.
 
 ## [5.1.5] - 2026-11-13
 
