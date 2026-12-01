@@ -592,6 +592,43 @@ class ReleaseManifestVerifierTest {
     }
 
     @Test
+    fun publishedV520ManifestDetachedSignatureVerifiesWithPinnedPublicKey() {
+        val manifestFile = listOf(
+            File("VRKA-Android-v5.2.0.manifest.json"),
+            File("../VRKA-Android-v5.2.0.manifest.json"),
+            File("../../VRKA-Android-v5.2.0.manifest.json"),
+        ).firstOrNull { it.exists() }
+        assertNotNull("The v5.2.0 manifest must be present in the repository", manifestFile)
+        val signatureFile = File(manifestFile!!.path + ".asc")
+        assertTrue("The detached signature must be present", signatureFile.exists())
+
+        val manifestBytes = manifestFile.readBytes()
+        val manifestObj = ReleaseManifest.fromJson(String(manifestBytes))
+        val issuedEpoch = ReleaseManifestVerifier.parseIso8601(manifestObj.issuedAt)
+            ?: error("The v5.2.0 manifest has an invalid issued_at")
+
+        val parsed = pinnedVerifier.verifyAndParseManifest(
+            manifestBytes = manifestBytes,
+            signatureBytes = signatureFile.readBytes(),
+            currentInstalledPackage = "com.mvrk.vrka",
+            currentInstalledVersionCode = 50105L,
+            currentStoredRevision = 8L,
+            expectedReleaseTag = "v5.2.0",
+            currentTimeMillis = issuedEpoch + 1_000L,
+            publicKey = pinnedPublicKey,
+            currentInstalledVersionName = "5.1.5",
+        )
+
+        assertEquals("5.2.0", parsed.versionName)
+        assertEquals(50200L, parsed.versionCode)
+        assertEquals(9L, parsed.metadataRevision)
+        assertEquals("5.1.0", parsed.minUpdaterVersion)
+        assertEquals("fa7e2f46d85206036507630e920c9bc711c181a2", parsed.sourceCommit)
+        assertEquals(156_893_308L, parsed.apk.sizeBytes)
+        assertEquals("b8580b0852bc5e130a4e160271ce7f07f5dec9c503addbeff447f2836809accf", parsed.apk.sha256)
+    }
+
+    @Test
     fun testValidV511ToV512UpgradeAcceptedByManifestVerifier() {
         val manifestFile = listOf(
             File("VRKA-Android-v5.1.2.manifest.json"),

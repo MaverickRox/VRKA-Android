@@ -1,19 +1,46 @@
-# VRKA Android 5.2.0 — Pre-Release Evidence (Pre-Signing Local Baseline)
+# VRKA Android 5.2.0 — Release Evidence
 
-- **Verification date:** 2026-12-01
-- **Target version:** `5.2.0` (`versionCode` `50200`)
-- **Branch:** `release/5.2.0` (local annotated tag `v5.2.0` updated on final release source commit before signing)
-- **Signing / Publication status:** Offline production keystore + OpenPGP release signing and GitHub Release upload executed via `tools\Make-Release.cmd` / `tools\release-local.ps1` once final gate passes; finalized signed manifest/checksum/APK fields are recorded in post-signing release evidence.
+- **Verification date:** 2026-12-02
+- **Source version:** `5.2.0` (`versionCode` `50200`)
+- **APK build source commit (`C1`) / tag target:** `fa7e2f46d85206036507630e920c9bc711c181a2`
+- **Release tag:** `v5.2.0` (annotated tag targeting `fa7e2f46d85206036507630e920c9bc711c181a2`)
+- **Release page:** https://github.com/MaverickRox/VRKA-Android/releases/tag/v5.2.0
+- **Provenance:** Annotated tag `v5.2.0` targets the exact APK build source commit `fa7e2f46d85206036507630e920c9bc711c181a2` (`C1`); the release evidence commit (`C2`, direct child on `release/5.2.0` / `main`) records the signed manifest, detached signature, checksums, and verification outputs. See [docs/RELEASE_PROVENANCE.md](docs/RELEASE_PROVENANCE.md).
 
 ## Automated & Local Checks (`v5.2.0`)
 
 | Check | Command or evidence | Result |
 | --- | --- | --- |
-| Full JVM unit suite & strict build | `.\gradlew.bat testDebugUnitTest compileDebugAndroidTestKotlin compileReleaseKotlin lintDevRelease lintRelease assembleDevRelease --no-daemon --no-configuration-cache --dependency-verification=strict --max-workers=2` | PASS: **1,119 tests / 119 suites** (`0` failed, `0` errors, `0` skipped); `lintDevRelease` **0 errors** (`296` warnings, `5` hints); `lintRelease` **0 errors** (`296` warnings, `5` hints); `androidTest` & `Release` Kotlin compile cleanly |
-| Pre-signing `devRelease` APK | `app/build/outputs/apk/devRelease/VRKA-v5.2.0-dev.apk` | PASS: non-debuggable R8-minified `devRelease` build (`156,897,198` bytes, SHA-256 `7706a79e7663a1ffa09dcadcfc94a0772fa08cd39ecad84be5f53b904a93953c`) |
+| Full JVM unit suite & strict build (`C1`) | `.\gradlew.bat testDebugUnitTest compileDebugAndroidTestKotlin compileReleaseKotlin lintDevRelease lintRelease assembleDevRelease --no-daemon --no-configuration-cache --dependency-verification=strict --max-workers=2` | PASS: **1,119 tests / 119 suites** (`0` failed, `0` errors, `0` skipped); `lintDevRelease` **0 errors** (`296` warnings, `5` hints); `lintRelease` **0 errors** (`296` warnings, `5` hints); `androidTest` & `Release` Kotlin compile cleanly |
+| Release pipeline build & signing (`tools\release-local.ps1` on `C1`) | `.\gradlew.bat --no-daemon --no-configuration-cache --dependency-verification=strict --max-workers=2 -PvrkaUnsignedRelease=true testDebugUnitTest lintRelease assembleRelease` + `zipalign -f -P 16 4` + `apksigner.jar sign` + `gpg --detach-sign` | PASS (`ALL VERIFICATION CHECKS PASSED`): signed `VRKA-Android-v5.2.0.apk` (`156,893,308` bytes, SHA-256 `b8580b0852bc5e130a4e160271ce7f07f5dec9c503addbeff447f2836809accf`) |
+| APK packaging, alignment & certificate check | `zipalign -c -P 16 4`, `aapt2 dump badging`, `apksigner verify --verbose --print-certs` | PASS: `com.mvrk.vrka` `5.2.0` (`50200`), `minSdkVersion` `26`, `targetSdkVersion` `36`, `arm64-v8a` only, non-debuggable; 16 KB `zipalign -P 16 4` passed; APK Signature Scheme v2 + v3 verified with canonical RSA-4096 cert `9BEFDBF4FB00ACEDB72F866CE4016944C95EA99448E205768383B310CA11E1FA` (matches `v5.1.5`) |
+| Detached OpenPGP & `v5.1.5` updater check | `gpg --verify`, `gpg --list-packets`, `publishedV520ManifestDetachedSignatureVerifiesWithPinnedPublicKey` | PASS: single binary-document RSA signature (`SHA-512`, hashed issuer fingerprint `71165A658B3A8612AC2568C6D519380BEBA1B9F7`), `metadata_revision` `9 > 8`, `version_code` `50200 > 50105`, `min_updater_version` `"5.1.0" <= "5.1.5"` |
 | 16 KB ELF & ZIP Alignment Audit | `zipalign -c -v -P 16 4`, NDK `llvm-readelf -l`, Maven Central metadata (`0.18.1`) | PASS (`zipalign`); `21/21` `lib/arm64-v8a/*.so` + `140/140` `libpython.zip.so` ELFs = `0x4000`; `107/112` `libffmpeg.zip.so` ELFs = `0x4000` (`5` WebP libs = `0x1000`, documented for v5.3) |
-| Physical Device Sanity Checks (Android 16) | Maintainer-reported physical-device validation on Round 9 `devRelease` | Confirmed working cleanly on maintainer phone including end-to-end Browser Fallback downloads for previously failing targets; full `connectedDebugAndroidTest` on device not run by release agent |
-| Production APK Signing & OpenPGP Manifest (`v5.2.0`) | `tools\Make-Release.cmd` -> `assembleRelease`, `VRKA-Android-v5.2.0.manifest.json` + `.asc`, `SHA256SUMS` | Executed in final release signing step (production keys never exposed to scripts or Git) |
+| Physical Device Sanity Checks (Android 16) | Maintainer-reported physical-device validation on Round 9 `devRelease` | Confirmed working cleanly on maintainer phone including end-to-end Browser Fallback downloads for previously failing targets; full `connectedDebugAndroidTest` on device not run in offline release sign-off (`adb devices` empty) |
+
+## Production release artifact (`v5.2.0`)
+
+- **APK filename:** `VRKA-Android-v5.2.0.apk`
+- **Size:** `156,893,308` bytes (`156893308`)
+- **SHA-256:** `b8580b0852bc5e130a4e160271ce7f07f5dec9c503addbeff447f2836809accf`
+- **Package / version:** `com.mvrk.vrka`, version name `5.2.0`, version code `50200`
+- **SDK / ABI:** `minSdkVersion` `26`, `targetSdkVersion` `36`, `arm64-v8a` only, non-debuggable
+- **Signer:** `CN=VRKA, OU=MVRK, O=MVRK, L=Private, ST=Private, C=IN` (RSA 4096-bit)
+- **Certificate SHA-256:** `9BEFDBF4FB00ACEDB72F866CE4016944C95EA99448E205768383B310CA11E1FA`
+- **Certificate SHA-1:** `7758980F74A503684BF1A187994E447823D19D7C`
+- **APK signing:** APK Signature Scheme v2 + v3 verified (`v1` absent); 16 KB ZIP alignment verified (`zipalign -c -P 16 4`).
+- **Release R8 mapping backup (private):** `93,433,446` bytes; SHA-256 `1cdfe772dd0487df554105b1ee0e385ce051b23f1b9ff17de1f139757ac1a9be` (archived off-repo, never uploaded).
+
+## Signed updater metadata (`v5.2.0`)
+
+- **Manifest:** `VRKA-Android-v5.2.0.manifest.json` (`metadata_revision` `9`)
+- **Source commit:** `fa7e2f46d85206036507630e920c9bc711c181a2`
+- **Validity:** issued `2026-12-01T19:18:31Z`; expires `2027-12-01T19:18:31Z`; `min_updater_version` `5.1.0`
+- **Manifest SHA-256:** `3392073a933371f385672f6d6caaea4a49d51f359168c6f4cabc059555010b4c`
+- **Detached signature:** `VRKA-Android-v5.2.0.manifest.json.asc`; SHA-256 `f8df3a67fb388b1f3f76ab75cf74167af335388c882dc774984c2eccabd0252d`
+- **OpenPGP signer:** RSA 4096-bit key fingerprint `71165A658B3A8612AC2568C6D519380BEBA1B9F7` (`0xD519380BEBA1B9F7`)
+- **Public key asset:** `VRKA-Release-Public-Key.asc`; SHA-256 `7f2a6ef42a4f66289e31c4fefff44b7ba294f9d0c696ace1f20602401641f38a`
+- **Checksums (`SHA256SUMS`):** SHA-256 `04a2e39f91f5f1d0ae8907cce41fa4577aa6811ce6aeeda8dd11a3bf81a5963f` (historical `v5.1.5`..`v4.0.3` lines preserved)
 
 ---
 
