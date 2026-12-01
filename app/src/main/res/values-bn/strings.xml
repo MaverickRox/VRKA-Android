@@ -558,4 +558,14 @@
     <string name="btn_turn_on">চালু করুন</string>
     <string name="status_saving_to_downloads">ডাউনলোডে সেভ করা হচ্ছে</string>
     <string name="error_insufficient_storage_for_save">%1$s সেভ করার জন্য পর্যাপ্ত ফাঁকা স্টোরেজ নেই (%2$s প্রয়োজন, %3$s ফাঁকা)। ফাইলটি অ্যাপ স্টোরেজে রাখা হয়েছে।</string>
+    <string name="failure_http_forbidden_title">অনুরোধ প্রত্যাখ্যাত (HTTP 403)</string>
+    <string name="failure_http_forbidden_detail">সার্ভার এই মিডিয়া URL-এ প্রবেশাধিকার আটকে দিয়েছে। বিস্তারিত ডায়াগনস্টিকসে সংরক্ষিত হয়েছে।</string>
+    <string name="failure_rate_limited_title">অতিরিক্ত অনুরোধ (HTTP 429)</string>
+    <string name="failure_rate_limited_detail">সার্ভার অনুরোধের হার সীমিত করেছে। কিছুক্ষণ অপেক্ষা করে আবার চেষ্টা করুন।</string>
+    <string name="failure_verification_title">সাইট যাচাইকরণ প্রয়োজন</string>
+    <string name="failure_verification_detail">মিডিয়া সরবরাহের আগে পৃষ্ঠাটি যাচাইকরণ চেয়েছে।</string>
+    <string name="diag_reason_http_forbidden">সার্ভার অনুরোধ প্রত্যাখ্যান করেছে (HTTP 403)</string>
+    <string name="diag_reason_rate_limited">অনুরোধের হার সীমিত (HTTP 429)</string>
+    <string name="diag_reason_verification_required">সাইট যাচাইকরণ প্রয়োজন</string>
+    <string name="diag_reason_withheld_headers">শংসাপত্র হেডার সীমাবদ্ধ করা যায়নি</string>
 </resources>

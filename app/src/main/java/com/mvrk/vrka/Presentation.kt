@@ -202,6 +202,12 @@ internal fun friendlyFailureTitle(job: DownloadJob): String {
             "Download failed during publishing"
         "timed out" in text && ("browser" in text || "webview" in text) ->
             "Browser session timed out"
+        "cloudflare" in text || "cf-mitigated" in text || "cf_mitigated" in text || "site verification required" in text ->
+            "Site verification required"
+        "http 429" in text || "rate limited" in text || "too many requests" in text ->
+            "Too many requests (HTTP 429)"
+        "http 403" in text || "http error 403" in text || "403 forbidden" in text || "server rejected request" in text ->
+            "Request rejected (HTTP 403)"
         "resolve host" in text || "name_not_resolved" in text || "dns" in text ||
             "network is unreachable" in text || "connection timed out" in text ->
             "Couldn’t reach this site"
@@ -225,6 +231,12 @@ internal fun friendlyFailureTitle(context: Context, job: DownloadJob): String {
             context.getString(R.string.failure_publishing_title)
         "timed out" in text && ("browser" in text || "webview" in text) ->
             context.getString(R.string.failure_browser_timeout_title)
+        "cloudflare" in text || "cf-mitigated" in text || "cf_mitigated" in text || "site verification required" in text ->
+            context.getString(R.string.failure_verification_title)
+        "http 429" in text || "rate limited" in text || "too many requests" in text ->
+            context.getString(R.string.failure_rate_limited_title)
+        "http 403" in text || "http error 403" in text || "403 forbidden" in text || "server rejected request" in text ->
+            context.getString(R.string.failure_http_forbidden_title)
         "resolve host" in text || "name_not_resolved" in text || "dns" in text ||
             "network is unreachable" in text || "connection timed out" in text ->
             context.getString(R.string.failure_network_title)
@@ -262,6 +274,9 @@ internal fun friendlyFailureDetail(job: DownloadJob): String {
         title == "Download failed during publishing" ->
             "The media was processed, but Android could not save the final file."
         title == "Browser session timed out" -> "Retry the browser session or close it safely."
+        title == "Site verification required" -> "The page requested anti-bot verification before serving the media."
+        title == "Too many requests (HTTP 429)" -> "The server rate-limited this request. Wait a moment and retry."
+        title == "Request rejected (HTTP 403)" -> "The server blocked access to this media URL. Details saved to Diagnostics."
         title == "Browser session closed" -> "No downloadable non-DRM media was handed off."
         else -> "Try again. Failure details saved to Diagnostics in Settings."
     }
@@ -277,6 +292,12 @@ internal fun friendlyFailureDetail(context: Context, job: DownloadJob): String {
             context.getString(R.string.failure_publishing_detail)
         "timed out" in text && ("browser" in text || "webview" in text) ->
             context.getString(R.string.failure_browser_timeout_detail)
+        "cloudflare" in text || "cf-mitigated" in text || "cf_mitigated" in text || "site verification required" in text ->
+            context.getString(R.string.failure_verification_detail)
+        "http 429" in text || "rate limited" in text || "too many requests" in text ->
+            context.getString(R.string.failure_rate_limited_detail)
+        "http 403" in text || "http error 403" in text || "403 forbidden" in text || "server rejected request" in text ->
+            context.getString(R.string.failure_http_forbidden_detail)
         "resolve host" in text || "name_not_resolved" in text || "dns" in text ||
             "network is unreachable" in text || "connection timed out" in text ->
             context.getString(R.string.failure_network_detail)

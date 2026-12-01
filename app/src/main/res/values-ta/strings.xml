@@ -558,4 +558,14 @@
     <string name="btn_turn_on">இயக்கு</string>
     <string name="status_saving_to_downloads">பதிவிறக்கங்களில் சேமிக்கிறது</string>
     <string name="error_insufficient_storage_for_save">%1$s சேமிக்க போதுமான காலி இடம் இல்லை (%2$s தேவை, %3$s காலி). கோப்பு செயலி சேமிப்பகத்தில் வைக்கப்பட்டுள்ளது.</string>
+    <string name="failure_http_forbidden_title">கோரிக்கை நிராகரிக்கப்பட்டது (HTTP 403)</string>
+    <string name="failure_http_forbidden_detail">இந்த ஊடக URL அணுகலை சர்வர் தடுத்துள்ளது. விவரங்கள் கண்டறிதலில் சேமிக்கப்பட்டுள்ளன.</string>
+    <string name="failure_rate_limited_title">அதிக கோரிக்கைகள் (HTTP 429)</string>
+    <string name="failure_rate_limited_detail">சர்வர் கோரிக்கை அளவை வரம்பிட்டுள்ளது. சிறிது நேரம் கழித்து மீண்டும் முயலவும்.</string>
+    <string name="failure_verification_title">தள சரிபார்ப்பு தேவை</string>
+    <string name="failure_verification_detail">ஊடகத்தை வழங்குவதற்கு முன் பக்கம் சரிபார்ப்பை கோரியுள்ளது.</string>
+    <string name="diag_reason_http_forbidden">சர்வர் கோரிக்கையை நிராகரித்தது (HTTP 403)</string>
+    <string name="diag_reason_rate_limited">விகித வரம்பு (HTTP 429)</string>
+    <string name="diag_reason_verification_required">தள சரிபார்ப்பு தேவை</string>
+    <string name="diag_reason_withheld_headers">சான்று தலைப்புகளை வரம்பிட முடியவில்லை</string>
 </resources>

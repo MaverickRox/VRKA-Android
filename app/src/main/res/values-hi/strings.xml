@@ -558,4 +558,14 @@
     <string name="btn_turn_on">चालू करें</string>
     <string name="status_saving_to_downloads">डाउनलोड में सहेजा जा रहा है</string>
     <string name="error_insufficient_storage_for_save">%1$s सहेजने के लिए पर्याप्त खाली स्टोरेज नहीं है (%2$s आवश्यक, %3$s खाली)। फ़ाइल ऐप स्टोरेज में सुरक्षित रखी गई है।</string>
+    <string name="failure_http_forbidden_title">अनुरोध अस्वीकार किया गया (HTTP 403)</string>
+    <string name="failure_http_forbidden_detail">सर्वर ने इस मीडिया URL तक पहुंच अवरुद्ध कर दी है। विवरण डायग्नोस्टिक्स में सहेजा गया है।</string>
+    <string name="failure_rate_limited_title">बहुत अधिक अनुरोध (HTTP 429)</string>
+    <string name="failure_rate_limited_detail">सर्वर ने अनुरोध सीमा लागू की है। कुछ देर बाद पुनः प्रयास करें।</string>
+    <string name="failure_verification_title">साइट सत्यापन आवश्यक</string>
+    <string name="failure_verification_detail">मीडिया देने से पहले पृष्ठ ने सत्यापन का अनुरोध किया है।</string>
+    <string name="diag_reason_http_forbidden">सर्वर ने अनुरोध अस्वीकार किया (HTTP 403)</string>
+    <string name="diag_reason_rate_limited">दर सीमित (HTTP 429)</string>
+    <string name="diag_reason_verification_required">साइट सत्यापन आवश्यक</string>
+    <string name="diag_reason_withheld_headers">क्रेडेंशियल हेडर सीमित नहीं किए जा सके</string>
 </resources>

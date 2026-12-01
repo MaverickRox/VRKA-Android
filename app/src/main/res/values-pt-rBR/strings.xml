@@ -559,4 +559,14 @@ Tem certeza de que deseja ativar downloads simultâneos?</string>
     <string name="btn_turn_on">Ativar</string>
     <string name="status_saving_to_downloads">Salvando em Downloads</string>
     <string name="error_insufficient_storage_for_save">Sem espaço livre suficiente para salvar %1$s (necessário %2$s, %3$s livre). O arquivo foi mantido no armazenamento do app.</string>
+    <string name="failure_http_forbidden_title">Solicitação rejeitada (HTTP 403)</string>
+    <string name="failure_http_forbidden_detail">O servidor bloqueou o acesso a esta URL de mídia. Detalhes salvos em Diagnóstico.</string>
+    <string name="failure_rate_limited_title">Muitas solicitações (HTTP 429)</string>
+    <string name="failure_rate_limited_detail">O servidor limitou a taxa de solicitações. Aguarde e tente novamente.</string>
+    <string name="failure_verification_title">Verificação do site necessária</string>
+    <string name="failure_verification_detail">A página solicitou verificação antes de entregar a mídia.</string>
+    <string name="diag_reason_http_forbidden">O servidor rejeitou a solicitação (HTTP 403)</string>
+    <string name="diag_reason_rate_limited">Limite de solicitações (HTTP 429)</string>
+    <string name="diag_reason_verification_required">Verificação do site necessária</string>
+    <string name="diag_reason_withheld_headers">Não foi possível restringir os cabeçalhos de credenciais</string>
 </resources>

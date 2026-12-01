@@ -559,4 +559,14 @@
     <string name="btn_turn_on">Activar</string>
     <string name="status_saving_to_downloads">Guardando en Descargas</string>
     <string name="error_insufficient_storage_for_save">No hay suficiente espacio libre para guardar %1$s (se necesitan %2$s, %3$s libres). El archivo se conservó en el almacenamiento de la app.</string>
+    <string name="failure_http_forbidden_title">Solicitud rechazada (HTTP 403)</string>
+    <string name="failure_http_forbidden_detail">El servidor bloqueó el acceso a esta URL multimedia. Detalles guardados en Diagnóstico.</string>
+    <string name="failure_rate_limited_title">Demasiadas solicitudes (HTTP 429)</string>
+    <string name="failure_rate_limited_detail">El servidor limitó la tasa de solicitudes. Espera un momento e inténtalo de nuevo.</string>
+    <string name="failure_verification_title">Se requiere verificación del sitio</string>
+    <string name="failure_verification_detail">La página solicitó verificación antes de entregar el contenido multimedia.</string>
+    <string name="diag_reason_http_forbidden">El servidor rechazó la solicitud (HTTP 403)</string>
+    <string name="diag_reason_rate_limited">Límite de solicitudes (HTTP 429)</string>
+    <string name="diag_reason_verification_required">Se requiere verificación del sitio</string>
+    <string name="diag_reason_withheld_headers">No se pudieron limitar los encabezados de credenciales</string>
 </resources>

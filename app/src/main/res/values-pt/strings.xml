@@ -559,4 +559,14 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="btn_turn_on">Ativar</string>
     <string name="status_saving_to_downloads">A guardar em Transferências</string>
     <string name="error_insufficient_storage_for_save">Sem espaço livre suficiente para guardar %1$s (necessário %2$s, %3$s livre). O ficheiro foi mantido no armazenamento da app.</string>
+    <string name="failure_http_forbidden_title">Pedido rejeitado (HTTP 403)</string>
+    <string name="failure_http_forbidden_detail">O servidor bloqueou o acesso a este URL de média. Detalhes guardados em Diagnóstico.</string>
+    <string name="failure_rate_limited_title">Demasiados pedidos (HTTP 429)</string>
+    <string name="failure_rate_limited_detail">O servidor limitou a taxa de pedidos. Aguarde e tente novamente.</string>
+    <string name="failure_verification_title">Verificação do site necessária</string>
+    <string name="failure_verification_detail">A página pediu verificação antes de disponibilizar a média.</string>
+    <string name="diag_reason_http_forbidden">O servidor rejeitou o pedido (HTTP 403)</string>
+    <string name="diag_reason_rate_limited">Limite de pedidos (HTTP 429)</string>
+    <string name="diag_reason_verification_required">Verificação do site necessária</string>
+    <string name="diag_reason_withheld_headers">Não foi possível limitar o âmbito dos cabeçalhos</string>
 </resources>

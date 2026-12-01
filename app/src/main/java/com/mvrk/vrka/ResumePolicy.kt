@@ -8,14 +8,30 @@ import java.net.URLDecoder
 import java.util.Locale
 
 internal object ResumeFailureFormatter {
+    private val HTTP_FORBIDDEN_PATTERN = Regex("""\b(?:http\s+(?:error\s+)?403|403\s+forbidden)\b""", RegexOption.IGNORE_CASE)
+    private val HTTP_RATE_LIMIT_PATTERN = Regex("""\b(?:http\s+(?:error\s+)?429|429\s+too\s+many\s+requests|rate[- ]limited)\b""", RegexOption.IGNORE_CASE)
+
     fun formatSummary(rawMessage: String, isResumeContext: Boolean): String {
         val trimmed = rawMessage.trim()
         val lower = trimmed.lowercase(Locale.ROOT)
         return when {
+            lower.contains("browser credential/custom header") ||
+                lower.contains("withheld browser credential") ->
+                "Browser credentials could not be scoped"
+            lower.contains("cloudflare") ||
+                lower.contains("cf-mitigated") ||
+                lower.contains("cf_mitigated") ||
+                lower.contains("verification challenge") ||
+                lower.contains("site verification required") ->
+                "Site verification required"
             lower.contains("expired") ||
                 lower.contains("linkexpiredexception") ||
                 (isResumeContext && Regex("""\b(401|403|410)\b""").containsMatchIn(lower)) ->
                 "Expired link"
+            HTTP_RATE_LIMIT_PATTERN.containsMatchIn(lower) ->
+                "Rate limited (HTTP 429)"
+            HTTP_FORBIDDEN_PATTERN.containsMatchIn(lower) && !isResumeContext ->
+                "Server rejected request (HTTP 403)"
             lower.contains("does not support byte-range") ||
                 lower.contains("does not support resuming") ||
                 lower.contains("accept-ranges") ||
@@ -52,6 +68,19 @@ internal object ResumeFailureFormatter {
                 lower.contains("linkexpiredexception") ||
                 (lower.contains("expired") && lower.contains("link")) ->
                 localizedContext.getString(R.string.diag_reason_expired_link)
+            lower == "server rejected request (http 403)" ||
+                lower == "endpoint probe returned http 403" ||
+                (HTTP_FORBIDDEN_PATTERN.containsMatchIn(lower) && !lower.contains("browser credential")) ->
+                localizedContext.getString(R.string.diag_reason_http_forbidden)
+            lower == "rate limited (http 429)" || HTTP_RATE_LIMIT_PATTERN.containsMatchIn(lower) ->
+                localizedContext.getString(R.string.diag_reason_rate_limited)
+            lower == "site verification required" ||
+                lower.contains("cloudflare") ||
+                lower.contains("cf-mitigated") ->
+                localizedContext.getString(R.string.diag_reason_verification_required)
+            lower == "browser credentials could not be scoped" ||
+                lower.contains("browser credential/custom header") ->
+                localizedContext.getString(R.string.diag_reason_withheld_headers)
             lower == "server does not support resuming" ||
                 lower.contains("does not support byte-range") ||
                 lower.contains("does not support resuming") ->

@@ -562,4 +562,14 @@
     <string name="btn_turn_on">تشغيل</string>
     <string name="status_saving_to_downloads">جارٍ الحفظ في التنزيلات</string>
     <string name="error_insufficient_storage_for_save">لا توجد مساحة تخزين فارغة كافية لحفظ %1$s (المطلوب %2$s، المتاح %3$s). تم الاحتفاظ بالملف في مساحة التطبيق.</string>
+    <string name="failure_http_forbidden_title">تم رفض الطلب (HTTP 403)</string>
+    <string name="failure_http_forbidden_detail">حظر الخادم الوصول إلى عنوان الوسائط هذا. تم حفظ التفاصيل في التشخيصات.</string>
+    <string name="failure_rate_limited_title">طلبات كثيرة جدًا (HTTP 429)</string>
+    <string name="failure_rate_limited_detail">فرض الخادم حدًا للطلبات. انتظر لحظة وأعد المحاولة.</string>
+    <string name="failure_verification_title">يتطلب التحقق من الموقع</string>
+    <string name="failure_verification_detail">طلبت الصفحة التحقق قبل تقديم الوسائط.</string>
+    <string name="diag_reason_http_forbidden">رفض الخادم الطلب (HTTP 403)</string>
+    <string name="diag_reason_rate_limited">تم تحديد معدل الطلبات (HTTP 429)</string>
+    <string name="diag_reason_verification_required">يتطلب التحقق من الموقع</string>
+    <string name="diag_reason_withheld_headers">تعذّر تقييد نطاق ترويسات الاعتماد</string>
 </resources>

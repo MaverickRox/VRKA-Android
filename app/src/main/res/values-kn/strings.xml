@@ -558,4 +558,14 @@
     <string name="btn_turn_on">ಆನ್ ಮಾಡಿ</string>
     <string name="status_saving_to_downloads">ಡೌನ್‌ಲೋಡ್‌ಗಳಿಗೆ ಉಳಿಸಲಾಗುತ್ತಿದೆ</string>
     <string name="error_insufficient_storage_for_save">%1$s ಉಳಿಸಲು ಸಾಕಷ್ಟು ಖಾಲಿ ಸಂಗ್ರಹ ಸ್ಥಳವಿಲ್ಲ (%2$s ಅಗತ್ಯವಿದೆ, %3$s ಖಾಲಿ ಇದೆ). ಫೈಲ್ ಅನ್ನು ಆ್ಯಪ್ ಸಂಗ್ರಹಣೆಯಲ್ಲಿ ಇರಿಸಲಾಗಿದೆ.</string>
+    <string name="failure_http_forbidden_title">ವಿನಂತಿ ತಿರಸ್ಕರಿಸಲಾಗಿದೆ (HTTP 403)</string>
+    <string name="failure_http_forbidden_detail">ಈ ಮಾಧ್ಯಮ URL ಪ್ರವೇಶವನ್ನು ಸರ್ವರ್ ನಿರ್ಬಂಧಿಸಿದೆ. ವಿವರಗಳನ್ನು ಡಯಾಗ್ನೋಸ್ಟಿಕ್ಸ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.</string>
+    <string name="failure_rate_limited_title">ಹೆಚ್ಚಿನ ವಿನಂತಿಗಳು (HTTP 429)</string>
+    <string name="failure_rate_limited_detail">ಸರ್ವರ್ ವಿನಂತಿ ದರವನ್ನು ಮಿತಿಗೊಳಿಸಿದೆ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="failure_verification_title">ಸೈಟ್ ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ</string>
+    <string name="failure_verification_detail">ಮಾಧ್ಯಮವನ್ನು ನೀಡುವ ಮೊದಲು ಪುಟವು ಪರಿಶೀಲನೆಯನ್ನು ಕೇಳಿದೆ.</string>
+    <string name="diag_reason_http_forbidden">ಸರ್ವರ್ ವಿನಂತಿಯನ್ನು ತಿರಸ್ಕರಿಸಿದೆ (HTTP 403)</string>
+    <string name="diag_reason_rate_limited">ದರ ಮಿತಿಗೊಳಿಸಲಾಗಿದೆ (HTTP 429)</string>
+    <string name="diag_reason_verification_required">ಸೈಟ್ ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿದೆ</string>
+    <string name="diag_reason_withheld_headers">ದೃಢೀಕರಣ ಹೆಡರ್‌ಗಳನ್ನು ಸೀಮಿತಗೊಳಿಸಲಾಗಲಿಲ್ಲ</string>
 </resources>

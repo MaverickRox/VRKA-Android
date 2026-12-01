@@ -110,6 +110,7 @@ class VrkaDownloadManager internal constructor(
     private val customResumeCredentialStore: ResumeCredentialStore? = null,
     private val customHlsResumableDownloader: HlsDashResumableDownloader? = null,
     private val transferJobWasScheduledOverrideForTesting: Boolean = false,
+    private val customFallbackExecutor: (suspend (DownloadJob) -> FallbackResult)? = null,
 ) {
     constructor(
         context: Context,
@@ -2386,6 +2387,7 @@ class VrkaDownloadManager internal constructor(
         }
 
         var currentStage = "Direct Extraction"
+        var failurePhase = TransferFailurePhase.DIRECT_EXTRACTION
         val isResumingJob = currentJobInitial.detail.contains("resuming", ignoreCase = true) ||
             (currentJobInitial.downloadedBytes ?: 0L) > 0L ||
             currentJobInitial.progress > 0f
@@ -2428,6 +2430,7 @@ class VrkaDownloadManager internal constructor(
                     val preExpired = UrlExpirationPolicy.isExpiredOrNearExpiry(initialResolvedUrl) ||
                         savedCreds?.isExpired() == true
 
+                    failurePhase = TransferFailurePhase.RESOLVED_CANDIDATE_TRANSFER
                     failure = if (preExpired) {
                         LinkExpiredException(410, "Resolved link expired before resume")
                     } else {
@@ -2445,21 +2448,23 @@ class VrkaDownloadManager internal constructor(
 
                     // Tier 2: Re-acquire expired Browser Fallback link ONCE keeping strict 15s uBlock gate and partial bytes.
                     val needsRefresh = failure != null &&
+                        current(jobId)?.publishStarted != true &&
                         !isStoppedOrStale(jobId, transferEpoch) &&
                         (failure is LinkExpiredException ||
-                            UrlExpirationPolicy.isHttpLinkExpiredError(failure?.message.orEmpty()))
+                            UrlExpirationPolicy.isHttpLinkExpiredError(failure.message.orEmpty()))
                     if (needsRefresh) {
                         currentStage = "Browser Fallback Refresh"
-                        val refreshedFailure = performTier2BrowserReacquireAndTransfer(
+                        failure = performTier2BrowserReacquireAndTransfer(
                             jobId = jobId,
                             previousJob = job,
                             transferEpoch = transferEpoch,
+                            phaseSetter = { failurePhase = it },
                             currentStageSetter = { currentStage = it },
                         )
-                        failure = refreshedFailure
                     }
                 } else if (shouldUseMultiConnectionForUrl(job, job.request.url, isBrowserFallbackDirect = false)) {
                     currentStage = "Multi-connection HTTP Transfer"
+                    failurePhase = TransferFailurePhase.DIRECT_MULTI_CONNECTION
                     failure = executeMultiConnectionWithYtdlpFallback(
                         job = job,
                         targetUrl = job.request.url,
@@ -2596,7 +2601,8 @@ class VrkaDownloadManager internal constructor(
 
                 if (isRecoverable) {
                     // Automatic browser fallback
-                    currentStage = "Browser Fallback"
+                    currentStage = "Browser Fallback Discovery"
+                    failurePhase = TransferFailurePhase.BROWSER_DISCOVERY
                     update(
                         jobId,
                         state = JobState.BROWSER_FALLBACK,
@@ -2606,94 +2612,38 @@ class VrkaDownloadManager internal constructor(
                         persist = true,
                     )
 
-                    val engine = FallbackEngine(
-                        context = context,
-                        taskId = jobId,
-                        targetUrl = job.request.url,
+                    val result = runFallbackDiscovery(
+                        jobId = jobId,
+                        job = job,
+                        isVisible = true,
+                        escalateAfterMs = null,
                     )
-                    val result = browserFallbackMutex.withLock {
-                        activeFallbackEngines[jobId] = engine
-                        _activeFallback.value = ActiveFallbackState(jobId, job, engine, isVisible = true)
-                        try {
-                            engine.execute()
-                        } finally {
-                            engine.cleanup()
-                            activeFallbackEngines.remove(jobId)
-                            if (_activeFallback.value?.jobId == jobId) {
-                                _activeFallback.value = null
-                            }
-                        }
-                    }
                     when (result) {
-                            is FallbackResult.Success -> {
-                                if (isStoppedOrStale(jobId, transferEpoch) || current(jobId)?.state?.isTerminal == true) {
-                                    return
-                                }
-                                val bundle = result.bundle
-                                saveBrowserFallbackCredentials(jobId, job.request.url, bundle)
-                                val headers = buildMap {
-                                    if (bundle.referer.isNotBlank()) put("Referer", bundle.referer)
-                                    if (bundle.origin.isNotBlank()) put("Origin", bundle.origin)
-                                    if (bundle.userAgent.isNotBlank()) put("User-Agent", bundle.userAgent)
-                                    putAll(bundle.headers)
-                                }
-                                val updated = job.copy(
-                                    request = DownloadRequestFactory.browserFallbackRequest(
-                                        request = job.request,
-                                        mediaUrl = bundle.mediaUrl,
-                                        headers = headers,
-                                    ),
-                                    state = JobState.PREPARING,
-                                    detail = "${bundle.mediaKind.value.uppercase()} candidate selected; downloading",
-                                    // The page-level preflight describes the failed extraction,
-                                    // not the selected browser candidate. Never keep showing it.
-                                    estimatedTotalBytes = null,
-                                    estimatedSizeAccuracy = SizeEstimateKind.UNAVAILABLE,
-                                    updatedAt = System.currentTimeMillis(),
-                                )
-                                replace(updated, persist = true)
-                                startForegroundServiceSafely()
-                                estimateFallbackCandidate(jobId, updated, bundle.mediaUrl)
-
-                                val resumedJob = current(jobId) ?: updated
-                                val scopedHeaders = bundle.scopedTransferHeaders.ifEmpty {
-                                    HeaderValidation.resolveEffectiveHeaders(resumedJob.request)
-                                }
-                                failure = executeResolvedCandidateTransfer(
-                                    job = resumedJob,
-                                    targetUrl = bundle.mediaUrl,
-                                    mediaKind = bundle.mediaKind,
-                                    scopedHeaders = scopedHeaders,
-                                    transferEpoch = transferEpoch,
-                                    currentStageSetter = { currentStage = it },
-                                )
-                                if (isStoppedOrStale(jobId, transferEpoch)) {
-                                    return
-                                }
-                                if (failure != null && bundle.withheldHeaderCount > 0) {
-                                    val failureEvidence = buildString {
-                                        append(failure.message.orEmpty())
-                                        append('\n')
-                                        append((failure as? DownloadExecutionException)?.outputTail?.joinToString("\n").orEmpty())
-                                    }
-                                    if (Regex("\\b(401|403)\\b").containsMatchIn(failureEvidence)) {
-                                        failure = RuntimeException(
-                                            "HTTP 401/403 rejection after browser fallback; VRKA withheld browser credential/custom header(s) because yt-dlp cannot safely scope them across redirects and media segments."
-                                        )
-                                    }
-                                }
-                                if (failure != null) {
-                                    Log.e("VRKA", "Browser candidate yt-dlp transfer failed: ${safeError(failure)}")
-                                }
-                            }
-                            is FallbackResult.Failed -> {
-                                Log.e("VRKA", "Browser fallback failed: ${result.reason}")
-                                failure = RuntimeException(result.reason.ifBlank { "Browser fallback could not find a media stream" })
-                            }
-                            is FallbackResult.Cancelled -> {
-                                // Cancellation handled below
+                        is FallbackResult.Success -> {
+                            if (isStoppedOrStale(jobId, transferEpoch) || current(jobId)?.state?.isTerminal == true) {
                                 return
                             }
+                            failure = executeFallbackCandidatesWithFailover(
+                                jobId = jobId,
+                                baseJob = job,
+                                result = result,
+                                transferEpoch = transferEpoch,
+                                isTier2Refresh = false,
+                                phaseSetter = { failurePhase = it },
+                                currentStageSetter = { currentStage = it },
+                            )
+                            if (isStoppedOrStale(jobId, transferEpoch)) {
+                                return
+                            }
+                        }
+                        is FallbackResult.Failed -> {
+                            Log.e("VRKA", "Browser fallback failed: ${result.reason}")
+                            failure = RuntimeException(result.reason.ifBlank { "Browser fallback could not find a media stream" })
+                        }
+                        is FallbackResult.Cancelled -> {
+                            // Cancellation handled below
+                            return
+                        }
                     }
                 } else {
                     // Terminal failure — NOT eligible for fallback
@@ -2708,12 +2658,46 @@ class VrkaDownloadManager internal constructor(
             }
             Log.e("VRKA", "Download processing for $jobId failed: ${safeError(error)}")
             if (!isCancelled(jobId)) {
+                val preCurrentJob = current(jobId)
+                if (preCurrentJob?.publishStarted == true || preCurrentJob?.detail?.contains("Publishing", ignoreCase = true) == true) {
+                    failurePhase = TransferFailurePhase.PUBLISHING
+                }
                 val failureMsg = safeError(error)
-                val fallbackFailed = currentStage.startsWith("Browser Fallback") || failureMsg.contains("browser fallback", ignoreCase = true)
-                val failureDetail = if (fallbackFailed) {
-                    "Browser fallback could not find a media stream"
+                val rawErrorEvidence = buildString {
+                    append(error.message.orEmpty())
+                    val tail = (error as? DownloadExecutionException)?.outputTail?.takeLast(10)?.joinToString("\n").orEmpty()
+                    if (tail.isNotBlank()) {
+                        append('\n')
+                        append(tail)
+                    }
+                }
+                val browserDiscoveryFailed = failurePhase == TransferFailurePhase.BROWSER_DISCOVERY ||
+                    (failureMsg.contains("browser fallback could not find", ignoreCase = true) &&
+                        failurePhase != TransferFailurePhase.RESOLVED_CANDIDATE_TRANSFER &&
+                        failurePhase != TransferFailurePhase.DIRECT_MULTI_CONNECTION &&
+                        failurePhase != TransferFailurePhase.PUBLISHING)
+                val isActualResume = !browserDiscoveryFailed && (
+                    isResumingJob ||
+                        preCurrentJob?.detail?.contains("Refreshing", ignoreCase = true) == true ||
+                        error is LinkExpiredException
+                    )
+                val category = if (browserDiscoveryFailed) {
+                    FailureCategory.BROWSER_RECOVERABLE
                 } else {
-                    "Download failed"
+                    classifyDownloadError(cleanErrorOutput(rawErrorEvidence))
+                }
+                val failureDetail = when {
+                    browserDiscoveryFailed -> "Browser fallback could not find a media stream"
+                    category == FailureCategory.CLOUDFLARE -> "Site verification required"
+                    category == FailureCategory.HTTP && Regex("""\b429\b|rate[- ]?limit|too many requests""", RegexOption.IGNORE_CASE).containsMatchIn(rawErrorEvidence) ->
+                        "Rate limited (HTTP 429)"
+                    category == FailureCategory.HTTP && rawErrorEvidence.contains("browser credential/custom header", ignoreCase = true) ->
+                        "Request rejected (HTTP 401/403)"
+                    category == FailureCategory.HTTP && Regex("""\b403\b""").containsMatchIn(rawErrorEvidence) && !isActualResume ->
+                        "Server rejected request (HTTP 403)"
+                    error is LinkExpiredException || (isActualResume && UrlExpirationPolicy.isHttpLinkExpiredError(rawErrorEvidence)) ->
+                        "Expired link"
+                    else -> "Download failed"
                 }
                 markJobFailedDurably(
                     jobId = jobId,
@@ -2721,32 +2705,26 @@ class VrkaDownloadManager internal constructor(
                     error = failureMsg,
                 )
                 val currentJob = current(jobId)
-                val stage = if (currentJob?.detail?.contains("Publishing", ignoreCase = true) == true) {
+                val stage = if (failurePhase == TransferFailurePhase.PUBLISHING ||
+                    currentJob?.detail?.contains("Publishing", ignoreCase = true) == true
+                ) {
                     "Publishing"
                 } else {
                     currentStage
                 }
-                val categoryName = if (fallbackFailed) {
-                    FailureCategory.BROWSER_RECOVERABLE.name
-                } else {
-                    classifyDownloadError(cleanErrorOutput(error.message.orEmpty())).name
-                }
                 val tailOutput = (error as? DownloadExecutionException)?.outputTail?.takeLast(30)?.joinToString("\n")
                     ?: error.message.orEmpty().take(2000)
                 val sourceUrl = currentJob?.request?.url.orEmpty()
-                val isResumeContext = currentJob?.detail?.contains("Resum", ignoreCase = true) == true ||
-                    currentJob?.detail?.contains("Refreshing", ignoreCase = true) == true ||
-                    error is LinkExpiredException
                 val recordedSummary = ResumeFailureFormatter.formatSummary(
-                    rawMessage = failureMsg,
-                    isResumeContext = isResumeContext,
+                    rawMessage = cleanErrorOutput(rawErrorEvidence).ifBlank { failureMsg },
+                    isResumeContext = isActualResume,
                 )
                 diagnosticStore.record(
                     DiagnosticEntry(
                         jobId = jobId,
                         title = currentJob?.title?.ifBlank { sourceUrl }.orEmpty(),
                         stage = stage,
-                        failureCategory = categoryName,
+                        failureCategory = category.name,
                         summary = recordedSummary,
                         detail = tailOutput,
                         url = sourceUrl,
@@ -2754,7 +2732,10 @@ class VrkaDownloadManager internal constructor(
                         candidateUrl = currentJob?.request?.resolvedMediaUrl.orEmpty(),
                         jobAttempt = currentJob?.attempt ?: 0,
                         quality = currentJob?.request?.quality?.label.orEmpty(),
-                        acquisitionMethod = if (fallbackFailed || currentJob?.request?.resolvedMediaUrl != null) {
+                        acquisitionMethod = if (browserDiscoveryFailed ||
+                            currentJob?.request?.fromBrowserFallback == true ||
+                            currentJob?.request?.resolvedMediaUrl != null
+                        ) {
                             DiagnosticStore.BROWSER_FALLBACK_METHOD
                         } else {
                             "Native yt-dlp"
@@ -2950,9 +2931,10 @@ class VrkaDownloadManager internal constructor(
         job: DownloadJob,
         transferEpoch: Long? = null,
         allowInfoJsonLoad: Boolean = true,
+        stagingDirectoryOverride: File? = null,
     ) {
         if (isStoppedOrStale(job.id, transferEpoch)) return
-        val directory = stagingDirectory(job.id)
+        val directory = stagingDirectoryOverride ?: stagingDirectory(job.id)
         val resumeExisting = job.detail.contains("resuming", ignoreCase = true) ||
             (job.downloadedBytes ?: 0L) > 0L ||
             job.progress > 0f
@@ -4271,6 +4253,14 @@ class VrkaDownloadManager internal constructor(
         return updated
     }
 
+    private enum class TransferFailurePhase {
+        DIRECT_EXTRACTION,
+        BROWSER_DISCOVERY,
+        RESOLVED_CANDIDATE_TRANSFER,
+        DIRECT_MULTI_CONNECTION,
+        PUBLISHING,
+    }
+
     private suspend fun executeResolvedCandidateTransfer(
         job: DownloadJob,
         targetUrl: String,
@@ -4278,6 +4268,7 @@ class VrkaDownloadManager internal constructor(
         scopedHeaders: Map<String, String>,
         transferEpoch: Long,
         currentStageSetter: (String) -> Unit,
+        stagingDirectoryOverride: File? = null,
     ): Throwable? {
         // Restore yt-dlp as the default transfer engine for all Browser Fallback acquisitions
         // (DIRECT, HLS, DASH) regardless of multiConnectionEnabled. MultiConnectionHttpDownloader
@@ -4302,7 +4293,13 @@ class VrkaDownloadManager internal constructor(
                     ),
                 )
             }
-            return runCatching { downloadOnce(effectiveJob, transferEpoch) }.exceptionOrNull()
+            return runCatching {
+                downloadOnce(
+                    effectiveJob,
+                    transferEpoch,
+                    stagingDirectoryOverride = stagingDirectoryOverride,
+                )
+            }.exceptionOrNull()
         }
         if (customDownloadExecutor == null &&
             (mediaKind == CandidateKind.HLS || MediaAssembly.isHlsPlaylist(targetUrl))
@@ -4385,35 +4382,31 @@ class VrkaDownloadManager internal constructor(
         return runCatching { downloadOnce(job, transferEpoch) }.exceptionOrNull()
     }
 
-    private suspend fun performTier2BrowserReacquireAndTransfer(
+    private suspend fun runFallbackDiscovery(
         jobId: String,
-        previousJob: DownloadJob,
-        transferEpoch: Long,
-        currentStageSetter: (String) -> Unit,
-    ): Throwable? {
-        update(
-            jobId,
-            state = JobState.BROWSER_FALLBACK,
-            detail = "Refreshing link…",
-            error = "",
-            persist = true,
-        )
+        job: DownloadJob,
+        isVisible: Boolean,
+        escalateAfterMs: Long?,
+    ): FallbackResult {
+        customFallbackExecutor?.let { return it.invoke(job) }
         val engine = FallbackEngine(
             context = context,
             taskId = jobId,
-            targetUrl = previousJob.request.url,
+            targetUrl = job.request.url,
         )
-        val escalateJob = scope.launch {
-            kotlinx.coroutines.delay(12_000L)
-            val active = _activeFallback.value
-            if (active != null && active.jobId == jobId && !active.isVisible) {
-                _activeFallback.value = active.copy(isVisible = true)
+        val escalateJob = escalateAfterMs?.let { delayMs ->
+            scope.launch {
+                kotlinx.coroutines.delay(delayMs)
+                val active = _activeFallback.value
+                if (active != null && active.jobId == jobId && !active.isVisible) {
+                    _activeFallback.value = active.copy(isVisible = true)
+                }
             }
         }
-        val result = try {
+        return try {
             browserFallbackMutex.withLock {
                 activeFallbackEngines[jobId] = engine
-                _activeFallback.value = ActiveFallbackState(jobId, previousJob, engine, isVisible = false)
+                _activeFallback.value = ActiveFallbackState(jobId, job, engine, isVisible = isVisible)
                 try {
                     engine.execute()
                 } finally {
@@ -4425,43 +4418,161 @@ class VrkaDownloadManager internal constructor(
                 }
             }
         } finally {
-            escalateJob.cancel()
+            escalateJob?.cancel()
         }
-        if (isStoppedOrStale(jobId, transferEpoch)) return null
-        return when (result) {
-            is FallbackResult.Success -> {
-                val bundle = result.bundle
-                saveBrowserFallbackCredentials(jobId, previousJob.request.url, bundle)
-                val publicHeaders = buildMap {
-                    if (bundle.referer.isNotBlank()) put("Referer", bundle.referer)
-                    if (bundle.origin.isNotBlank()) put("Origin", bundle.origin)
-                    if (bundle.userAgent.isNotBlank()) put("User-Agent", bundle.userAgent)
-                    putAll(bundle.headers)
+    }
+
+    private suspend fun executeFallbackCandidatesWithFailover(
+        jobId: String,
+        baseJob: DownloadJob,
+        result: FallbackResult.Success,
+        transferEpoch: Long,
+        isTier2Refresh: Boolean,
+        phaseSetter: (TransferFailurePhase) -> Unit,
+        currentStageSetter: (String) -> Unit,
+    ): Throwable? {
+        val candidates = result.candidates.ifEmpty { listOf(result.bundle) }.take(MAX_CANDIDATE_FAILOVER_ATTEMPTS)
+        val isolatedPerCandidate = candidates.size > 1
+        val rootStaging = stagingDirectory(jobId)
+        var lastFailure: Throwable? = null
+
+        for ((candIdx, candidateBundle) in candidates.withIndex()) {
+            if (isStoppedOrStale(jobId, transferEpoch)) return null
+            if (current(jobId)?.publishStarted == true) {
+                phaseSetter(TransferFailurePhase.PUBLISHING)
+                return lastFailure
+            }
+            if (current(jobId)?.state?.isTerminal == true) return lastFailure
+
+            val attemptDir = if (isolatedPerCandidate) {
+                PathGuards.requireInside(rootStaging, File(rootStaging, "cand-$candIdx"), createDirectory = true).also { dir ->
+                    dir.deleteRecursively()
+                    dir.mkdirs()
                 }
-                val refreshedJob = (current(jobId) ?: previousJob).let { cur ->
-                    cur.copy(
-                        request = DownloadRequestFactory.browserFallbackRequest(
-                            request = cur.request,
-                            mediaUrl = bundle.mediaUrl,
-                            headers = publicHeaders,
-                        ),
-                        state = JobState.DOWNLOADING,
-                        detail = "Resuming…",
-                        updatedAt = System.currentTimeMillis(),
-                    )
-                }
-                replace(refreshedJob, persist = true)
-                executeResolvedCandidateTransfer(
-                    job = refreshedJob,
-                    targetUrl = bundle.mediaUrl,
-                    mediaKind = bundle.mediaKind,
-                    scopedHeaders = bundle.scopedTransferHeaders.ifEmpty {
-                        HeaderValidation.resolveEffectiveHeaders(refreshedJob.request)
+            } else {
+                rootStaging
+            }
+
+            if (candIdx > 0) {
+                runCatching { segmentStore.deleteForJob(jobId) }
+            }
+
+            saveBrowserFallbackCredentials(jobId, baseJob.request.url, candidateBundle)
+            val candidateHeaders = buildMap {
+                if (!HeaderValidation.isPlaceholderOrBlankValue(candidateBundle.referer)) put("Referer", candidateBundle.referer)
+                if (!HeaderValidation.isPlaceholderOrBlankValue(candidateBundle.origin)) put("Origin", candidateBundle.origin)
+                if (!HeaderValidation.isPlaceholderOrBlankValue(candidateBundle.userAgent)) put("User-Agent", candidateBundle.userAgent)
+                putAll(candidateBundle.headers)
+            }
+            val baseForCandidate = (current(jobId) ?: baseJob).let { live ->
+                live.copy(
+                    request = DownloadRequestFactory.browserFallbackRequest(
+                        request = baseJob.request.copy(resolvedMediaUrl = null, resolvedHeaders = emptyMap(), resolvedHeadersOrigin = ""),
+                        mediaUrl = candidateBundle.mediaUrl,
+                        headers = candidateHeaders,
+                    ),
+                    state = if (isTier2Refresh) JobState.DOWNLOADING else JobState.PREPARING,
+                    detail = when {
+                        candIdx > 0 -> "Trying backup stream (${candIdx + 1}/${candidates.size})"
+                        isTier2Refresh -> "Resuming…"
+                        else -> "${candidateBundle.mediaKind.value.uppercase()} candidate selected; downloading"
                     },
-                    transferEpoch = transferEpoch,
-                    currentStageSetter = currentStageSetter,
+                    progress = if (candIdx > 0 && !isTier2Refresh) 0f else live.progress,
+                    speed = "",
+                    etaSeconds = null,
+                    downloadedBytes = if (candIdx > 0 && !isTier2Refresh) null else live.downloadedBytes,
+                    estimatedTotalBytes = if (isTier2Refresh) live.estimatedTotalBytes else null,
+                    estimatedSizeAccuracy = if (isTier2Refresh) live.estimatedSizeAccuracy else SizeEstimateKind.UNAVAILABLE,
+                    updatedAt = System.currentTimeMillis(),
                 )
             }
+            replace(baseForCandidate, persist = true)
+            if (!isTier2Refresh) {
+                startForegroundServiceSafely()
+                estimateFallbackCandidate(jobId, baseForCandidate, candidateBundle.mediaUrl)
+            }
+
+            phaseSetter(TransferFailurePhase.RESOLVED_CANDIDATE_TRANSFER)
+            val liveJob = current(jobId) ?: baseForCandidate
+            val scopedHeaders = HeaderValidation.sanitizeHeaders(
+                candidateBundle.scopedTransferHeaders.ifEmpty { HeaderValidation.resolveEffectiveHeaders(liveJob.request) },
+                allowedSessionOnly = true,
+                stripTransportControlledHeaders = true,
+            )
+            var candFailure = executeResolvedCandidateTransfer(
+                job = liveJob,
+                targetUrl = candidateBundle.mediaUrl,
+                mediaKind = candidateBundle.mediaKind,
+                scopedHeaders = scopedHeaders,
+                transferEpoch = transferEpoch,
+                currentStageSetter = currentStageSetter,
+                stagingDirectoryOverride = attemptDir,
+            )
+            if (isStoppedOrStale(jobId, transferEpoch)) return null
+            if (candFailure == null) return null
+
+            if (current(jobId)?.publishStarted == true) {
+                phaseSetter(TransferFailurePhase.PUBLISHING)
+                return candFailure
+            }
+
+            if (candBundleWithheld401or403(candFailure, candidateBundle)) {
+                candFailure = RuntimeException(
+                    "HTTP 401/403 rejection after browser fallback; VRKA withheld browser credential/custom header(s) because yt-dlp cannot safely scope them across redirects and media segments."
+                )
+            }
+            Log.e("VRKA", "Candidate ${candIdx + 1}/${candidates.size} transfer failed: ${safeError(candFailure)}")
+            lastFailure = candFailure
+
+            if (isolatedPerCandidate) {
+                runCatching { attemptDir.deleteRecursively() }
+            }
+        }
+        return lastFailure
+    }
+
+    private fun candBundleWithheld401or403(failure: Throwable, bundle: HandoffBundle): Boolean {
+        if (bundle.withheldHeaderCount <= 0) return false
+        val evidence = buildString {
+            append(failure.message.orEmpty())
+            append('\n')
+            append((failure as? DownloadExecutionException)?.outputTail?.joinToString("\n").orEmpty())
+        }
+        return Regex("\\b(401|403)\\b").containsMatchIn(evidence)
+    }
+
+    private suspend fun performTier2BrowserReacquireAndTransfer(
+        jobId: String,
+        previousJob: DownloadJob,
+        transferEpoch: Long,
+        phaseSetter: (TransferFailurePhase) -> Unit,
+        currentStageSetter: (String) -> Unit,
+    ): Throwable? {
+        phaseSetter(TransferFailurePhase.BROWSER_DISCOVERY)
+        update(
+            jobId,
+            state = JobState.BROWSER_FALLBACK,
+            detail = "Refreshing link…",
+            error = "",
+            persist = true,
+        )
+        val result = runFallbackDiscovery(
+            jobId = jobId,
+            job = previousJob,
+            isVisible = false,
+            escalateAfterMs = 12_000L,
+        )
+        if (isStoppedOrStale(jobId, transferEpoch)) return null
+        return when (result) {
+            is FallbackResult.Success -> executeFallbackCandidatesWithFailover(
+                jobId = jobId,
+                baseJob = previousJob,
+                result = result,
+                transferEpoch = transferEpoch,
+                isTier2Refresh = true,
+                phaseSetter = phaseSetter,
+                currentStageSetter = currentStageSetter,
+            )
             is FallbackResult.Failed -> RuntimeException(result.reason.ifBlank { "Browser link refresh failed" })
             is FallbackResult.Cancelled -> null
         }
@@ -4471,6 +4582,7 @@ class VrkaDownloadManager internal constructor(
 
     companion object {
         private const val MAX_ESTIMATE_DIAGNOSTICS = 64
+        private const val MAX_CANDIDATE_FAILOVER_ATTEMPTS = 3
         internal const val MAX_ADMITTED_JOBS = 1_000
         private const val MIN_FREE_BYTES = 64L * 1024L * 1024L
         private val VIDEO_EXTENSIONS = setOf("mp4", "mkv", "webm", "mov", "m4v", "ts")

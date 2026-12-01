@@ -558,4 +558,14 @@
     <string name="btn_turn_on">ఆన్ చేయండి</string>
     <string name="status_saving_to_downloads">డౌన్‌లోడ్‌లలో సేవ్ చేస్తోంది</string>
     <string name="error_insufficient_storage_for_save">%1$s సేవ్ చేయడానికి తగినంత ఖాళీ స్థలం లేదు (%2$s అవసరం, %3$s ఖాళీ). ఫైల్ యాప్ స్టోరేజ్‌లో ఉంచబడింది.</string>
+    <string name="failure_http_forbidden_title">అభ్యర్థన తిరస్కరించబడింది (HTTP 403)</string>
+    <string name="failure_http_forbidden_detail">సర్వర్ ఈ మీడియా URL యాక్సెస్‌ను నిరోధించింది. వివరాలు డయాగ్నోస్టిక్స్‌లో సేవ్ చేయబడ్డాయి.</string>
+    <string name="failure_rate_limited_title">చాలా ఎక్కువ అభ్యర్థనలు (HTTP 429)</string>
+    <string name="failure_rate_limited_detail">సర్వర్ అభ్యర్థనల రేటును పరిమితం చేసింది. కొద్దిసేపు తర్వాత మళ్లీ ప్రయత్నించండి.</string>
+    <string name="failure_verification_title">సైట్ ధృవీకరణ అవసరం</string>
+    <string name="failure_verification_detail">మీడియాను అందించే ముందు పేజీ ధృవీకరణను కోరింది.</string>
+    <string name="diag_reason_http_forbidden">సర్వర్ అభ్యర్థనను తిరస్కరించింది (HTTP 403)</string>
+    <string name="diag_reason_rate_limited">రేటు పరిమితమైంది (HTTP 429)</string>
+    <string name="diag_reason_verification_required">సైట్ ధృవీకరణ అవసరం</string>
+    <string name="diag_reason_withheld_headers">ఆధార హెడర్‌లను పరిమితం చేయలేకపోయింది</string>
 </resources>

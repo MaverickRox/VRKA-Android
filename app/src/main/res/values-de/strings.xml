@@ -558,4 +558,14 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="btn_turn_on">Aktivieren</string>
     <string name="status_saving_to_downloads">Wird unter Downloads gespeichert</string>
     <string name="error_insufficient_storage_for_save">Nicht genug freier Speicherplatz zum Speichern von %1$s (%2$s benötigt, %3$s frei). Die Datei wurde im App-Speicher behalten.</string>
+    <string name="failure_http_forbidden_title">Anfrage abgelehnt (HTTP 403)</string>
+    <string name="failure_http_forbidden_detail">Der Server hat den Zugriff auf diese Medien-URL blockiert. Details wurden in der Diagnose gespeichert.</string>
+    <string name="failure_rate_limited_title">Zu viele Anfragen (HTTP 429)</string>
+    <string name="failure_rate_limited_detail">Der Server hat die Anfrage gedrosselt. Kurz warten und erneut versuchen.</string>
+    <string name="failure_verification_title">Website-Verifizierung erforderlich</string>
+    <string name="failure_verification_detail">Die Seite hat eine Verifizierung angefordert, bevor die Medien ausgeliefert werden.</string>
+    <string name="diag_reason_http_forbidden">Server hat die Anfrage abgelehnt (HTTP 403)</string>
+    <string name="diag_reason_rate_limited">Anfragen limitiert (HTTP 429)</string>
+    <string name="diag_reason_verification_required">Website-Verifizierung erforderlich</string>
+    <string name="diag_reason_withheld_headers">Anmeldeheader konnten nicht bereichsbezogen gesendet werden</string>
 </resources>

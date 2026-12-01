@@ -460,4 +460,16 @@ class FailureClassifierTest {
         assertEquals(FailureCategory.HTTP, nonYtCat)
         assertFalse("Subtitle errors on any site must not trigger browser fallback", nonYtRec)
     }
+
+    @Test
+    fun `Case 18 - Endpoint probe HTTP 403 distinguishes generic HTTP from Cloudflare challenge`() {
+        val httpCat = classifyDownloadError("Endpoint probe returned HTTP 403")
+        assertEquals(FailureCategory.HTTP, httpCat)
+
+        val (http403Cat, _) = formatDownloadError("Endpoint probe returned HTTP 403")
+        assertEquals(FailureCategory.HTTP, http403Cat)
+
+        val cfCat = classifyDownloadError("Cloudflare verification challenge (cf-mitigated: challenge, HTTP 403)")
+        assertEquals(FailureCategory.CLOUDFLARE, cfCat)
+    }
 }

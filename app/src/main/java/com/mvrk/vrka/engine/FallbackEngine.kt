@@ -41,7 +41,10 @@ data class FallbackConfig(
 
 /** Result of the fallback engine execution. */
 sealed class FallbackResult {
-    data class Success(val bundle: HandoffBundle) : FallbackResult()
+    data class Success(
+        val bundle: HandoffBundle,
+        val candidates: List<HandoffBundle> = listOf(bundle),
+    ) : FallbackResult()
     data class Failed(val reason: String) : FallbackResult()
     data object Cancelled : FallbackResult()
 }
@@ -244,24 +247,29 @@ class FallbackEngine(
     ): FallbackResult {
         checkCancelled()
 
-        // Build the full ranked list, starting with the selected candidate
-        val candidates = store.values()
-        val ranked = ranker.decide(candidates, now).ranked
-        val candidateOrder = mutableListOf(initialCandidateId)
-        ranked.forEach { rc ->
-            if (rc.candidateId != initialCandidateId) candidateOrder.add(rc.candidateId)
+        // Build deduplicated non-rejected candidate order while preferring newest signed URLs
+        val candidateOrder = buildDeduplicatedCandidateOrder(
+            initialCandidateId = initialCandidateId,
+            candidates = store.values(),
+            now = now,
+        )
+
+        val candidateBundles = LinkedHashMap<String, HandoffBundle>()
+        for (candidateId in candidateOrder) {
+            val candidate = store.get(candidateId) ?: continue
+            if (candidate.lifecycle == CandidateLifecycle.REJECTED) continue
+            candidateBundles[candidateId] = buildHandoffBundle(candidate)
         }
 
-        for ((attempt, candidateId) in candidateOrder.withIndex()) {
-            if (attempt >= config.maxHandoffAttempts) break
+        val maxProbes = candidateOrder.size.coerceAtMost(config.maxHandoffAttempts)
+        for (attempt in 0 until maxProbes) {
+            val candidateId = candidateOrder[attempt]
             checkCancelled()
 
-            val candidate = store.get(candidateId) ?: continue
+            val bundle = candidateBundles[candidateId] ?: continue
             store.select(candidateId)
 
             transition(EngineDownloadState.HANDOFF_PREPARING)
-            val bundle = buildHandoffBundle(candidate)
-
             transition(EngineDownloadState.HANDOFF_VALIDATING)
 
             // Probe candidate with yt-dlp --simulate (getInfo)
@@ -269,36 +277,85 @@ class FallbackEngine(
             if (probeOk) {
                 store.markHandoff(candidateId, success = true)
                 transition(EngineDownloadState.DOWNLOADER_RESUMED)
-                return FallbackResult.Success(bundle)
+                val ordered = buildFailoverList(primary = bundle, allBundles = candidateBundles.values)
+                return FallbackResult.Success(bundle = ordered.first(), candidates = ordered)
             }
 
-            // Probe failed — mark and try next candidate
+            // Probe failed — keep candidate available for downloader failover if other candidates also fail probe
             store.markHandoff(candidateId, success = false)
             Log.w(TAG, "[AUDIT] Validation Result: PROBE FAILED for candidate $candidateId (attempt ${attempt + 1})")
 
-            if (attempt + 1 < config.maxHandoffAttempts && attempt + 1 < candidateOrder.size) {
+            if (attempt + 1 < maxProbes) {
                 transition(EngineDownloadState.FALLBACK_RECOVERING)
             }
         }
 
-        // Parity with Desktop Build 017: If probe failed for all candidates (e.g. server blocks
-        // Python urllib / OpenSSL probe, but stream was active in browser), do not fail terminal
-        // without attempting transfer of the highest-ranked browser candidate.
-        val topCandidateId = candidateOrder.firstOrNull()
-        if (topCandidateId != null) {
-            val topCandidate = store.get(topCandidateId)
-            if (topCandidate != null && topCandidate.lifecycle != CandidateLifecycle.REJECTED) {
-                Log.w(TAG, "All candidate probes failed; proceeding with top ranked candidate $topCandidateId to transfer")
-                store.select(topCandidateId)
-                transition(EngineDownloadState.DOWNLOADER_RESUMED)
-                return FallbackResult.Success(buildHandoffBundle(topCandidate))
-            }
+        // If yt-dlp --simulate probe failed for all candidates (e.g. generic/urllib mismatch),
+        // hand off the deduplicated ranked non-rejected list so the downloader can try them cleanly.
+        val nonRejectedBundles = candidateOrder.mapNotNull { candidateBundles[it] }
+        if (nonRejectedBundles.isNotEmpty()) {
+            val primary = nonRejectedBundles.first()
+            Log.w(TAG, "All candidate probes failed; proceeding with ${nonRejectedBundles.size} ranked candidate(s), top=${primary.candidateId}")
+            store.select(primary.candidateId)
+            transition(EngineDownloadState.DOWNLOADER_RESUMED)
+            val ordered = buildFailoverList(primary = primary, allBundles = nonRejectedBundles)
+            return FallbackResult.Success(bundle = ordered.first(), candidates = ordered)
         }
 
         transition(EngineDownloadState.FAILED)
         return FallbackResult.Failed(
             "All ${minOf(candidateOrder.size, config.maxHandoffAttempts)} candidate handoff attempts failed validation"
         )
+    }
+
+    internal fun buildDeduplicatedCandidateOrder(
+        initialCandidateId: String,
+        candidates: List<MediaCandidate>,
+        now: Double,
+    ): List<String> {
+        val ranked = ranker.decide(candidates, now).ranked
+        val rawOrder = buildList {
+            add(initialCandidateId)
+            ranked.forEach { rc ->
+                if (rc.candidateId != initialCandidateId) add(rc.candidateId)
+            }
+        }
+        val byId = candidates.associateBy { it.candidateId }
+        val seenUrls = LinkedHashSet<String>()
+        val seenIdentities = LinkedHashMap<String, String>()
+        val result = ArrayList<String>(rawOrder.size)
+        for (id in rawOrder) {
+            val c = byId[id] ?: continue
+            if (c.lifecycle == CandidateLifecycle.REJECTED) continue
+            if (!seenUrls.add(c.currentUrl)) continue
+            val existingForIdentity = seenIdentities[c.canonicalIdentity]
+            if (existingForIdentity != null) {
+                val prev = byId[existingForIdentity]
+                if (prev != null && c.lastSeen > prev.lastSeen) {
+                    val idx = result.indexOf(existingForIdentity)
+                    if (idx >= 0) result[idx] = id else result.add(id)
+                    seenIdentities[c.canonicalIdentity] = id
+                }
+                continue
+            }
+            seenIdentities[c.canonicalIdentity] = id
+            result.add(id)
+        }
+        return result.take(maxOf(config.maxHandoffAttempts, 3))
+    }
+
+    private fun buildFailoverList(
+        primary: HandoffBundle,
+        allBundles: Collection<HandoffBundle>,
+    ): List<HandoffBundle> {
+        val seen = LinkedHashSet<String>()
+        val ordered = ArrayList<HandoffBundle>(config.maxHandoffAttempts.coerceAtLeast(1))
+        if (seen.add(primary.mediaUrl)) ordered.add(primary)
+        for (b in allBundles) {
+            if (ordered.size >= maxOf(config.maxHandoffAttempts, 3)) break
+            if (seen.add(b.mediaUrl)) ordered.add(b)
+        }
+        return ordered
     }
 
     /**

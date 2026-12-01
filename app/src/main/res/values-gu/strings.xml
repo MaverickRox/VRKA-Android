@@ -558,4 +558,14 @@
     <string name="btn_turn_on">ચાલુ કરો</string>
     <string name="status_saving_to_downloads">ડાઉનલોડ્સમાં સાચવી રહ્યાં છીએ</string>
     <string name="error_insufficient_storage_for_save">%1$s સાચવવા માટે પૂરતી ખાલી જગ્યા નથી (%2$s જરૂરી, %3$s ઉપલબ્ધ). ફાઇલ એપ સ્ટોરેજમાં સુરક્ષિત રાખી છે.</string>
+    <string name="failure_http_forbidden_title">વિનંતી નકારવામાં આવી (HTTP 403)</string>
+    <string name="failure_http_forbidden_detail">સર્વરે આ મીડિયા URL ની ઍક્સેસ અવરોધિત કરી છે. વિગતો ડાયગ્નોસ્ટિક્સમાં સાચવી છે.</string>
+    <string name="failure_rate_limited_title">ઘણી બધી વિનંતીઓ (HTTP 429)</string>
+    <string name="failure_rate_limited_detail">સર્વરે વિનંતીઓની મર્યાદા લાગુ કરી છે. થોડી રાહ જુઓ અને ફરી પ્રયાસ કરો.</string>
+    <string name="failure_verification_title">સાઇટ ચકાસણી જરૂરી છે</string>
+    <string name="failure_verification_detail">મીડિયા આપતા પહેલાં પૃષ્ઠે ચકાસણીની વિનંતી કરી છે.</string>
+    <string name="diag_reason_http_forbidden">સર્વરે વિનંતી નકારી (HTTP 403)</string>
+    <string name="diag_reason_rate_limited">દર મર્યાદિત (HTTP 429)</string>
+    <string name="diag_reason_verification_required">સાઇટ ચકાસણી જરૂરી છે</string>
+    <string name="diag_reason_withheld_headers">ઓળખપત્ર હેડરો મર્યાદિત કરી શકાયા નથી</string>
 </resources>

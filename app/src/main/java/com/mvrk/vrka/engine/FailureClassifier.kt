@@ -199,7 +199,7 @@ fun classifyDownloadError(errorMessage: String): FailureCategory {
     }
 
     // 9. Cloudflare / bot detection (browser-recoverable)
-    if (containsAny(lower, "cloudflare", "cf-chl-", "just a moment...", "just a moment", "attention required")) {
+    if (containsAny(lower, "cloudflare", "cf-chl-", "cf-mitigated", "cf_mitigated", "just a moment...", "just a moment", "attention required", "verification challenge")) {
         return FailureCategory.CLOUDFLARE
     }
 
@@ -269,7 +269,9 @@ fun classifyDownloadError(errorMessage: String): FailureCategory {
     }
 
     // 15. HTTP error / network rejection (browser-recoverable)
-    if (containsAny(lower, "http error", "403 forbidden", "unable to download webpage", "connection reset", "429")) {
+    if (containsAny(lower, "http error", "returned http", "endpoint probe returned http", "403 forbidden", "401 unauthorized", "404 not found", "410 gone", "unable to download webpage", "connection reset", "429") ||
+        Regex("""\b(?:http\s+(?:error\s+)?|returned\s+http\s+|status(?:\s+code)?\s+)[45]\d{2}\b""").containsMatchIn(lower)
+    ) {
         return FailureCategory.HTTP
     }
 
@@ -317,16 +319,23 @@ fun formatDownloadError(errorMessage: String): Pair<FailureCategory, String> {
             } else {
                 "This address is not supported by the active yt-dlp build."
             }
-        FailureCategory.HTTP ->
-            if (cleaned.contains("browser credential/custom header", ignoreCase = true)) {
-                "The site rejected the browser-fallback transfer. VRKA withheld credential-like browser headers because yt-dlp cannot safely scope them across redirects and media segments."
-            } else if (isSubtitleFailure(cleaned, "")) {
-                "The site rate-limited or rejected the subtitle request (HTTP 429 Too Many Requests). Try downloading without subtitles."
-            } else if (cleaned.contains("429", ignoreCase = true)) {
-                "The site rate-limited the request (HTTP 429 Too Many Requests). Try again later."
-            } else {
-                "The website rejected or interrupted the request."
+        FailureCategory.HTTP -> {
+            val statusCode = Regex("""\b([45]\d{2})\b""").find(cleaned)?.groupValues?.getOrNull(1)
+            when {
+                cleaned.contains("browser credential/custom header", ignoreCase = true) ->
+                    "The site rejected the browser-fallback transfer. VRKA withheld credential-like browser headers because yt-dlp cannot safely scope them across redirects and media segments."
+                isSubtitleFailure(cleaned, "") ->
+                    "The site rate-limited or rejected the subtitle request (HTTP 429 Too Many Requests). Try downloading without subtitles."
+                statusCode == "429" || cleaned.contains("429", ignoreCase = true) ->
+                    "The site rate-limited the request (HTTP 429 Too Many Requests). Try again later."
+                statusCode == "403" ->
+                    "The website rejected the request (HTTP 403 Forbidden)."
+                statusCode != null ->
+                    "The website rejected or interrupted the request (HTTP $statusCode)."
+                else ->
+                    "The website rejected or interrupted the request."
             }
+        }
         FailureCategory.UNKNOWN ->
             cleaned.ifBlank { errorMessage }.ifBlank { "The operation failed." }
     }
