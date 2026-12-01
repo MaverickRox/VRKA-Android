@@ -110,6 +110,9 @@ internal fun ActiveDownloadStrip(
                             style = MaterialTheme.typography.labelSmall,
                             color = VrkaTokens.AccentLight,
                             fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                         if (!isIndeterminatePost) {
                             Text(

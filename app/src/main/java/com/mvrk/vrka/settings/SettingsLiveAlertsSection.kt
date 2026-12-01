@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -284,7 +285,8 @@ internal fun SettingsLiveAlertsSection(
                                         text = stringResource(buttonRes),
                                         style = SettingsTokens.RowTitleStyle.copy(color = SettingsTokens.TitleColor),
                                         textAlign = TextAlign.Center,
-                                        maxLines = 2,
+                                        maxLines = 3,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
                                 }
                             }

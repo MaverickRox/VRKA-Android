@@ -296,8 +296,8 @@ class AppLanguageSelectorTest {
         // 2. Must use fixed-size trailing container for RadioButton
         assertTrue("Language dialog must provide fixed-size 24.dp container for RadioButton", dialogCode.contains("Box(\n                                        modifier = Modifier.size(24.dp)") || dialogCode.contains("Modifier.size(24.dp)"))
 
-        // 3. Must use selectable with Role.RadioButton for accessibility
-        assertTrue("Language dialog row must use selectable modifier", dialogCode.contains(".selectable("))
+        // 3. Must use vrkaSelectable (which clips press highlight and calls selectable with Role.RadioButton)
+        assertTrue("Language dialog row must use vrkaSelectable modifier", dialogCode.contains(".vrkaSelectable("))
         assertTrue("Language dialog row must declare Role.RadioButton", dialogCode.contains("role = Role.RadioButton"))
 
         // 4. Must use fillMaxWidth() on option rows
