@@ -250,24 +250,24 @@ class MixedBackendAndTitleFaultReproductionTest {
     }
 
     @Test
-    fun mixedBackend_missAvFallbackAndTwoYoutube_allCompletionOrdersPreserveOutputs() = runBlocking {
-        runPermutation(missAvOrder = 1)
-        runPermutation(missAvOrder = 2)
-        runPermutation(missAvOrder = 3)
-        runMissAvFailThenRetry()
+    fun mixedBackend_fallbackAndTwoYoutube_allCompletionOrdersPreserveOutputs() = runBlocking {
+        runPermutation(fallbackOrder = 1)
+        runPermutation(fallbackOrder = 2)
+        runPermutation(fallbackOrder = 3)
+        runFallbackFailThenRetry()
     }
 
-    private suspend fun runMissAvFailThenRetry() {
+    private suspend fun runFallbackFailThenRetry() {
         ops.mediaItems.clear()
         ops.deletedUris.clear()
-        val missAttempt = AtomicInteger(0)
+        val fallbackAttempt = AtomicInteger(0)
         val manager = buildManager { job, dir ->
             when {
-                job.request.url.contains("missav") -> {
-                    if (missAttempt.incrementAndGet() == 1) {
-                        throw IllegalStateException("Simulated transient MissAV transfer failure")
+                job.request.url.contains("fallback") -> {
+                    if (fallbackAttempt.incrementAndGet() == 1) {
+                        throw IllegalStateException("Simulated transient fallback transfer failure")
                     }
-                    File(dir, "missav_retry.mp4").apply {
+                    File(dir, "fallback_retry.mp4").apply {
                         parentFile?.mkdirs()
                         writeBytes(ByteArray(410) { 7 })
                     }.let(::listOf)
@@ -287,20 +287,20 @@ class MixedBackendAndTitleFaultReproductionTest {
             }
         }
         manager.awaitStorageReady()
-        val idMiss = (manager.enqueue(DownloadRequest(url = "https://missav.example/v/failretry", mode = MediaMode.VIDEO, quality = VideoQuality.P720)) as EnqueueResult.Accepted).jobId
+        val idFallback = (manager.enqueue(DownloadRequest(url = "https://fallback.example.test/v/failretry", mode = MediaMode.VIDEO, quality = VideoQuality.P720)) as EnqueueResult.Accepted).jobId
         val idYt1 = (manager.enqueue(DownloadRequest(url = "https://youtube.com/watch?v=yt1_fr", mode = MediaMode.VIDEO, quality = VideoQuality.P1080)) as EnqueueResult.Accepted).jobId
         val idYt2 = (manager.enqueue(DownloadRequest(url = "https://youtube.com/watch?v=yt2_fr", mode = MediaMode.VIDEO, quality = VideoQuality.P1080)) as EnqueueResult.Accepted).jobId
 
-        awaitAllTerminal(manager, listOf(idMiss, idYt1, idYt2))
-        assertEquals(JobState.FAILED, manager.jobs.value.first { it.id == idMiss }.state)
+        awaitAllTerminal(manager, listOf(idFallback, idYt1, idYt2))
+        assertEquals(JobState.FAILED, manager.jobs.value.first { it.id == idFallback }.state)
         assertEquals(JobState.DONE, manager.jobs.value.first { it.id == idYt1 }.state)
         assertEquals(JobState.DONE, manager.jobs.value.first { it.id == idYt2 }.state)
 
-        val retryId = manager.retry(idMiss)
-        assertTrue("retry() must enqueue MissAV attempt 2", retryId != null)
-        awaitAllTerminal(manager, listOf(idMiss))
+        val retryId = manager.retry(idFallback)
+        assertTrue("retry() must enqueue fallback attempt 2", retryId != null)
+        awaitAllTerminal(manager, listOf(idFallback))
 
-        listOf(idMiss, idYt1, idYt2).forEach { id ->
+        listOf(idFallback, idYt1, idYt2).forEach { id ->
             val j = manager.jobs.value.first { it.id == id }
             assertEquals("Job $id must finish DONE", JobState.DONE, j.state)
             assertTrue("Output file for $id missing on provider", ops.fileExists(Uri.parse(j.outputUris.single())))
@@ -308,37 +308,37 @@ class MixedBackendAndTitleFaultReproductionTest {
         assertTrue("Unexpected deletions during fail-retry: ${ops.deletedUris}", ops.deletedUris.isEmpty())
     }
 
-    private suspend fun runPermutation(missAvOrder: Int) {
+    private suspend fun runPermutation(fallbackOrder: Int) {
         ops.mediaItems.clear()
         ops.deletedUris.clear()
         val yt1Done = CountDownLatch(1)
         val yt2Done = CountDownLatch(1)
-        val missAvDone = CountDownLatch(1)
+        val fallbackDone = CountDownLatch(1)
 
         val manager = buildManager { job, dir ->
             when {
-                job.request.url.contains("missav") -> {
-                    when (missAvOrder) {
+                job.request.url.contains("fallback") -> {
+                    when (fallbackOrder) {
                         2 -> yt1Done.await(5, TimeUnit.SECONDS)
                         3 -> {
                             yt1Done.await(5, TimeUnit.SECONDS)
                             yt2Done.await(5, TimeUnit.SECONDS)
                         }
                     }
-                    File(dir, "missav_fallback.mp4").apply {
+                    File(dir, "fallback_transfer.mp4").apply {
                         parentFile?.mkdirs()
                         writeBytes(ByteArray(400) { 3 })
-                    }.let(::listOf).also { missAvDone.countDown() }
+                    }.let(::listOf).also { fallbackDone.countDown() }
                 }
                 job.request.url.contains("yt1") -> {
-                    if (missAvOrder == 1) missAvDone.await(5, TimeUnit.SECONDS)
+                    if (fallbackOrder == 1) fallbackDone.await(5, TimeUnit.SECONDS)
                     File(dir, "yt1.mp4").apply {
                         parentFile?.mkdirs()
                         writeBytes(ByteArray(350) { 4 })
                     }.let(::listOf).also { yt1Done.countDown() }
                 }
                 else -> {
-                    if (missAvOrder <= 2) missAvDone.await(5, TimeUnit.SECONDS)
+                    if (fallbackOrder <= 2) fallbackDone.await(5, TimeUnit.SECONDS)
                     yt1Done.await(5, TimeUnit.SECONDS)
                     File(dir, "yt2.mp4").apply {
                         parentFile?.mkdirs()
@@ -365,15 +365,15 @@ class MixedBackendAndTitleFaultReproductionTest {
             }
         }
 
-        val idMiss = acceptOrFail(DownloadRequest(url = "https://missav.example/v/${missAvOrder}", mode = MediaMode.VIDEO, quality = VideoQuality.P720))
-        val idYt1 = acceptOrFail(DownloadRequest(url = "https://youtube.com/watch?v=yt1_$missAvOrder", mode = MediaMode.VIDEO, quality = VideoQuality.P1080))
-        val idYt2 = acceptOrFail(DownloadRequest(url = "https://youtube.com/watch?v=yt2_$missAvOrder", mode = MediaMode.VIDEO, quality = VideoQuality.P1080))
+        val idFallback = acceptOrFail(DownloadRequest(url = "https://fallback.example.test/v/${fallbackOrder}", mode = MediaMode.VIDEO, quality = VideoQuality.P720))
+        val idYt1 = acceptOrFail(DownloadRequest(url = "https://youtube.com/watch?v=yt1_$fallbackOrder", mode = MediaMode.VIDEO, quality = VideoQuality.P1080))
+        val idYt2 = acceptOrFail(DownloadRequest(url = "https://youtube.com/watch?v=yt2_$fallbackOrder", mode = MediaMode.VIDEO, quality = VideoQuality.P1080))
 
-        awaitAllTerminal(manager, listOf(idMiss, idYt1, idYt2))
+        awaitAllTerminal(manager, listOf(idFallback, idYt1, idYt2))
 
-        listOf(idMiss, idYt1, idYt2).forEach { id ->
+        listOf(idFallback, idYt1, idYt2).forEach { id ->
             val j = manager.jobs.value.first { it.id == id }
-            assertEquals("Job $id failed in order permutation $missAvOrder: ${j.error}", JobState.DONE, j.state)
+            assertEquals("Job $id failed in order permutation $fallbackOrder: ${j.error}", JobState.DONE, j.state)
             assertTrue("Output file for $id missing on provider", ops.fileExists(Uri.parse(j.outputUris.single())))
         }
         assertTrue("Unexpected deletions during concurrent mixed publish: ${ops.deletedUris}", ops.deletedUris.isEmpty())

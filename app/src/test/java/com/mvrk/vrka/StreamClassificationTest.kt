@@ -36,7 +36,7 @@ class StreamClassificationTest {
 
     @Test
     fun destinationExtensionIsOnlyAFallbackAndNeverTurnsVideoIntoAudio() {
-        // MissAV-style muxed MP4: no reliable codec fields, but the destination is a video
+        // Muxed MP4 without reliable codec fields, where the destination is a video
         // container. The previous total-change heuristic could flip the stage to audio.
         assertEquals(ActiveStream.VIDEO, StreamClassification.classify(null, "media.mp4"))
         assertEquals(ActiveStream.AUDIO, StreamClassification.classify(null, "media.m4a"))
@@ -58,17 +58,17 @@ class StreamClassificationTest {
     }
 
     @Test
-    fun missavStyleMuxedHlsMetadataWithMissingCodecsStaysVideo() {
-        // Captured shape from a real yt-dlp 2026.06.09 HLS master download:
+    fun muxedHlsMetadataWithMissingCodecsStaysVideo() {
+        // Captured shape from a yt-dlp HLS master download:
         // __VRKA_STREAM__3000|mp4|NA|NA|1080
         val metadata = StreamMarker.parse("__VRKA_STREAM__3000|mp4|NA|NA|1080")
         assertEquals(ActiveStream.VIDEO, StreamClassification.classify(metadata, "media.mp4"))
     }
 
     @Test
-    fun missavChangingDenominatorKeepsTheVideoStage() {
-        // Controlled shape of the reported MissAV transfer: a muxed MP4 download whose
-        // approximate total moves from 3.61 GiB to 4.66 GiB. No second Destination exists.
+    fun changingDenominatorOnMuxedMp4KeepsTheVideoStage() {
+        // Controlled shape of a muxed MP4 transfer whose approximate total moves
+        // from 3.61 GiB to 4.66 GiB. No second Destination exists.
         val tracker = DownloadSizeTracker()
         tracker.beginStream()
         val initialKind = StreamClassification.classify(null, "media.mp4")
@@ -84,7 +84,7 @@ class StreamClassificationTest {
     }
 
     @Test
-    fun missavCapturedProcessShapeReportsVideoThroughTheWholeSingleFile() {
+    fun capturedSingleFileProcessShapeReportsVideoThroughTheWholeDownload() {
         val lines = listOf(
             "__VRKA_STREAM__3000|mp4|NA|NA|1080",
             "__VRKA_RES__1080",

@@ -8,12 +8,12 @@ class CandidateStabilizerArrivalTest {
     private val ranker = EngineCandidateRanker()
 
     @Test
-    fun `StreamingUnity race - segment arriving first is penalized and master manifest wins`() {
+    fun `segment arriving before master manifest is penalized and master manifest wins`() {
         val now = 1000.0
         val store = CandidateStore()
 
-        // 1. First arrival: a media segment from StreamingUnity
-        val segmentUrl = "https://vividfalcon52.boats/embed/0001-0840.m4s"
+        // 1. First arrival: a media segment from an embed host
+        val segmentUrl = "https://cdn.example.test/embed/0001-0840.m4s"
         assertTrue("0001-0840.m4s must be identified as segment", isSegment(segmentUrl, "video/iso.segment"))
 
         val segmentCandidate = store.observe(
@@ -34,7 +34,7 @@ class CandidateStabilizerArrivalTest {
         assertNull("Penalized segment should never be selected as handoff candidate", decisionOnlySegment.selectedCandidateId)
 
         // 2. Second arrival: true HLS master manifest appears
-        val masterUrl = "https://megap.shiora.top/hls/master.m3u8"
+        val masterUrl = "https://stream.example.test/hls/master.m3u8"
         assertTrue("master.m3u8 must be identified as master manifest", isMasterManifest(masterUrl))
 
         val masterCandidate = store.observe(

@@ -66,16 +66,16 @@
 - VRKA displays a loading surface while the reconstructed WebView loads.
 - Lifecycle test source: `https://example.com/`.
 - Lifecycle result: PASS. The page was visible immediately after Home and return. Back returned to Queue.
-- Eporner test URL: `https://www.eporner.com/video-gOWdvzmM4Yp/skip-trace-3-hardcore/`.
-- Earlier Eporner run: the extractor and WebView both reported connection timeout.
-- Network diagnosis: the Windows host resolved `www.eporner.com` to `94.75.220.x`, while the phone/router resolver temporarily returned unreachable Reliance address `49.44.79.236`.
+- Direct-extraction target URL: `https://media.example.test/video-sample/clip/` (sanitized historical placeholder).
+- Earlier run: the extractor and WebView both reported connection timeout.
+- Network diagnosis: the Windows host resolved the test host to its primary IPv4 pool, while the phone/router resolver temporarily returned an unreachable carrier address.
 - Android Firefox loaded the exact page and player immediately. Android Chromium-based Brave failed its renderer during the same comparison.
-- Android command-line TLS to Eporner's real host returned HTTP 200. The resolver later returned the real `94.75.220.x`/`2001:1af8:...` pool.
-- Latest unchanged-APK Eporner run: PASS. Normal yt-dlp downloaded the exact URL. Browser fallback did not open. History showed Complete. The MP4 is 1,348,190,582 bytes. VLC opened it in the video player.
-- Conclusion: do not classify Eporner as inherently slow or unsupported. The earlier failure was an intermittent Android resolver/Chromium-path event, not a site-specific extractor gap.
+- Android command-line TLS to the test host returned HTTP 200 after resolver recovery.
+- Latest unchanged-APK run: PASS. Normal yt-dlp downloaded the target URL. Browser fallback did not open. History showed Complete. The MP4 is 1,348,190,582 bytes. VLC opened it in the video player.
+- Conclusion: do not classify that target class as inherently slow or unsupported. The earlier failure was an intermittent Android resolver/Chromium-path event, not a site-specific extractor gap.
 - The manager now skips an equivalent direct recovery attempt after a network timeout.
-- No Eporner-specific extractor was added.
-- HentaiHaven was not rerun. The change did not modify media observation or handoff persistence.
+- No site-specific extractor was added.
+- The browser-fallback target was not rerun. The change did not modify media observation or handoff persistence.
 
 ## Desktop parity source checkpoint — 2026-07-29
 
@@ -104,7 +104,7 @@
 - Install: `adb install -r` returned Success on physical device.
 - Package: `com.mvrk.vrka`, version 1.0.0, min SDK 24, target SDK 36, ARM64 ABI.
 - Runtime UI: yt-dlp `2026.07.04` reported Ready after first use.
-- History: the Eporner Complete row remained after APK replacement and process recreation.
+- History: the completed direct-extraction row remained after APK replacement and process recreation.
 - Appearance: Light, Dark, AMOLED off, and AMOLED on passed. Both preferences persisted after process recreation.
 - Browser resume: Example Domain remained visible after Home and return. Back returned to Queue.
 - Browser error: `.invalid` showed `ERR_NAME_NOT_RESOLVED` with Retry and Close.
@@ -121,8 +121,8 @@
 - Toolchain: AGP 9.2.0, Gradle 9.4.1, Kotlin/Compose compiler plugin 2.3.21, Compose BOM 2026.06.00; Android SDK/compile 36.1, target 36, min 24; JDK `F:\Android\Android Studio\jbr`.
 - Package/application ID: `com.mvrk.vrka`; version 1.0.0 (code 1); release ABI `arm64-v8a` only.
 - Media runtime: youtubedl-android 0.18.1, bundled native FFmpeg, stable yt-dlp runtime updated and validated at `2026.07.04`.
-- Proven working baseline: launch, ordinary video, MP3/WAV/FLAC, queue/progress/speed/ETA/cancel/retry/history, foreground/background transfer, Downloads/VRKA and SAF publishing, Open/Share/Delete, nested-media browser handoff, conservative popup/ad containment, Twitter/X, and user-accepted HentaiHaven 1080p.
-- Known stabilization bugs: Video/Best may select audio-only; quality choices must be upper bounds; WebView fallback may resume as a black surface; browser-candidate staging can derive an overlong signed-URL name; Android direct Instagram/Eporner extraction differs from Windows; optional theme/about P2 cleanup remains.
+- Proven working baseline: launch, ordinary video, MP3/WAV/FLAC, queue/progress/speed/ETA/cancel/retry/history, foreground/background transfer, Downloads/VRKA and SAF publishing, Open/Share/Delete, nested-media browser handoff, conservative popup/ad containment, Twitter/X, and user-accepted 1080p browser-fallback target.
+- Known stabilization bugs: Video/Best may select audio-only; quality choices must be upper bounds; WebView fallback may resume as a black surface; browser-candidate staging can derive an overlong signed-URL name; Android direct extraction behavior differs from Windows on some targets; optional theme/about P2 cleanup remains.
 - Read-only Windows VRKA build-007 reference: `C:\Users\Shukla\Documents\Codex\2026-07-23\v\work\vrka2007\VRKA-2.0.0-build007-source`. Never modify it.
 - Build command: set `JAVA_HOME=F:\Android\Android Studio\jbr`, set `VRKA_SIGNING_PROPERTIES=C:\Users\Shukla\.vrka-android-signing\signing.properties`, then run `.\gradlew.bat :app:testDebugUnitTest :app:assembleRelease`.
 - Install command: `adb install -r release\VRKA-Android-1.0.0-arm64-v8a.apk`.
@@ -148,7 +148,7 @@
 - Final exact artifact: `adb install -r` returned Success; installed package metadata remained version 1.0.0, min SDK 24, target SDK 36, primary ABI arm64-v8a.
 - Runtime: youtubedl-android 0.18.1, bundled native FFmpeg, yt-dlp updated successfully in the minified release to stable `2026.07.04`.
 - Ordinary path: `https://media.w3.org/wai/perspective-videos/large-links-buttons-controls.mp4` completed and published a playable 9,757,446-byte MP4 to `Downloads/VRKA`; the final minified release repeated this smoke test successfully.
-- Difficult-site path (user-verified): exact `https://hentaihaven.xxx/watch/megane-no-megami/episode-1/` flow exercised VRKA WebView fallback, detected and handed off the intended media, showed real progress/speed/ETA, completed, published to `Downloads/VRKA`, and opened as the correct playable 1080p video.
+- Difficult-site path (user-verified): `https://fallback.example.test/watch/sample-episode-1/` (sanitized historical placeholder) exercised VRKA WebView fallback, detected and handed off the intended media, showed real progress/speed/ETA, completed, published to `Downloads/VRKA`, and opened as the correct playable 1080p video.
 - Do not repeat that difficult-site test unless a later code change directly risks WebView media detection or handoff.
 - Earlier Vimeo and storage.googleapis.com failed history rows are development artifacts, not current acceptance failures.
 

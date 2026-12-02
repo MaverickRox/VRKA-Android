@@ -270,4 +270,122 @@ class SupplyChainPolicyTest {
             assertTrue("Missing archived signature for v$version", signature.exists() && signature.length() > 0L)
         }
     }
+
+    @Test
+    fun publicDocsAndTestsUseApprovedOrReservedExternalUrls() {
+        val allowedHosts = setOf(
+            "github.com",
+            "raw.githubusercontent.com",
+            "api.github.com",
+            "objects.githubusercontent.com",
+            "release-assets.githubusercontent.com",
+            "addons.mozilla.org",
+            "services.addons.mozilla.org",
+            "product-details.mozilla.org",
+            "wiki.mozilla.org",
+            "www.mozilla.org",
+            "developer.mozilla.org",
+            "orionstore.net",
+            "fmhy.net",
+            "www.opensourcealternatives.to",
+            "cdn.jsdelivr.net",
+            "img.shields.io",
+            "vrka.org",
+            "www.gnu.org",
+            "www.apache.org",
+            "spdx.org",
+            "unlicense.org",
+            "scripts.sil.org",
+            "developer.android.com",
+            "d.android.com",
+            "cs.android.com",
+            "schemas.android.com",
+            "dl.google.com",
+            "maven.google.com",
+            "repo1.maven.org",
+            "services.gradle.org",
+            "docs.gradle.org",
+            "ffmpeg.org",
+            "square.github.io",
+            "bouncycastle.org",
+            "robolectric.org",
+            "pub.dev",
+            "easylist.to",
+            "self-signed.badssl.com",
+            "shaka-player-demo.appspot.com",
+            "www.w3.org",
+            "media.w3.org",
+            "upload.wikimedia.org",
+            "commons.wikimedia.org",
+            "youtube.com",
+            "www.youtube.com",
+            "youtu.be",
+            "m.youtube.com",
+            "music.youtube.com",
+            "instagram.com",
+            "www.instagram.com",
+            "tiktok.com",
+            "www.tiktok.com",
+            "twitter.com",
+            "vimeo.com",
+            "challenges.cloudflare.com",
+            "archive.org",
+            "storage.googleapis.com",
+            "rr3---sn-q4flrnes.googlevideo.com",
+            "localhost",
+            "127.0.0.1",
+            // Synthetic / negative-test hosts already used in security & validation unit tests
+            "example.com",
+            "example.org",
+            "example.net",
+            "example.invalid",
+            "origin.com",
+            "stream.site.com",
+            "www.site.com",
+            "cdn.site.com",
+            "evil.org",
+            "unapproved-mirror.com",
+            "malicious-asset-host.com",
+            "untrusted-domain.com",
+            "evil-attacker.com",
+            "github.com.evil.com",
+            "gitlab.com",
+            "license.com",
+            "device-test.vrka",
+        )
+        val urlRegex = Regex("""https?://([A-Za-z0-9.-]+\.[A-Za-z]{2,})""")
+        val filesToCheck = listOf(
+            "README.md",
+            "CHANGELOG.md",
+            "RELEASE_NOTES.md",
+            "RELEASE_EVIDENCE.md",
+            "TEST_RESULTS.md",
+            "DEVICE_VALIDATION.md",
+        ).map { File(root(), it) } +
+            File(root(), "app/src/test").walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
+
+        val unexpected = mutableListOf<String>()
+        for (file in filesToCheck) {
+            if (!file.exists()) continue
+            val content = file.readText(Charsets.UTF_8)
+            for (match in urlRegex.findAll(content)) {
+                val host = match.groupValues[1].lowercase()
+                val isReserved = host.endsWith(".example.com") ||
+                    host.endsWith(".example.org") ||
+                    host.endsWith(".example.net") ||
+                    host.endsWith(".example.test") ||
+                    host.endsWith(".example") ||
+                    host.endsWith(".test") ||
+                    host.endsWith(".invalid") ||
+                    host.endsWith(".local")
+                if (!isReserved && host !in allowedHosts) {
+                    unexpected += "${file.relativeTo(root()).path}: $host"
+                }
+            }
+        }
+        assertTrue(
+            "Unapproved external URLs found in docs/tests: ${unexpected.joinToString("; ")}",
+            unexpected.isEmpty(),
+        )
+    }
 }

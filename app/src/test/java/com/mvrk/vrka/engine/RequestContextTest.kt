@@ -74,8 +74,8 @@ class RequestContextTest {
     @Test
     fun `legitimate cross-origin CDN media receives page Referer and Origin but protects credentials`() {
         val context = RequestContext(
-            targetUrl = "https://anikoto.cz/watch/ep1",
-            pageUrl = "https://anikoto.cz/watch/ep1",
+            targetUrl = "https://media.example.test/watch/ep1",
+            pageUrl = "https://media.example.test/watch/ep1",
             baseHeaders = mapOf(
                 "Cookie" to "session=secret123",
                 "Authorization" to "Bearer sensitiveToken",
@@ -85,19 +85,19 @@ class RequestContextTest {
         )
 
         // 1. Same host gets credentials
-        val sameHost = context.resolveHeaders("https://anikoto.cz/api/playlist.m3u8")
+        val sameHost = context.resolveHeaders("https://media.example.test/api/playlist.m3u8")
         assertEquals("session=secret123", sameHost["Cookie"])
         assertEquals("Bearer sensitiveToken", sameHost["Authorization"])
         assertEquals("customAuth", sameHost["X-Auth-Token"])
 
         // 2. Third-party CDN on completely different apex domain has sensitive credentials stripped
         // but Referer and Origin are preserved to pass CDN hotlink protection
-        val thirdPartyCdn = context.resolveHeaders("https://vividfalcon52.boats/segments/seg01.ts")
+        val thirdPartyCdn = context.resolveHeaders("https://cdn.example.test/segments/seg01.ts")
         assertFalse(thirdPartyCdn.containsKey("Cookie"))
         assertFalse(thirdPartyCdn.containsKey("Authorization"))
         assertFalse(thirdPartyCdn.containsKey("X-Auth-Token"))
         assertEquals("Mozilla/5.0", thirdPartyCdn["User-Agent"])
-        assertEquals("https://anikoto.cz/watch/ep1", thirdPartyCdn["Referer"])
+        assertEquals("https://media.example.test/watch/ep1", thirdPartyCdn["Referer"])
         assertFalse(thirdPartyCdn.containsKey("Origin"))
     }
 

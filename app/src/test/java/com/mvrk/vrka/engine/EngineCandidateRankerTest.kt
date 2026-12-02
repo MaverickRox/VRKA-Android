@@ -153,7 +153,7 @@ class EngineCandidateRankerTest {
         val masterHls = MediaCandidate(
             candidateId = "mc_master",
             canonicalIdentity = "ident_master",
-            currentUrl = "https://megap.shiora.top/stream/master.m3u8",
+            currentUrl = "https://stream.example.test/stream/master.m3u8",
             kind = CandidateKind.HLS,
             firstSeen = 90.0,
             lastSeen = 100.0,
@@ -165,7 +165,7 @@ class EngineCandidateRankerTest {
         val childVideoHls = MediaCandidate(
             candidateId = "mc_child_video",
             canonicalIdentity = "ident_child_video",
-            currentUrl = "https://megap.shiora.top/stream/video.m3u8",
+            currentUrl = "https://stream.example.test/stream/video.m3u8",
             kind = CandidateKind.HLS,
             firstSeen = 90.0,
             lastSeen = 100.0,
@@ -179,7 +179,7 @@ class EngineCandidateRankerTest {
         val childAudioHls = MediaCandidate(
             candidateId = "mc_child_audio",
             canonicalIdentity = "ident_child_audio",
-            currentUrl = "https://megap.shiora.top/stream/audio.m3u8",
+            currentUrl = "https://stream.example.test/stream/audio.m3u8",
             kind = CandidateKind.HLS,
             firstSeen = 90.0,
             lastSeen = 100.0,
@@ -191,7 +191,7 @@ class EngineCandidateRankerTest {
         val segmentDirect = MediaCandidate(
             candidateId = "mc_segment",
             canonicalIdentity = "ident_segment",
-            currentUrl = "https://vividfalcon52.boats/frag/0001-0840.m4s",
+            currentUrl = "https://cdn.example.test/frag/0001-0840.m4s",
             kind = CandidateKind.DIRECT,
             firstSeen = 90.0,
             lastSeen = 100.0,

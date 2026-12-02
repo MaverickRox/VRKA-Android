@@ -181,7 +181,7 @@ class PlaylistExpansionAndAdmissionTest {
         // Non-YouTube URLs with query parameters must NEVER trigger playlist context
         assertFalse(PlaylistRouting.isVideoWithPlaylistContext("https://instagram.com/reel/123/?v=abc&list=PL12345"))
         assertFalse(PlaylistRouting.isVideoWithPlaylistContext("https://www.tiktok.com/@user/video/12345?v=abc&list=PL12345"))
-        assertFalse(PlaylistRouting.isVideoWithPlaylistContext("https://missav.ai/dm123/en?list=PL12345&v=abc"))
+        assertFalse(PlaylistRouting.isVideoWithPlaylistContext("https://media.example.test/dm123/en?list=PL12345&v=abc"))
         assertFalse(PlaylistRouting.isVideoWithPlaylistContext("https://example.com/watch?v=abc&list=PL12345"))
 
         // YouTube URLs with empty or invalid list parameters must NEVER trigger playlist context

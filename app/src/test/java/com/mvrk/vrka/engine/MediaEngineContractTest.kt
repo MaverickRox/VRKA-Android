@@ -32,7 +32,7 @@ class MediaEngineContractTest {
     fun `host binding preserves sensitive headers only for the exact host`() {
         val headers = mapOf(
             "User-Agent" to "Mozilla/5.0",
-            "Referer" to "https://anikoto.cz/watch/ep1",
+            "Referer" to "https://media.example.test/watch/ep1",
             "Cookie" to "session_id=secret123",
             "Authorization" to "Bearer token456"
         )
@@ -40,8 +40,8 @@ class MediaEngineContractTest {
         // 1. Exactly same host
         val sameHost = HeaderValidation.bindHeadersToHost(
             headers = headers,
-            targetUrl = "https://anikoto.cz/api/stream.m3u8",
-            contextUrl = "https://anikoto.cz/watch/ep1"
+            targetUrl = "https://media.example.test/api/stream.m3u8",
+            contextUrl = "https://media.example.test/watch/ep1"
         )
         assertEquals("session_id=secret123", sameHost["Cookie"])
         assertEquals("Bearer token456", sameHost["Authorization"])
@@ -50,8 +50,8 @@ class MediaEngineContractTest {
         // 2. Sibling/subdomain host does not inherit the browser credentials.
         val subHost = HeaderValidation.bindHeadersToHost(
             headers = headers,
-            targetUrl = "https://cdn.anikoto.cz/hls/ep1.m3u8",
-            contextUrl = "https://anikoto.cz/watch/ep1"
+            targetUrl = "https://cdn.media.example.test/hls/ep1.m3u8",
+            contextUrl = "https://media.example.test/watch/ep1"
         )
         assertNull(subHost["Cookie"])
         assertNull(subHost["Authorization"])
@@ -61,7 +61,7 @@ class MediaEngineContractTest {
     fun `host binding strips sensitive credentials for untrusted third party domains`() {
         val headers = mapOf(
             "User-Agent" to "Mozilla/5.0",
-            "Referer" to "https://anikoto.cz/watch/ep1",
+            "Referer" to "https://media.example.test/watch/ep1",
             "Cookie" to "session_id=secret123",
             "Authorization" to "Bearer token456"
         )
@@ -69,14 +69,14 @@ class MediaEngineContractTest {
         // Cross-domain target
         val crossDomain = HeaderValidation.bindHeadersToHost(
             headers = headers,
-            targetUrl = "https://thirdparty-tracker.org/video.mp4",
-            contextUrl = "https://anikoto.cz/watch/ep1"
+            targetUrl = "https://thirdparty.example.test/video.mp4",
+            contextUrl = "https://media.example.test/watch/ep1"
         )
 
         assertNull("Cookie must be stripped on cross-origin", crossDomain["Cookie"])
         assertNull("Authorization must be stripped on cross-origin", crossDomain["Authorization"])
         assertEquals("Mozilla/5.0", crossDomain["User-Agent"])
-        assertEquals("https://anikoto.cz/watch/ep1", crossDomain["Referer"])
+        assertEquals("https://media.example.test/watch/ep1", crossDomain["Referer"])
     }
 
     @Test
@@ -91,20 +91,20 @@ class MediaEngineContractTest {
     fun `media handoff context holds required download metadata`() {
         val target = File("/tmp/output.mp4")
         val context = MediaHandoffContext(
-            url = "https://anikoto.cz/stream.m3u8",
+            url = "https://media.example.test/stream.m3u8",
             mediaKind = EngineMediaKind.HLS,
-            headers = mapOf("Referer" to "https://anikoto.cz/watch/ep1"),
+            headers = mapOf("Referer" to "https://media.example.test/watch/ep1"),
             title = "Episode 1",
             stagingOutputFile = target,
             durationSeconds = 1420.5,
             expectedHeight = 1080,
-            originalPageUrl = "https://anikoto.cz/watch/ep1"
+            originalPageUrl = "https://media.example.test/watch/ep1"
         )
 
-        assertEquals("https://anikoto.cz/stream.m3u8", context.url)
+        assertEquals("https://media.example.test/stream.m3u8", context.url)
         assertEquals(EngineMediaKind.HLS, context.mediaKind)
         assertEquals(1080, context.expectedHeight)
         assertEquals(1420.5, context.durationSeconds!!, 0.001)
-        assertEquals("https://anikoto.cz/watch/ep1", context.originalPageUrl)
+        assertEquals("https://media.example.test/watch/ep1", context.originalPageUrl)
     }
 }

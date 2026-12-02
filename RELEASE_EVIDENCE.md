@@ -344,7 +344,7 @@ This validates the marker syntax and output shape, not the bundled Android runti
 
 ## Confirmed media-stage classification correction
 
-The MissAV report was traced to two interacting sources:
+The muxed-stream classification report was traced to two interacting sources:
 
 1. `DownloadSizeTracker` treated any >5% change in yt-dlp's reported total as a new stream. A single muxed file whose approximate total moved from about 3.61 GiB to 4.66 GiB therefore incremented the stream index.
 2. `VrkaDownloadManager` inferred the stage from the requested mode and stream index: the first stream was assumed video and every later index was assumed audio. A revised denominator therefore changed a video transfer to “Downloading audio.”
@@ -355,7 +355,7 @@ The exact packaged yt-dlp script (`2025.11.12`, extracted from the bundled AAR) 
 
 `__VRKA_STREAM__3000|mp4|NA|NA|1080`
 
-It was classified as video, not audio. The repository’s MissAV domain probe was Cloudflare-blocked (`HTTP 403`), so no live MissAV transfer could be executed in this environment.
+It was classified as video, not audio. Live external site probes blocked by anti-bot HTTP 403 challenges were not executed in this offline environment.
 
 ## Failure-only URL diagnostics
 

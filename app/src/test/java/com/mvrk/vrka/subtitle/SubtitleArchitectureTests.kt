@@ -181,7 +181,7 @@ class SubtitleArchitectureTests {
     fun testBrowserSubtitleEventParsing() {
         val candidate = BrowserSubtitleCandidate(
             url = "https://stream.example.com/sub/ep1_en.vtt",
-            pageUrl = "https://anikoto.cz/watch/1",
+            pageUrl = "https://media.example.test/watch/1",
             language = "cs",
             label = "Czech",
             format = "vtt",
@@ -209,14 +209,14 @@ class SubtitleArchitectureTests {
 
         val event = SubtitleEvent(
             type = SubtitleEventType.SUBTITLE_DISCOVERED,
-            url = "https://anikoto.cz/subtitles/1.vtt",
+            url = "https://media.example.test/subtitles/1.vtt",
             language = "cs",
             format = "vtt",
             source = "network",
         )
         manager.recordEvent(event)
         assertEquals(1, manager.events.value.size)
-        assertEquals("https://anikoto.cz/subtitles/1.vtt", manager.events.value.first().url)
+        assertEquals("https://media.example.test/subtitles/1.vtt", manager.events.value.first().url)
         assertEquals("cs", manager.events.value.first().language)
     }
 
