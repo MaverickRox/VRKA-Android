@@ -30,6 +30,69 @@
 
 **VRKA Android** is the native Kotlin and Jetpack Compose mobile counterpart of desktop [**VRKA**](https://github.com/MaverickRox/VRKA). All media extraction, stream remuxing, and optional local transcoding run on your device using bundled `yt-dlp`, `FFmpeg`, and a private Mozilla `GeckoView` session. There are no application analytics, ad SDKs, or telemetry — see [Privacy & Network Transparency](docs/PRIVACY_NETWORK.md) for details.
 
+## Screenshots
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/01-download-screen.jpg" width="220" alt="Download screen with yt-dlp ready status" /><br />
+        <sub><b>Download</b></sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/02-playlist-selection.jpg" width="220" alt="Playlist selection dialog" /><br />
+        <sub><b>Playlist selection</b></sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/03-download-confirmation.jpg" width="220" alt="Download confirmation dialog" /><br />
+        <sub><b>Download confirmation</b></sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/04-video-options.jpg" width="220" alt="Video download options" /><br />
+        <sub><b>Video options</b></sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/05-audio-options.jpg" width="220" alt="Audio download options" /><br />
+        <sub><b>Audio options</b></sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/06-download-queue.jpg" width="220" alt="Active download queue" /><br />
+        <sub><b>Download queue</b></sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/07-live-alert-lockscreen.jpg" width="220" alt="Full Android lock screen showing VRKA Live Alert progress" /><br />
+        <sub><b>Lock-screen Live Alert</b></sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/08-download-history.jpg" width="220" alt="Completed download history" /><br />
+        <sub><b>Download history</b></sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/09-settings.jpg" width="220" alt="Settings hub" /><br />
+        <sub><b>Settings</b></sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/10-components-and-updates.jpg" width="220" alt="Components and updates status" /><br />
+        <sub><b>Components and updates</b></sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/11-browser-fallback.jpg" width="220" alt="GeckoView Browser Fallback observing one media stream on a demo page" /><br />
+        <sub><b>Browser Fallback</b></sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/12-advanced-settings.jpg" width="220" alt="Advanced settings and verified yt-dlp build" /><br />
+        <sub><b>Advanced settings</b></sub>
+      </td>
+    </tr>
+  </table>
+</div>
+
 ## Features
 
 - **Video, audio & playlists:** Download video (`Best available` up to `2160p`, `Prefer 60 FPS`) or audio (`MP3`, `Opus`, `WAV`), trim sections, embed subtitles, and queue bounded playlists or single videos from composite links.
@@ -42,79 +105,81 @@
 ## How it works
 
 ```mermaid
-flowchart TD
-    URL["Media URL"] --> YTDLP["Normal yt-dlp Extraction"]
-    URL -->|"Eligible direct file URL"| HTTP["Direct HTTP Downloader<br/>(Multi-connection if range & validators pass;<br/>otherwise sequential HTTP)"]
-    YTDLP -->|"Recoverable failure"| FB["Browser Fallback<br/>(Private GeckoView + uBlock Origin + Media Detector)"]
-    FB -->|"User verification if prompted<br/>(no protection bypass)"| RANK["Observe, Validate & Rank Candidates"]
-    RANK -->|"DIRECT / HLS / DASH"| YTDLP_FB["yt-dlp Transfer"]
-    YTDLP --> PROC["Optional FFmpeg Processing & Output Validation"]
-    YTDLP_FB --> PROC
-    HTTP --> PROC
-    PROC --> PUB["Publish to Downloads (MediaStore / SAF)"]
-    PUB --> UI["Queue, History & Notifications"]
+flowchart TB
+    URL(["Media URL submitted"]) --> ROUTE{"Input type?"}
+
+    subgraph INPUT["Input and routing"]
+      direction TB
+      ROUTE
+      DIRECT["Direct file URL"]
+      PAGE["Media page URL"]
+      ROUTE -->|"Direct file"| DIRECT
+      ROUTE -->|"Page URL"| PAGE
+    end
+
+    subgraph EXTRACT["Extraction and Browser Fallback"]
+      direction TB
+      YTDLP["yt-dlp extraction"]
+      EXTRACTED{"Extraction successful?"}
+      PAGE --> YTDLP --> EXTRACTED
+      GECKO["Private GeckoView session"]
+      EXT["uBlock Origin + media detector"]
+      HUMAN{"Human verification needed?"}
+      USER["User completes verification"]
+      CAND["Observe, validate and rank candidates"]
+      YTDLPFB["yt-dlp transfer for DIRECT / HLS / DASH"]
+      EXTRACTED -->|"Yes"| YTDLPTRANSFER["yt-dlp download"]
+      EXTRACTED -->|"No"| GECKO --> EXT --> HUMAN
+      HUMAN -->|"Yes"| USER --> CAND
+      HUMAN -->|"No"| CAND
+      CAND --> YTDLPFB
+    end
+
+    subgraph TRANSFER["Transfer and processing"]
+      direction TB
+      RANGE{"Ranges and validators supported?"}
+      MULTI["Multi-connection HTTP"]
+      SEQ["Sequential HTTP"]
+      DIRECT --> RANGE
+      RANGE -->|"Yes"| MULTI
+      RANGE -->|"No"| SEQ
+      COMPLETE["Completed media"]
+      YTDLPTRANSFER --> COMPLETE
+      YTDLPFB --> COMPLETE
+      MULTI --> COMPLETE
+      SEQ --> COMPLETE
+      PROCESS{"Media processing needed?"}
+      FFMPEG["FFmpeg merge / thumbnail / conversion"]
+      VALIDATE["Validate output"]
+      COMPLETE --> PROCESS
+      PROCESS -->|"Yes"| FFMPEG --> VALIDATE
+      PROCESS -->|"No"| VALIDATE
+    end
+
+    subgraph PUBLISH["Publishing and app state"]
+      direction TB
+      DEST["MediaStore / Downloads or SAF"]
+      STATE["Queue, resume state and History"]
+      NOTICE["Progress and completion notifications"]
+      VALIDATE --> DEST --> STATE
+      STATE --> NOTICE
+    end
+
+    classDef input fill:#eee7ff,stroke:#8054d6,color:#241044,stroke-width:1.5px;
+    classDef extract fill:#f1eaff,stroke:#8b5cf6,color:#2e1065,stroke-width:1.5px;
+    classDef transfer fill:#e8f2ff,stroke:#5485c7,color:#102b4c,stroke-width:1.5px;
+    classDef success fill:#e5f6ec,stroke:#299764,color:#123d2a,stroke-width:1.5px;
+    classDef decision fill:#fff4d9,stroke:#c28a27,color:#51370d,stroke-width:1.5px;
+    class URL,DIRECT,PAGE input;
+    class YTDLP,GECKO,EXT,USER,CAND,YTDLPFB,YTDLPTRANSFER extract;
+    class RANGE,PROCESS,MULTI,SEQ,COMPLETE,FFMPEG,VALIDATE transfer;
+    class DEST,STATE,NOTICE success;
+    class ROUTE,EXTRACTED,HUMAN decision;
+    style INPUT fill:#faf7ff,stroke:#9b7ad8,stroke-width:1px,color:#39215f;
+    style EXTRACT fill:#fbf8ff,stroke:#9b7ad8,stroke-width:1px,color:#39215f;
+    style TRANSFER fill:#f6f9ff,stroke:#7c9bc7,stroke-width:1px,color:#1e3a5f;
+    style PUBLISH fill:#f4fbf7,stroke:#69a987,stroke-width:1px,color:#164b32;
 ```
-
-## Screenshots
-
-<div align="center">
-  <table>
-    <tr>
-      <td align="center" width="33%">
-        <img src="docs/screenshots/01-playlist-selection.jpg" width="220" alt="Playlist selection dialog" /><br />
-        <sub><b>Playlist selection</b></sub>
-      </td>
-      <td align="center" width="33%">
-        <img src="docs/screenshots/02-download-confirmation.jpg" width="220" alt="Download confirmation dialog" /><br />
-        <sub><b>Download confirmation</b></sub>
-      </td>
-      <td align="center" width="33%">
-        <img src="docs/screenshots/04-video-options.jpg" width="220" alt="Video download options" /><br />
-        <sub><b>Video options</b></sub>
-      </td>
-    </tr>
-    <tr>
-      <td align="center" width="33%">
-        <img src="docs/screenshots/05-audio-options.jpg" width="220" alt="Audio download options" /><br />
-        <sub><b>Audio options</b></sub>
-      </td>
-      <td align="center" width="33%">
-        <img src="docs/screenshots/06-settings.jpg" width="220" alt="Settings hub" /><br />
-        <sub><b>Settings</b></sub>
-      </td>
-      <td align="center" width="33%">
-        <img src="docs/screenshots/07-components-and-updates.jpg" width="220" alt="Components and updates status" /><br />
-        <sub><b>Components and updates</b></sub>
-      </td>
-    </tr>
-    <tr>
-      <td align="center" width="33%">
-        <img src="docs/screenshots/08-download-queue.jpg" width="220" alt="Active download queue" /><br />
-        <sub><b>Download queue</b></sub>
-      </td>
-      <td align="center" width="33%">
-        <img src="docs/screenshots/09-live-alert.jpg" width="220" alt="Android Live download alert" /><br />
-        <sub><b>Live download alert</b></sub>
-      </td>
-      <td align="center" width="33%">
-        <img src="docs/screenshots/10-download-history.jpg" width="220" alt="Completed download history" /><br />
-        <sub><b>Download history</b></sub>
-      </td>
-    </tr>
-  </table>
-  <table>
-    <tr>
-      <td align="center" width="50%">
-        <img src="docs/screenshots/11-browser-fallback.jpg" width="220" alt="Browser Fallback media detection" /><br />
-        <sub><b>Browser Fallback media detection</b></sub>
-      </td>
-      <td align="center" width="50%">
-        <img src="docs/screenshots/12-advanced-settings.jpg" width="220" alt="Advanced settings and verified yt-dlp build" /><br />
-        <sub><b>Advanced settings</b></sub>
-      </td>
-    </tr>
-  </table>
-</div>
 
 ## Download
 
