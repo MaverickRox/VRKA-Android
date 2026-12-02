@@ -421,13 +421,15 @@ class ReleaseManifestVerifierTest {
         }
     }
 
+    private fun archivedManifestFile(fileName: String): File? = listOf(
+        File("release-manifests/$fileName"),
+        File("../release-manifests/$fileName"),
+        File("../../release-manifests/$fileName"),
+    ).firstOrNull { it.exists() }
+
     @Test
     fun publishedManifestDetachedSignatureVerifiesWithPinnedPublicKey() {
-        val manifestFile = listOf(
-            File("VRKA-Android-v5.1.0.manifest.json"),
-            File("../VRKA-Android-v5.1.0.manifest.json"),
-            File("../../VRKA-Android-v5.1.0.manifest.json"),
-        ).firstOrNull { it.exists() }
+        val manifestFile = archivedManifestFile("VRKA-Android-v5.1.0.manifest.json")
         assertNotNull("The published v5.1.0 manifest must be present in the repository", manifestFile)
         val signatureFile = File(manifestFile!!.path + ".asc")
         assertTrue("The published detached signature must be present", signatureFile.exists())
@@ -455,11 +457,7 @@ class ReleaseManifestVerifierTest {
 
     @Test
     fun publishedV511ManifestDetachedSignatureVerifiesWithPinnedPublicKey() {
-        val manifestFile = listOf(
-            File("VRKA-Android-v5.1.1.manifest.json"),
-            File("../VRKA-Android-v5.1.1.manifest.json"),
-            File("../../VRKA-Android-v5.1.1.manifest.json"),
-        ).firstOrNull { it.exists() }
+        val manifestFile = archivedManifestFile("VRKA-Android-v5.1.1.manifest.json")
         assertNotNull("The published v5.1.1 manifest must be present in the repository", manifestFile)
         val signatureFile = File(manifestFile!!.path + ".asc")
         assertTrue("The published detached signature must be present", signatureFile.exists())
@@ -489,11 +487,7 @@ class ReleaseManifestVerifierTest {
 
     @Test
     fun publishedV512ManifestDetachedSignatureVerifiesWithPinnedPublicKey() {
-        val manifestFile = listOf(
-            File("VRKA-Android-v5.1.2.manifest.json"),
-            File("../VRKA-Android-v5.1.2.manifest.json"),
-            File("../../VRKA-Android-v5.1.2.manifest.json"),
-        ).firstOrNull { it.exists() }
+        val manifestFile = archivedManifestFile("VRKA-Android-v5.1.2.manifest.json")
         assertNotNull("The published v5.1.2 manifest must be present in the repository", manifestFile)
         val signatureFile = File(manifestFile!!.path + ".asc")
         assertTrue("The published detached signature must be present", signatureFile.exists())
@@ -523,11 +517,7 @@ class ReleaseManifestVerifierTest {
 
     @Test
     fun publishedV513ManifestDetachedSignatureVerifiesWithPinnedPublicKey() {
-        val manifestFile = listOf(
-            File("VRKA-Android-v5.1.3.manifest.json"),
-            File("../VRKA-Android-v5.1.3.manifest.json"),
-            File("../../VRKA-Android-v5.1.3.manifest.json"),
-        ).firstOrNull { it.exists() }
+        val manifestFile = archivedManifestFile("VRKA-Android-v5.1.3.manifest.json")
         assertNotNull("The v5.1.3 manifest must be present in the repository", manifestFile)
         val signatureFile = File(manifestFile!!.path + ".asc")
         assertTrue("The detached signature must be present", signatureFile.exists())
@@ -558,11 +548,7 @@ class ReleaseManifestVerifierTest {
 
     @Test
     fun publishedV514ManifestDetachedSignatureVerifiesWithPinnedPublicKey() {
-        val manifestFile = listOf(
-            File("VRKA-Android-v5.1.4.manifest.json"),
-            File("../VRKA-Android-v5.1.4.manifest.json"),
-            File("../../VRKA-Android-v5.1.4.manifest.json"),
-        ).firstOrNull { it.exists() }
+        val manifestFile = archivedManifestFile("VRKA-Android-v5.1.4.manifest.json")
         assertNotNull("The v5.1.4 manifest must be present in the repository", manifestFile)
         val signatureFile = File(manifestFile!!.path + ".asc")
         assertTrue("The detached signature must be present", signatureFile.exists())
@@ -593,11 +579,7 @@ class ReleaseManifestVerifierTest {
 
     @Test
     fun publishedV520ManifestDetachedSignatureVerifiesWithPinnedPublicKey() {
-        val manifestFile = listOf(
-            File("VRKA-Android-v5.2.0.manifest.json"),
-            File("../VRKA-Android-v5.2.0.manifest.json"),
-            File("../../VRKA-Android-v5.2.0.manifest.json"),
-        ).firstOrNull { it.exists() }
+        val manifestFile = archivedManifestFile("VRKA-Android-v5.2.0.manifest.json")
         assertNotNull("The v5.2.0 manifest must be present in the repository", manifestFile)
         val signatureFile = File(manifestFile!!.path + ".asc")
         assertTrue("The detached signature must be present", signatureFile.exists())
@@ -630,11 +612,7 @@ class ReleaseManifestVerifierTest {
 
     @Test
     fun testValidV511ToV512UpgradeAcceptedByManifestVerifier() {
-        val manifestFile = listOf(
-            File("VRKA-Android-v5.1.2.manifest.json"),
-            File("../VRKA-Android-v5.1.2.manifest.json"),
-            File("../../VRKA-Android-v5.1.2.manifest.json"),
-        ).firstOrNull { it.exists() }
+        val manifestFile = archivedManifestFile("VRKA-Android-v5.1.2.manifest.json")
         assertNotNull("The published v5.1.2 manifest must be present in the repository", manifestFile)
         val signatureFile = File(manifestFile!!.path + ".asc")
         val manifestBytes = manifestFile.readBytes()
@@ -659,11 +637,7 @@ class ReleaseManifestVerifierTest {
 
     @Test
     fun testManifestVerifierRejectsLowerVersionDowngrade() {
-        val manifestFile = listOf(
-            File("VRKA-Android-v5.1.2.manifest.json"),
-            File("../VRKA-Android-v5.1.2.manifest.json"),
-            File("../../VRKA-Android-v5.1.2.manifest.json"),
-        ).firstOrNull { it.exists() }
+        val manifestFile = archivedManifestFile("VRKA-Android-v5.1.2.manifest.json")
         assertNotNull(manifestFile)
         val signatureFile = File(manifestFile!!.path + ".asc")
         val manifestBytes = manifestFile.readBytes()
@@ -705,11 +679,7 @@ class ReleaseManifestVerifierTest {
 
     @Test
     fun testManifestVerifierRejectsRevisionRollback() {
-        val manifestFile = listOf(
-            File("VRKA-Android-v5.1.2.manifest.json"),
-            File("../VRKA-Android-v5.1.2.manifest.json"),
-            File("../../VRKA-Android-v5.1.2.manifest.json"),
-        ).firstOrNull { it.exists() }
+        val manifestFile = archivedManifestFile("VRKA-Android-v5.1.2.manifest.json")
         assertNotNull(manifestFile)
         val signatureFile = File(manifestFile!!.path + ".asc")
         val manifestBytes = manifestFile.readBytes()
@@ -735,11 +705,7 @@ class ReleaseManifestVerifierTest {
 
     @Test
     fun testManifestVerifierRejectsInvalidPackageOrTagMetadata() {
-        val manifestFile = listOf(
-            File("VRKA-Android-v5.1.2.manifest.json"),
-            File("../VRKA-Android-v5.1.2.manifest.json"),
-            File("../../VRKA-Android-v5.1.2.manifest.json"),
-        ).firstOrNull { it.exists() }
+        val manifestFile = archivedManifestFile("VRKA-Android-v5.1.2.manifest.json")
         assertNotNull(manifestFile)
         val signatureFile = File(manifestFile!!.path + ".asc")
         val manifestBytes = manifestFile.readBytes()

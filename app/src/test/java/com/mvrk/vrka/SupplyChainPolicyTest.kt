@@ -259,4 +259,15 @@ class SupplyChainPolicyTest {
         assertTrue(engineBrowserSection.contains("runtime_owner_label"))
         assertFalse(AppSettings().customRuntimesEnabled)
     }
+
+    @Test
+    fun archivedReleaseManifestsAndSignaturesAreComplete() {
+        val versions = listOf("5.1.0", "5.1.1", "5.1.2", "5.1.3", "5.1.4", "5.1.5", "5.2.0")
+        for (version in versions) {
+            val manifest = File(root(), "release-manifests/VRKA-Android-v$version.manifest.json")
+            val signature = File(root(), "release-manifests/VRKA-Android-v$version.manifest.json.asc")
+            assertTrue("Missing archived manifest for v$version", manifest.exists() && manifest.length() > 0L)
+            assertTrue("Missing archived signature for v$version", signature.exists() && signature.length() > 0L)
+        }
+    }
 }

@@ -39,6 +39,8 @@
 - **Notifications & themeable UI:** Supports Android 16 Live Alerts and classic progress notifications, Light/Dark/AMOLED themes, `Space Mono` or system font, and 14 languages (including Arabic RTL).
 - **Verified updates:** Built-in OpenPGP-verified app updates plus in-app updates for `yt-dlp` and `uBlock Origin` (with optional SHA-256-pinned custom `yt-dlp` builds).
 
+<!-- Screenshots gallery: add 3x3 responsive <table> with 9 genuine screenshots (Download, Format selection, Queue, Browser Fallback, Download progress, History, Settings hub, Components & Updates, About) once provided by the owner. -->
+
 ## Download
 
 - **GitHub Releases:** Download the signed APK and checksums from [Latest Release](https://github.com/MaverickRox/VRKA-Android/releases/latest) (or browse [all releases](https://github.com/MaverickRox/VRKA-Android/releases)).
