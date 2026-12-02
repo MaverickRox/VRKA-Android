@@ -39,7 +39,82 @@
 - **Notifications & themeable UI:** Supports Android 16 Live Alerts and classic progress notifications, Light/Dark/AMOLED themes, `Space Mono` or system font, and 14 languages (including Arabic RTL).
 - **Verified updates:** Built-in OpenPGP-verified app updates plus in-app updates for `yt-dlp` and `uBlock Origin` (with optional SHA-256-pinned custom `yt-dlp` builds).
 
-<!-- Screenshots gallery: add 3x3 responsive <table> with 9 genuine screenshots (Download, Format selection, Queue, Browser Fallback, Download progress, History, Settings hub, Components & Updates, About) once provided by the owner. -->
+## How it works
+
+```mermaid
+flowchart TD
+    URL["Media URL"] --> YTDLP["Normal yt-dlp Extraction"]
+    URL -->|"Eligible direct file URL"| HTTP["Direct HTTP Downloader<br/>(Multi-connection if range & validators pass;<br/>otherwise sequential HTTP)"]
+    YTDLP -->|"Recoverable failure"| FB["Browser Fallback<br/>(Private GeckoView + uBlock Origin + Media Detector)"]
+    FB -->|"User verification if prompted<br/>(no protection bypass)"| RANK["Observe, Validate & Rank Candidates"]
+    RANK -->|"DIRECT / HLS / DASH"| YTDLP_FB["yt-dlp Transfer"]
+    YTDLP --> PROC["Optional FFmpeg Processing & Output Validation"]
+    YTDLP_FB --> PROC
+    HTTP --> PROC
+    PROC --> PUB["Publish to Downloads (MediaStore / SAF)"]
+    PUB --> UI["Queue, History & Notifications"]
+```
+
+## Screenshots
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/01-playlist-selection.jpg" width="220" alt="Playlist selection dialog" /><br />
+        <sub><b>Playlist selection</b></sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/02-download-confirmation.jpg" width="220" alt="Download confirmation dialog" /><br />
+        <sub><b>Download confirmation</b></sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/04-video-options.jpg" width="220" alt="Video download options" /><br />
+        <sub><b>Video options</b></sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/05-audio-options.jpg" width="220" alt="Audio download options" /><br />
+        <sub><b>Audio options</b></sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/06-settings.jpg" width="220" alt="Settings hub" /><br />
+        <sub><b>Settings</b></sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/07-components-and-updates.jpg" width="220" alt="Components and updates status" /><br />
+        <sub><b>Components and updates</b></sub>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/08-download-queue.jpg" width="220" alt="Active download queue" /><br />
+        <sub><b>Download queue</b></sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/09-live-alert.jpg" width="220" alt="Android Live download alert" /><br />
+        <sub><b>Live download alert</b></sub>
+      </td>
+      <td align="center" width="33%">
+        <img src="docs/screenshots/10-download-history.jpg" width="220" alt="Completed download history" /><br />
+        <sub><b>Download history</b></sub>
+      </td>
+    </tr>
+  </table>
+  <table>
+    <tr>
+      <td align="center" width="50%">
+        <img src="docs/screenshots/11-browser-fallback.jpg" width="220" alt="Browser Fallback media detection" /><br />
+        <sub><b>Browser Fallback media detection</b></sub>
+      </td>
+      <td align="center" width="50%">
+        <img src="docs/screenshots/12-advanced-settings.jpg" width="220" alt="Advanced settings and verified yt-dlp build" /><br />
+        <sub><b>Advanced settings</b></sub>
+      </td>
+    </tr>
+  </table>
+</div>
 
 ## Download
 
