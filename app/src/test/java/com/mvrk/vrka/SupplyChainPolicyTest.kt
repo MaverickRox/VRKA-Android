@@ -381,9 +381,12 @@ class SupplyChainPolicyTest {
             File(root(), "app/src/androidTest").walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
 
         val unexpected = mutableListOf<String>()
+        val bareHostRegex = Regex("""(?<![A-Za-z0-9_.])[a-z0-9-]{3,}\.(cz|ws|top|boats|guru|xxx|sx|cc|ru|club|xyz|vip|fun)\b""")
+        val kotlinTextSegmentRegex = Regex(""""[^"]*"|//.*""")
         for (file in filesToCheck) {
             if (!file.exists()) continue
             val rel = file.relativeTo(root()).path.replace('\\', '/')
+            val isKotlin = file.extension == "kt"
             val lines = file.readLines(Charsets.UTF_8)
             lines.forEachIndexed { idx, line ->
                 val lineNum = idx + 1
@@ -405,6 +408,21 @@ class SupplyChainPolicyTest {
                     val ip = match.value
                     if (allowedIpv4Prefixes.none { ip == it || ip.startsWith(it) }) {
                         unexpected += "$rel:$lineNum [IPv4]"
+                    }
+                }
+                val hostSearchTargets = if (isKotlin) {
+                    kotlinTextSegmentRegex.findAll(line).map {
+                        it.value.replace(Regex("""\$\{[^}]*\}"""), " ")
+                    }.toList()
+                } else {
+                    listOf(line)
+                }
+                for (segment in hostSearchTargets) {
+                    for (match in bareHostRegex.findAll(segment)) {
+                        val host = match.value.lowercase()
+                        if (host !in allowedHosts) {
+                            unexpected += "$rel:$lineNum [HOST]"
+                        }
                     }
                 }
             }
