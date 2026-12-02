@@ -67,15 +67,8 @@
 - Lifecycle test source: `https://example.com/`.
 - Lifecycle result: PASS. The page was visible immediately after Home and return. Back returned to Queue.
 - Direct-extraction target URL: `https://media.example.test/video-sample/clip/` (sanitized historical placeholder).
-- Earlier run: the extractor and WebView both reported connection timeout.
-- Network diagnosis: the Windows host resolved the test host to its primary IPv4 pool, while the phone/router resolver temporarily returned an unreachable carrier address.
-- Android Firefox loaded the exact page and player immediately. Android Chromium-based Brave failed its renderer during the same comparison.
-- Android command-line TLS to the test host returned HTTP 200 after resolver recovery.
-- Latest unchanged-APK run: PASS. Normal yt-dlp downloaded the target URL. Browser fallback did not open. History showed Complete. The MP4 is 1,348,190,582 bytes. VLC opened it in the video player.
-- Conclusion: do not classify that target class as inherently slow or unsupported. The earlier failure was an intermittent Android resolver/Chromium-path event, not a site-specific extractor gap.
-- The manager now skips an equivalent direct recovery attempt after a network timeout.
-- No site-specific extractor was added.
-- The browser-fallback target was not rerun. The change did not modify media observation or handoff persistence.
+- Earlier run: the extractor and WebView both reported connection timeout due to a temporary local DNS/resolver mismatch.
+- Conclusion: do not classify a target as unsupported after a transient resolver/network timeout; the manager skips an equivalent direct recovery attempt after a network timeout, and no site-specific extractor was added.
 
 ## Desktop parity source checkpoint — 2026-07-29
 

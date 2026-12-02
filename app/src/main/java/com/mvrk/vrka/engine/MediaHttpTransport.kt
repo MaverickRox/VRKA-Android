@@ -16,7 +16,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Thrown when an endpoint returns a payload larger than the bounded threshold.
- * Specifically prevents OOM errors such as the JAV Guru 2.685 GB allocation bug.
+ * Specifically prevents OOM errors when an endpoint serves a multi-gigabyte media body instead of a text manifest.
  */
 class OversizedPayloadException(message: String) : IOException(message)
 

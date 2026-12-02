@@ -32,7 +32,7 @@ class BoundedMemoryTransportTest {
 
     @Test
     fun `fetchTextBounded throws OversizedPayloadException when Content-Length is 2_685 GB without allocating heap`() = runBlocking {
-        // Simulates the exact JAV Guru failure where an endpoint served a 2.685 GB media payload instead of a text playlist
+        // Simulates a misconfigured endpoint serving a 2.685 GB media payload instead of a text playlist
         val mockClient = OkHttpClient.Builder()
             .addInterceptor { chain ->
                 Response.Builder()

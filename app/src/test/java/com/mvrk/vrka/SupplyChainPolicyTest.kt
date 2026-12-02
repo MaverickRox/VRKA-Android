@@ -282,6 +282,7 @@ class SupplyChainPolicyTest {
             "addons.mozilla.org",
             "services.addons.mozilla.org",
             "product-details.mozilla.org",
+            "maven.mozilla.org",
             "wiki.mozilla.org",
             "www.mozilla.org",
             "developer.mozilla.org",
@@ -354,6 +355,18 @@ class SupplyChainPolicyTest {
             "device-test.vrka",
         )
         val urlRegex = Regex("""https?://([A-Za-z0-9.-]+\.[A-Za-z]{2,})""")
+        val ipv4Regex = Regex("""\b((?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\b""")
+        val allowedIpv4Prefixes = listOf(
+            "127.0.0.1",
+            "0.0.0.0",
+            "10.0.2.2",
+            "192.0.2.",
+            "198.51.100.",
+            "203.0.113.",
+            "1.2.3.4",
+            "2.5.4.",
+            "1.3.6.",
+        )
         val filesToCheck = listOf(
             "README.md",
             "CHANGELOG.md",
@@ -362,29 +375,42 @@ class SupplyChainPolicyTest {
             "TEST_RESULTS.md",
             "DEVICE_VALIDATION.md",
         ).map { File(root(), it) } +
-            File(root(), "app/src/test").walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
+            File(root(), "docs").walkTopDown().filter { it.isFile && it.extension == "md" }.toList() +
+            File(root(), "fastlane").walkTopDown().filter { it.isFile && it.extension == "txt" }.toList() +
+            File(root(), "app/src/test").walkTopDown().filter { it.isFile && it.extension == "kt" }.toList() +
+            File(root(), "app/src/androidTest").walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
 
         val unexpected = mutableListOf<String>()
         for (file in filesToCheck) {
             if (!file.exists()) continue
-            val content = file.readText(Charsets.UTF_8)
-            for (match in urlRegex.findAll(content)) {
-                val host = match.groupValues[1].lowercase()
-                val isReserved = host.endsWith(".example.com") ||
-                    host.endsWith(".example.org") ||
-                    host.endsWith(".example.net") ||
-                    host.endsWith(".example.test") ||
-                    host.endsWith(".example") ||
-                    host.endsWith(".test") ||
-                    host.endsWith(".invalid") ||
-                    host.endsWith(".local")
-                if (!isReserved && host !in allowedHosts) {
-                    unexpected += "${file.relativeTo(root()).path}: $host"
+            val rel = file.relativeTo(root()).path.replace('\\', '/')
+            val lines = file.readLines(Charsets.UTF_8)
+            lines.forEachIndexed { idx, line ->
+                val lineNum = idx + 1
+                for (match in urlRegex.findAll(line)) {
+                    val host = match.groupValues[1].lowercase()
+                    val isReserved = host.endsWith(".example.com") ||
+                        host.endsWith(".example.org") ||
+                        host.endsWith(".example.net") ||
+                        host.endsWith(".example.test") ||
+                        host.endsWith(".example") ||
+                        host.endsWith(".test") ||
+                        host.endsWith(".invalid") ||
+                        host.endsWith(".local")
+                    if (!isReserved && host !in allowedHosts) {
+                        unexpected += "$rel:$lineNum [URL]"
+                    }
+                }
+                for (match in ipv4Regex.findAll(line)) {
+                    val ip = match.value
+                    if (allowedIpv4Prefixes.none { ip == it || ip.startsWith(it) }) {
+                        unexpected += "$rel:$lineNum [IPv4]"
+                    }
                 }
             }
         }
         assertTrue(
-            "Unapproved external URLs found in docs/tests: ${unexpected.joinToString("; ")}",
+            "Unapproved external endpoints found in docs/tests: ${unexpected.joinToString("; ")}",
             unexpected.isEmpty(),
         )
     }
