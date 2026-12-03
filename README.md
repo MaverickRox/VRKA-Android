@@ -23,7 +23,7 @@
     &nbsp;
     <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="44" /></a>
   </p>
-  <p><sub>Available on <a href="https://orionstore.net/">Orion Store</a> (search <b>VRKA - Video Downloader</b>) • Listed in <a href="https://fmhy.net/mobile#android-youtube-apps">FMHY</a> (directory entry only, not an endorsement) • Open Source Alternatives submission pending review</sub></p>
+  <p><sub>Available on <a href="https://orionstore.net/">Orion Store</a> (search <b>VRKA - Video Downloader</b>) • Listed in <a href="https://fmhy.net/mobile#android-youtube-apps">FMHY</a> • Open Source Alternatives</sub></p>
 </div>
 
 ---
