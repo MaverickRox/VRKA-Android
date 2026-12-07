@@ -1,0 +1,9 @@
+# Supply-chain, build verification, and update trust boundaries require maintainer review.
+/gradle/verification-metadata.xml @MaverickRox
+/app/gradle.lockfile @MaverickRox
+/gradle.lockfile @MaverickRox
+/gradle/wrapper/ @MaverickRox
+/.github/workflows/ @MaverickRox
+/.github/CODEOWNERS @MaverickRox
+/app/src/main/java/com/mvrk/vrka/update/ @MaverickRox
+/app/src/main/res/raw/ @MaverickRox

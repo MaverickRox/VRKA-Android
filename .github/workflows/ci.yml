@@ -66,6 +66,16 @@ jobs:
         run: |
           git diff --exit-code -- app/gradle.lockfile gradle.lockfile
 
+      - name: Verify supply-chain policy and CODEOWNERS
+        run: |
+          test -s .github/CODEOWNERS
+          grep -q "/gradle/verification-metadata.xml" .github/CODEOWNERS
+          grep -q "/app/gradle.lockfile" .github/CODEOWNERS
+          grep -q "<verify-metadata>true</verify-metadata>" gradle/verification-metadata.xml
+          ! grep -qE "<ignored-keys|<trusted-key" gradle/verification-metadata.xml
+          python3 tools/generate_sbom.py --output app/build/outputs/sbom.cdx.json
+          test -s app/build/outputs/sbom.cdx.json
+
       - name: Upload devRelease R8 mapping artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

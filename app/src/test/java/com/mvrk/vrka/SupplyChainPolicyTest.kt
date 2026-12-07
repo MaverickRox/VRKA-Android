@@ -54,12 +54,20 @@ class SupplyChainPolicyTest {
         val metadata = File(root(), "gradle/verification-metadata.xml")
         assertTrue("Dependency verification metadata must be committed", metadata.isFile)
         val metadataText = metadata.readText(Charsets.UTF_8)
-        assertTrue(metadataText.contains("<verify-metadata>false</verify-metadata>"))
+        assertTrue(metadataText.contains("<verify-metadata>true</verify-metadata>"))
         assertTrue(metadataText.contains("<sha256 value="))
         assertFalse("Verification metadata must not bypass keys", metadataText.contains("<ignored-keys"))
         assertFalse("Verification metadata must not bypass via trusted-key wildcards", metadataText.contains("<trusted-key"))
         assertFalse("Verification metadata must not reference mavenLocal", metadataText.lowercase().contains("mavenlocal"))
         assertFalse("Lockfile must not reference mavenLocal", lockText.lowercase().contains("mavenlocal"))
+
+        val codeowners = File(root(), ".github/CODEOWNERS")
+        assertTrue("Supply-chain files must be protected by CODEOWNERS", codeowners.isFile)
+        val codeownersText = codeowners.readText(Charsets.UTF_8)
+        assertTrue(codeownersText.contains("/gradle/verification-metadata.xml"))
+        assertTrue(codeownersText.contains("/app/gradle.lockfile"))
+        assertTrue(codeownersText.contains("/gradle/wrapper/"))
+        assertTrue(codeownersText.contains("/.github/workflows/"))
     }
 
     @Test
@@ -87,6 +95,9 @@ class SupplyChainPolicyTest {
         assertTrue(workflow.contains("gradle/actions/wrapper-validation@"))
         assertTrue(workflow.contains("app/build/outputs/mapping/devRelease/mapping.txt"))
         assertTrue(workflow.contains("app/build/outputs/mapping/devRelease/mapping.sha256"))
+        assertTrue(workflow.contains("<verify-metadata>true</verify-metadata>"))
+        assertTrue(workflow.contains(".github/CODEOWNERS"))
+        assertTrue(File(root(), "tools/generate_sbom.py").isFile)
         val wrapperProps = text("gradle/wrapper/gradle-wrapper.properties")
         assertTrue(
             "Gradle wrapper must pin distributionSha256Sum",
