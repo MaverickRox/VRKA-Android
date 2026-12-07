@@ -584,4 +584,8 @@
     <string name="diag_reason_rate_limited">تم تحديد معدل الطلبات (HTTP 429)</string>
     <string name="diag_reason_verification_required">يتطلب التحقق من الموقع</string>
     <string name="diag_reason_withheld_headers">تعذّر تقييد نطاق ترويسات الاعتماد</string>
+    <string name="fallback_private_host_prompt">تحذير: هل تريد السماح لمضيف الشبكة الخاصة أو المحلية %1$s لهذا التنزيل؟</string>
+    <string name="fallback_cross_origin_cred_prompt">هل تريد إرسال بيانات الجلسة الملتقطة إلى المضيف الخارجي %1$s؟</string>
+    <string name="fallback_allow_once">السماح مرة واحدة</string>
+    <string name="fallback_block_destination">حظر</string>
 </resources>

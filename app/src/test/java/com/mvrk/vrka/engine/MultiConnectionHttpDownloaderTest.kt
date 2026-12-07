@@ -9,6 +9,7 @@ import com.mvrk.vrka.JobState
 import com.mvrk.vrka.MediaMode
 import com.mvrk.vrka.R
 import com.mvrk.vrka.SettingsRepository
+import com.mvrk.vrka.TestHttpsServerSupport
 import com.mvrk.vrka.VideoQuality
 import com.mvrk.vrka.storage.JobEntity
 import com.mvrk.vrka.storage.RoomDownloadSegmentStore
@@ -163,6 +164,7 @@ class MultiConnectionHttpDownloaderTest {
         val downloader = MultiConnectionHttpDownloader(
             segmentStore = segmentStore,
             minBytesPerConnection = 1024L,
+            allowLoopbackForTest = true,
         )
         val url = "http://127.0.0.1:${server.address.port}/clip.mp4"
         val result = downloader.download(
@@ -240,6 +242,7 @@ class MultiConnectionHttpDownloaderTest {
         val downloader = MultiConnectionHttpDownloader(
             segmentStore = segmentStore,
             minBytesPerConnection = 4096L,
+            allowLoopbackForTest = true,
         )
         val url = "http://127.0.0.1:${server.address.port}/resume.mp4"
         val progressBytesSeen = AtomicBoolean(false)
@@ -316,7 +319,7 @@ class MultiConnectionHttpDownloaderTest {
             ex.responseBody.use { it.write(body) }
         }
 
-        val downloader = MultiConnectionHttpDownloader(segmentStore = segmentStore)
+        val downloader = MultiConnectionHttpDownloader(segmentStore = segmentStore, allowLoopbackForTest = true)
         val url = "http://127.0.0.1:${server.address.port}/norange.mp4"
         val res = downloader.download(
             jobId = jobId,
@@ -342,7 +345,7 @@ class MultiConnectionHttpDownloaderTest {
         val originBSawAuth = AtomicBoolean(false)
         val originBSawCookie = AtomicBoolean(false)
 
-        val originB = startServer()
+        val originB = TestHttpsServerSupport.startHttpsServer().also { servers += it }
         originB.createContext("/cdn/video.mp4") { ex ->
             if (ex.requestHeaders.getFirst("Authorization") != null) originBSawAuth.set(true)
             if (ex.requestHeaders.getFirst("Cookie") != null) originBSawCookie.set(true)
@@ -363,22 +366,23 @@ class MultiConnectionHttpDownloaderTest {
             ex.responseBody.use { it.write(slice) }
         }
 
-        val originA = startServer()
+        val originA = TestHttpsServerSupport.startHttpsServer().also { servers += it }
         val originASawAuth = AtomicBoolean(false)
         originA.createContext("/redirect.mp4") { ex ->
             if (ex.requestHeaders.getFirst("Authorization") != null) originASawAuth.set(true)
-            ex.responseHeaders.add("Location", "http://127.0.0.1:${originB.address.port}/cdn/video.mp4")
+            ex.responseHeaders.add("Location", "https://127.0.0.1:${originB.address.port}/cdn/video.mp4")
             ex.sendResponseHeaders(302, -1)
             ex.close()
         }
 
-        val downloader = MultiConnectionHttpDownloader(
+        val downloader = TestHttpsServerSupport.testMultiDownloader(
             segmentStore = segmentStore,
             minBytesPerConnection = 1024L,
+            allowLoopback = true,
         )
         val res = downloader.download(
             jobId = jobId,
-            sourceUrl = "http://127.0.0.1:${originA.address.port}/redirect.mp4",
+            sourceUrl = "https://127.0.0.1:${originA.address.port}/redirect.mp4",
             pageUrl = null,
             baseHeaders = mapOf(
                 "Authorization" to "Bearer secret-token",
@@ -447,6 +451,7 @@ class MultiConnectionHttpDownloaderTest {
         val downloader = MultiConnectionHttpDownloader(
             segmentStore = segmentStore,
             minBytesPerConnection = 1024L,
+            allowLoopbackForTest = true,
         )
         val res = downloader.download(
             jobId = jobId,
@@ -529,6 +534,7 @@ class MultiConnectionHttpDownloaderTest {
         val downloader = MultiConnectionHttpDownloader(
             segmentStore = segmentStore,
             minBytesPerConnection = 1024L,
+            allowLoopbackForTest = true,
         )
         val res = downloader.download(
             jobId = jobId,
@@ -567,6 +573,7 @@ class MultiConnectionHttpDownloaderTest {
             segmentStore = segmentStore,
             minBytesPerConnection = 1024L,
             allowSequentialFallbackOnNoRange = true,
+            allowLoopbackForTest = true,
         )
         val res = downloader.download(
             jobId = jobId,
@@ -614,6 +621,7 @@ class MultiConnectionHttpDownloaderTest {
         val downloader = MultiConnectionHttpDownloader(
             segmentStore = segmentStore,
             minBytesPerConnection = 1024L,
+            allowLoopbackForTest = true,
         )
         val res = downloader.download(
             jobId = jobId,
@@ -678,6 +686,7 @@ class MultiConnectionHttpDownloaderTest {
             segmentStore = segmentStore,
             minBytesPerConnection = 1024L,
             sleeper = { ms -> sleeps += ms },
+            allowLoopbackForTest = true,
         )
         val okRes = downloader.download(
             jobId = jobId,

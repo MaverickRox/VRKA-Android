@@ -3,6 +3,7 @@ package com.mvrk.vrka.engine
 import com.mvrk.vrka.AudioFormat
 import com.mvrk.vrka.HeaderValidation
 import com.mvrk.vrka.MediaMode
+import com.mvrk.vrka.NetworkTargetPolicy
 import com.mvrk.vrka.PathGuards
 import com.mvrk.vrka.SettingsRepository
 import com.mvrk.vrka.storage.DownloadSegmentRecord
@@ -24,6 +25,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.RandomAccessFile
+import java.net.InetAddress
 import java.net.SocketTimeoutException
 import java.net.URI
 import java.nio.file.Files
@@ -166,12 +168,30 @@ internal class MultiConnectionCancellationHandle {
 
 internal class MultiConnectionHttpDownloader(
     private val segmentStore: DownloadSegmentStore,
-    private val client: OkHttpClient = defaultClient(),
+    client: OkHttpClient = defaultClient(),
     private val clock: () -> Long = System::currentTimeMillis,
     private val minBytesPerConnection: Long = DEFAULT_MIN_BYTES_PER_CONNECTION,
     private val sleeper: suspend (Long) -> Unit = { ms -> kotlinx.coroutines.delay(ms) },
     private val allowSequentialFallbackOnNoRange: Boolean = false,
+    private val allowLoopbackForTest: Boolean = false,
+    private val allowedPrivateHosts: Set<String> = emptySet(),
+    private val dnsResolver: (String) -> List<InetAddress> = { InetAddress.getAllByName(it).toList() },
 ) {
+    private val client: OkHttpClient = client.newBuilder()
+        .followRedirects(false)
+        .followSslRedirects(false)
+        .apply {
+            if (client.dns !is NetworkTargetPolicy.PinningDns) {
+                dns(
+                    NetworkTargetPolicy.PinningDns(
+                        resolver = dnsResolver,
+                        allowLoopback = allowLoopbackForTest,
+                        allowedPrivateHosts = allowedPrivateHosts,
+                    )
+                )
+            }
+        }
+        .build()
     private data class ResolvedProbe(
         val finalUrl: String,
         val scopedHeaders: Map<String, String>,
@@ -312,7 +332,7 @@ internal class MultiConnectionHttpDownloader(
                 deleteExistingPartFiles(stagingDirectory, existingSegments)
                 runCatching { segmentStore.deleteForJob(jobId) }
                 return@withContext MultiConnectionResult.Failed(
-                    error = HttpLinkExpiredException(initialOutcome.statusCode, initialOutcome.reason),
+                    error = initialOutcome.error ?: HttpLinkExpiredException(initialOutcome.statusCode, initialOutcome.reason),
                     detail = initialOutcome.reason,
                 )
             }
@@ -808,7 +828,7 @@ internal class MultiConnectionHttpDownloader(
         ) : ProbeOutcome()
         data class Fallback(val reason: String) : ProbeOutcome()
         data class LinkExpired(val statusCode: Int, val reason: String) : ProbeOutcome()
-        data class Failed(val statusCode: Int, val reason: String) : ProbeOutcome()
+        data class Failed(val statusCode: Int, val reason: String, val error: Throwable? = null) : ProbeOutcome()
         data object Paused : ProbeOutcome()
         data object Cancelled : ProbeOutcome()
     }
@@ -842,6 +862,9 @@ internal class MultiConnectionHttpDownloader(
         if (handle.stopReason == TransferStopReason.CANCELLED) return ProbeOutcome.Cancelled
 
         val hop = hopResult.getOrElse { err ->
+            if (err is SecurityException) {
+                return ProbeOutcome.Failed(403, err.message ?: "Blocked by network egress policy", err)
+            }
             return ProbeOutcome.Fallback("Endpoint probe failed before first byte: ${err.message ?: err::class.java.simpleName}")
         } ?: return ProbeOutcome.Cancelled
 
@@ -1120,16 +1143,28 @@ internal class MultiConnectionHttpDownloader(
         handle: MultiConnectionCancellationHandle,
     ): HopResponse? {
         var currentUrl = url
-        var currentHeaders = HeaderValidation.sanitizeHeaders(headers, stripTransportControlledHeaders = true)
+        var currentHeaders = HeaderValidation.stripCredentialsForCleartext(headers, url)
         var credentialsAllowed = true
 
         for (hop in 0..MAX_REDIRECTS) {
             if (handle.isStopped) return null
+            NetworkTargetPolicy.validateAndResolve(
+                rawUrl = currentUrl,
+                resolver = dnsResolver,
+                allowLoopback = allowLoopbackForTest,
+                allowedPrivateHosts = allowedPrivateHosts,
+            )
             val requestBuilder = Request.Builder().url(currentUrl)
-            HeaderValidation.sanitizeHeaders(currentHeaders, stripTransportControlledHeaders = true).forEach { (name, value) ->
+            HeaderValidation.stripCredentialsForCleartext(currentHeaders, currentUrl).forEach { (name, value) ->
                 requestBuilder.header(name, value)
             }
-            HeaderValidation.sanitizeHeaders(extraHeaders).forEach { (name, value) -> requestBuilder.header(name, value) }
+            HeaderValidation.stripCredentialsForCleartext(
+                extraHeaders,
+                currentUrl,
+                stripTransportControlledHeaders = false,
+            ).forEach { (name, value) ->
+                requestBuilder.header(name, value)
+            }
             if (method == "HEAD") {
                 requestBuilder.head()
             } else {
@@ -1151,7 +1186,13 @@ internal class MultiConnectionHttpDownloader(
                     throw IOException("Redirect without Location header")
                 }
                 val nextUrl = HeaderValidation.resolveRedirectUrl(currentUrl, location)
-                    ?: throw IOException("Rejected invalid or non-HTTP redirect")
+                    ?: throw SecurityException("Rejected invalid or non-HTTP redirect")
+                NetworkTargetPolicy.validateAndResolve(
+                    rawUrl = nextUrl,
+                    resolver = dnsResolver,
+                    allowLoopback = allowLoopbackForTest,
+                    allowedPrivateHosts = allowedPrivateHosts,
+                )
                 val (nextHeaders, nextCreds) = HeaderValidation.scopeHeadersForHop(
                     headers = currentHeaders,
                     fromUrl = currentUrl,
@@ -1159,7 +1200,7 @@ internal class MultiConnectionHttpDownloader(
                     credentialsStillAllowed = credentialsAllowed,
                 )
                 currentUrl = nextUrl
-                currentHeaders = nextHeaders
+                currentHeaders = HeaderValidation.stripCredentialsForCleartext(nextHeaders, nextUrl)
                 credentialsAllowed = nextCreds
                 continue
             }
@@ -1401,12 +1442,23 @@ internal class MultiConnectionHttpDownloader(
             return ContentRangeValue(start = start, end = end, total = total)
         }
 
-        fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
+        fun defaultClient(
+            allowLoopbackForTest: Boolean = false,
+            allowedPrivateHosts: Set<String> = emptySet(),
+            dnsResolver: (String) -> List<InetAddress> = { InetAddress.getAllByName(it).toList() },
+        ): OkHttpClient = OkHttpClient.Builder()
             .followRedirects(false)
             .followSslRedirects(false)
             .connectTimeout(20, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)
+            .dns(
+                NetworkTargetPolicy.PinningDns(
+                    resolver = dnsResolver,
+                    allowLoopback = allowLoopbackForTest,
+                    allowedPrivateHosts = allowedPrivateHosts,
+                )
+            )
             .build()
     }
 }

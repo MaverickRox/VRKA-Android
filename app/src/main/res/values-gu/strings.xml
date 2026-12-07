@@ -580,4 +580,8 @@
     <string name="diag_reason_rate_limited">દર મર્યાદિત (HTTP 429)</string>
     <string name="diag_reason_verification_required">સાઇટ ચકાસણી જરૂરી છે</string>
     <string name="diag_reason_withheld_headers">ઓળખપત્ર હેડરો મર્યાદિત કરી શકાયા નથી</string>
+    <string name="fallback_private_host_prompt">ચેતવણી: આ ડાઉનલોડ માટે ખાનગી અથવા સ્થાનિક નેટવર્ક હોસ્ટ %1$s ને મંજૂરી આપવી છે?</string>
+    <string name="fallback_cross_origin_cred_prompt">કેપ્ચર કરેલા સત્ર પ્રમાણપત્રો અન્ય મૂળના હોસ્ટ %1$s પર મોકલવા છે?</string>
+    <string name="fallback_allow_once">એકવાર મંજૂરી આપો</string>
+    <string name="fallback_block_destination">બ્લોક કરો</string>
 </resources>

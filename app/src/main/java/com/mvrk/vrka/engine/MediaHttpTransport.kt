@@ -3,6 +3,7 @@ package com.mvrk.vrka.engine
 import android.util.Log
 import com.mvrk.vrka.DiagnosticStore
 import com.mvrk.vrka.HeaderValidation
+import com.mvrk.vrka.NetworkTargetPolicy
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -12,6 +13,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
+import java.net.InetAddress
 import java.util.concurrent.TimeUnit
 
 /**
@@ -70,18 +72,27 @@ interface MediaHttpTransport {
  * Production OkHttp media transport using streaming buffers.
  */
 class OkHttpMediaTransport(
-    client: OkHttpClient = defaultClient()
+    client: OkHttpClient = defaultClient(),
+    private val allowLoopbackForTest: Boolean = false,
+    private val allowedPrivateHosts: Set<String> = emptySet(),
+    private val dnsResolver: (String) -> List<InetAddress> = { InetAddress.getAllByName(it).toList() },
 ) : MediaHttpTransport {
 
-    private val effectiveClient: OkHttpClient =
-        if (client.followRedirects || client.followSslRedirects) {
-            client.newBuilder()
-                .followRedirects(false)
-                .followSslRedirects(false)
-                .build()
-        } else {
-            client
+    private val effectiveClient: OkHttpClient = client.newBuilder()
+        .followRedirects(false)
+        .followSslRedirects(false)
+        .apply {
+            if (client.dns !is NetworkTargetPolicy.PinningDns) {
+                dns(
+                    NetworkTargetPolicy.PinningDns(
+                        resolver = dnsResolver,
+                        allowLoopback = allowLoopbackForTest,
+                        allowedPrivateHosts = allowedPrivateHosts,
+                    )
+                )
+            }
         }
+        .build()
 
     override val transportName: String = "OkHttpMediaTransport"
 
@@ -91,14 +102,21 @@ class OkHttpMediaTransport(
         isHead: Boolean = false,
     ): Pair<Response, String> {
         var currentUrl = initialUrl
-        var activeHeaders = HeaderValidation.sanitizeHeaders(headers)
+        var activeHeaders = HeaderValidation.stripCredentialsForCleartext(headers, initialUrl)
         var credentialsAllowed = true
         var useHead = isHead
 
         for (redirectCount in 0..MAX_REDIRECTS) {
+            NetworkTargetPolicy.validateAndResolve(
+                rawUrl = currentUrl,
+                resolver = dnsResolver,
+                allowLoopback = allowLoopbackForTest,
+                allowedPrivateHosts = allowedPrivateHosts,
+            )
             val requestBuilder = Request.Builder().url(currentUrl)
             if (useHead) requestBuilder.head()
-            HeaderValidation.sanitizeHeaders(activeHeaders).forEach { (k, v) -> requestBuilder.addHeader(k, v) }
+            HeaderValidation.stripCredentialsForCleartext(activeHeaders, currentUrl)
+                .forEach { (k, v) -> requestBuilder.addHeader(k, v) }
 
             val response = effectiveClient.newCall(requestBuilder.build()).execute()
             val code = response.code
@@ -119,13 +137,19 @@ class OkHttpMediaTransport(
                     ?: throw SecurityException(
                         "Rejected invalid or unsafe redirect target from ${DiagnosticStore.sanitizeUrl(currentUrl)}"
                     )
+                NetworkTargetPolicy.validateAndResolve(
+                    rawUrl = resolvedNext,
+                    resolver = dnsResolver,
+                    allowLoopback = allowLoopbackForTest,
+                    allowedPrivateHosts = allowedPrivateHosts,
+                )
                 val (nextHeaders, nextCredsAllowed) = HeaderValidation.scopeHeadersForHop(
                     headers = activeHeaders,
                     fromUrl = currentUrl,
                     toUrl = resolvedNext,
                     credentialsStillAllowed = credentialsAllowed,
                 )
-                activeHeaders = nextHeaders
+                activeHeaders = HeaderValidation.stripCredentialsForCleartext(nextHeaders, resolvedNext)
                 credentialsAllowed = nextCredsAllowed
                 if (code == 303) useHead = false
                 currentUrl = resolvedNext
@@ -239,7 +263,11 @@ class OkHttpMediaTransport(
         private const val MAX_REDIRECTS = 5
         private val REDIRECT_STATUS_CODES = setOf(301, 302, 303, 307, 308)
 
-        fun defaultClient(): OkHttpClient {
+        fun defaultClient(
+            allowLoopbackForTest: Boolean = false,
+            allowedPrivateHosts: Set<String> = emptySet(),
+            dnsResolver: (String) -> List<InetAddress> = { InetAddress.getAllByName(it).toList() },
+        ): OkHttpClient {
             return OkHttpClient.Builder()
                 .connectTimeout(20, TimeUnit.SECONDS)
                 .readTimeout(30, TimeUnit.SECONDS)
@@ -247,6 +275,13 @@ class OkHttpMediaTransport(
                 .followRedirects(false)
                 .followSslRedirects(false)
                 .retryOnConnectionFailure(true)
+                .dns(
+                    NetworkTargetPolicy.PinningDns(
+                        resolver = dnsResolver,
+                        allowLoopback = allowLoopbackForTest,
+                        allowedPrivateHosts = allowedPrivateHosts,
+                    )
+                )
                 .build()
         }
     }

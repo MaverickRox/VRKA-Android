@@ -581,4 +581,8 @@ Voulez-vous vraiment activer les téléchargements simultanés ?</string>
     <string name="diag_reason_rate_limited">Débit limité (HTTP 429)</string>
     <string name="diag_reason_verification_required">Vérification du site requise</string>
     <string name="diag_reason_withheld_headers">Impossible de restreindre la portée des en-têtes d\'identification</string>
+    <string name="fallback_private_host_prompt">Avertissement : autoriser l’hôte réseau privé ou local %1$s pour ce téléchargement ?</string>
+    <string name="fallback_cross_origin_cred_prompt">Envoyer les identifiants de session capturés à l’hôte externe %1$s ?</string>
+    <string name="fallback_allow_once">Autoriser une fois</string>
+    <string name="fallback_block_destination">Bloquer</string>
 </resources>

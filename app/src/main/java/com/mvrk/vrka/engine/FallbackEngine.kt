@@ -12,6 +12,7 @@ import android.util.Log
 import com.mvrk.vrka.ChallengeSignal
 import com.mvrk.vrka.HeaderValidation
 import com.mvrk.vrka.GeckoRuntimeManager
+import com.mvrk.vrka.NetworkTargetPolicy
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +23,8 @@ import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
 import org.mozilla.geckoview.WebExtension
 import org.mozilla.geckoview.WebRequestError
+import java.io.File
+import java.net.InetAddress
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -38,6 +41,8 @@ data class FallbackConfig(
     val pollIntervalMs: Long = 1000L,
     /** Seconds to delay after uBlock installation before navigating (superseded by deterministic ensureExtensionsReady gate). */
     val contentBlockingWarmupSeconds: Double = 0.0,
+    /** Reserved exclusively for JVM mock-server unit tests using loopback 127.0.0.1. */
+    val allowLoopbackForTest: Boolean = false,
 )
 
 /** Result of the fallback engine execution. */
@@ -49,6 +54,19 @@ sealed class FallbackResult {
     data class Failed(val reason: String) : FallbackResult()
     data object Cancelled : FallbackResult()
 }
+
+data class CandidateDestinationPrompt(
+    val origin: String,
+    val host: String,
+    val isPrivateOrLocal: Boolean,
+    val hasCredentials: Boolean,
+)
+
+data class CandidateConfirmationDecision(
+    val allowCandidate: Boolean,
+    val allowPrivateHostOnce: Boolean = false,
+    val allowCredentialsCrossOrigin: Boolean = false,
+)
 
 /**
  * Per-task browser fallback orchestrator.
@@ -69,12 +87,18 @@ class FallbackEngine(
     val taskId: String,
     val targetUrl: String,
     private val config: FallbackConfig = FallbackConfig(),
+    initialApprovedPrivateHosts: Set<String> = emptySet(),
+    private val dnsResolver: (String) -> List<InetAddress> = { InetAddress.getAllByName(it).toList() },
+    private val candidateConfirmationHandler: (suspend (CandidateDestinationPrompt) -> CandidateConfirmationDecision)? = null,
+    private val onPrivateHostApproved: ((String) -> Unit)? = null,
 ) {
     private val store = CandidateStore()
     private val ranker = EngineCandidateRanker()
     private val stateMachine = EngineStateMachine(taskId, state = EngineDownloadState.DIRECT_FAILED_ELIGIBLE_FOR_FALLBACK)
     private val cancelled = AtomicBoolean(false)
     private val sessionRegistered = AtomicBoolean(false)
+    private val overlayAttached = AtomicBoolean(false)
+    private val approvedPrivateHosts = initialApprovedPrivateHosts.toMutableSet()
 
     private val _engineState = MutableStateFlow(EngineDownloadState.DIRECT_FAILED_ELIGIBLE_FOR_FALLBACK)
     val engineState: StateFlow<EngineDownloadState> = _engineState.asStateFlow()
@@ -87,6 +111,31 @@ class FallbackEngine(
 
     private val _verificationChallenge = MutableStateFlow<ChallengeSignal?>(null)
     val verificationChallenge: StateFlow<ChallengeSignal?> = _verificationChallenge.asStateFlow()
+
+    private val _pendingCandidateConfirmation = MutableStateFlow<CandidateDestinationPrompt?>(null)
+    val pendingCandidateConfirmation: StateFlow<CandidateDestinationPrompt?> = _pendingCandidateConfirmation.asStateFlow()
+
+    @Volatile
+    private var pendingConfirmationDeferred: CompletableDeferred<CandidateConfirmationDecision>? = null
+
+    internal fun setOverlayAttached(attached: Boolean) {
+        overlayAttached.set(attached)
+    }
+
+    fun respondToCandidateConfirmation(
+        allowCandidate: Boolean,
+        allowCredentialsCrossOrigin: Boolean = false,
+    ) {
+        val prompt = _pendingCandidateConfirmation.value
+        _pendingCandidateConfirmation.value = null
+        val decision = CandidateConfirmationDecision(
+            allowCandidate = allowCandidate,
+            allowPrivateHostOnce = allowCandidate && prompt?.isPrivateOrLocal == true,
+            allowCredentialsCrossOrigin = allowCandidate && allowCredentialsCrossOrigin,
+        )
+        pendingConfirmationDeferred?.complete(decision)
+        pendingConfirmationDeferred = null
+    }
 
     internal sealed interface ObservationTickOutcome {
         data object ContinueWaiting : ObservationTickOutcome
@@ -340,11 +389,22 @@ class FallbackEngine(
         }
 
         val maxProbes = candidateOrder.size.coerceAtMost(config.maxHandoffAttempts)
+        val egressRejectedIds = HashSet<String>()
+        val policyApprovedBundles = LinkedHashMap<String, HandoffBundle>()
+
         for (attempt in 0 until maxProbes) {
             val candidateId = candidateOrder[attempt]
             checkCancelled()
 
-            val bundle = candidateBundles[candidateId] ?: continue
+            val rawBundle = candidateBundles[candidateId] ?: continue
+            val policyOutcome = enforceCandidateEgressAndCredentials(rawBundle)
+            if (policyOutcome == null) {
+                egressRejectedIds += candidateId
+                store.markHandoff(candidateId, success = false)
+                continue
+            }
+            val bundle = policyOutcome
+            policyApprovedBundles[candidateId] = bundle
             store.select(candidateId)
 
             transition(EngineDownloadState.HANDOFF_PREPARING)
@@ -355,7 +415,10 @@ class FallbackEngine(
             if (probeOk) {
                 store.markHandoff(candidateId, success = true)
                 transition(EngineDownloadState.DOWNLOADER_RESUMED)
-                val ordered = buildFailoverList(primary = bundle, allBundles = candidateBundles.values)
+                val remainingApproved = candidateOrder.filterNot { it in egressRejectedIds }.mapNotNull {
+                    policyApprovedBundles[it] ?: candidateBundles[it]
+                }
+                val ordered = buildFailoverList(primary = bundle, allBundles = remainingApproved)
                 return FallbackResult.Success(bundle = ordered.first(), candidates = ordered)
             }
 
@@ -368,21 +431,115 @@ class FallbackEngine(
             }
         }
 
-        // If yt-dlp --simulate probe failed for all candidates (e.g. generic/urllib mismatch),
-        // hand off the deduplicated ranked non-rejected list so the downloader can try them cleanly.
-        val nonRejectedBundles = candidateOrder.mapNotNull { candidateBundles[it] }
-        if (nonRejectedBundles.isNotEmpty()) {
-            val primary = nonRejectedBundles.first()
-            Log.w(TAG, "All candidate probes failed; proceeding with ${nonRejectedBundles.size} ranked candidate(s), top=${primary.candidateId}")
+        // Only consider candidates that PASSED network egress policy for downloader failover.
+        val eligibleBundles = candidateOrder
+            .filterNot { it in egressRejectedIds }
+            .mapNotNull { candidateId ->
+                policyApprovedBundles[candidateId] ?: candidateBundles[candidateId]?.let { b ->
+                    runBlocking { enforceCandidateEgressAndCredentials(b) }
+                }
+            }
+        if (eligibleBundles.isNotEmpty()) {
+            val primary = eligibleBundles.first()
+            Log.w(TAG, "All candidate probes failed; proceeding with ${eligibleBundles.size} policy-approved candidate(s), top=${primary.candidateId}")
             store.select(primary.candidateId)
             transition(EngineDownloadState.DOWNLOADER_RESUMED)
-            val ordered = buildFailoverList(primary = primary, allBundles = nonRejectedBundles)
+            val ordered = buildFailoverList(primary = primary, allBundles = eligibleBundles)
             return FallbackResult.Success(bundle = ordered.first(), candidates = ordered)
         }
 
         transition(EngineDownloadState.FAILED)
         return FallbackResult.Failed(
-            "All ${minOf(candidateOrder.size, config.maxHandoffAttempts)} candidate handoff attempts failed validation"
+            if (egressRejectedIds.isNotEmpty()) {
+                "Blocked browser-discovered destination by network egress policy."
+            } else {
+                "All ${minOf(candidateOrder.size, config.maxHandoffAttempts)} candidate handoff attempts failed validation"
+            }
+        )
+    }
+
+    internal suspend fun enforceCandidateEgressAndCredentials(bundle: HandoffBundle): HandoffBundle? {
+        val host = safeHost(bundle.mediaUrl).lowercase()
+        val hasSensitiveCreds = bundle.headers.keys.any { HeaderValidation.isSensitiveHeader(it) } ||
+            bundle.cookies.isNotEmpty()
+        val resolvedOk = runCatching {
+            NetworkTargetPolicy.validateAndResolve(
+                rawUrl = bundle.mediaUrl,
+                resolver = dnsResolver,
+                allowLoopback = config.allowLoopbackForTest,
+                allowedPrivateHosts = approvedPrivateHosts,
+            )
+            true
+        }.getOrElse { false }
+
+        if (!resolvedOk) {
+            if (!NetworkTargetPolicy.isPrivateOrLanOverrideEligible(bundle.mediaUrl, dnsResolver)) {
+                return null
+            }
+            val prompt = CandidateDestinationPrompt(
+                origin = HeaderValidation.originOf(bundle.mediaUrl) ?: host,
+                host = host,
+                isPrivateOrLocal = true,
+                hasCredentials = hasSensitiveCreds,
+            )
+            val decision = promptCandidateConfirmation(prompt)
+            if (decision == null || !decision.allowCandidate || !decision.allowPrivateHostOnce) {
+                return null
+            }
+            approvedPrivateHosts += host
+            onPrivateHostApproved?.invoke(host)
+        }
+
+        val pageOrigin = HeaderValidation.originOf(targetUrl)
+        val candidateOrigin = HeaderValidation.originOf(bundle.mediaUrl)
+        val isCrossOrigin = pageOrigin != null && candidateOrigin != null &&
+            !pageOrigin.equals(candidateOrigin, ignoreCase = true)
+
+        if (!isCrossOrigin || !hasSensitiveCreds) {
+            return bundle
+        }
+
+        val prompt = CandidateDestinationPrompt(
+            origin = candidateOrigin,
+            host = host,
+            isPrivateOrLocal = false,
+            hasCredentials = true,
+        )
+        val decision = promptCandidateConfirmation(prompt)
+        return when {
+            decision != null && !decision.allowCandidate -> null
+            decision != null && decision.allowCredentialsCrossOrigin -> bundle
+            else -> stripSensitiveCredentialsFromBundle(bundle)
+        }
+    }
+
+    private suspend fun promptCandidateConfirmation(
+        prompt: CandidateDestinationPrompt,
+    ): CandidateConfirmationDecision? {
+        candidateConfirmationHandler?.let { handler ->
+            return handler.invoke(prompt)
+        }
+        if (!overlayAttached.get()) {
+            return null
+        }
+        val deferred = CompletableDeferred<CandidateConfirmationDecision>()
+        pendingConfirmationDeferred = deferred
+        _pendingCandidateConfirmation.value = prompt
+        return try {
+            withTimeoutOrNull(45_000L) { deferred.await() }
+        } finally {
+            _pendingCandidateConfirmation.value = null
+            pendingConfirmationDeferred = null
+        }
+    }
+
+    private fun stripSensitiveCredentialsFromBundle(bundle: HandoffBundle): HandoffBundle {
+        val cleanHeaders = bundle.headers.filterKeys { !HeaderValidation.isSensitiveHeader(it) }
+        val cleanScoped = bundle.scopedTransferHeaders.filterKeys { !HeaderValidation.isSensitiveHeader(it) }
+        return bundle.copy(
+            cookies = emptyList(),
+            headers = cleanHeaders,
+            scopedTransferHeaders = cleanScoped,
         )
     }
 
@@ -443,36 +600,67 @@ class FallbackEngine(
      * false if the probe fails (expired token, geo-block, DRM, etc.).
      */
     private fun validateCandidateProbe(bundle: HandoffBundle): Boolean {
+        val cookieJarDir = File(context.noBackupFilesDir, "vrka-cookie-jars")
+        val rawCookie = bundle.headers.entries
+            .firstOrNull { it.key.equals("Cookie", ignoreCase = true) }
+            ?.value
+            ?.takeIf { !HeaderValidation.isPlaceholderOrBlankValue(it) }
+        val scopedCookies = if (rawCookie != null) {
+            com.mvrk.vrka.ScopedCookieJar.parseRawCookieHeader(bundle.mediaUrl, rawCookie)
+        } else {
+            emptyList()
+        }
         return try {
-            val request = com.yausername.youtubedl_android.YoutubeDLRequest(bundle.mediaUrl).apply {
-                addOption("--no-warnings")
-                addOption("--no-playlist")
-                addOption("--legacy-server-connect")
-                addOption("--extractor-args", "generic:impersonate")
-                val qjsPath = com.mvrk.vrka.DownloadRequestFactory.getQuickJsPath()
-                if (qjsPath != null) {
-                    addOption("--js-runtimes", "quickjs:$qjsPath")
-                }
-                com.mvrk.vrka.DownloadRequestFactory.applyCacheDir(this)
-                val ua = bundle.userAgent.ifBlank { com.mvrk.vrka.DownloadRequestFactory.DESKTOP_USER_AGENT }
-                addOption("--user-agent", ua)
-                if (bundle.referer.isNotBlank()) {
-                    addOption("--referer", bundle.referer)
-                }
-                // Inject the same session headers the downloader will use
-                bundle.headers.entries
-                    .filter {
-                        it.value.isNotBlank() &&
-                        !it.key.equals("User-Agent", true) &&
-                        !it.key.equals("Referer", true)
+            NetworkTargetPolicy.validateAndResolve(
+                rawUrl = bundle.mediaUrl,
+                resolver = dnsResolver,
+                allowLoopback = config.allowLoopbackForTest,
+                allowedPrivateHosts = approvedPrivateHosts,
+            )
+            com.mvrk.vrka.ScopedCookieJar.withScopedCookieJar(cookieJarDir, bundle.mediaUrl, scopedCookies) { jarFile ->
+                com.mvrk.vrka.LoopbackEgressProxy(
+                    resolver = dnsResolver,
+                    allowLoopbackForTest = config.allowLoopbackForTest,
+                    allowedPrivateHosts = approvedPrivateHosts,
+                ).use { proxy ->
+                    val request = com.yausername.youtubedl_android.YoutubeDLRequest(bundle.mediaUrl).apply {
+                        addOption("--no-warnings")
+                        addOption("--no-playlist")
+                        addOption("--legacy-server-connect")
+                        addOption("--extractor-args", "generic:impersonate")
+                        val qjsPath = com.mvrk.vrka.DownloadRequestFactory.getQuickJsPath()
+                        if (qjsPath != null) {
+                            addOption("--js-runtimes", "quickjs:$qjsPath")
+                        }
+                        com.mvrk.vrka.DownloadRequestFactory.applyCacheDir(this)
+                        addOption("--proxy", proxy.proxyUrl)
+                        if (jarFile != null) {
+                            addOption("--cookies", jarFile.absolutePath)
+                        }
+                        val ua = bundle.userAgent.ifBlank { com.mvrk.vrka.DownloadRequestFactory.DESKTOP_USER_AGENT }
+                        addOption("--user-agent", ua)
+                        if (bundle.referer.isNotBlank() &&
+                            !(bundle.mediaUrl.startsWith("http://", ignoreCase = true) && bundle.referer.startsWith("https://", ignoreCase = true))
+                        ) {
+                            addOption("--referer", bundle.referer)
+                        }
+                        // Emit non-credential session headers only; never leak Cookie/Auth via global --add-header.
+                        HeaderValidation.sanitizeHeaders(bundle.headers, allowedSessionOnly = true)
+                            .entries
+                            .filter {
+                                !com.mvrk.vrka.HeaderValidation.isSensitiveHeader(it.key) &&
+                                    !it.key.equals("User-Agent", true) &&
+                                    !it.key.equals("Referer", true)
+                            }
+                            .take(12)
+                            .forEach { (name, value) ->
+                                addCommands(listOf("--add-header", "$name:$value"))
+                            }
                     }
-                    .take(12)
-                    .forEach { (name, value) ->
-                        addCommands(listOf("--add-header", "$name:$value"))
-                    }
+                    com.yausername.youtubedl_android.YoutubeDL.getInstance().getInfo(request)
+                    true
+                }
             }
-            com.yausername.youtubedl_android.YoutubeDL.getInstance().getInfo(request)
-            true
         } catch (e: Exception) {
             Log.w(TAG, "Candidate probe failed (${e.javaClass.simpleName})")
             false
@@ -522,7 +710,7 @@ class FallbackEngine(
             userAgent = ua,
             referer = ref,
             origin = origin,
-            cookies = emptyList(), // yt-dlp applies its input-domain scope to a Cookie header.
+            cookies = emptyList(), // Cookies are scoped per exact HTTPS origin via ScopedCookieJar (--cookies), never --add-header.
             headers = buildTransferHeaders(candidate, ua, ref, origin),
             expectedContentTypes = listOf(candidate.contentType),
             observedStatus = 0,

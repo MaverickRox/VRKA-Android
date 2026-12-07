@@ -580,4 +580,8 @@
     <string name="diag_reason_rate_limited">दर सीमित (HTTP 429)</string>
     <string name="diag_reason_verification_required">साइट सत्यापन आवश्यक</string>
     <string name="diag_reason_withheld_headers">क्रेडेंशियल हेडर सीमित नहीं किए जा सके</string>
+    <string name="fallback_private_host_prompt">चेतावनी: क्या इस डाउनलोड के लिए निजी या स्थानीय नेटवर्क होस्ट %1$s को अनुमति दें?</string>
+    <string name="fallback_cross_origin_cred_prompt">क्या कैप्चर किए गए सत्र क्रेडेंशियल क्रॉस-ऑरिजिन होस्ट %1$s को भेजें?</string>
+    <string name="fallback_allow_once">एक बार अनुमति दें</string>
+    <string name="fallback_block_destination">ब्लॉक करें</string>
 </resources>

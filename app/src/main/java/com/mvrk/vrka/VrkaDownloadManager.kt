@@ -137,6 +137,8 @@ class VrkaDownloadManager internal constructor(
     private val transferEpochGenerator = AtomicLong(0L)
     private val activeMediaProcesses = ConcurrentHashMap<String, Process>()
     private val initialized = AtomicBoolean(false)
+    internal var allowLoopbackNetworkForTest: Boolean = false
+    private val approvedPrivateHosts = ConcurrentHashMap.newKeySet<String>()
     private val repository = customRepository
     private val segmentStore: DownloadSegmentStore = customRepository?.segmentStore ?: InMemoryDownloadSegmentStore()
     private val multiConnectionDownloader: MultiConnectionHttpDownloader by lazy {
@@ -338,6 +340,14 @@ class VrkaDownloadManager internal constructor(
             val version = normalizedVersion(ytDlpRuntimeManager.activeVersion())
             if (version.isBlank()) name else "$name • yt-dlp $version"
         },
+        cookieJarDirectoryProvider = {
+            PathGuards.requireInside(
+                context.noBackupFilesDir,
+                File(context.noBackupFilesDir, "vrka-cookie-jars"),
+                createDirectory = true,
+            )
+        },
+        allowLoopbackForTestProvider = { allowLoopbackNetworkForTest },
     )
     private val metadataRepository = MetadataRepository(
         probe = { request -> sizeEstimator.probe(request) },
@@ -2984,17 +2994,38 @@ class VrkaDownloadManager internal constructor(
                 overriddenOutputs = customExecutor.invoke(job, directory)
                 null
             } else {
+                val targetUrlForExecution = job.request.resolvedMediaUrl ?: job.request.url
+                val allowedHostsSnapshot = approvedPrivateHosts.toSet()
+                NetworkTargetPolicy.validateAndResolve(
+                    rawUrl = targetUrlForExecution,
+                    allowLoopback = allowLoopbackNetworkForTest,
+                    allowedPrivateHosts = allowedHostsSnapshot,
+                )
+                val cookieJarRoot = PathGuards.requireInside(
+                    context.noBackupFilesDir,
+                    File(context.noBackupFilesDir, "vrka-cookie-jars"),
+                    createDirectory = true,
+                )
+                val scopedCookies = HeaderValidation.resolveScopedCookies(job.request, targetUrlForExecution)
                 val includeSubtitles = job.request.resolvedMediaUrl == null
-                YoutubeDL.getInstance().execute(
-                    DownloadRequestFactory.download(
-                        job = job,
-                        stagingDirectory = directory,
-                        includeSubtitles = includeSubtitles,
-                        useLoadInfoJsonFile = infoJsonFile,
-                        writeInfoJson = writeInfoJson,
-                    ),
-                    job.id,
-                ) { progress, eta, line ->
+                ScopedCookieJar.withScopedCookieJar(cookieJarRoot, targetUrlForExecution, scopedCookies) { jarFile ->
+                    LoopbackEgressProxy(
+                        allowLoopbackForTest = allowLoopbackNetworkForTest,
+                        allowedPrivateHosts = allowedHostsSnapshot,
+                    ).use { egressProxy ->
+                        YoutubeDL.getInstance().execute(
+                            DownloadRequestFactory.download(
+                                job = job,
+                                stagingDirectory = directory,
+                                includeSubtitles = includeSubtitles,
+                                useLoadInfoJsonFile = infoJsonFile,
+                                writeInfoJson = writeInfoJson,
+                                cookieJarFile = jarFile,
+                                cookieJarRoot = cookieJarRoot,
+                                egressProxyUrl = egressProxy.proxyUrl,
+                            ),
+                            job.id,
+                        ) { progress, eta, line ->
                 if (isStoppedOrStale(job.id, transferEpoch)) return@execute
                 outputLines.add(line)
                 if (outputLines.size > 200) {
@@ -3125,6 +3156,8 @@ class VrkaDownloadManager internal constructor(
                     )
                 }
             }
+                    }
+                }
             }
         } catch (e: Exception) {
             if (e is CancellationException) throw e
@@ -4431,6 +4464,9 @@ class VrkaDownloadManager internal constructor(
             context = context,
             taskId = jobId,
             targetUrl = job.request.url,
+            config = FallbackConfig(allowLoopbackForTest = allowLoopbackNetworkForTest),
+            initialApprovedPrivateHosts = approvedPrivateHosts,
+            onPrivateHostApproved = { host -> approvedPrivateHosts += host },
         )
         val escalateJob = escalateAfterMs?.let { delayMs ->
             scope.launch {

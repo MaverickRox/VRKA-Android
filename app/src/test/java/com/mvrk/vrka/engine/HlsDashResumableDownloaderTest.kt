@@ -2,6 +2,7 @@ package com.mvrk.vrka.engine
 
 import com.mvrk.vrka.AudioFormat
 import com.mvrk.vrka.MediaMode
+import com.mvrk.vrka.TestHttpsServerSupport
 import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -56,7 +57,7 @@ class HlsDashResumableDownloaderTest {
         val seg0Slice = blob.copyOfRange(128, 384)
         val seg1Slice = blob.copyOfRange(384, 640)
 
-        val cdnB = startServer()
+        val cdnB = TestHttpsServerSupport.startHttpsServer().also { servers += it }
         val cdnBSawCookie = AtomicBoolean(false)
         val cdnBSawAuth = AtomicBoolean(false)
         cdnB.createContext("/media/pack.mp4") { ex ->
@@ -73,7 +74,7 @@ class HlsDashResumableDownloaderTest {
             ex.responseBody.use { it.write(slice) }
         }
 
-        val originA = startServer()
+        val originA = TestHttpsServerSupport.startHttpsServer().also { servers += it }
         val originASawCookie = AtomicBoolean(false)
         originA.createContext("/stream/index.m3u8") { ex ->
             if (ex.requestHeaders.getFirst("Cookie") == "sid=hls") originASawCookie.set(true)
@@ -95,19 +96,19 @@ class HlsDashResumableDownloaderTest {
             ex.responseBody.use { it.write(m3u8) }
         }
         originA.createContext("/stream/init_redir") { ex ->
-            ex.responseHeaders.add("Location", "http://127.0.0.1:${cdnB.address.port}/media/pack.mp4")
+            ex.responseHeaders.add("Location", "https://127.0.0.1:${cdnB.address.port}/media/pack.mp4")
             ex.sendResponseHeaders(302, -1)
             ex.close()
         }
         originA.createContext("/stream/seg_redir") { ex ->
-            ex.responseHeaders.add("Location", "http://127.0.0.1:${cdnB.address.port}/media/pack.mp4")
+            ex.responseHeaders.add("Location", "https://127.0.0.1:${cdnB.address.port}/media/pack.mp4")
             ex.sendResponseHeaders(302, -1)
             ex.close()
         }
 
-        val downloader = HlsDashResumableDownloader()
+        val downloader = TestHttpsServerSupport.testHlsDownloader(allowLoopback = true)
         val res = downloader.downloadMediaPlaylist(
-            manifestUrl = "http://127.0.0.1:${originA.address.port}/stream/index.m3u8",
+            manifestUrl = "https://127.0.0.1:${originA.address.port}/stream/index.m3u8",
             headers = mapOf(
                 "Cookie" to "sid=hls",
                 "Authorization" to "Bearer secret",
@@ -130,7 +131,7 @@ class HlsDashResumableDownloaderTest {
 
     @Test
     fun `rejects encrypted EXT-X-KEY and challenge HTML payloads cleanly via FallbackToYtDlp`() = runBlocking {
-        val downloader = HlsDashResumableDownloader()
+        val downloader = HlsDashResumableDownloader(allowLoopbackForTest = true)
 
         val encryptedM3u8 = """
             #EXTM3U
@@ -217,7 +218,7 @@ class HlsDashResumableDownloaderTest {
             ex.close()
         }
 
-        val downloader = HlsDashResumableDownloader(sleeper = { ms -> sleeps += ms })
+        val downloader = HlsDashResumableDownloader(sleeper = { ms -> sleeps += ms }, allowLoopbackForTest = true)
         val ok = downloader.downloadMediaPlaylist(
             manifestUrl = "http://127.0.0.1:${server.address.port}/rate.m3u8",
             headers = emptyMap(),

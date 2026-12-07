@@ -689,6 +689,12 @@ private fun FallbackInteractionOverlay(
     val candidateCount by fallbackState.engine.candidateCount.collectAsStateWithLifecycle()
     val engineState by fallbackState.engine.engineState.collectAsStateWithLifecycle()
     val verificationChallenge by fallbackState.engine.verificationChallenge.collectAsStateWithLifecycle()
+    val candidatePrompt by fallbackState.engine.pendingCandidateConfirmation.collectAsStateWithLifecycle()
+
+    androidx.compose.runtime.DisposableEffect(fallbackState.engine) {
+        fallbackState.engine.setOverlayAttached(true)
+        onDispose { fallbackState.engine.setOverlayAttached(false) }
+    }
 
     Surface(
         modifier = Modifier.fillMaxSize(),
@@ -794,6 +800,53 @@ private fun FallbackInteractionOverlay(
                         maxLines = 2,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
                     )
+                    candidatePrompt?.let { prompt ->
+                        Surface(
+                            color = MaterialTheme.colorScheme.errorContainer,
+                            shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = if (prompt.isPrivateOrLocal) {
+                                        stringResource(R.string.fallback_private_host_prompt, prompt.host)
+                                    } else {
+                                        stringResource(R.string.fallback_cross_origin_cred_prompt, prompt.origin)
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                ) {
+                                    OutlinedButton(
+                                        onClick = {
+                                            fallbackState.engine.respondToCandidateConfirmation(
+                                                allowCandidate = !prompt.isPrivateOrLocal,
+                                                allowCredentialsCrossOrigin = false,
+                                            )
+                                        },
+                                    ) {
+                                        Text(stringResource(R.string.fallback_block_destination))
+                                    }
+                                    Button(
+                                        onClick = {
+                                            fallbackState.engine.respondToCandidateConfirmation(
+                                                allowCandidate = true,
+                                                allowCredentialsCrossOrigin = prompt.hasCredentials && !prompt.isPrivateOrLocal,
+                                            )
+                                        },
+                                    ) {
+                                        Text(stringResource(R.string.fallback_allow_once))
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
             }
 

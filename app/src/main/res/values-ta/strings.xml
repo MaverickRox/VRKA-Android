@@ -580,4 +580,8 @@
     <string name="diag_reason_rate_limited">விகித வரம்பு (HTTP 429)</string>
     <string name="diag_reason_verification_required">தள சரிபார்ப்பு தேவை</string>
     <string name="diag_reason_withheld_headers">சான்று தலைப்புகளை வரம்பிட முடியவில்லை</string>
+    <string name="fallback_private_host_prompt">எச்சரிக்கை: இந்தப் பதிவிறக்கத்திற்கு தனிப்பட்ட அல்லது உள்ளூர் பிணைய ஹோஸ்ட் %1$s ஐ அனுமதிக்கவா?</string>
+    <string name="fallback_cross_origin_cred_prompt">கைப்பற்றப்பட்ட அமர்வு சான்றுகளை வேறு மூல ஹோஸ்ட் %1$s க்கு அனுப்பவா?</string>
+    <string name="fallback_allow_once">ஒரு முறை அனுமதி</string>
+    <string name="fallback_block_destination">தடு</string>
 </resources>

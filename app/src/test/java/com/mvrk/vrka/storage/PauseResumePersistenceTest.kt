@@ -364,9 +364,12 @@ class PauseResumePersistenceTest {
                 customMultiConnectionDownloader = MultiConnectionHttpDownloader(
                     segmentStore = repository.segmentStore,
                     minBytesPerConnection = 1024L,
+                    allowLoopbackForTest = true,
                 ),
                 allowMultiConnectionWithCustomExecutorForTesting = true,
-            )
+            ).apply {
+                allowLoopbackNetworkForTest = true
+            }
 
             val directRes = manager.enqueue(
                 DownloadRequest(

@@ -5,6 +5,7 @@ import com.mvrk.vrka.AudioFormat
 import com.mvrk.vrka.DiagnosticStore
 import com.mvrk.vrka.HeaderValidation
 import com.mvrk.vrka.MediaMode
+import com.mvrk.vrka.NetworkTargetPolicy
 import com.mvrk.vrka.PathGuards
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -16,6 +17,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import java.net.InetAddress
 import java.net.SocketTimeoutException
 import java.net.URI
 import java.security.MessageDigest
@@ -61,16 +63,25 @@ internal class HlsDashResumableDownloader(
     client: OkHttpClient = MultiConnectionHttpDownloader.defaultClient(),
     private val clock: () -> Long = System::currentTimeMillis,
     private val sleeper: suspend (Long) -> Unit = { ms -> kotlinx.coroutines.delay(ms) },
+    private val allowLoopbackForTest: Boolean = false,
+    private val allowedPrivateHosts: Set<String> = emptySet(),
+    private val dnsResolver: (String) -> List<InetAddress> = { InetAddress.getAllByName(it).toList() },
 ) {
-    private val effectiveClient: OkHttpClient =
-        if (client.followRedirects || client.followSslRedirects) {
-            client.newBuilder()
-                .followRedirects(false)
-                .followSslRedirects(false)
-                .build()
-        } else {
-            client
+    private val effectiveClient: OkHttpClient = client.newBuilder()
+        .followRedirects(false)
+        .followSslRedirects(false)
+        .apply {
+            if (client.dns !is NetworkTargetPolicy.PinningDns) {
+                dns(
+                    NetworkTargetPolicy.PinningDns(
+                        resolver = dnsResolver,
+                        allowLoopback = allowLoopbackForTest,
+                        allowedPrivateHosts = allowedPrivateHosts,
+                    )
+                )
+            }
         }
+        .build()
 
     internal data class HlsByteRange(
         val start: Long,
@@ -388,7 +399,7 @@ internal class HlsDashResumableDownloader(
         for (attempt in 0..MAX_TRANSIENT_RETRIES) {
             if (handle.isStopped) return null
             var currentUrl = initialUrl
-            var activeHeaders = HeaderValidation.sanitizeHeaders(initialHeaders, stripTransportControlledHeaders = true)
+            var activeHeaders = HeaderValidation.stripCredentialsForCleartext(initialHeaders, initialUrl)
             var credentialsAllowed = true
             var outcomeResponse: Pair<Response, String>? = null
             var retryDelayMs: Long? = null
@@ -396,10 +407,20 @@ internal class HlsDashResumableDownloader(
             try {
                 for (redirectCount in 0..MAX_REDIRECTS) {
                     if (handle.isStopped) return null
-                    val reqHeaders = HeaderValidation.sanitizeHeaders(activeHeaders, stripTransportControlledHeaders = true)
+                    NetworkTargetPolicy.validateAndResolve(
+                        rawUrl = currentUrl,
+                        resolver = dnsResolver,
+                        allowLoopback = allowLoopbackForTest,
+                        allowedPrivateHosts = allowedPrivateHosts,
+                    )
+                    val reqHeaders = HeaderValidation.stripCredentialsForCleartext(activeHeaders, currentUrl)
                     val request = Request.Builder().url(currentUrl).apply {
                         reqHeaders.forEach { (k, v) -> header(k, v) }
-                        HeaderValidation.sanitizeHeaders(extraHeaders).forEach { (k, v) -> header(k, v) }
+                        HeaderValidation.stripCredentialsForCleartext(
+                            extraHeaders,
+                            currentUrl,
+                            stripTransportControlledHeaders = false,
+                        ).forEach { (k, v) -> header(k, v) }
                     }.build()
                     val call = effectiveClient.newCall(request)
                     handle.registerCall(call)
@@ -419,13 +440,19 @@ internal class HlsDashResumableDownloader(
                         }
                         val nextUrl = HeaderValidation.resolveRedirectUrl(currentUrl, location)
                             ?: throw SecurityException("Rejected invalid HLS redirect target")
+                        NetworkTargetPolicy.validateAndResolve(
+                            rawUrl = nextUrl,
+                            resolver = dnsResolver,
+                            allowLoopback = allowLoopbackForTest,
+                            allowedPrivateHosts = allowedPrivateHosts,
+                        )
                         val (nextHeaders, nextCredsAllowed) = HeaderValidation.scopeHeadersForHop(
                             headers = activeHeaders,
                             fromUrl = currentUrl,
                             toUrl = nextUrl,
                             credentialsStillAllowed = credentialsAllowed,
                         )
-                        activeHeaders = nextHeaders
+                        activeHeaders = HeaderValidation.stripCredentialsForCleartext(nextHeaders, nextUrl)
                         credentialsAllowed = nextCredsAllowed
                         currentUrl = nextUrl
                         continue
