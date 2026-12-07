@@ -76,6 +76,12 @@ jobs:
           python3 tools/generate_sbom.py --output app/build/outputs/sbom.cdx.json
           test -s app/build/outputs/sbom.cdx.json
 
+      - name: Verify 16 KB ELF page alignment and zipalign
+        run: |
+          python3 tools/verify_16kb_alignment.py \
+            app/build/outputs/apk/debug/app-debug.apk \
+            app/build/outputs/apk/devRelease/VRKA-v5.2.0-dev.apk
+
       - name: Upload devRelease R8 mapping artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:

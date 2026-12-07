@@ -183,6 +183,48 @@ androidComponents {
     }
 }
 
+val webp16KbDir = layout.projectDirectory.dir("third-party/libwebp-1.6.0-16kb/arm64-v8a")
+val repackFfmpeg16KbScript = rootProject.layout.projectDirectory.file("tools/repack_ffmpeg_16kb.py")
+
+tasks.matching { it.name.startsWith("merge") && it.name.endsWith("NativeLibs") }.configureEach {
+    inputs.dir(webp16KbDir)
+    inputs.file(repackFfmpeg16KbScript)
+    val webpPath = webp16KbDir.asFile.absolutePath
+    val scriptPath = repackFfmpeg16KbScript.asFile.absolutePath
+    doLast {
+        val zipTargets = outputs.files.files
+            .flatMap { root -> root.walkTopDown().toList() }
+            .filter { it.isFile && it.name == "libffmpeg.zip.so" && it.parentFile?.name == "arm64-v8a" }
+        if (zipTargets.isEmpty()) {
+            throw GradleException("Expected merged arm64-v8a/libffmpeg.zip.so in $name outputs")
+        }
+        val pythonCmd = listOf("python3", "python").firstOrNull { candidate ->
+            try {
+                ProcessBuilder(candidate, "--version").start().waitFor() == 0
+            } catch (_: Exception) {
+                false
+            }
+        } ?: throw GradleException("Python interpreter (python3/python) is required to repack 16 KB libffmpeg.zip.so")
+
+        for (target in zipTargets) {
+            val process = ProcessBuilder(
+                pythonCmd,
+                scriptPath,
+                "--zip",
+                target.absolutePath,
+                "--webp-dir",
+                webpPath,
+            ).redirectErrorStream(true).start()
+            val out = process.inputStream.bufferedReader().readText()
+            val exitCode = process.waitFor()
+            if (exitCode != 0) {
+                throw GradleException("repack_ffmpeg_16kb.py failed (exit=$exitCode) for ${target.absolutePath}:\n$out")
+            }
+            logger.lifecycle("16KB WebP repack ($name): ${out.trim()}")
+        }
+    }
+}
+
 abstract class VerifyReleaseSigningTask : DefaultTask() {
     @get:Input
     abstract val hasCredentials: Property<Boolean>

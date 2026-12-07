@@ -66,20 +66,51 @@
       "artifact": "ffmpeg-0.18.1.aar",
       "sha256": "0a87ffa6cf912b0fe76c1a99b9107f543ee2f247935fae2c71f0822eb7bc5f49",
       "ffmpegVersion": "7.1.1",
-      "limitation16Kb": "On devices that use 16 KB memory pages, FFmpeg (merging, thumbnail embedding, conversions) may not start because five bundled WebP libraries are 4 KB aligned. This does not affect the usual 4 KB devices. Planned for v5.3.",
       "nativeLibraries": [
         "libffmpeg.so",
         "libffmpeg.zip.so",
         "libffprobe.so"
       ],
-      "pageAlignment16Kb": "2/2 top-level ELFs (libffmpeg.so, libffprobe.so) and 107/112 ELFs in libffmpeg.zip.so verified 0x4000 aligned; 5 WebP ELFs (libsharpyuv.so, libwebp.so, libwebpdecoder.so, libwebpdemux.so, libwebpmux.so) remain 0x1000 (4 KB) aligned (slated for v5.3 rebuild)",
+      "repackedArchive": {
+        "name": "libffmpeg.zip.so",
+        "bytes": 35584414,
+        "sha256": "9ac18341845e9d5d106bd715509604993bbd9c0620b8bda0479d664a0ee3f517",
+        "repackScript": "tools/repack_ffmpeg_16kb.py"
+      },
+      "pageAlignment16Kb": "2/2 top-level ELFs (libffmpeg.so, libffprobe.so) and 112/112 ELFs inside repacked libffmpeg.zip.so verified 0x4000 aligned (5 bundled WebP ELFs rebuilt from upstream libwebp v1.6.0 with NDK 27.0.12077973 -Wl,-z,max-page-size=16384)",
       "upstream": "https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz",
       "sourceUrl": "https://github.com/yausername/youtubedl-android",
       "recipeUrl": "https://github.com/termux/termux-packages/tree/master/packages/ffmpeg",
       "license": "GPL-3.0-or-later (compiled with --enable-gpl --enable-version3; includes LGPL and GPL codecs)",
       "origin": "Maven Central",
-      "update": "pinned; no automatic native binary replacement",
+      "update": "pinned; Gradle merge*NativeLibs invokes tools/repack_ffmpeg_16kb.py to replace the 5 WebP .so entries with verified 16 KB builds",
       "vulnerabilityMonitoring": "GitHub Dependabot vulnerability alerts and FFmpeg security advisories"
+    },
+    {
+      "name": "libwebp (16 KB ARM64 rebuild)",
+      "kind": "source-built native libraries",
+      "version": "1.6.0",
+      "sourceTarball": "https://github.com/webmproject/libwebp/archive/refs/tags/v1.6.0.tar.gz",
+      "sourceTarballSha256": "93a852c2b3efafee3723efd4636de855b46f9fe1efddd607e1f42f60fc8f2136",
+      "buildScript": "tools/build_16kb_webp.py",
+      "toolchain": "Android NDK 27.0.12077973 + CMake 3.22.1 (-Wl,-z,max-page-size=16384)",
+      "assets": [
+        "app/third-party/libwebp-1.6.0-16kb/arm64-v8a/libsharpyuv.so",
+        "app/third-party/libwebp-1.6.0-16kb/arm64-v8a/libwebp.so",
+        "app/third-party/libwebp-1.6.0-16kb/arm64-v8a/libwebpdecoder.so",
+        "app/third-party/libwebp-1.6.0-16kb/arm64-v8a/libwebpdemux.so",
+        "app/third-party/libwebp-1.6.0-16kb/arm64-v8a/libwebpmux.so"
+      ],
+      "sha256": {
+        "libsharpyuv.so": "6df74f22ba955c067c00174ed1d38fb988732d36accf4a2e3251e01310ec3223",
+        "libwebp.so": "ed7868028915de2ba1ef3c4ff59b7e26823fe8d70dffde8f4d23561621ee3d4b",
+        "libwebpdecoder.so": "a81cc69f44c83afe9d878673341aa4ed161b381a218d831ab8655b7d1582eb45",
+        "libwebpdemux.so": "23190dcfa0b5c66fa952bade48c3148252307f972c0efd92314b2457e99d3611",
+        "libwebpmux.so": "f98b57e249049b5785b7aec64c536dbdf3b49bffa019da7bf1f96670a33b1702"
+      },
+      "license": "BSD-3-Clause",
+      "origin": "Built from verified upstream libwebp v1.6.0 source archive",
+      "pageAlignment16Kb": "5/5 ELFs verified 0x4000 aligned with identical unversioned SONAMEs and exported dynamic symbols"
     },
     {
       "name": "AndroidX Graphics Path",

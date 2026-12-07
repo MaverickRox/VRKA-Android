@@ -443,4 +443,24 @@ class SupplyChainPolicyTest {
             unexpected.isEmpty(),
         )
     }
+
+    @Test
+    fun webp16KbRebuildAssetsAndRepackHooksArePresent() {
+        val webpDir = File(root(), "app/third-party/libwebp-1.6.0-16kb/arm64-v8a")
+        val libs = listOf("libsharpyuv.so", "libwebp.so", "libwebpdecoder.so", "libwebpdemux.so", "libwebpmux.so")
+        libs.forEach { name ->
+            val file = File(webpDir, name)
+            assertTrue("Missing 16 KB WebP library: ${file.path}", file.isFile && file.length() > 0L)
+        }
+        val repackScript = text("tools/repack_ffmpeg_16kb.py")
+        assertTrue(repackScript.contains("UPSTREAM_UNMODIFIED_ZIP_SIZE = 35624931"))
+        assertTrue(File(root(), "tools/verify_16kb_alignment.py").isFile)
+        assertTrue(File(root(), "tools/build_16kb_webp.py").isFile)
+
+        val build = text("app/build.gradle.kts")
+        assertTrue(build.contains("tools/repack_ffmpeg_16kb.py"))
+        assertTrue(build.contains("third-party/libwebp-1.6.0-16kb/arm64-v8a"))
+        assertTrue(build.contains("it.name.startsWith(\"merge\") && it.name.endsWith(\"NativeLibs\")"))
+        assertTrue(text(".github/workflows/ci.yml").contains("tools/verify_16kb_alignment.py"))
+    }
 }
