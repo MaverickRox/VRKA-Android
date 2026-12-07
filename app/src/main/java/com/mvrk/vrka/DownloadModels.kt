@@ -353,6 +353,7 @@ data class DownloadJob(
     val recoveryRequired: Boolean = false,
     val legacyVerification: String = "",
     val playlistGroupId: String? = null,
+    val stateGeneration: Long = 0L,
 )
 
 @Immutable

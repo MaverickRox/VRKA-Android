@@ -139,6 +139,7 @@ class DownloadTransferJobService : JobService() {
     ) {
         val visible = jobs.filter { it.state.isForegroundWork || it.state == JobState.PAUSED }
         if (visible.isEmpty()) return
+        jobs.forEach { DownloadNotifications.cancelPaused(this, it.id) }
         val now = SystemClock.elapsedRealtime()
         if (!notificationThrottle.shouldPost(visible, now, force = force)) return
 
@@ -163,10 +164,8 @@ class DownloadTransferJobService : JobService() {
             }
         }
         val activeIds = plan.activeIds.toList().sorted()
-        val activeSetChanged = activeIds != activeNotificationIds
-        if (activeSetChanged) {
-            (postedNotificationIds - plan.activeIds).forEach { notificationManager?.cancel(it) }
-        }
+        val staleIds = (postedNotificationIds + jobs.map { notificationIdFor(it.id) } + PENDING_NOTIFICATION_ID) - plan.activeIds
+        staleIds.forEach { notificationManager?.cancel(it) }
         postedNotificationIds.clear()
         postedNotificationIds.addAll(activeIds)
         activeNotificationIds = activeIds
@@ -179,11 +178,11 @@ class DownloadTransferJobService : JobService() {
         releaseWakeLock()
         DownloadTransferRuntime.setTransferJobRunning(false)
         val notificationManager = getSystemService(NotificationManager::class.java)
+        jobs.forEach { DownloadNotifications.cancelPaused(this, it.id) }
         val paused = jobs.filter { it.state == JobState.PAUSED }
-        (jobs.map { notificationIdFor(it.id) } + PENDING_NOTIFICATION_ID).forEach {
-            notificationManager?.cancel(it)
-        }
-        // A paused queue keeps one classic record per paused job so Resume stays reachable.
+        val allKnownIds = (postedNotificationIds + jobs.map { notificationIdFor(it.id) } + PENDING_NOTIFICATION_ID).toSet()
+        allKnownIds.forEach { notificationManager?.cancel(it) }
+        // If a job paused concurrently as the transfer job stopped, keep one classic notification per paused job.
         paused.forEach { job ->
             runCatching {
                 notificationManager?.notify(notificationIdFor(job.id), DownloadNotifications.buildPaused(this, job))

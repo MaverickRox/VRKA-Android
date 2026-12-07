@@ -57,4 +57,33 @@ class DownloadNotificationTest {
         assertEquals(null, determinateProgressPercent(JobState.DOWNLOADING, Float.NaN))
         assertEquals(null, determinateProgressPercent(JobState.DOWNLOADING, Float.POSITIVE_INFINITY))
     }
+
+    @Test
+    fun pausedJobAlwaysProducesDeterminateStaticProgressPercent() {
+        val pausedProgress = DownloadJob(
+            id = "paused-17",
+            request = DownloadRequest(url = "https://video.example.test/v.mp4"),
+            state = JobState.PAUSED,
+            progress = 17.8f,
+        )
+        assertEquals(17, determinateProgressPercent(pausedProgress))
+
+        val pausedBytes = DownloadJob(
+            id = "paused-bytes",
+            request = DownloadRequest(url = "https://video.example.test/v2.mp4"),
+            state = JobState.PAUSED,
+            progress = 0f,
+            downloadedBytes = 170L,
+            reportedTotalBytes = 1000L,
+        )
+        assertEquals(17, determinateProgressPercent(pausedBytes))
+
+        val pausedZero = DownloadJob(
+            id = "paused-zero",
+            request = DownloadRequest(url = "https://video.example.test/v3.mp4"),
+            state = JobState.PAUSED,
+            progress = 0f,
+        )
+        assertEquals(0, determinateProgressPercent(pausedZero))
+    }
 }

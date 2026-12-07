@@ -279,13 +279,16 @@ class VrkaDownloadManager internal constructor(
             persistedJob.state == JobState.DONE && liveJob.state != JobState.DONE -> persistedJob
             liveJob.state.isTerminal && !persistedJob.state.isTerminal -> liveJob
             !liveJob.state.isTerminal && persistedJob.state.isTerminal -> persistedJob
+            liveJob.stateGeneration > persistedJob.stateGeneration -> liveJob
             liveJob.updatedAt > persistedJob.updatedAt -> liveJob
             !liveJob.state.isTerminal && !persistedJob.state.isTerminal &&
                 liveJob.updatedAt == persistedJob.updatedAt &&
-                (liveJob.progress > persistedJob.progress ||
+                (liveJob.state == JobState.PAUSED && persistedJob.state != JobState.PAUSED ||
+                    liveJob.progress > persistedJob.progress ||
                     (persistedJob.state == JobState.QUEUED && liveJob.state != JobState.QUEUED)) -> liveJob
             else -> persistedJob
         }
+        val mergedGen = maxOf(winner.stateGeneration, liveJob.stateGeneration)
         // Durable Room snapshots omit resolvedMediaUrl/resolvedHeaders by security design; preserve
         // live in-memory ephemeral credentials across persistence reloads for the same non-terminal attempt.
         if (winner === persistedJob &&
@@ -301,9 +304,10 @@ class VrkaDownloadManager internal constructor(
                     resolvedHeadersOrigin = winner.request.resolvedHeadersOrigin.ifBlank { liveJob.request.resolvedHeadersOrigin },
                     fromBrowserFallback = winner.request.fromBrowserFallback || liveJob.request.fromBrowserFallback,
                 ),
+                stateGeneration = mergedGen,
             )
         }
-        return winner
+        return if (winner.stateGeneration != mergedGen) winner.copy(stateGeneration = mergedGen) else winner
     }
     /** Serializes snapshot selection, retention, write, and durable verification. */
     private val persistenceLock = Any()
@@ -422,6 +426,7 @@ class VrkaDownloadManager internal constructor(
                         reconcilePublicationJournalOnStartup()
                         refreshDeadLetterCleanupTasks()
                         resumeInterruptedWorkIfNeeded()
+                        runCatching { DownloadNotifications.reconcileIdlePausedNotifications(context, _jobs.value) }
                         reportStoreLoadStatus(store.lastLoadResult)
                     }
                 } else {
@@ -450,6 +455,7 @@ class VrkaDownloadManager internal constructor(
                 refreshDeadLetterCleanupTasks()
                 // Runs after persisted state is merged so the plan sees every record.
                 resumeInterruptedWorkIfNeeded()
+                runCatching { DownloadNotifications.reconcileIdlePausedNotifications(context, _jobs.value) }
                 reportStoreLoadStatus(store.lastLoadResult)
             }
             for (ignored in persistRequests) {
@@ -1687,12 +1693,12 @@ class VrkaDownloadManager internal constructor(
     }
 
     fun pause(jobId: String) {
-        val job = _jobs.value.firstOrNull { it.id == jobId } ?: return
-        if (job.state.isTerminal ||
-            job.state == JobState.PAUSED ||
-            job.state == JobState.POSTPROCESSING ||
-            job.state == JobState.WAITING_FOR_USER ||
-            job.publishStarted
+        val currentJob = current(jobId) ?: return
+        if (currentJob.state.isTerminal ||
+            currentJob.state == JobState.PAUSED ||
+            currentJob.state == JobState.POSTPROCESSING ||
+            currentJob.state == JobState.WAITING_FOR_USER ||
+            currentJob.publishStarted
         ) {
             return
         }
@@ -1700,6 +1706,32 @@ class VrkaDownloadManager internal constructor(
         activeTransferEpochs[jobId] = transferEpochGenerator.incrementAndGet()
         pendingQueue.remove(jobId)
         pendingIds.remove(jobId)
+        var transitioned = false
+        mutate(persist = true) { list ->
+            list.map { live ->
+                if (live.id != jobId ||
+                    live.state.isTerminal ||
+                    live.state == JobState.PAUSED ||
+                    live.state == JobState.POSTPROCESSING ||
+                    live.state == JobState.WAITING_FOR_USER ||
+                    live.publishStarted
+                ) {
+                    live
+                } else {
+                    transitioned = true
+                    live.copy(
+                        state = JobState.PAUSED,
+                        detail = "Paused",
+                        speed = "",
+                        etaSeconds = null,
+                        error = "",
+                        stateGeneration = live.stateGeneration + 1L,
+                        updatedAt = System.currentTimeMillis(),
+                    )
+                }
+            }
+        }
+        if (!transitioned) return
         activeRunningJobs.remove(jobId)?.cancel()
         activeMultiConnectionHandles.remove(jobId)?.pause()
         runCatching { activeFallbackEngines.remove(jobId)?.apply { cancel(); cleanup() } }
@@ -1716,16 +1748,7 @@ class VrkaDownloadManager internal constructor(
                 }
             }
         }
-        val pausedJob = job.copy(
-            state = JobState.PAUSED,
-            detail = "Paused",
-            speed = "",
-            etaSeconds = null,
-            error = "",
-            updatedAt = System.currentTimeMillis(),
-        )
-        replace(pausedJob, persist = true)
-        runCatching { DownloadNotifications.notifyPaused(context, pausedJob) }
+        runCatching { DownloadNotifications.reconcileIdlePausedNotifications(context, _jobs.value) }
         triggerScheduler()
     }
 
@@ -1739,16 +1762,28 @@ class VrkaDownloadManager internal constructor(
             cancelled.remove(jobId)
             activeTransferEpochs[jobId] = transferEpochGenerator.incrementAndGet()
             runCatching { DownloadNotifications.cancelPaused(context, jobId) }
-            val queued = job.copy(
-                state = JobState.QUEUED,
-                detail = "Resuming…",
-                speed = "",
-                etaSeconds = null,
-                error = "",
-                updatedAt = System.currentTimeMillis(),
-            )
-            replace(queued, persist = true)
-            admitToQueue(jobId)
+            var resumed = false
+            mutate(persist = true) { list ->
+                list.map { live ->
+                    if (live.id != jobId || live.state != JobState.PAUSED) {
+                        live
+                    } else {
+                        resumed = true
+                        live.copy(
+                            state = JobState.QUEUED,
+                            detail = "Resuming…",
+                            speed = "",
+                            etaSeconds = null,
+                            error = "",
+                            stateGeneration = live.stateGeneration + 1L,
+                            updatedAt = System.currentTimeMillis(),
+                        )
+                    }
+                }
+            }
+            if (resumed) {
+                admitToQueue(jobId)
+            }
         } finally {
             resumeTransitioningIds.remove(jobId)
         }
@@ -2504,6 +2539,8 @@ class VrkaDownloadManager internal constructor(
                             detail = "Refreshing link…",
                             error = "",
                             persist = true,
+                            expectedAttempt = job.attempt,
+                            expectedTransferEpoch = transferEpoch,
                         )
                         failure = runCatching {
                             downloadOnce(current(jobId) ?: job, transferEpoch, allowInfoJsonLoad = false)
@@ -2850,13 +2887,14 @@ class VrkaDownloadManager internal constructor(
             job.progress > 0f
         update(
             job.id,
-            state = JobState.DOWNLOADING,
+            state = if (isResumingTransfer) JobState.DOWNLOADING else JobState.DOWNLOADING,
             detail = if (isResumingTransfer) "Resuming…" else "Downloading (${connections} connections)",
             error = "",
             runtimeName = "OkHttp",
             runtimeVersion = "$connections-conn",
             persist = true,
             expectedAttempt = job.attempt,
+            expectedTransferEpoch = transferEpoch,
         )
 
         val result = try {
@@ -2896,6 +2934,7 @@ class VrkaDownloadManager internal constructor(
                             "Downloading ($connections connections)"
                         },
                         expectedAttempt = job.attempt,
+                        expectedTransferEpoch = transferEpoch,
                     )
                 },
             )
@@ -2977,6 +3016,8 @@ class VrkaDownloadManager internal constructor(
             runtimeVersion = normalizedVersion(ytDlpRuntimeManager.activeVersion()),
             resetSize = !resumeExisting,
             persist = true,
+            expectedAttempt = job.attempt,
+            expectedTransferEpoch = transferEpoch,
         )
         var lastUiUpdate = 0L
         val outputLines = mutableListOf<String>()
@@ -3056,6 +3097,7 @@ class VrkaDownloadManager internal constructor(
                             playlistItemIndex = index,
                             playlistItemCount = total,
                             expectedAttempt = job.attempt,
+                            expectedTransferEpoch = transferEpoch,
                         )
                     }
                     StreamMarker.parse(line)?.let { metadata ->
@@ -3153,6 +3195,7 @@ class VrkaDownloadManager internal constructor(
                         etaSeconds = if (isPostProcessing) null else parsedEta,
                         detail = detail,
                         expectedAttempt = job.attempt,
+                        expectedTransferEpoch = transferEpoch,
                     )
                 }
             }
@@ -4134,6 +4177,7 @@ class VrkaDownloadManager internal constructor(
         subtitleStatus: com.mvrk.vrka.subtitle.SubtitleStatus? = null,
         persist: Boolean = false,
         expectedAttempt: Int? = null,
+        expectedTransferEpoch: Long? = null,
     ) {
         val terminalUpdate = state?.isTerminal == true
         // A terminal update is saved directly below for durability. Do not also enqueue
@@ -4143,10 +4187,16 @@ class VrkaDownloadManager internal constructor(
                 when {
                     job.id != jobId -> job
                     expectedAttempt != null && job.attempt != expectedAttempt -> job
+                    expectedTransferEpoch != null && activeTransferEpochs[jobId] != expectedTransferEpoch -> job
                     !JobStateGuard.allowsStateChange(job.state, state) -> job
                     state == null && !JobStateGuard.allowsMetadataUpdate(job.state) -> job
                     else -> job.copy(
                         state = state ?: job.state,
+                        stateGeneration = if (state != null && state != job.state) {
+                            job.stateGeneration + 1L
+                        } else {
+                            job.stateGeneration
+                        },
                         title = title ?: job.title,
                         detail = detail ?: job.detail,
                         progress = progress ?: job.progress,
@@ -4378,6 +4428,7 @@ class VrkaDownloadManager internal constructor(
                             etaSeconds = p.etaSeconds,
                             detail = if (speedText.isBlank()) "Resuming…" else "Downloading HLS (${p.completedSegments}/${p.totalSegments})",
                             expectedAttempt = job.attempt,
+                            expectedTransferEpoch = transferEpoch,
                         )
                     },
                 )
@@ -4541,29 +4592,43 @@ class VrkaDownloadManager internal constructor(
                 if (!HeaderValidation.isPlaceholderOrBlankValue(candidateBundle.userAgent)) put("User-Agent", candidateBundle.userAgent)
                 putAll(candidateBundle.headers)
             }
-            val baseForCandidate = (current(jobId) ?: baseJob).let { live ->
-                live.copy(
-                    request = DownloadRequestFactory.browserFallbackRequest(
-                        request = baseJob.request.copy(resolvedMediaUrl = null, resolvedHeaders = emptyMap(), resolvedHeadersOrigin = ""),
-                        mediaUrl = candidateBundle.mediaUrl,
-                        headers = candidateHeaders,
-                    ),
-                    state = if (isTier2Refresh) JobState.DOWNLOADING else JobState.PREPARING,
-                    detail = when {
-                        candIdx > 0 -> "Trying backup stream (${candIdx + 1}/${candidates.size})"
-                        isTier2Refresh -> "Resuming…"
-                        else -> "${candidateBundle.mediaKind.value.uppercase()} candidate selected; downloading"
-                    },
-                    progress = if (candIdx > 0 && !isTier2Refresh) 0f else live.progress,
-                    speed = "",
-                    etaSeconds = null,
-                    downloadedBytes = if (candIdx > 0 && !isTier2Refresh) null else live.downloadedBytes,
-                    estimatedTotalBytes = if (isTier2Refresh) live.estimatedTotalBytes else null,
-                    estimatedSizeAccuracy = if (isTier2Refresh) live.estimatedSizeAccuracy else SizeEstimateKind.UNAVAILABLE,
-                    updatedAt = System.currentTimeMillis(),
-                )
+            var candidateApplied = false
+            mutate(persist = true) { list ->
+                list.map { live ->
+                    if (live.id != jobId ||
+                        live.state.isTerminal ||
+                        live.state == JobState.PAUSED ||
+                        activeTransferEpochs[jobId] != transferEpoch
+                    ) {
+                        live
+                    } else {
+                        candidateApplied = true
+                        live.copy(
+                            request = DownloadRequestFactory.browserFallbackRequest(
+                                request = baseJob.request.copy(resolvedMediaUrl = null, resolvedHeaders = emptyMap(), resolvedHeadersOrigin = ""),
+                                mediaUrl = candidateBundle.mediaUrl,
+                                headers = candidateHeaders,
+                            ),
+                            state = if (isTier2Refresh) JobState.DOWNLOADING else JobState.PREPARING,
+                            detail = when {
+                                candIdx > 0 -> "Trying backup stream (${candIdx + 1}/${candidates.size})"
+                                isTier2Refresh -> "Resuming…"
+                                else -> "${candidateBundle.mediaKind.value.uppercase()} candidate selected; downloading"
+                            },
+                            progress = if (candIdx > 0 && !isTier2Refresh) 0f else live.progress,
+                            speed = "",
+                            etaSeconds = null,
+                            downloadedBytes = if (candIdx > 0 && !isTier2Refresh) null else live.downloadedBytes,
+                            estimatedTotalBytes = if (isTier2Refresh) live.estimatedTotalBytes else null,
+                            estimatedSizeAccuracy = if (isTier2Refresh) live.estimatedSizeAccuracy else SizeEstimateKind.UNAVAILABLE,
+                            stateGeneration = live.stateGeneration + 1L,
+                            updatedAt = System.currentTimeMillis(),
+                        )
+                    }
+                }
             }
-            replace(baseForCandidate, persist = true)
+            if (!candidateApplied) return null
+            val baseForCandidate = current(jobId) ?: return null
             if (!isTier2Refresh) {
                 startForegroundServiceSafely()
                 estimateFallbackCandidate(jobId, baseForCandidate, candidateBundle.mediaUrl)
