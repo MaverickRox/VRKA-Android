@@ -42,8 +42,11 @@ is committed with the lockfile.
   SHA-256 verified (`<verify-metadata>true</verify-metadata>`), preventing unverified metadata
   rewrites alongside the committed lockfile (`app/gradle.lockfile`).
 - Global `<verify-signatures>` remains `false` because several legitimate AndroidX/Google and
-  Mozilla artifacts do not publish upstream `.asc` PGP signatures, and VRKA rejects blanket
-  `<ignored-keys>` / `<trusted-key>` wildcard bypasses. Every resolved artifact and metadata
+  Mozilla artifacts (30 of 483 locked coordinates, including legacy `androidx.*:1.0.0`–`1.4.2`,
+  `com.google.testing.platform:*:0.0.9-alpha04`, `javax.inject:1`, `xmlpull`, `xpp3`, and `kxml2`)
+  do not publish upstream `.asc` PGP signatures, an additional 25 key IDs across signed artifacts
+  fail public keyserver retrieval, and VRKA rejects blanket `<ignored-keys>`, `<trusted-key>`,
+  or `<trusted-artifacts>` exemptions. Every resolved artifact and metadata
   descriptor therefore enforces exact SHA-256 verification instead; OpenPGP signatures protect
   VRKA's own release and component manifests.
 - `.github/CODEOWNERS` requires maintainer review on `gradle/verification-metadata.xml`,

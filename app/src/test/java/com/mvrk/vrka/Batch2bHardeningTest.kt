@@ -28,7 +28,11 @@ import org.robolectric.annotation.Config
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.net.InetSocketAddress
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -360,6 +364,102 @@ class Batch2bHardeningTest {
         val seenSize = (seenUrlsField.get(bridge) as Set<*>).size
         assertEquals(500, seenSize)
         assertEquals(50, bridge.candidates.value.size)
+    }
+
+    @Test
+    fun sec12_pathGuardsEnforcesContainmentExclusiveCreateAtomicReplaceAndRaceSafety() {
+        val root = tempFolder.newFolder("confined-root")
+        val sibling = tempFolder.newFolder("confined-root2")
+        val outsideFile = File(sibling, "secret.txt").apply { writeText("outside") }
+
+        // 1) Traversal and prefix-sibling escape checks
+        assertFalse(PathGuards.isInsideDirectory(root, root))
+        assertFalse(PathGuards.isInsideDirectory(root, outsideFile))
+        assertFalse(PathGuards.isInsideDirectory(root, File(root, "../confined-root2/secret.txt")))
+        assertFalse(PathGuards.isSafeSingleSegmentId("../escape"))
+        assertFalse(PathGuards.isSafeSingleSegmentId("a/b"))
+        assertTrue(PathGuards.isInsideOrEqualDirectory(root, root))
+        assertThrows(SecurityException::class.java) {
+            PathGuards.requireInside(root, File(root, "../escape.bin"))
+        }
+
+        // 2) Pre-existing regular destination rejected by openPrivateFileExclusive, safely replaced by replaceFileAtomic
+        val target = PathGuards.requireInside(root, File(root, "artifact.dat"))
+        PathGuards.openPrivateFileExclusive(root, target).use { it.write("v1".toByteArray()) }
+        assertThrows(Exception::class.java) {
+            PathGuards.openPrivateFileExclusive(root, target).use { it.write("clobber".toByteArray()) }
+        }
+        assertEquals("v1", target.readText())
+
+        val staged = PathGuards.requireInside(root, File(root, "artifact.dat.tmp"))
+        PathGuards.openPrivateFileExclusive(root, staged).use { it.write("v2".toByteArray()) }
+        PathGuards.replaceFileAtomic(root, staged, target)
+        assertEquals("v2", target.readText())
+        assertFalse(staged.exists())
+
+        // 3) Symbolic link checks when OS permits symlink creation (Developer Mode / Linux CI)
+        val linkPath = File(root, "link-out.dat").toPath()
+        val symlinkCreated = runCatching {
+            Files.createSymbolicLink(linkPath, outsideFile.toPath())
+            true
+        }.getOrDefault(false)
+        if (symlinkCreated) {
+            assertFalse(PathGuards.isInsideDirectory(root, linkPath.toFile()))
+            assertThrows(SecurityException::class.java) {
+                PathGuards.openPrivateFileExclusive(root, linkPath.toFile())
+            }
+            val newStage = PathGuards.requireInside(root, File(root, "stage2.tmp"))
+            PathGuards.openPrivateFileExclusive(root, newStage).use { it.write("v3".toByteArray()) }
+            assertThrows(SecurityException::class.java) {
+                PathGuards.replaceFileAtomic(root, newStage, linkPath.toFile())
+            }
+            assertEquals("outside", outsideFile.readText())
+        }
+
+        // 4) Concurrent exclusive-creation race: strictly one thread succeeds
+        val raceTarget = PathGuards.requireInside(root, File(root, "race.lock"))
+        val startGate = CountDownLatch(1)
+        val winners = AtomicInteger(0)
+        val failures = AtomicInteger(0)
+        val pool = Executors.newFixedThreadPool(8)
+        val futures = (0 until 8).map { idx ->
+            pool.submit {
+                startGate.await()
+                val ok = runCatching {
+                    PathGuards.openPrivateFileExclusive(root, raceTarget).use { out ->
+                        out.write("winner-$idx".toByteArray())
+                    }
+                }.isSuccess
+                if (ok) winners.incrementAndGet() else failures.incrementAndGet()
+            }
+        }
+        startGate.countDown()
+        futures.forEach { it.get() }
+        pool.shutdown()
+        assertEquals("Exactly one racer must win CREATE_NEW", 1, winners.get())
+        assertEquals(7, failures.get())
+    }
+
+    @Test
+    fun sec12_downloadToFileBoundedCleansTmpAndPreservesExistingTargetOnFailure() {
+        val dir = tempFolder.newFolder("updater-cleanup")
+        val target = File(dir, "yt-dlp").apply { writeText("good-binary") }
+        val tmp = File(dir, "yt-dlp.download.tmp")
+        val transport = object : SecureComponentUpdater.HttpTransport {
+            override fun fetchBytes(url: String, maxRedirects: Int): ByteArray = ByteArray(0)
+            override fun downloadToFile(url: String, destination: File, maxRedirects: Int): String {
+                val parent = destination.parentFile!!
+                PathGuards.openPrivateFileExclusive(parent, destination).use { out ->
+                    out.write(ByteArray(1024))
+                }
+                throw SecurityException("Simulated oversized failure")
+            }
+        }
+        assertThrows(SecurityException::class.java) {
+            transport.downloadToFileBounded("https://example.test/yt-dlp", tmp, maxBytes = 512L)
+        }
+        assertFalse("Failed download must clean temporary file", tmp.exists())
+        assertEquals("good-binary", target.readText())
     }
 
     private fun allocateMetaData(

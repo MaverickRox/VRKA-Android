@@ -585,20 +585,23 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
             targetXpi.delete()
         }
 
-        val tmpXpi = java.io.File(xpiDir, "$assetName.seed.tmp")
+        val tmpXpi = PathGuards.requireInside(xpiDir, java.io.File(xpiDir, "$assetName.seed.tmp"))
         runCatching {
+            if (java.nio.file.Files.isSymbolicLink(tmpXpi.toPath())) {
+                throw SecurityException("Symbolic-link seed temp target rejected: ${tmpXpi.name}")
+            }
             if (tmpXpi.exists()) tmpXpi.delete()
             context.assets.open("extensions/$assetName").use { input ->
-                tmpXpi.outputStream().use { output -> input.copyTo(output) }
+                PathGuards.openPrivateFileExclusive(xpiDir, tmpXpi).use { output -> input.copyTo(output) }
             }
             verifyApprovedUblockXpi(tmpXpi)
-            if (targetXpi.exists()) targetXpi.delete()
-            if (!tmpXpi.renameTo(targetXpi)) {
-                tmpXpi.copyTo(targetXpi, overwrite = true)
-                tmpXpi.delete()
-            }
+            PathGuards.replaceFileAtomic(xpiDir, tmpXpi, targetXpi)
         }.onFailure { err ->
-            if (tmpXpi.exists()) tmpXpi.delete()
+            runCatching {
+                if (PathGuards.isInsideDirectory(xpiDir, tmpXpi) && tmpXpi.exists()) {
+                    tmpXpi.delete()
+                }
+            }
             Log.e(TAG, "Failed to verify/seed bundled $assetName: ${err.message}", err)
         }
     }
@@ -784,10 +787,14 @@ internal object ExtensionPermissionPolicy {
             }
         }
         runCatching {
-            val temp = File.createTempFile("vrka-bundled-ublock-", ".xpi", context.cacheDir)
+            val cacheRoot = context.cacheDir
+            val temp = PathGuards.requireInside(
+                cacheRoot,
+                File(cacheRoot, "vrka-bundled-ublock-${java.util.UUID.randomUUID()}.xpi"),
+            )
             try {
                 context.assets.open("extensions/ublock.xpi").use { input ->
-                    temp.outputStream().use { output -> input.copyTo(output) }
+                    PathGuards.openPrivateFileExclusive(cacheRoot, temp).use { output -> input.copyTo(output) }
                 }
                 val json = readManifestFromXpi(temp)
                 registerVerifiedManifestJson(GeckoRuntimeManager.UBLOCK_ID, json)

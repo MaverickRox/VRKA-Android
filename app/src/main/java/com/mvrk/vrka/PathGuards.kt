@@ -3,9 +3,11 @@ package com.mvrk.vrka
 import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStream
+import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import java.util.UUID
 
@@ -58,6 +60,50 @@ internal object PathGuards {
         val childPath = resolveRealOrNormalized(child)
         childPath != rootPath && childPath.startsWith(rootPath)
     }.getOrDefault(false)
+
+    fun isInsideOrEqualDirectory(root: File, candidate: File): Boolean = runCatching {
+        if (Files.isSymbolicLink(root.toPath()) || Files.isSymbolicLink(candidate.toPath())) {
+            return@runCatching false
+        }
+        val rootPath = resolveRealOrNormalized(root)
+        val candidatePath = resolveRealOrNormalized(candidate)
+        candidatePath == rootPath || isInsideDirectory(root, candidate)
+    }.getOrDefault(false)
+
+    /**
+     * Replaces [target] inside [root] from verified [source] without following symbolic links on
+     * either source, target, or ancestor directories inside [root].
+     */
+    fun replaceFileAtomic(root: File, source: File, target: File) {
+        requireInside(root, source, createDirectory = false)
+        requireInside(root, target, createDirectory = false)
+        if (Files.isSymbolicLink(source.toPath()) || !source.isFile) {
+            throw SecurityException("Refusing invalid or symbolic-link source file: ${source.name}")
+        }
+        if (Files.isSymbolicLink(target.toPath())) {
+            throw SecurityException("Refusing to replace symbolic-link target: ${target.name}")
+        }
+        try {
+            Files.move(
+                source.toPath(),
+                target.toPath(),
+                StandardCopyOption.ATOMIC_MOVE,
+                StandardCopyOption.REPLACE_EXISTING,
+            )
+        } catch (_: AtomicMoveNotSupportedException) {
+            if (Files.isSymbolicLink(target.toPath())) {
+                throw SecurityException("Symbolic-link target appeared before replace: ${target.name}")
+            }
+            Files.move(
+                source.toPath(),
+                target.toPath(),
+                StandardCopyOption.REPLACE_EXISTING,
+            )
+        }
+        if (!isInsideDirectory(root, target) || Files.isSymbolicLink(target.toPath())) {
+            throw SecurityException("Replaced file escaped confined root or became symbolic link: ${target.name}")
+        }
+    }
 
     /**
      * Verifies [child] is strictly nested inside [root], optionally creating
@@ -152,6 +198,17 @@ internal object PathGuards {
                     0b110_000_000, // 0600 owner read/write only
                 ) as? java.io.FileDescriptor
                 if (fdObj != null && fdObj.valid()) {
+                    val stat = osClass.getMethod("fstat", java.io.FileDescriptor::class.java).invoke(null, fdObj)
+                    val stMode = stat.javaClass.getField("st_mode").getInt(stat)
+                    val isReg = constantsClass.getMethod("S_ISREG", Int::class.javaPrimitiveType)
+                        .invoke(null, stMode) as Boolean
+                    if (!isReg || Files.isSymbolicLink(targetFile.toPath()) || !isInsideDirectory(root, targetFile)) {
+                        runCatching { osClass.getMethod("close", java.io.FileDescriptor::class.java).invoke(null, fdObj) }
+                        if (isInsideDirectory(root, targetFile)) {
+                            runCatching { Files.deleteIfExists(targetFile.toPath()) }
+                        }
+                        throw SecurityException("Opened descriptor failed post-open regular-file/containment check: ${targetFile.name}")
+                    }
                     return FileOutputStream(fdObj)
                 }
             } catch (t: Throwable) {

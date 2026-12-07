@@ -589,12 +589,19 @@ class VrkaSubtitleManager(private val context: Context? = null) {
     }
 
     private fun writeBoundedSubtitleFile(input: java.io.InputStream, targetFile: File, maxBytes: Long) {
+        val parentRoot = targetFile.parentFile
+            ?: throw java.io.IOException("Subtitle target missing parent directory: ${targetFile.name}")
+        com.mvrk.vrka.PathGuards.requireInside(parentRoot, targetFile)
+        val tmpFile = com.mvrk.vrka.PathGuards.requireInside(
+            parentRoot,
+            File(parentRoot, "${targetFile.name}.${java.util.UUID.randomUUID()}.part"),
+        )
         val buffer = ByteArray(8 * 1024)
         var totalBytes = 0L
         var completed = false
         try {
             input.use { stream ->
-                targetFile.outputStream().use { out ->
+                com.mvrk.vrka.PathGuards.openPrivateFileExclusive(parentRoot, tmpFile).use { out ->
                     while (true) {
                         val read = stream.read(buffer)
                         if (read < 0) break
@@ -606,12 +613,19 @@ class VrkaSubtitleManager(private val context: Context? = null) {
                         }
                         out.write(buffer, 0, read)
                     }
+                    out.flush()
                 }
             }
+            com.mvrk.vrka.PathGuards.replaceFileAtomic(parentRoot, tmpFile, targetFile)
             completed = true
         } finally {
             if (!completed) {
-                targetFile.delete()
+                runCatching {
+                    if (com.mvrk.vrka.PathGuards.isInsideDirectory(parentRoot, tmpFile)) {
+                        tmpFile.delete()
+                    }
+                }
+                runCatching { targetFile.delete() }
             }
         }
     }

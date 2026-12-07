@@ -2,6 +2,7 @@ package com.mvrk.vrka
 
 import java.io.File
 import java.net.URI
+import java.nio.file.Files
 import java.util.Locale
 import java.util.UUID
 
@@ -485,10 +486,10 @@ internal object CustomCommandPolicy {
                     seenOutputCount++
                     lastOutputValue = value
                 } else if (optName == "--load-info-json") {
-                    val infoPath = runCatching { File(value).canonicalFile.toPath() }.getOrNull()
-                        ?: return "Internal info JSON path is invalid."
-                    if (expectedStagingDirectory != null &&
-                        !infoPath.startsWith(expectedStagingDirectory.canonicalFile.toPath())
+                    val infoFile = File(value)
+                    if (Files.isSymbolicLink(infoFile.toPath()) ||
+                        (expectedStagingDirectory != null &&
+                            !PathGuards.isInsideDirectory(expectedStagingDirectory, infoFile))
                     ) {
                         return "Internal info JSON path escapes staging directory."
                     }
@@ -523,13 +524,11 @@ internal object CustomCommandPolicy {
             if (seenOutputCount != 1 || lastOutputValue == null) {
                 return "Assembled yt-dlp command must specify exactly one VRKA staging -o template."
             }
-            val expectedStagingRoot = expectedStagingDirectory.canonicalFile.toPath()
             val outFile = File(lastOutputValue)
             val parentDir = outFile.parentFile
                 ?: return "Staging output template escapes staging directory."
-            val parentPath = parentDir.canonicalFile.toPath()
             val leafName = outFile.name
-            if (!parentPath.startsWith(expectedStagingRoot) ||
+            if (!PathGuards.isInsideOrEqualDirectory(expectedStagingDirectory, parentDir) ||
                 leafName.isEmpty() ||
                 leafName == "." ||
                 leafName == ".." ||

@@ -79,6 +79,17 @@ class ShareReceiverManifestTest {
         assertTrue(actions.contains("android.intent.action.SEND"))
         assertTrue(actions.contains("android.intent.action.VIEW"))
         assertTrue(mimeTypes.contains("text/plain"))
+        assertTrue(mimeTypes.contains("video/*"))
+        assertTrue(mimeTypes.contains("audio/*"))
+        assertFalse(
+            "ShareReceiverActivity VIEW filter must intentionally NOT claim text/html web browsing links",
+            mimeTypes.contains("text/html"),
+        )
+        assertFalse(
+            "ShareReceiverActivity must not declare wildcard */* MIME type",
+            mimeTypes.contains("*/*"),
+        )
+        assertTrue(schemes.contains("http"))
         assertTrue(schemes.contains("https"))
     }
 

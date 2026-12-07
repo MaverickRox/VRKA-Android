@@ -47,17 +47,18 @@ class AppUpdateDownloadWorker(
         if (expectedSizeBytes <= 0L) return@withContext failure("Invalid APK size metadata")
 
         val prefs = applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val updatesDirectory = File(applicationContext.filesDir, "updates").canonicalFile
-        val targetFile = File(updatesDirectory, apkFileName).canonicalFile
-        val tempFile = File(updatesDirectory, "$apkFileName.download.tmp")
-        val fallbackStageFile = File(updatesDirectory, "$apkFileName.stage.tmp")
+        val updatesDirectory = com.mvrk.vrka.PathGuards.requireInside(
+            applicationContext.filesDir,
+            File(applicationContext.filesDir, "updates"),
+            createDirectory = true,
+        )
+        val targetFile = com.mvrk.vrka.PathGuards.requireInside(updatesDirectory, File(updatesDirectory, apkFileName))
+        val tempFile = com.mvrk.vrka.PathGuards.requireInside(updatesDirectory, File(updatesDirectory, "$apkFileName.download.tmp"))
+        val fallbackStageFile = com.mvrk.vrka.PathGuards.requireInside(updatesDirectory, File(updatesDirectory, "$apkFileName.stage.tmp"))
 
         try {
-            if (targetFile.parentFile != updatesDirectory) {
-                throw PermanentAppUpdateException("APK target escaped the private update directory")
-            }
-            if (!updatesDirectory.exists() && !updatesDirectory.mkdirs()) {
-                throw IOException("Unable to create the private update directory")
+            if (Files.isSymbolicLink(targetFile.toPath())) {
+                throw PermanentAppUpdateException("APK target is an unexpected symbolic link")
             }
 
             AppUpdateManager.validateHttpsUrl(downloadUrl)
@@ -242,10 +243,7 @@ class AppUpdateDownloadWorker(
             }
 
             // Step 2: Atomically move verified temporary file into final staging target
-            if (targetFile.exists() && !targetFile.delete()) {
-                throw IOException("Unable to replace an invalid staged APK")
-            }
-            moveVerifiedFile(tempFile, targetFile, fallbackStageFile)
+            moveVerifiedFile(updatesDirectory, tempFile, targetFile, fallbackStageFile)
 
             // Step 3: Re-verify final staged APK asserting canonical filename and archive integrity
             val stagedError = AppUpdateManager.verifyStagedApk(
@@ -331,23 +329,24 @@ class AppUpdateDownloadWorker(
 
     private fun failure(message: String): Result = Result.failure(workDataOf(KEY_ERROR to message))
 
-    private fun moveVerifiedFile(source: File, target: File, fallbackStage: File) {
+    private fun moveVerifiedFile(rootDir: File, source: File, target: File, fallbackStage: File) {
         try {
-            Files.move(
-                source.toPath(),
-                target.toPath(),
-                StandardCopyOption.ATOMIC_MOVE,
-                StandardCopyOption.REPLACE_EXISTING,
-            )
+            com.mvrk.vrka.PathGuards.replaceFileAtomic(rootDir, source, target)
         } catch (_: AtomicMoveNotSupportedException) {
+            if (Files.isSymbolicLink(fallbackStage.toPath())) {
+                throw SecurityException("Symbolic-link APK staging file rejected")
+            }
             if (fallbackStage.exists() && !fallbackStage.delete()) {
                 throw IOException("Unable to clear APK staging file")
             }
-            source.copyTo(fallbackStage, overwrite = true)
-            FileOutputStream(fallbackStage, true).use { it.fd.sync() }
-            if (!fallbackStage.renameTo(target)) {
-                throw IOException("Unable to atomically publish the verified APK")
+            source.inputStream().use { input ->
+                com.mvrk.vrka.PathGuards.openPrivateFileExclusive(rootDir, fallbackStage).use { output ->
+                    input.copyTo(output)
+                    output.flush()
+                    (output as? FileOutputStream)?.fd?.sync()
+                }
             }
+            com.mvrk.vrka.PathGuards.replaceFileAtomic(rootDir, fallbackStage, target)
             source.delete()
         }
     }
