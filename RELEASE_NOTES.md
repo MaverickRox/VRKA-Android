@@ -1,14 +1,15 @@
-# VRKA Android 5.2.0
+# VRKA Android 5.3.0
 
 ## What's New
 
-- **More reliable Browser Fallback:** Improved stream detection and multi-candidate failover across direct, HLS, and DASH streams, with clearer challenge prompts, truthful failure messages, and fixed `uBlock Origin` checks.
-- **Pause, resume & faster direct downloads:** Pause and resume queued downloads reliably, refresh expired links, and accelerate eligible direct file links with multi-connection HTTP downloads.
-- **Android 16 Live Alerts & transient banner:** Choose between Live Alert and Classic notifications with one notification per download, one-tap permission fixes in Settings, and a brief dismissible download strip when browsing outside the Queue tab.
-- **Redesigned Settings & verified component updates:** Search across 10 Settings sections (including Light/Dark/AMOLED themes, `Space Mono`, and 14 languages with Arabic RTL), check and update `yt-dlp` and `uBlock Origin` sequentially, and view bundled component versions in About.
-- **Cover art & faster saving:** Embed JPG cover art into video and non-WAV audio downloads by default, with faster MediaStore file saving and upfront storage checks.
-- **Safer custom commands & runtimes:** Stricter allowlist validation for custom `yt-dlp` command templates and optional developer-gated custom `yt-dlp` builds with SHA-256 verification.
+- **More reliable Browser Fallback:** Improved media candidate handling and reliability, using the browser page title as the download filename when extracted stream URLs use generic names, alongside stricter target validation and origin-scoped credential isolation.
+- **Smarter download notifications and pause handling:** Prevented duplicate Live Alert and Classic cards for the same download, kept paused progress bars and percentages stable, and prevented stale callbacks from resetting a paused download.
+- **Safer direct HTTP downloads:** Added adaptive concurrency handling for eligible direct HTTP transfers while keeping bounded and resumable behavior.
+- **Full 16 KB page-size compatibility:** Rebuilt bundled WebP native libraries with 16 KB ELF alignment and verified 16 KB alignment across bundled native libraries and packaging.
+- **Updated bundled components:** Updated bundled `yt-dlp` to `2026.12.06` and `uBlock Origin` to `1.77.4`, with executable validation before accepting component updates.
+- **Security and diagnostic reliability:** Strengthened origin-scoped cookie/credential handling, private file-operation protections, bounded updater/bridge checks, strict dependency checksum locking, and `DiagnosticStore` persistence so early diagnostic entries are preserved.
 
 ## Upgrading
 
-Update directly from **Settings → About → Check Now**, or install the APK from Assets over your existing VRKA installation without uninstalling. Your Queue, History, and Settings are preserved. (Upgrading from `v5.0.2` or older? See the [Getting Started upgrade note](https://github.com/MaverickRox/VRKA-Android/blob/main/docs/user-guide/GETTING_STARTED.md#2-fresh-install-or-upgrade).)
+- Install `VRKA-Android-v5.3.0.apk` over an existing official `v5.2.0` or `v5.1.2`–`v5.1.5` installation (or update via **Settings -> About -> Check Now**) without uninstalling to keep Queue, History, Settings, and custom templates.
+- Verify the APK against `SHA256SUMS` and the signed release manifest (`VRKA-Android-v5.3.0.manifest.json` + `.asc`).

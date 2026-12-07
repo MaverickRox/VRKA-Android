@@ -28,10 +28,11 @@ The validation job runs, in order:
 5. `assembleDebug`, `assembleDebugAndroidTest`, `assembleDevRelease`
 6. Verification that `app/build/outputs/mapping/devRelease/mapping.txt` is non-empty and hashed
 7. A check that dependency lockfiles were not rewritten
+8. Supply-chain policy verification (`.github/CODEOWNERS`, `<verify-metadata>true</verify-metadata>`, no bypass keys, and CycloneDX SBOM generation via `tools/generate_sbom.py`)
 
 Gradle uses the committed lockfile and `gradle/verification-metadata.xml`; missing or mismatched
-artifacts fail dependency resolution. Provider instrumentation runs in a separate API 36 emulator
-job.
+artifacts or metadata descriptors fail dependency resolution. Provider instrumentation runs in a
+separate API 36 emulator job.
 
 ## Mapping files and retained build data
 

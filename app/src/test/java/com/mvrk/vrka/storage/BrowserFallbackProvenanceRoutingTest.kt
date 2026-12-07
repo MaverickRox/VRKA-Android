@@ -201,10 +201,13 @@ class BrowserFallbackProvenanceRoutingTest {
                 customMultiConnectionDownloader = MultiConnectionHttpDownloader(
                     segmentStore = repository.segmentStore,
                     minBytesPerConnection = 1024L,
+                    allowLoopbackForTest = true,
                 ),
                 customResumeCredentialStore = credStore,
                 allowMultiConnectionWithCustomExecutorForTesting = true,
-            )
+            ).apply {
+                allowLoopbackNetworkForTest = true
+            }
 
             // 1. Direct user-submitted HTTP URL keeps MultiConnectionHttpDownloader when ON
             settingsState.value = settingsState.value.copy(multiConnectionEnabled = true)
@@ -369,11 +372,14 @@ class BrowserFallbackProvenanceRoutingTest {
                 customMultiConnectionDownloader = MultiConnectionHttpDownloader(
                     segmentStore = repository.segmentStore,
                     minBytesPerConnection = 1024L,
+                    allowLoopbackForTest = true,
                 ),
                 customResumeCredentialStore = credStore,
                 allowMultiConnectionWithCustomExecutorForTesting = true,
                 transferJobWasScheduledOverrideForTesting = true,
-            )
+            ).apply {
+                allowLoopbackNetworkForTest = true
+            }
 
             assertTrue(
                 "Process-death interrupted fallback job must recover and finish DONE via yt-dlp",

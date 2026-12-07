@@ -56,7 +56,7 @@ class MediaEngineRouterTest {
             exchange.close()
         }
 
-        val router = MediaEngineRouter(context)
+        val router = MediaEngineRouter(context, allowLoopbackForTest = true)
         val stagingFile = File("build/test-cache/drm_test.mp4")
 
         val handoff = MediaHandoffContext(
@@ -85,7 +85,7 @@ class MediaEngineRouterTest {
             exchange.close()
         }
 
-        val router = MediaEngineRouter(context)
+        val router = MediaEngineRouter(context, allowLoopbackForTest = true)
         val stagingFile = File("build/test-cache/cancel_test.mp4")
 
         val handoff = MediaHandoffContext(

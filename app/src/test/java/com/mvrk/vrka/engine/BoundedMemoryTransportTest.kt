@@ -46,7 +46,7 @@ class BoundedMemoryTransportTest {
                     .build()
             }.build()
 
-        val transport = OkHttpMediaTransport(mockClient)
+        val transport = OkHttpMediaTransport(mockClient, allowLoopbackForTest = true)
         val url = "http://127.0.0.1:$port/huge_video.m3u8"
 
         try {
@@ -71,7 +71,7 @@ class BoundedMemoryTransportTest {
             os.close()
         }
 
-        val transport = OkHttpMediaTransport()
+        val transport = OkHttpMediaTransport(allowLoopbackForTest = true)
         val url = "http://127.0.0.1:$port/chunked_overflow"
 
         try {
@@ -92,7 +92,7 @@ class BoundedMemoryTransportTest {
             exchange.close()
         }
 
-        val transport = OkHttpMediaTransport()
+        val transport = OkHttpMediaTransport(allowLoopbackForTest = true)
         val url = "http://127.0.0.1:$port/normal.m3u8"
 
         val result = transport.fetchTextBounded(url, maxBytes = 5 * 1024 * 1024L)
@@ -111,7 +111,7 @@ class BoundedMemoryTransportTest {
 
         val tempFile = File.createTempFile("test_dest", ".bin")
         try {
-            val transport = OkHttpMediaTransport()
+            val transport = OkHttpMediaTransport(allowLoopbackForTest = true)
             val url = "http://127.0.0.1:$port/media.bin"
 
             var progressReported = false

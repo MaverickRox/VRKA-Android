@@ -2,6 +2,20 @@
 
 Notable changes for **VRKA Android** (`com.mvrk.vrka`). For full checksums, OpenPGP manifests, and test logs, see [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md).
 
+## [5.3.0] - 2026-12-07
+
+### What's New
+- **More reliable Browser Fallback:** Improved media candidate handling and reliability, using the browser page title for filenames when extracted stream URLs use generic playlist names, with stricter target validation and origin-scoped credential handling.
+- **Smoother download notifications and pause behavior:** Prevented duplicate Live Alert and Classic notifications for a single download, kept progress bars and percentages stable while paused, and prevented stale callbacks from switching a paused download back to active.
+- **Safer direct HTTP transfer handling:** Added adaptive concurrency control for eligible direct HTTP downloads while retaining bounded and resumable transfer limits.
+- **Android 16 KB page-size compatibility:** Rebuilt bundled WebP native libraries with 16 KB ELF alignment and verified full ELF and package alignment across top-level and nested native archives.
+- **Updated bundled components:** Updated bundled `yt-dlp` (`2026.12.06`) and `uBlock Origin` (`1.77.4`), strengthened component update validation before acceptance, and prevented runtime refreshes from overwriting newer extracted runtimes.
+- **Security, dependency, and diagnostic fixes:** Tightened origin-scoped cookie and credential isolation, bounded updater and extension-bridge inputs, hardened private file replacement and strict checksum verification, and fixed `DiagnosticStore` initialization so early failure records persist reliably.
+
+### Upgrade Notes
+- Official `v5.2.0`, `v5.1.5`, `v5.1.4`, `v5.1.3`, and `v5.1.2` installations upgrade in-place via **Settings -> About -> Check Now** or by installing `VRKA-Android-v5.3.0.apk` without uninstalling (Queue, History, Settings, and custom templates are preserved).
+- Installations on `v5.0.2` or older require the one-time `v5.1.2` bridge update first.
+
 ## [5.2.0] - 2026-12-01
 
 Major reliability, Browser Fallback resilience, Android 16 Live Alerts, security hardening, and UI overhaul release (`com.mvrk.vrka`, `versionCode 50200`).

@@ -580,4 +580,8 @@ Are you sure you want to enable concurrent downloads?</string>
     <string name="diag_reason_rate_limited">Rate limited (HTTP 429)</string>
     <string name="diag_reason_verification_required">Site verification required</string>
     <string name="diag_reason_withheld_headers">Credential headers could not be scoped</string>
+    <string name="fallback_private_host_prompt">Warning: Allow private or local network host %1$s for this download?</string>
+    <string name="fallback_cross_origin_cred_prompt">Send captured session credentials to cross-origin host %1$s?</string>
+    <string name="fallback_allow_once">Allow Once</string>
+    <string name="fallback_block_destination">Block</string>
 </resources>

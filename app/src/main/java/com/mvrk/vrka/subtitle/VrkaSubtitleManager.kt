@@ -197,113 +197,129 @@ class VrkaSubtitleManager(private val context: Context? = null) {
             )
         )
 
-        val subRequest = YoutubeDLRequest(sourceUrl).apply {
-            addOption("--newline")
-            addOption("--no-playlist")
-            addOption("--legacy-server-connect")
-            addOption("--skip-download")
-            addOption("--write-subs")
-            if (autoSubs) addOption("--write-auto-subs")
-            addOption("--sub-langs", languages)
-            addOption("--sub-format", "vtt/srt/best")
-            val ffmpegBin = context?.let { File(it.applicationInfo.nativeLibraryDir, "libffmpeg.so") }
-            if (ffmpegBin != null && ffmpegBin.exists()) {
-                addOption("--ffmpeg-location", ffmpegBin.absolutePath)
-            }
-            addOption("--sleep-subtitles", sleepSeconds.toString())
-            addOption("-o", File(stagingDirectory, "media.%(ext)s").absolutePath)
-
-            val qjs = DownloadRequestFactory.getQuickJsPath()
-            if (qjs != null) {
-                addOption("--js-runtimes", "quickjs:$qjs")
-            }
-            // The bundled yt_dlp_ejs makes `--remote-components ejs:github` redundant; keeping it
-            // added a GitHub round-trip to every subtitle extraction.
-            DownloadRequestFactory.applyCacheDir(this)
-            addOption("--extractor-args", "youtube:player_client=android,web")
-
-            val effectiveHeaders = HeaderValidation.resolveEffectiveHeaders(job.request)
-            effectiveHeaders.forEach { (k, v) ->
-                addOption("--add-header", "$k:$v")
-            }
-            if (effectiveHeaders.keys.none { it.equals("User-Agent", true) }) {
-                addOption("--user-agent", DownloadRequestFactory.DESKTOP_USER_AGENT)
-            }
+        val egressCheck = runCatching {
+            com.mvrk.vrka.NetworkTargetPolicy.validateAndResolve(sourceUrl)
         }
-
-        val outputLines = mutableListOf<String>()
-        val response = runCatching {
-            YoutubeDL.getInstance().execute(subRequest, "${job.id}_sub") { _, _, line ->
-                outputLines.add(line)
-                if (outputLines.size > 100) outputLines.removeAt(0)
-            }
+        if (egressCheck.isFailure) {
+            return SubtitleResult.Failed("Subtitle URL blocked by network egress policy")
         }
-        val outCombined = (outputLines + listOfNotNull(response.getOrNull()?.out, response.getOrNull()?.err)).joinToString("\n")
-        Log.i(
-            TAG,
-            "yt-dlp subtitle output (${com.mvrk.vrka.DiagnosticStore.sanitizeUrl(sourceUrl)}):\n" +
-                com.mvrk.vrka.DiagnosticStore.sanitizeText(outCombined),
-        )
+        val cookieDir = File(stagingDirectory.parentFile ?: stagingDirectory, "cookie-jars")
+        val scopedCookies = HeaderValidation.resolveScopedCookies(job.request, sourceUrl)
+        return com.mvrk.vrka.LoopbackEgressProxy().use { proxy ->
+            com.mvrk.vrka.ScopedCookieJar.withScopedCookieJar(cookieDir, sourceUrl, scopedCookies) { jarFile ->
+                val subRequest = YoutubeDLRequest(sourceUrl).apply {
+                    addOption("--newline")
+                    addOption("--no-playlist")
+                    addOption("--legacy-server-connect")
+                    addOption("--skip-download")
+                    addOption("--write-subs")
+                    if (autoSubs) addOption("--write-auto-subs")
+                    addOption("--sub-langs", languages)
+                    addOption("--sub-format", "vtt/srt/best")
+                    val ffmpegBin = context?.let { File(it.applicationInfo.nativeLibraryDir, "libffmpeg.so") }
+                    if (ffmpegBin != null && ffmpegBin.exists()) {
+                        addOption("--ffmpeg-location", ffmpegBin.absolutePath)
+                    }
+                    addOption("--sleep-subtitles", sleepSeconds.toString())
+                    addOption("--proxy", proxy.proxyUrl)
+                    if (jarFile != null) {
+                        addOption("--cookies", jarFile.absolutePath)
+                    }
+                    addOption("-o", File(stagingDirectory, "media.%(ext)s").absolutePath)
 
-        val foundFiles = stagingDirectory.walkTopDown().filter { file ->
-            file.isFile && (
-                file.name.endsWith(".srt", ignoreCase = true) ||
-                file.name.endsWith(".vtt", ignoreCase = true) ||
-                file.name.endsWith(".ass", ignoreCase = true)
-            )
-        }.toList()
+                    val qjs = DownloadRequestFactory.getQuickJsPath()
+                    if (qjs != null) {
+                        addOption("--js-runtimes", "quickjs:$qjs")
+                    }
+                    // The bundled yt_dlp_ejs makes `--remote-components ejs:github` redundant; keeping it
+                    // added a GitHub round-trip to every subtitle extraction.
+                    DownloadRequestFactory.applyCacheDir(this)
+                    addOption("--extractor-args", "youtube:player_client=android,web")
 
-        if (foundFiles.isNotEmpty()) {
-            val bestFile = foundFiles.maxByOrNull { it.length() } ?: foundFiles.first()
-            val validation = SubtitleValidator.validate(bestFile)
-            if (validation is SubtitleValidationResult.Valid) {
+                    val effectiveHeaders = HeaderValidation.resolveEffectiveHeaders(job.request)
+                    effectiveHeaders.forEach { (k, v) ->
+                        addOption("--add-header", "$k:$v")
+                    }
+                    if (effectiveHeaders.keys.none { it.equals("User-Agent", true) }) {
+                        addOption("--user-agent", DownloadRequestFactory.DESKTOP_USER_AGENT)
+                    }
+                }
+
+                val outputLines = mutableListOf<String>()
+                val response = runCatching {
+                    YoutubeDL.getInstance().execute(subRequest, "${job.id}_sub") { _, _, line ->
+                        outputLines.add(line)
+                        if (outputLines.size > 100) outputLines.removeAt(0)
+                    }
+                }
+                val outCombined = (outputLines + listOfNotNull(response.getOrNull()?.out, response.getOrNull()?.err)).joinToString("\n")
+                Log.i(
+                    TAG,
+                    "yt-dlp subtitle output (${com.mvrk.vrka.DiagnosticStore.sanitizeUrl(sourceUrl)}):\n" +
+                        com.mvrk.vrka.DiagnosticStore.sanitizeText(outCombined),
+                )
+
+                val foundFiles = stagingDirectory.walkTopDown().filter { file ->
+                    file.isFile && (
+                        file.name.endsWith(".srt", ignoreCase = true) ||
+                        file.name.endsWith(".vtt", ignoreCase = true) ||
+                        file.name.endsWith(".ass", ignoreCase = true)
+                    )
+                }.toList()
+
+                if (foundFiles.isNotEmpty()) {
+                    val bestFile = foundFiles.maxByOrNull { it.length() } ?: foundFiles.first()
+                    val validation = SubtitleValidator.validate(bestFile)
+                    if (validation is SubtitleValidationResult.Valid) {
+                        recordEvent(
+                            SubtitleEvent(
+                                type = SubtitleEventType.SUBTITLE_DOWNLOADED,
+                                url = sourceUrl,
+                                language = validation.detectedLanguage ?: languages,
+                                format = validation.format,
+                                filename = bestFile.name,
+                                source = "native_yt-dlp",
+                                detail = "Validated ${validation.cueCount} subtitle cues (${bestFile.length()} bytes)",
+                            )
+                        )
+                        return@withScopedCookieJar SubtitleResult.Success(
+                            subtitleFile = bestFile,
+                            format = validation.format,
+                            language = validation.detectedLanguage ?: languages.substringBefore(","),
+                        )
+                    } else {
+                        val reason = (validation as SubtitleValidationResult.Invalid).reason
+                        bestFile.delete()
+                        return@withScopedCookieJar SubtitleResult.Failed("Subtitle file rejected by validator: $reason")
+                    }
+                }
+
+                val rawErr = response.exceptionOrNull()?.message ?: response.getOrNull()?.err.orEmpty()
+                val err = if (rawErr.isNotBlank()) {
+                    rawErr
+                } else {
+                    response.getOrNull()?.out.orEmpty().takeLast(300).ifBlank {
+                        outputLines.takeLast(10).joinToString(" ")
+                    }
+                }
+                val is429 = err.contains("429") || err.contains("Too Many Requests", ignoreCase = true)
                 recordEvent(
                     SubtitleEvent(
-                        type = SubtitleEventType.SUBTITLE_DOWNLOADED,
+                        type = SubtitleEventType.SUBTITLE_FAILED,
                         url = sourceUrl,
-                        language = validation.detectedLanguage ?: languages,
-                        format = validation.format,
-                        filename = bestFile.name,
-                        source = "native_yt-dlp",
-                        detail = "Validated ${validation.cueCount} subtitle cues (${bestFile.length()} bytes)",
+                        language = languages,
+                        errorCategory = if (is429) "RATE_LIMITED" else "DOWNLOAD_ERROR",
+                        httpStatus = if (is429) 429 else null,
+                        detail = if (is429) "HTTP 429 Too Many Requests on subtitle endpoint" else "No subtitle files produced ($err)",
                     )
                 )
-                return SubtitleResult.Success(
-                    subtitleFile = bestFile,
-                    format = validation.format,
-                    language = validation.detectedLanguage ?: languages.substringBefore(","),
+                SubtitleResult.Failed(
+                    reason = if (is429) "HTTP 429 Too Many Requests" else "Subtitle download failed: $err",
+                    httpStatus = if (is429) 429 else null,
+                    isRateLimited = is429,
                 )
-            } else {
-                val reason = (validation as SubtitleValidationResult.Invalid).reason
-                bestFile.delete()
-                return SubtitleResult.Failed("Subtitle file rejected by validator: $reason")
             }
         }
-
-        val rawErr = response.exceptionOrNull()?.message ?: response.getOrNull()?.err.orEmpty()
-        val err = if (rawErr.isNotBlank()) {
-            rawErr
-        } else {
-            response.getOrNull()?.out.orEmpty().takeLast(300).ifBlank {
-                outputLines.takeLast(10).joinToString(" ")
-            }
-        }
-        val is429 = err.contains("429") || err.contains("Too Many Requests", ignoreCase = true)
-        recordEvent(
-            SubtitleEvent(
-                type = SubtitleEventType.SUBTITLE_FAILED,
-                url = sourceUrl,
-                language = languages,
-                errorCategory = if (is429) "RATE_LIMITED" else "DOWNLOAD_ERROR",
-                httpStatus = if (is429) 429 else null,
-                detail = if (is429) "HTTP 429 Too Many Requests on subtitle endpoint" else "No subtitle files produced ($err)",
-            )
-        )
-        return SubtitleResult.Failed(
-            reason = if (is429) "HTTP 429 Too Many Requests" else "Subtitle download failed: $err",
-            httpStatus = if (is429) 429 else null,
-            isRateLimited = is429,
-        )
     }
 
     /**
@@ -573,12 +589,19 @@ class VrkaSubtitleManager(private val context: Context? = null) {
     }
 
     private fun writeBoundedSubtitleFile(input: java.io.InputStream, targetFile: File, maxBytes: Long) {
+        val parentRoot = targetFile.parentFile
+            ?: throw java.io.IOException("Subtitle target missing parent directory: ${targetFile.name}")
+        com.mvrk.vrka.PathGuards.requireInside(parentRoot, targetFile)
+        val tmpFile = com.mvrk.vrka.PathGuards.requireInside(
+            parentRoot,
+            File(parentRoot, "${targetFile.name}.${java.util.UUID.randomUUID()}.part"),
+        )
         val buffer = ByteArray(8 * 1024)
         var totalBytes = 0L
         var completed = false
         try {
             input.use { stream ->
-                targetFile.outputStream().use { out ->
+                com.mvrk.vrka.PathGuards.openPrivateFileExclusive(parentRoot, tmpFile).use { out ->
                     while (true) {
                         val read = stream.read(buffer)
                         if (read < 0) break
@@ -590,12 +613,19 @@ class VrkaSubtitleManager(private val context: Context? = null) {
                         }
                         out.write(buffer, 0, read)
                     }
+                    out.flush()
                 }
             }
+            com.mvrk.vrka.PathGuards.replaceFileAtomic(parentRoot, tmpFile, targetFile)
             completed = true
         } finally {
             if (!completed) {
-                targetFile.delete()
+                runCatching {
+                    if (com.mvrk.vrka.PathGuards.isInsideDirectory(parentRoot, tmpFile)) {
+                        tmpFile.delete()
+                    }
+                }
+                runCatching { targetFile.delete() }
             }
         }
     }

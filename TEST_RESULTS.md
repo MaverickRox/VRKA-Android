@@ -1,5 +1,20 @@
 # VRKA Android — Test Results
 
+## v5.3.0 production release verification
+
+Validation date: 2026-12-07. Branch: `work/v5.3.0-complete-remediation` (`versionCode = 50300`, `versionName = "5.3.0"`). Historical `v5.2.0`..`v5.1.2` records below are preserved unchanged.
+
+- **Strict JVM Unit Test Suite (`:app:testDebugUnitTest`, `--no-daemon --no-configuration-cache --dependency-verification=strict --max-workers=2`):**
+  - Executed on `C1` (`486276ad`): **126 suites, 1,162 tests — 1,162 passed, 0 failed, 0 errors, 0 skipped**.
+  - Updated for `C2` release evidence with `publishedV530ManifestDetachedSignatureVerifiesWithPinnedPublicKey` (`v5.2.0` `50200`/rev `9` -> `v5.3.0` `50300`/rev `10`) and full `5.1.0`–`5.3.0` archived manifest completeness (`SupplyChainPolicyTest`); full suite re-verified on `C2` prior to final commit.
+- **Android Lint & Compilation (`--dependency-verification=strict`):** `:app:lintDebug`, `:app:lintRelease` (**0 errors**, `298` warnings), `:app:compileDebugAndroidTestKotlin`, `:app:compileReleaseKotlin`, `:app:assembleDevRelease`, `:app:assembleDebug`, `:app:assembleDebugAndroidTest`, `:app:assembleRelease`, and `:app:bundleRelease` all exited `0`.
+- **Signed Release APK, Bundle & 16 KB ELF Alignment:**
+  - `zipalign -c -P 16 4` verified OK on `VRKA-Android-v5.3.0.apk`; `aapt2 dump badging` confirmed `com.mvrk.vrka`, `versionCode='50300'`, `versionName='5.3.0'`, `minSdkVersion:'26'`, `targetSdkVersion:'36'`, `native-code:'arm64-v8a'`, non-debuggable.
+  - `apksigner verify` confirmed v2 & v3 signatures with RSA-4096 certificate `9befdbf4fb00acedb72f866ce4016944c95ea99448e205768383b310ca11e1fa`.
+  - `tools/verify_16kb_alignment.py` verified **`273/273` ELFs, `0` failures** across both final signed `VRKA-Android-v5.3.0.apk` and `app-release.aab`; `BundleToolMain validate` exited `0` (`PAGE_ALIGNMENT_16K`); `tools/generate_sbom.py` exited `0`.
+- **In-Place Production Upgrade (`v5.2.0 -> v5.3.0`, API 36 16 KB Emulator):**
+  - Installed production `VRKA-Android-v5.2.0.apk`, cold-launched (`PID 4490`, `50200`), ran `adb install -r VRKA-Android-v5.3.0.apk` without uninstalling (`Success`, `50300`, `firstInstallTime` preserved), and cold-launched on `PAGE_SIZE=16384` (`PID 5507`, `CRASH_LOG_LEN=0`).
+
 ## v5.2.0 release-preparation verification
 
 Validation date: 2026-12-01. Branch: `release/5.2.0` (`versionCode = 50200`, `versionName = "5.2.0"`). Historical `v5.1.5`..`v5.1.2` records below are preserved unchanged.

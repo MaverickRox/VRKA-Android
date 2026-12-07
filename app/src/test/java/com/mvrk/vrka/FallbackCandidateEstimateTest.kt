@@ -41,19 +41,32 @@ class FallbackCandidateEstimateTest {
         assertEquals("https://page.example.test/watch?v=1", effective["Referer"])
         assertEquals("https://page.example.test", effective["Origin"])
         assertEquals("VRKA-Test", effective["User-Agent"])
-        assertEquals("session=candidate", effective["Cookie"])
+        assertFalse("Cookie must never appear in global effective headers", effective.containsKey("Cookie"))
 
-        val estimateRequest = DownloadRequestFactory.sizeEstimate(candidate)
+        val scopedCookies = HeaderValidation.resolveScopedCookies(candidate)
+        assertEquals(1, scopedCookies.size)
+        assertEquals("session", scopedCookies[0].name)
+        assertEquals("candidate", scopedCookies[0].value)
+
+        val cookieDir = File(System.getProperty("java.io.tmpdir"), "vrka-fallback-cookies").apply { mkdirs() }
+        val cookieFile = File(cookieDir, "cand.txt").apply { writeText("# Netscape HTTP Cookie File\n") }
+        val estimateRequest = DownloadRequestFactory.sizeEstimate(
+            candidate,
+            cookieJarFile = cookieFile,
+            cookieJarRoot = cookieDir,
+        )
         val transferRequest = DownloadRequestFactory.download(
             DownloadJob(id = "candidate", request = candidate),
             File(System.getProperty("java.io.tmpdir"), "vrka-fallback-consistency").apply { mkdirs() },
+            cookieJarFile = cookieFile,
+            cookieJarRoot = cookieDir,
         )
         assertEquals(estimateRequest.getOption("-f"), transferRequest.getOption("-f"))
         val estimateCommand = estimateRequest.buildCommand().toList()
         val transferCommand = transferRequest.buildCommand().toList()
         assertTrue(estimateCommand.any { it.contains("cdn.example.test/hls/master.m3u8") })
         assertTrue(transferCommand.any { it.contains("cdn.example.test/hls/master.m3u8") })
-        listOf("Referer:", "Origin:", "User-Agent:", "Cookie:").forEach { header ->
+        listOf("Referer:", "Origin:", "User-Agent:").forEach { header ->
             assertTrue(
                 "estimate must carry $header",
                 estimateCommand.windowed(2).any { (key, value) -> key == "--add-header" && value.startsWith(header, ignoreCase = true) },
@@ -63,6 +76,10 @@ class FallbackCandidateEstimateTest {
                 transferCommand.windowed(2).any { (key, value) -> key == "--add-header" && value.startsWith(header, ignoreCase = true) },
             )
         }
+        assertFalse(estimateCommand.windowed(2).any { (k, v) -> k == "--add-header" && v.startsWith("Cookie:", true) })
+        assertFalse(transferCommand.windowed(2).any { (k, v) -> k == "--add-header" && v.startsWith("Cookie:", true) })
+        assertTrue(estimateCommand.contains("--cookies"))
+        assertTrue(transferCommand.contains("--cookies"))
     }
 
     @Test

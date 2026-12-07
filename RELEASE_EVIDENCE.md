@@ -1,4 +1,51 @@
-# VRKA Android 5.2.0 — Release Evidence
+# VRKA Android 5.3.0 — Release Evidence
+
+- **Release date:** 2026-12-07 (`2026-12-07T18:03:48Z` UTC manifest timestamp)
+- **Source version:** `5.3.0` (`versionCode` `50300`)
+- **Source commit (`C1`):** `486276ad26816d1c4cf6b2304b34ff50ea5bbf2f`
+- **Release tag:** `v5.3.0` (annotated tag object `9dd616b32c97d747c2fc76a7be2e7619bd3248a6` targeting `486276ad26816d1c4cf6b2304b34ff50ea5bbf2f`)
+- **Release page:** https://github.com/MaverickRox/VRKA-Android/releases/tag/v5.3.0
+- **Provenance:** Annotated tag `v5.3.0` targets the exact APK build source commit `486276ad26816d1c4cf6b2304b34ff50ea5bbf2f` (`C1`); the release evidence commit (`C2`, direct child of `C1` on `work/v5.3.0-complete-remediation`) records the signed manifest, detached signature, checksums, and verification outputs. See [docs/RELEASE_PROVENANCE.md](docs/RELEASE_PROVENANCE.md).
+
+## Automated & Local Checks (`v5.3.0`)
+
+| Check | Command / Scope | Outcome |
+|---|---|---|
+| Strict JVM suite + lint + AndroidTest compile + debug/devRelease APKs (`C1`) | `.\gradlew.bat --no-daemon --no-configuration-cache --dependency-verification=strict --max-workers=2 :app:testDebugUnitTest :app:lintDebug :app:lintRelease :app:compileDebugAndroidTestKotlin :app:compileReleaseKotlin :app:assembleDevRelease :app:assembleDebug :app:assembleDebugAndroidTest` | PASS: `126` suites, `1,162` tests, `0` failures/errors/skipped; `lintRelease`: `0` errors (`298` warnings) |
+| Production APK & AAB build on `C1` + alignment + signing | `.\gradlew.bat --no-daemon --no-configuration-cache --dependency-verification=strict --max-workers=2 -PvrkaUnsignedRelease=true :app:assembleRelease :app:bundleRelease` + `zipalign -f -P 16 4` + `apksigner.jar sign` + `gpg --detach-sign` | PASS: signed `VRKA-Android-v5.3.0.apk` and valid `app-release.aab` (`BundleToolMain validate` exit `0`, `PAGE_ALIGNMENT_16K`) |
+| APK badging & certificate verification | `aapt2 dump badging`, `zipalign -c -P 16 4`, `apksigner verify --verbose --print-certs` | PASS: `com.mvrk.vrka`, `50300` / `5.3.0`, `minSdk=26`, `targetSdk=36`, `arm64-v8a`, non-debuggable (`HAS_APPLICATION_DEBUGGABLE=0`), v2+v3 verified with `9BEFDBF4FB00ACEDB72F866CE4016944C95EA99448E205768383B310CA11E1FA` |
+| Manifest & updater verification (`v5.2.0` -> `v5.3.0`) | `gpg --verify`, `gpg --list-packets`, `ReleaseManifestVerifierTest.publishedV530ManifestDetachedSignatureVerifiesWithPinnedPublicKey` | PASS: single binary-document RSA signature (`SHA-512`, hashed issuer fingerprint `71165A658B3A8612AC2568C6D519380BEBA1B9F7`), `metadata_revision` `10 > 9`, `version_code` `50300 > 50200`, `min_updater_version` `"5.1.0" <= "5.2.0"` |
+| 16 KB ELF & ZIP Alignment Audit (final artifacts) | `tools/verify_16kb_alignment.py` on signed `VRKA-Android-v5.3.0.apk` & `app-release.aab` | PASS: `273/273` ELFs (`21` top-level + `140` `libpython.zip.so` + `112` `libffmpeg.zip.so` including rebuilt `libwebp 1.6.0`), `0` failures; `zipalign -c -P 16 4: OK` |
+| Live OS In-Place Upgrade (`v5.2.0` -> `v5.3.0`, API 36 16 KB Emulator) | `adb install VRKA-Android-v5.2.0.apk`, cold launch, `adb install -r VRKA-Android-v5.3.0.apk`, cold launch (`system-images;android-36;google_apis_playstore_ps16k;x86_64`, `PAGESIZE=16384`) | PASS: in-place `Success` (`50200` -> `50300`), `firstInstallTime` preserved, `0` crashes (`CRASH_LOG_LEN=0`) |
+| SBOM generation | `python tools/generate_sbom.py` | PASS (`SBOM_EXIT=0`, CycloneDX 1.5) |
+
+## Production release artifact (`v5.3.0`)
+
+- **APK filename:** `VRKA-Android-v5.3.0.apk`
+- **APK size:** `158,683,260` bytes
+- **APK SHA-256:** `14baecfef10722b20a2b1b3fe61d6f372c878f7f9baa12cc270ce514144c73ed`
+- **Package / version:** `com.mvrk.vrka`, version name `5.3.0`, version code `50300`, `minSdkVersion 26`, `targetSdkVersion 36`, ABI `arm64-v8a`, non-debuggable
+- **APK signing certificate SHA-256:** `9befdbf4fb00acedb72f866ce4016944c95ea99448e205768383b310ca11e1fa` (v2 & v3 verified; v1 disabled for API 26+)
+- **APK signing certificate SHA-1:** `7758980f74a503684bf1a187994e447823d19d7c`
+- **R8 mapping backup (private off-repo):** archived at `C:\Users\Shukla\.vrka\mappings\VRKA-Android-v5.3.0-mapping.txt` (`93,947,249` bytes, SHA-256 `256e582ed59a691b6fe1e6da0fb0da413b2b2e86ba6087c307daffca786c3c99`)
+
+## Signed updater metadata (`v5.3.0`)
+
+- **Manifest:** `VRKA-Android-v5.3.0.manifest.json` (`metadata_revision` `10`, `min_updater_version` `"5.1.0"`)
+- **Manifest timestamps:** `issued_at = 2026-12-07T18:03:48Z`, `expires_at = 2027-12-07T18:03:48Z`
+- **Manifest SHA-256:** `3344b45d5b80f4577949fb82fa9ec01f41d1dacb54d14038e1dc13bea792a84e`
+- **Detached signature:** `VRKA-Android-v5.3.0.manifest.json.asc`; SHA-256 `edbbd3f4227ddbfe87ee0c6ce6857b50bdbed595afe3ed349c88af62e01fbae9`
+- **OpenPGP signer fingerprint:** `71165A658B3A8612AC2568C6D519380BEBA1B9F7` (`VRKA Official Release Signer <security@vrka.org>`, pinned in `app/src/main/res/raw/vrka_release_pubkey.asc` and `VRKA-Release-Public-Key.asc`, SHA-256 `7f2a6ef42a4f66289e31c4fefff44b7ba294f9d0c696ace1f20602401641f38a`)
+
+## Residual Risk & Validation Boundaries (`v5.3.0`)
+
+- **`SEC-12` (Partially fixed):** `PathGuards` enforces post-open `Os.fstat` (`S_ISREG`), `O_NOFOLLOW` leaf checks, and atomic non-symlink replacement across app-private callers; full `openat`/`openat2` directory-fd resolution is unavailable in Android's public `android.system.Os` SDK (`PackageManager.getPackageArchiveInfo` and external `yt-dlp` also take path strings).
+- **`SEC-13` (Partially fixed):** `<verify-metadata>true</verify-metadata>` enforces exact SHA-256 checksum verification for all `1,402` dependency descriptors (`483` locked coordinates in `app/gradle.lockfile`) under `--dependency-verification=strict`; global `<verify-signatures>` remains `false` because `30` locked upstream coordinates lack `.asc` signatures and `25` upstream PGP keys cannot be retrieved from public keyservers without prohibited `<ignored-keys>`/`<trusted-key>` exceptions.
+- **Validation limits:** Maintainer-reported physical OnePlus 11 acceptance passed for Browser Fallback page-title filenames, single paused download notification with static progress, and component version inspection (`yt-dlp 2026.12.06`, `uBlock Origin 1.77.4`); real-world physical-device direct-HTTP transfer URL testing and native ARM64 `16 KB` hardware CLI execution were not executed locally (the local API 36 `16 KB` verification ran on `x86_64` with ARM64 translation).
+
+---
+
+## VRKA Android 5.2.0 — Historical Release Evidence
 
 - **Verification date:** 2026-12-02
 - **Source version:** `5.2.0` (`versionCode` `50200`)

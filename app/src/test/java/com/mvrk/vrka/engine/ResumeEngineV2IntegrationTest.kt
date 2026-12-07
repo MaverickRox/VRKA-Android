@@ -190,7 +190,11 @@ class ResumeEngineV2IntegrationTest {
         }
 
         val segmentStore = InMemoryDownloadSegmentStore()
-        val downloader = MultiConnectionHttpDownloader(segmentStore = segmentStore, clock = { clockNow.get() })
+        val downloader = MultiConnectionHttpDownloader(
+            segmentStore = segmentStore,
+            clock = { clockNow.get() },
+            allowLoopbackForTest = true,
+        )
         val staging = File(testDir, "stage-overlap").apply { mkdirs() }
         val url = "http://127.0.0.1:${server.address.port}/media.mp4"
         val jobId = "11111111-1111-4111-8111-111111111111"
@@ -285,7 +289,7 @@ class ResumeEngineV2IntegrationTest {
         }
 
         val segmentStore = InMemoryDownloadSegmentStore()
-        val downloader = MultiConnectionHttpDownloader(segmentStore = segmentStore)
+        val downloader = MultiConnectionHttpDownloader(segmentStore = segmentStore, allowLoopbackForTest = true)
         val staging = File(testDir, "stage-mismatch").apply { mkdirs() }
         val url = "http://127.0.0.1:${server.address.port}/mismatch.mp4"
         val jobId = "22222222-2222-4222-8222-222222222222"
@@ -350,7 +354,7 @@ class ResumeEngineV2IntegrationTest {
         }
 
         val segmentStore = InMemoryDownloadSegmentStore()
-        val downloader = MultiConnectionHttpDownloader(segmentStore = segmentStore)
+        val downloader = MultiConnectionHttpDownloader(segmentStore = segmentStore, allowLoopbackForTest = true)
         val staging = File(testDir, "stage-410").apply { mkdirs() }
         val url = "http://127.0.0.1:${server.address.port}/expiring.mp4"
         val jobId = "33333333-3333-4333-8333-333333333333"
@@ -429,7 +433,7 @@ class ResumeEngineV2IntegrationTest {
             }
         }
 
-        val hls = HlsDashResumableDownloader()
+        val hls = HlsDashResumableDownloader(allowLoopbackForTest = true)
         val staging = File(testDir, "stage-hls").apply { mkdirs() }
         val h1 = MultiConnectionCancellationHandle()
         val seg2Reached = CountDownLatch(1)
@@ -746,8 +750,15 @@ class ResumeEngineV2IntegrationTest {
                 runtimeInitOverride = {},
                 streamValidationOverride = { _, _ -> },
                 customDiagnosticStore = diag,
+                customMultiConnectionDownloader = com.mvrk.vrka.engine.MultiConnectionHttpDownloader(
+                    segmentStore = repo.segmentStore,
+                    allowLoopbackForTest = true,
+                ),
+                customHlsResumableDownloader = HlsDashResumableDownloader(allowLoopbackForTest = true),
                 customResumeCredentialStore = credStore,
-            )
+            ).apply {
+                allowLoopbackNetworkForTest = true
+            }
 
             // Wait for initial load
             val deadline = System.currentTimeMillis() + 5_000L

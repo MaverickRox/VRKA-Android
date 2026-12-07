@@ -1983,28 +1983,77 @@ internal object OutputNameAllocator {
 
 internal object SafeOutputNames {
     private const val MAX_STEM_BYTES = 120
+    private val RESERVED_DEVICE_NAMES = setOf(
+        "con", "prn", "aux", "nul",
+        "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9",
+        "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9",
+    )
+    private val STRIPPABLE_MEDIA_EXTENSIONS = setOf(
+        "mp4", "mkv", "webm", "mov", "m4v", "flv", "3gp", "ts", "mts", "m2ts",
+        "mp3", "aac", "flac", "wav", "ogg", "m4a", "opus", "wma",
+        "m3u8", "mpd", "srt", "vtt", "ass", "ssa", "part", "tmp", "bin",
+    )
+    private val BIDI_AND_FORMAT_CONTROL_CHARS = setOf(
+        '\u200E', '\u200F', '\u202A', '\u202B', '\u202C', '\u202D', '\u202E',
+        '\u2066', '\u2067', '\u2068', '\u2069', '\uFEFF',
+    )
 
     fun sanitize(requestedName: String, actualExtension: String): String {
         val extension = actualExtension
             .lowercase()
             .filter(Char::isLetterOrDigit)
             .take(10)
+        val rawWithoutMatchingExt = stripMatchingExtension(requestedName.trim(), extension)
         val normalized = java.text.Normalizer.normalize(
-            requestedName.substringBeforeLast('.', requestedName),
+            rawWithoutMatchingExt,
             java.text.Normalizer.Form.NFC,
         )
-        val rawStem = normalized
-            .map { character ->
-                if (character.code < 32 || character in "\\/:*?\"<>|\r\n\t") '_' else character
+        val rawStem = buildString(normalized.length) {
+            for (character in normalized) {
+                val code = character.code
+                val isControl = code < 32 || code == 0x7F || code in 0x80..0x9F || character in BIDI_AND_FORMAT_CONTROL_CHARS
+                when {
+                    isControl -> append(' ')
+                    character in "\\/:*?\"<>|\r\n\t" -> append('_')
+                    else -> append(character)
+                }
             }
-            .joinToString("")
+        }
             .replace(Regex("\\s+"), " ")
+            .replace(Regex("\\.{2,}"), ".")
             .trim(' ', '.')
         val fallback = "VRKA-" + System.currentTimeMillis().toString(36).takeLast(8)
-        val stem = truncateUtf8(rawStem.ifBlank { fallback }, MAX_STEM_BYTES)
+        val nonDotStem = if (rawStem.isBlank() || Regex("^\\.+$").matches(rawStem)) fallback else rawStem
+        val unreservedStem = neutralizeReservedName(nonDotStem)
+        var stem = truncateUtf8(unreservedStem, MAX_STEM_BYTES)
             .trim(' ', '.')
+            .let(::neutralizeReservedName)
             .ifBlank { fallback }
+        stem = truncateUtf8(stem, MAX_STEM_BYTES).trim(' ', '.').ifBlank { fallback }
         return if (extension.isBlank()) stem else "$stem.$extension"
+    }
+
+    private fun stripMatchingExtension(rawName: String, actualExtension: String): String {
+        if (actualExtension.isNotBlank() && rawName.endsWith(".$actualExtension", ignoreCase = true)) {
+            return rawName.dropLast(actualExtension.length + 1)
+        }
+        val dot = rawName.lastIndexOf('.')
+        if (dot > 0 && dot < rawName.length - 1) {
+            val candidateExt = rawName.substring(dot + 1).lowercase()
+            if (candidateExt in STRIPPABLE_MEDIA_EXTENSIONS) {
+                return rawName.substring(0, dot)
+            }
+        }
+        return rawName
+    }
+
+    private fun neutralizeReservedName(stem: String): String {
+        val leadingSegment = stem.substringBefore('.').trim().lowercase()
+        return if (leadingSegment in RESERVED_DEVICE_NAMES) {
+            "${stem}_media"
+        } else {
+            stem
+        }
     }
 
     private fun truncateUtf8(value: String, maxBytes: Int): String {
@@ -2012,7 +2061,130 @@ internal object SafeOutputNames {
         while (end > 0 && value.substring(0, end).toByteArray(Charsets.UTF_8).size > maxBytes) {
             end -= 1
         }
-        if (end > 0 && Character.isHighSurrogate(value[end - 1])) end -= 1
+        while (end > 0 && (Character.isHighSurrogate(value[end - 1]) || (end < value.length && Character.isLowSurrogate(value[end])))) {
+            end -= 1
+        }
         return value.substring(0, end)
     }
+}
+
+internal object FallbackOutputNaming {
+    private val GENERIC_EXACT_NAMES = setOf(
+        "master", "playlist", "index", "manifest", "stream", "video", "audio", "media",
+        "clip", "chunklist", "prog_index", "segment", "init", "download", "file", "untitled",
+        "browser verification", "watch", "embed", "player", "source",
+    )
+    private val GENERIC_INDEXED_REGEX = Regex(
+        """^(?:index|master|playlist|manifest|segment|seg|chunk|chunklist|prog_index|media|stream|video|audio)[_-]?\d*$""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val RESOLUTION_ONLY_REGEX = Regex("""^(?:\d{3,4}p|\d{2,4}x\d{2,4})$""", RegexOption.IGNORE_CASE)
+    private val OPAQUE_NUMERIC_ID_REGEX = Regex("""^\d{5,}$""")
+    private val OPAQUE_HEX_ID_REGEX = Regex("""^[0-9a-f]{12,}$""", RegexOption.IGNORE_CASE)
+    private val OPAQUE_UUID_REGEX = Regex(
+        """^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val PLAYLIST_TEMPLATE_PREFIX_REGEX = Regex("""^\d{3}-""")
+
+    fun isGenericMediaName(raw: String): Boolean {
+        val cleaned = raw.trim()
+        if (cleaned.isBlank()) return true
+        val dotStripped = cleaned.substringBeforeLast('.', cleaned).takeIf {
+            cleaned.contains('.') && cleaned.substringAfterLast('.').length <= 6
+        } ?: cleaned
+        val lower = dotStripped.trim().lowercase()
+        if (lower.isBlank()) return true
+        if (lower in GENERIC_EXACT_NAMES) return true
+        if (GENERIC_INDEXED_REGEX.matches(lower)) return true
+        if (RESOLUTION_ONLY_REGEX.matches(lower)) return true
+        if (OPAQUE_NUMERIC_ID_REGEX.matches(lower)) return true
+        if (OPAQUE_HEX_ID_REGEX.matches(lower)) return true
+        if (OPAQUE_UUID_REGEX.matches(lower)) return true
+        return false
+    }
+
+    fun shouldAcceptExtractorTitle(job: DownloadJob, candidateTitle: String): Boolean {
+        val cleaned = candidateTitle.trim()
+        if (cleaned.isBlank() || cleaned.equals("Browser verification", ignoreCase = true)) {
+            return false
+        }
+        if (job.request.explicitFilename.isNotBlank()) {
+            return false
+        }
+        if (job.request.fromBrowserFallback &&
+            job.request.browserTabTitle.isNotBlank() &&
+            !isGenericMediaName(job.request.browserTabTitle) &&
+            isGenericMediaName(cleaned)
+        ) {
+            return false
+        }
+        return true
+    }
+
+    fun resolveOutputName(
+        job: DownloadJob,
+        stagingFile: File,
+        index: Int,
+        total: Int,
+        contentDispositionFilename: String? = null,
+    ): String {
+        val actualExtension = stagingFile.extension
+        val explicit = sanitizeCandidate(job.request.explicitFilename)
+        val tabTitle = sanitizeCandidate(job.request.browserTabTitle)
+            ?.takeUnless { it.equals("Browser verification", ignoreCase = true) }
+        val extractorTitle = sanitizeCandidate(job.title)
+            ?.takeUnless { it.equals("Browser verification", ignoreCase = true) }
+        val cdTitle = sanitizeCandidate(contentDispositionFilename.orEmpty())
+        val host = runCatching { Uri.parse(job.request.url).host.orEmpty().removePrefix("www.") }
+            .getOrDefault("")
+            .takeIf(String::isNotBlank)
+
+        val isMultiItemPlaylist = total > 1 || (job.request.isPlaylist && job.request.playlistItemId == null)
+        if (isMultiItemPlaylist) {
+            val stagingStem = stagingFile.nameWithoutExtension
+                .replace(PLAYLIST_TEMPLATE_PREFIX_REGEX, "")
+                .trim()
+                .takeIf { it.isNotBlank() && it != "media" && !isGenericMediaName(it) }
+            val collectionStem = explicit
+                ?: extractorTitle?.takeUnless(::isGenericMediaName)
+                ?: sanitizeCandidate(job.request.playlistTitle)
+                ?: tabTitle?.takeUnless(::isGenericMediaName)
+                ?: host
+                ?: "VRKA-${job.id.take(8)}"
+            val itemStem = when {
+                stagingStem != null && total > 1 -> stagingStem
+                explicit != null -> "$explicit ${index + 1}"
+                else -> "$collectionStem ${index + 1}"
+            }
+            return SafeOutputNames.sanitize(itemStem, actualExtension)
+        }
+
+        val stem = if (explicit != null) {
+            explicit
+        } else if (job.request.fromBrowserFallback) {
+            tabTitle?.takeUnless(::isGenericMediaName)
+                ?: extractorTitle?.takeUnless(::isGenericMediaName)
+                ?: cdTitle?.takeUnless(::isGenericMediaName)
+                ?: tabTitle
+                ?: extractorTitle
+                ?: cdTitle
+                ?: host
+                ?: "VRKA-${job.id.take(8)}"
+        } else {
+            extractorTitle?.takeUnless(::isGenericMediaName)
+                ?: cdTitle?.takeUnless(::isGenericMediaName)
+                ?: tabTitle?.takeUnless(::isGenericMediaName)
+                ?: extractorTitle
+                ?: cdTitle
+                ?: tabTitle
+                ?: host
+                ?: "VRKA-${job.id.take(8)}"
+        }
+        return SafeOutputNames.sanitize(stem, actualExtension)
+    }
+
+    private fun sanitizeCandidate(raw: String): String? =
+        GeckoMediaBridge.sanitizeTextField(raw, GeckoMediaBridge.MAX_TITLE_CHARS)
+            .takeIf { it.isNotBlank() }
 }

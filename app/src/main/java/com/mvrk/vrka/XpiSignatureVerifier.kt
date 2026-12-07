@@ -49,6 +49,11 @@ object XpiSignatureVerifier {
     private const val OID_EXT_KEY_USAGE_CODE_SIGNING = "1.3.6.1.5.5.7.3.3"
     private const val MAX_METADATA_BYTES = 8 * 1024 * 1024
     private const val MAX_CHAIN_DEPTH = 6
+    const val MAX_XPI_COMPRESSED_BYTES = 32L * 1024L * 1024L
+    const val MAX_XPI_ENTRIES = 10_000
+    const val MAX_TOTAL_UNCOMPRESSED_BYTES = 256L * 1024L * 1024L
+    const val MAX_COMPRESSION_RATIO = 100L
+    private const val RATIO_CHECK_MIN_UNCOMPRESSED_BYTES = 64L * 1024L
 
     private data class ArchiveReadResult(
         val metadataBytes: Map<String, ByteArray>,
@@ -83,16 +88,30 @@ object XpiSignatureVerifier {
         installedGeckoVersion: String,
         trustedCaSpkiSha256: Set<String> = SecureComponentUpdater.TRUSTED_EXTENSION_CA_SPKI_SHA256,
         clock: () -> Long = { System.currentTimeMillis() },
+        maxCompressedBytes: Long = MAX_XPI_COMPRESSED_BYTES,
+        maxEntries: Int = MAX_XPI_ENTRIES,
+        maxTotalUncompressedBytes: Long = MAX_TOTAL_UNCOMPRESSED_BYTES,
+        maxCompressionRatio: Long = MAX_COMPRESSION_RATIO,
     ): SecureComponentUpdater.XpiValidationResult {
         if (!xpiFile.exists() || !xpiFile.isFile || xpiFile.length() == 0L) {
             throw FileNotFoundException("XPI file is missing or empty: ${xpiFile.path}")
+        }
+        if (xpiFile.length() > maxCompressedBytes) {
+            throw SecurityException(
+                "Extension signature validation failed: archive exceeds compressed size limit ($maxCompressedBytes bytes)",
+            )
         }
         if (trustedCaSpkiSha256.isEmpty()) {
             throw SecurityException("Extension signature validation failed: no trusted CA SPKI anchors configured")
         }
 
         val normalizedAnchors = trustedCaSpkiSha256.map { it.trim().lowercase(Locale.ROOT) }.toSet()
-        val archive = readAndHashArchive(xpiFile)
+        val archive = readAndHashArchive(
+            xpiFile = xpiFile,
+            maxEntries = maxEntries,
+            maxTotalUncompressedBytes = maxTotalUncompressedBytes,
+            maxCompressionRatio = maxCompressionRatio,
+        )
 
         val manifestJsonBytes = archive.metadataBytes[ENTRY_MANIFEST_JSON]
             ?: throw SecurityException("Archive does not contain $ENTRY_MANIFEST_JSON")
@@ -181,19 +200,35 @@ object XpiSignatureVerifier {
         )
     }
 
-    private fun readAndHashArchive(xpiFile: File): ArchiveReadResult {
+    private fun readAndHashArchive(
+        xpiFile: File,
+        maxEntries: Int = MAX_XPI_ENTRIES,
+        maxTotalUncompressedBytes: Long = MAX_TOTAL_UNCOMPRESSED_BYTES,
+        maxCompressionRatio: Long = MAX_COMPRESSION_RATIO,
+    ): ArchiveReadResult {
         val centralRegularEntries = linkedSetOf<String>()
+        val centralCompressedSizes = HashMap<String, Long>()
         try {
             ZipFile(xpiFile).use { zipFile ->
                 val entries = zipFile.entries()
+                var centralCount = 0
                 while (entries.hasMoreElements()) {
                     val entry = entries.nextElement()
+                    centralCount++
+                    if (centralCount > maxEntries) {
+                        throw SecurityException(
+                            "Extension signature validation failed: ZIP entry count exceeds limit ($maxEntries)",
+                        )
+                    }
                     validateArchiveEntryName(entry.name)
                     if (!entry.isDirectory) {
                         if (!centralRegularEntries.add(entry.name)) {
                             throw SecurityException(
                                 "Extension signature validation failed: duplicate central directory entry ${entry.name}"
                             )
+                        }
+                        if (entry.compressedSize >= 0L) {
+                            centralCompressedSizes[entry.name] = entry.compressedSize
                         }
                     }
                 }
@@ -210,6 +245,7 @@ object XpiSignatureVerifier {
         val seenEntries = HashSet<String>()
         val seenRegularEntries = HashSet<String>()
         val encoder = Base64.getEncoder()
+        var totalUncompressedBytes = 0L
 
         try {
             ZipInputStream(xpiFile.inputStream().buffered()).use { zis ->
@@ -221,6 +257,11 @@ object XpiSignatureVerifier {
                     if (!seenEntries.add(name)) {
                         throw SecurityException(
                             "Extension signature validation failed: duplicate ZIP entry $name"
+                        )
+                    }
+                    if (seenEntries.size > maxEntries) {
+                        throw SecurityException(
+                            "Extension signature validation failed: ZIP entry count exceeds limit ($maxEntries)",
                         )
                     }
 
@@ -240,13 +281,27 @@ object XpiSignatureVerifier {
                             name == ENTRY_MANIFEST_JSON || name in UNHASHED_META_ENTRIES
                         val baos = if (captureMetadata) ByteArrayOutputStream() else null
                         val digest = MessageDigest.getInstance("SHA-256")
-                        var totalRead = 0
+                        var entryRead = 0L
+                        val knownCompressed = (centralCompressedSizes[name] ?: entry.compressedSize).coerceAtLeast(1L)
                         var n: Int
                         while (zis.read(buf).also { n = it } != -1) {
+                            entryRead += n
+                            totalUncompressedBytes += n
+                            if (totalUncompressedBytes > maxTotalUncompressedBytes) {
+                                throw SecurityException(
+                                    "Extension signature validation failed: archive uncompressed bytes exceed limit ($maxTotalUncompressedBytes)",
+                                )
+                            }
+                            if (entryRead >= RATIO_CHECK_MIN_UNCOMPRESSED_BYTES &&
+                                entryRead / knownCompressed > maxCompressionRatio
+                            ) {
+                                throw SecurityException(
+                                    "Extension signature validation failed: suspicious compression ratio in entry $name",
+                                )
+                            }
                             digest.update(buf, 0, n)
                             if (baos != null) {
-                                totalRead += n
-                                if (totalRead > MAX_METADATA_BYTES) {
+                                if (entryRead > MAX_METADATA_BYTES) {
                                     throw SecurityException(
                                         "Extension signature validation failed: metadata entry $name exceeds maximum allowed size"
                                     )

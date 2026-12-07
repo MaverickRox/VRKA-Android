@@ -580,4 +580,8 @@
     <string name="diag_reason_rate_limited">অনুরোধের হার সীমিত (HTTP 429)</string>
     <string name="diag_reason_verification_required">সাইট যাচাইকরণ প্রয়োজন</string>
     <string name="diag_reason_withheld_headers">শংসাপত্র হেডার সীমাবদ্ধ করা যায়নি</string>
+    <string name="fallback_private_host_prompt">সতর্কতা: এই ডাউনলোডের জন্য ব্যক্তিগত বা স্থানীয় নেটওয়ার্ক হোস্ট %1$s অনুমোদন করবেন?</string>
+    <string name="fallback_cross_origin_cred_prompt">ক্যাপচার করা সেশন ক্রেডেনশিয়াল ক্রস-অরিজিন হোস্ট %1$s-এ পাঠাবেন?</string>
+    <string name="fallback_allow_once">একবার অনুমোদন করুন</string>
+    <string name="fallback_block_destination">ব্লক করুন</string>
 </resources>

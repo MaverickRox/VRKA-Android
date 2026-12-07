@@ -226,6 +226,8 @@ data class DownloadRequest(
     val resolvedHeaders: Map<String, String> = emptyMap(),
     val resolvedHeadersOrigin: String = "",
     val fromBrowserFallback: Boolean = false,
+    val browserTabTitle: String = "",
+    val explicitFilename: String = "",
 )
 
 @Immutable
@@ -353,6 +355,7 @@ data class DownloadJob(
     val recoveryRequired: Boolean = false,
     val legacyVerification: String = "",
     val playlistGroupId: String? = null,
+    val stateGeneration: Long = 0L,
 )
 
 @Immutable

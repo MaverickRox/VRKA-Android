@@ -46,17 +46,28 @@ disables background startup update checks), and can restrict component downloads
   only bounded per-request state (at most 64 in-flight requests), isolates captured headers and DOM
   player metadata by tab ID and exact origin, purges entries on completion/error/redirect/tab-close/navigation,
   and never stores raw non-allowlisted credentials (`Authorization`, `X-*`).
-- Downstream HTTP transfers (`RequestContext`, `OkHttpMediaTransport`, `GeckoWebExecutorTransport`, and
-  `HeaderValidation`) bind sensitive credentials strictly to exact origin (`scheme + host + port`) and
-  strip them permanently across cross-origin HTTP redirects and HTTPS-to-HTTP downgrades.
+- Downstream HTTP transfers (`RequestContext`, `HeaderValidation`, `MediaHttpTransport`,
+  `MultiConnectionHttpDownloader`, `HlsDashResumableDownloader`, `ScopedCookieJar`, and
+  `LoopbackEgressProxy`) scope sensitive credentials (`Cookie`, `Authorization`,
+  `Proxy-Authorization`) strictly to exact origin (`scheme + host + port`) or cookie domain/path
+  rules inside `yt-dlp`'s cookie jar, and strip sensitive credentials permanently across
+  cross-origin redirects and on all cleartext `http://` requests (initial or downgraded).
+- `android:usesCleartextTraffic="false"` in `AndroidManifest.xml` restricts the Android framework
+  HTTP stack, not native Python / `yt-dlp` / FFmpeg child processes or user-initiated `http://`
+  media URLs; media transfers therefore rely on `NetworkTargetPolicy` egress checks and cleartext
+  credential stripping rather than claiming all media traffic uses HTTPS.
+- `NetworkTargetPolicy` validates URLs and resolved IPs before native transfers and on redirects,
+  pinning validated addresses and blocking unapproved private/loopback/link-local targets unless
+  explicitly confirmed once by the user in Browser Fallback.
 - No Discord integration, scrobbling service, lyrics provider, crash reporter, or application
-  backend is present in the v5.2.0 source.
+  backend is present in the source.
 
 ## Source references
 
 `AppUpdateManager`, `AppUpdateDownloadWorker`, `ComponentUpdateManager`, `ComponentUpdateWorker`,
-`SecureComponentUpdater`, `XpiSignatureVerifier`, `YtDlpRuntimeManager`, `CustomRuntimeSource`,
-`VrkaDownloadManager`, `OutputPublisher`, `RequestContext`, `HeaderValidation`, `MediaHttpTransport`,
-`GeckoWebExecutorTransport`, `GeckoRuntimeManager`, and `DiagnosticStore` are the relevant source
+`SecureComponentUpdater`, `OpenPgpDetachedVerifier`, `XpiSignatureVerifier`, `YtDlpRuntimeManager`,
+`CustomRuntimeSource`, `VrkaDownloadManager`, `OutputPublisher`, `RequestContext`,
+`HeaderValidation`, `ScopedCookieJar`, `NetworkTargetPolicy`, `MediaHttpTransport`,
+`GeckoRuntimeManager`, and `DiagnosticStore` are the relevant source
 classes. Network host allowlists and URL validation are enforced in code; this document does not
 claim that third-party sites or GitHub handle data identically.

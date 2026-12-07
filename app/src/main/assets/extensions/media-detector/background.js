@@ -14,6 +14,7 @@ const requestHeadersMap = new Map();
 const redirectHeadersMap = new Map();
 const urlHeadersMap = new Map();
 const activeDomPlayerByTab = new Map();
+const tabTitleByTab = new Map();
 
 const CHALLENGE_URL_PATTERNS = [
     /challenges\.cloudflare\.com/i,
@@ -153,6 +154,7 @@ function setBounded(map, key, value, maxSize) {
 function purgeTabState(tabId) {
     if (tabId === undefined || tabId === null) return;
     activeDomPlayerByTab.delete(tabId);
+    tabTitleByTab.delete(tabId);
     for (const [reqId, entry] of requestHeadersMap.entries()) {
         if (entry && entry.tabId === tabId) {
             requestHeadersMap.delete(reqId);
@@ -445,23 +447,36 @@ browser.webRequest.onHeadersReceived.addListener(
                 playing = true;
             }
 
-            sendCandidateToNative({
-                url: url,
-                pageUrl: headers["Referer"] || "",
-                title: activeDom ? activeDom.title : "",
-                kind: detectedKind,
-                resolution: resolution,
-                mimeType: contentType,
-                headers: headers,
-                source: "network",
-                userStarted: userStarted,
-                primaryPlayer: primaryPlayer,
-                playing: playing,
-                width: width,
-                height: height,
-                duration: duration,
-                nuisanceScore: nuisanceScore
-            }, tabId);
+            const emitCandidate = (tabTitle) => {
+                const resolvedTitle = (activeDom && activeDom.title) ? activeDom.title : (tabTitle || "");
+                sendCandidateToNative({
+                    url: url,
+                    pageUrl: headers["Referer"] || "",
+                    title: resolvedTitle,
+                    kind: detectedKind,
+                    resolution: resolution,
+                    mimeType: contentType,
+                    headers: headers,
+                    source: "network",
+                    userStarted: userStarted,
+                    primaryPlayer: primaryPlayer,
+                    playing: playing,
+                    width: width,
+                    height: height,
+                    duration: duration,
+                    nuisanceScore: nuisanceScore
+                }, tabId);
+            };
+            const cachedTitle = (activeDom && activeDom.title) ? activeDom.title : (tabTitleByTab.get(tabId) || "");
+            if (!cachedTitle && tabId >= 0 && typeof browser !== "undefined" && browser.tabs && browser.tabs.get) {
+                browser.tabs.get(tabId).then((tab) => {
+                    const liveTitle = (tab && tab.id === tabId && typeof tab.title === "string") ? tab.title.trim() : "";
+                    if (liveTitle) tabTitleByTab.set(tabId, liveTitle);
+                    emitCandidate(liveTitle);
+                }).catch(() => emitCandidate(""));
+            } else {
+                emitCandidate(cachedTitle);
+            }
         }
     },
     { urls: ["<all_urls>"], types: ["media", "xmlhttprequest", "other"] },
@@ -534,6 +549,14 @@ if (typeof browser !== "undefined" && browser.tabs) {
             if (changeInfo && changeInfo.url) {
                 purgeTabState(tabId);
             }
+            if (changeInfo && typeof changeInfo.title === "string" && changeInfo.title.trim()) {
+                tabTitleByTab.set(tabId, changeInfo.title.trim());
+                while (tabTitleByTab.size > 32) {
+                    const oldestTab = tabTitleByTab.keys().next().value;
+                    if (oldestTab === undefined) break;
+                    tabTitleByTab.delete(oldestTab);
+                }
+            }
         });
     }
 }
@@ -542,6 +565,9 @@ if (typeof browser !== "undefined" && browser.tabs) {
 browser.runtime.onMessage.addListener((msg, sender) => {
     const tabId = (sender && sender.tab && typeof sender.tab.id === "number") ? sender.tab.id : -1;
     if (msg && msg.type === "DOM_PLAYER_ACTIVE") {
+        if (typeof msg.title === "string" && msg.title.trim()) {
+            tabTitleByTab.set(tabId, msg.title.trim());
+        }
         activeDomPlayerByTab.set(tabId, {
             timestamp: Date.now(),
             player: {
@@ -588,10 +614,14 @@ browser.runtime.onMessage.addListener((msg, sender) => {
             headers["Referer"] = effectivePageUrl;
         }
 
+        const domTitle = msg.title || (sender && sender.tab ? sender.tab.title : "") || tabTitleByTab.get(tabId) || "";
+        if (domTitle && domTitle.trim()) {
+            tabTitleByTab.set(tabId, domTitle.trim());
+        }
         sendCandidateToNative({
             url: msg.url,
             pageUrl: effectivePageUrl,
-            title: msg.title || (sender && sender.tab ? sender.tab.title : ""),
+            title: domTitle,
             kind: msg.kind || "Video",
             resolution: msg.resolution || "",
             mimeType: msg.mimeType || "",

@@ -237,7 +237,7 @@ class ComponentUpdateManagerTest {
         val target = tempDir.newFolder("ublock_active")
         val payload = createSignedTestXpi(
             id = SecureComponentUpdater.UBLOCK_EXTENSION_ID,
-            version = "1.75.0",
+            version = "1.78.0",
         )
         val expectedHash = XpiSignatureVerifier.sha256Hex(payload)
 
@@ -245,23 +245,23 @@ class ComponentUpdateManagerTest {
         val updater = SecureComponentUpdater(
             customTargetDir = target,
             approvedExtensionVersions = mapOf(
-                ComponentUpdateManager.ID_UBLOCK to mapOf("1.75.0" to expectedHash),
+                ComponentUpdateManager.ID_UBLOCK to mapOf("1.78.0" to expectedHash),
             ),
             trustedExtensionCaSpkiSha256 = setOf(testXpiAuthority.caSpkiSha256),
         )
 
         val result = updater.updateExtension(
             componentId = ComponentUpdateManager.ID_UBLOCK,
-            candidateVersion = "1.75.0",
-            installedVersion = "1.74.0",
-            downloadUrl = "https://github.com/gorhill/uBlock/releases/download/1.75.0/uBlock0_1.75.0.firefox.signed.xpi",
+            candidateVersion = "1.78.0",
+            installedVersion = "1.77.4",
+            downloadUrl = "https://github.com/gorhill/uBlock/releases/download/1.78.0/uBlock0_1.78.0.firefox.signed.xpi",
             expectedSha256 = expectedHash,
             transport = transport,
-            customExtensionValidator = { "1.75.0" },
+            customExtensionValidator = { "1.78.0" },
         )
 
         assertTrue("Update must succeed: ${result.exceptionOrNull()}", result.isSuccess)
-        assertEquals("1.75.0", result.getOrNull())
+        assertEquals("1.78.0", result.getOrNull())
         val installedXpi = java.io.File(target, "ublock.xpi")
         assertTrue("Installed intact XPI must exist", installedXpi.exists())
     }
@@ -271,23 +271,23 @@ class ComponentUpdateManagerTest {
         val target = tempDir.newFolder("ublock_integrity")
         val payload = createSignedTestXpi(
             id = SecureComponentUpdater.UBLOCK_EXTENSION_ID,
-            version = "1.75.0",
+            version = "1.78.0",
         )
         val pinnedExpectedHash = "a".repeat(64)
         val transport = TestTransport(fileContent = payload, fileHash = "b".repeat(64))
         val updater = SecureComponentUpdater(
             customTargetDir = target,
             approvedExtensionVersions = mapOf(
-                ComponentUpdateManager.ID_UBLOCK to mapOf("1.75.0" to pinnedExpectedHash),
+                ComponentUpdateManager.ID_UBLOCK to mapOf("1.78.0" to pinnedExpectedHash),
             ),
             trustedExtensionCaSpkiSha256 = setOf(testXpiAuthority.caSpkiSha256),
         )
 
         val result = updater.updateExtension(
             componentId = ComponentUpdateManager.ID_UBLOCK,
-            candidateVersion = "1.75.0",
-            installedVersion = "1.74.0",
-            downloadUrl = "https://github.com/gorhill/uBlock/releases/download/1.75.0/uBlock0_1.75.0.firefox.signed.xpi",
+            candidateVersion = "1.78.0",
+            installedVersion = "1.77.4",
+            downloadUrl = "https://github.com/gorhill/uBlock/releases/download/1.78.0/uBlock0_1.78.0.firefox.signed.xpi",
             expectedSha256 = pinnedExpectedHash,
             transport = transport,
         )
@@ -320,13 +320,13 @@ class ComponentUpdateManagerTest {
         val originalXpi = java.io.File(target, "ublock.xpi")
         val origPayload = createSignedTestXpi(
             id = SecureComponentUpdater.UBLOCK_EXTENSION_ID,
-            version = "1.74.0",
+            version = "1.77.4",
         )
         originalXpi.writeBytes(origPayload)
 
         val newPayload = createSignedTestXpi(
             id = SecureComponentUpdater.UBLOCK_EXTENSION_ID,
-            version = "1.75.0",
+            version = "1.78.0",
         )
         val expectedHash = XpiSignatureVerifier.sha256Hex(newPayload)
 
@@ -334,16 +334,16 @@ class ComponentUpdateManagerTest {
         val updater = SecureComponentUpdater(
             customTargetDir = target,
             approvedExtensionVersions = mapOf(
-                ComponentUpdateManager.ID_UBLOCK to mapOf("1.75.0" to expectedHash),
+                ComponentUpdateManager.ID_UBLOCK to mapOf("1.78.0" to expectedHash),
             ),
             trustedExtensionCaSpkiSha256 = setOf(testXpiAuthority.caSpkiSha256),
         )
 
         val result = updater.updateExtension(
             componentId = ComponentUpdateManager.ID_UBLOCK,
-            candidateVersion = "1.75.0",
-            installedVersion = "1.74.0",
-            downloadUrl = "https://github.com/gorhill/uBlock/releases/download/1.75.0/uBlock0_1.75.0.firefox.signed.xpi",
+            candidateVersion = "1.78.0",
+            installedVersion = "1.77.4",
+            downloadUrl = "https://github.com/gorhill/uBlock/releases/download/1.78.0/uBlock0_1.78.0.firefox.signed.xpi",
             expectedSha256 = expectedHash,
             transport = transport,
             customExtensionValidator = { null }, // Simulated validation failure

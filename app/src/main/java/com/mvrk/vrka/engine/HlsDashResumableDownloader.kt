@@ -5,6 +5,7 @@ import com.mvrk.vrka.AudioFormat
 import com.mvrk.vrka.DiagnosticStore
 import com.mvrk.vrka.HeaderValidation
 import com.mvrk.vrka.MediaMode
+import com.mvrk.vrka.NetworkTargetPolicy
 import com.mvrk.vrka.PathGuards
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -14,8 +15,10 @@ import okhttp3.Request
 import okhttp3.Response
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.net.InetAddress
 import java.net.SocketTimeoutException
 import java.net.URI
 import java.security.MessageDigest
@@ -61,16 +64,31 @@ internal class HlsDashResumableDownloader(
     client: OkHttpClient = MultiConnectionHttpDownloader.defaultClient(),
     private val clock: () -> Long = System::currentTimeMillis,
     private val sleeper: suspend (Long) -> Unit = { ms -> kotlinx.coroutines.delay(ms) },
+    private val allowLoopbackForTest: Boolean = false,
+    private val allowedPrivateHosts: Set<String> = emptySet(),
+    private val dnsResolver: (String) -> List<InetAddress> = { InetAddress.getAllByName(it).toList() },
+    private val maxPlaylistBytes: Long = DEFAULT_MAX_PLAYLIST_BYTES,
+    private val maxInitMapBytes: Long = DEFAULT_MAX_INIT_MAP_BYTES,
+    private val maxSegmentBytes: Long = DEFAULT_MAX_SEGMENT_BYTES,
+    private val maxTotalSegments: Int = DEFAULT_MAX_TOTAL_SEGMENTS,
+    private val maxTotalDurationSeconds: Double = DEFAULT_MAX_TOTAL_DURATION_SECONDS,
+    private val maxTotalMediaBytes: Long = DEFAULT_MAX_TOTAL_MEDIA_BYTES,
 ) {
-    private val effectiveClient: OkHttpClient =
-        if (client.followRedirects || client.followSslRedirects) {
-            client.newBuilder()
-                .followRedirects(false)
-                .followSslRedirects(false)
-                .build()
-        } else {
-            client
+    private val effectiveClient: OkHttpClient = client.newBuilder()
+        .followRedirects(false)
+        .followSslRedirects(false)
+        .apply {
+            if (client.dns !is NetworkTargetPolicy.PinningDns) {
+                dns(
+                    NetworkTargetPolicy.PinningDns(
+                        resolver = dnsResolver,
+                        allowLoopback = allowLoopbackForTest,
+                        allowedPrivateHosts = allowedPrivateHosts,
+                    )
+                )
+            }
         }
+        .build()
 
     internal data class HlsByteRange(
         val start: Long,
@@ -130,7 +148,11 @@ internal class HlsDashResumableDownloader(
             is FetchOutcome.Success -> Unit
         }
 
-        val parsed = parseMediaPlaylist(manifestFetch.finalUrl, manifestFetch.body)
+        val parsed = try {
+            parseMediaPlaylist(manifestFetch.finalUrl, manifestFetch.body)
+        } catch (t: Throwable) {
+            return@withContext HlsResumeResult.Failed(t, t.message ?: "Playlist bounds exceeded")
+        }
             ?: return@withContext HlsResumeResult.FallbackToYtDlp(
                 "Manifest is a master playlist, encrypted stream, or unsupported structure",
             )
@@ -209,34 +231,46 @@ internal class HlsDashResumableDownloader(
             .distinctBy { it.cacheKey }
         for ((mapIdx, initMap) in uniqueMaps.withIndex()) {
             val mapFile = PathGuards.requireInside(stagingDirectory, File(stagingDirectory, "hls-init-$mapIdx.bin"))
-            if (mapFile.isFile && mapFile.length() > 0L) {
+            val tmpMapFile = PathGuards.requireInside(stagingDirectory, File(stagingDirectory, "hls-init-$mapIdx.bin.tmp"))
+            if (mapFile.isFile && mapFile.length() in 1L..maxInitMapBytes) {
                 initMapFiles[initMap.cacheKey] = mapFile
                 continue
             }
-            val mapOutcome = downloadBinaryWithRetry(
+            runCatching { tmpMapFile.delete() }
+            val mapOutcome = streamBinaryToFileWithRetry(
                 url = initMap.url,
                 initialHeaders = sanitizedHeaders,
                 manifestOrigin = initialOrigin,
                 byteRange = initMap.byteRange,
+                maxBytes = maxInitMapBytes,
+                stagingDirectory = stagingDirectory,
+                destinationTmp = tmpMapFile,
                 handle = handle,
             )
             when (mapOutcome) {
-                is BinaryOutcome.Success -> {
-                    mapFile.writeBytes(mapOutcome.bytes)
+                is BinaryFileOutcome.Success -> {
+                    if (!tmpMapFile.renameTo(mapFile)) {
+                        tmpMapFile.copyTo(mapFile, overwrite = true)
+                        runCatching { tmpMapFile.delete() }
+                    }
                     initMapFiles[initMap.cacheKey] = mapFile
                 }
-                is BinaryOutcome.Stopped -> {
+                is BinaryFileOutcome.Stopped -> {
+                    runCatching { tmpMapFile.delete() }
                     saveCheckpointNow()
                     return@withContext if (mapOutcome.paused) HlsResumeResult.Paused else HlsResumeResult.Cancelled
                 }
-                is BinaryOutcome.Expired -> {
+                is BinaryFileOutcome.Expired -> {
+                    runCatching { tmpMapFile.delete() }
                     saveCheckpointNow()
                     return@withContext HlsResumeResult.LinkExpired(mapOutcome.code, mapOutcome.reason)
                 }
-                is BinaryOutcome.Unsupported -> {
+                is BinaryFileOutcome.Unsupported -> {
+                    runCatching { tmpMapFile.delete() }
                     return@withContext HlsResumeResult.FallbackToYtDlp(mapOutcome.reason)
                 }
-                is BinaryOutcome.Failure -> {
+                is BinaryFileOutcome.Failure -> {
+                    runCatching { tmpMapFile.delete() }
                     return@withContext HlsResumeResult.Failed(mapOutcome.error, mapOutcome.reason)
                 }
             }
@@ -246,19 +280,29 @@ internal class HlsDashResumableDownloader(
         for ((mapIdx, initMap) in allMaps.withIndex()) {
             if (initMap.cacheKey in initMapFiles) continue
             val mapFile = PathGuards.requireInside(stagingDirectory, File(stagingDirectory, "hls-init-$mapIdx.bin"))
-            if (mapFile.isFile && mapFile.length() > 0L) {
+            val tmpMapFile = PathGuards.requireInside(stagingDirectory, File(stagingDirectory, "hls-init-$mapIdx.bin.tmp"))
+            if (mapFile.isFile && mapFile.length() in 1L..maxInitMapBytes) {
                 initMapFiles[initMap.cacheKey] = mapFile
             } else {
-                val mapOutcome = downloadBinaryWithRetry(
+                runCatching { tmpMapFile.delete() }
+                val mapOutcome = streamBinaryToFileWithRetry(
                     url = initMap.url,
                     initialHeaders = sanitizedHeaders,
                     manifestOrigin = initialOrigin,
                     byteRange = initMap.byteRange,
+                    maxBytes = maxInitMapBytes,
+                    stagingDirectory = stagingDirectory,
+                    destinationTmp = tmpMapFile,
                     handle = handle,
                 )
-                if (mapOutcome is BinaryOutcome.Success) {
-                    mapFile.writeBytes(mapOutcome.bytes)
+                if (mapOutcome is BinaryFileOutcome.Success) {
+                    if (!tmpMapFile.renameTo(mapFile)) {
+                        tmpMapFile.copyTo(mapFile, overwrite = true)
+                        runCatching { tmpMapFile.delete() }
+                    }
                     initMapFiles[initMap.cacheKey] = mapFile
+                } else {
+                    runCatching { tmpMapFile.delete() }
                 }
             }
         }
@@ -275,40 +319,44 @@ internal class HlsDashResumableDownloader(
 
             val segFile = segmentFiles[idx]
             val tmpFile = PathGuards.requireInside(stagingDirectory, File(stagingDirectory, "hls-seg-$idx.ts.part"))
-            val segOutcome = downloadBinaryWithRetry(
+            val remainingJobBudget = (maxTotalMediaBytes - downloadedBytes).coerceAtLeast(0L)
+            val segBudget = minOf(maxSegmentBytes, remainingJobBudget)
+            val segOutcome = streamBinaryToFileWithRetry(
                 url = spec.url,
                 initialHeaders = sanitizedHeaders,
                 manifestOrigin = initialOrigin,
                 byteRange = spec.byteRange,
+                maxBytes = segBudget,
+                stagingDirectory = stagingDirectory,
+                destinationTmp = tmpFile,
                 handle = handle,
             )
             when (segOutcome) {
-                is BinaryOutcome.Stopped -> {
+                is BinaryFileOutcome.Stopped -> {
                     runCatching { tmpFile.delete() }
                     saveCheckpointNow()
                     return@withContext if (segOutcome.paused) HlsResumeResult.Paused else HlsResumeResult.Cancelled
                 }
-                is BinaryOutcome.Expired -> {
+                is BinaryFileOutcome.Expired -> {
                     runCatching { tmpFile.delete() }
                     saveCheckpointNow()
                     return@withContext HlsResumeResult.LinkExpired(segOutcome.code, segOutcome.reason)
                 }
-                is BinaryOutcome.Unsupported -> {
+                is BinaryFileOutcome.Unsupported -> {
                     runCatching { tmpFile.delete() }
                     return@withContext HlsResumeResult.FallbackToYtDlp(segOutcome.reason)
                 }
-                is BinaryOutcome.Failure -> {
+                is BinaryFileOutcome.Failure -> {
                     runCatching { tmpFile.delete() }
                     saveCheckpointNow()
                     return@withContext HlsResumeResult.Failed(segOutcome.error, segOutcome.reason)
                 }
-                is BinaryOutcome.Success -> {
-                    tmpFile.writeBytes(segOutcome.bytes)
+                is BinaryFileOutcome.Success -> {
                     if (!tmpFile.renameTo(segFile)) {
-                        segFile.writeBytes(segOutcome.bytes)
-                        tmpFile.delete()
+                        tmpFile.copyTo(segFile, overwrite = true)
+                        runCatching { tmpFile.delete() }
                     }
-                    downloadedBytes += segFile.length()
+                    downloadedBytes += segOutcome.bytesWritten
                     completedIndices += idx
                     emitProgress()
                     val now = clock()
@@ -371,12 +419,12 @@ internal class HlsDashResumableDownloader(
         data class Failure(val error: Throwable, val reason: String) : FetchOutcome()
     }
 
-    private sealed class BinaryOutcome {
-        data class Success(val bytes: ByteArray) : BinaryOutcome()
-        data class Expired(val code: Int, val reason: String) : BinaryOutcome()
-        data class Unsupported(val reason: String) : BinaryOutcome()
-        data class Stopped(val paused: Boolean) : BinaryOutcome()
-        data class Failure(val error: Throwable, val reason: String) : BinaryOutcome()
+    private sealed class BinaryFileOutcome {
+        data class Success(val bytesWritten: Long) : BinaryFileOutcome()
+        data class Expired(val code: Int, val reason: String) : BinaryFileOutcome()
+        data class Unsupported(val reason: String) : BinaryFileOutcome()
+        data class Stopped(val paused: Boolean) : BinaryFileOutcome()
+        data class Failure(val error: Throwable, val reason: String) : BinaryFileOutcome()
     }
 
     private suspend fun executeOriginScopedRedirectHop(
@@ -388,7 +436,7 @@ internal class HlsDashResumableDownloader(
         for (attempt in 0..MAX_TRANSIENT_RETRIES) {
             if (handle.isStopped) return null
             var currentUrl = initialUrl
-            var activeHeaders = HeaderValidation.sanitizeHeaders(initialHeaders, stripTransportControlledHeaders = true)
+            var activeHeaders = HeaderValidation.stripCredentialsForCleartext(initialHeaders, initialUrl)
             var credentialsAllowed = true
             var outcomeResponse: Pair<Response, String>? = null
             var retryDelayMs: Long? = null
@@ -396,10 +444,20 @@ internal class HlsDashResumableDownloader(
             try {
                 for (redirectCount in 0..MAX_REDIRECTS) {
                     if (handle.isStopped) return null
-                    val reqHeaders = HeaderValidation.sanitizeHeaders(activeHeaders, stripTransportControlledHeaders = true)
+                    NetworkTargetPolicy.validateAndResolve(
+                        rawUrl = currentUrl,
+                        resolver = dnsResolver,
+                        allowLoopback = allowLoopbackForTest,
+                        allowedPrivateHosts = allowedPrivateHosts,
+                    )
+                    val reqHeaders = HeaderValidation.stripCredentialsForCleartext(activeHeaders, currentUrl)
                     val request = Request.Builder().url(currentUrl).apply {
                         reqHeaders.forEach { (k, v) -> header(k, v) }
-                        HeaderValidation.sanitizeHeaders(extraHeaders).forEach { (k, v) -> header(k, v) }
+                        HeaderValidation.stripCredentialsForCleartext(
+                            extraHeaders,
+                            currentUrl,
+                            stripTransportControlledHeaders = false,
+                        ).forEach { (k, v) -> header(k, v) }
                     }.build()
                     val call = effectiveClient.newCall(request)
                     handle.registerCall(call)
@@ -419,13 +477,19 @@ internal class HlsDashResumableDownloader(
                         }
                         val nextUrl = HeaderValidation.resolveRedirectUrl(currentUrl, location)
                             ?: throw SecurityException("Rejected invalid HLS redirect target")
+                        NetworkTargetPolicy.validateAndResolve(
+                            rawUrl = nextUrl,
+                            resolver = dnsResolver,
+                            allowLoopback = allowLoopbackForTest,
+                            allowedPrivateHosts = allowedPrivateHosts,
+                        )
                         val (nextHeaders, nextCredsAllowed) = HeaderValidation.scopeHeadersForHop(
                             headers = activeHeaders,
                             fromUrl = currentUrl,
                             toUrl = nextUrl,
                             credentialsStillAllowed = credentialsAllowed,
                         )
-                        activeHeaders = nextHeaders
+                        activeHeaders = HeaderValidation.stripCredentialsForCleartext(nextHeaders, nextUrl)
                         credentialsAllowed = nextCredsAllowed
                         currentUrl = nextUrl
                         continue
@@ -482,7 +546,16 @@ internal class HlsDashResumableDownloader(
                 if (!r.isSuccessful) {
                     return FetchOutcome.Unsupported("HLS manifest returned HTTP ${r.code}")
                 }
-                val body = r.body.string()
+                val declaredLen = maxOf(
+                    r.header("Content-Length")?.toLongOrNull() ?: -1L,
+                    r.body.contentLength(),
+                )
+                if (declaredLen > maxPlaylistBytes) {
+                    throw OversizedPayloadException(
+                        "HLS manifest Content-Length ($declaredLen) exceeds limit of $maxPlaylistBytes bytes",
+                    )
+                }
+                val body = readBoundedUtf8(r, maxPlaylistBytes)
                 if (looksLikeHtmlDocument(body)) {
                     return FetchOutcome.Unsupported("HLS manifest response body was HTML rather than #EXTM3U")
                 }
@@ -496,13 +569,33 @@ internal class HlsDashResumableDownloader(
         }
     }
 
-    private suspend fun downloadBinaryWithRetry(
+    private fun readBoundedUtf8(response: Response, maxBytes: Long): String {
+        val input = response.body.byteStream()
+        val buf = ByteArray(8192)
+        val out = ByteArrayOutputStream()
+        var totalRead = 0L
+        while (true) {
+            val n = input.read(buf)
+            if (n == -1) break
+            totalRead += n
+            if (totalRead > maxBytes) {
+                throw OversizedPayloadException("HLS manifest stream exceeded $maxBytes bytes")
+            }
+            out.write(buf, 0, n)
+        }
+        return out.toString(Charsets.UTF_8.name())
+    }
+
+    private suspend fun streamBinaryToFileWithRetry(
         url: String,
         initialHeaders: Map<String, String>,
         manifestOrigin: String?,
         byteRange: HlsByteRange?,
+        maxBytes: Long,
+        stagingDirectory: File,
+        destinationTmp: File,
         handle: MultiConnectionCancellationHandle,
-    ): BinaryOutcome {
+    ): BinaryFileOutcome {
         val scopedInitialHeaders = if (manifestOrigin != null && HeaderValidation.originOf(url) == manifestOrigin) {
             initialHeaders
         } else {
@@ -515,37 +608,74 @@ internal class HlsDashResumableDownloader(
         }
         return try {
             val (resp, _) = executeOriginScopedRedirectHop(url, scopedInitialHeaders, extra, handle)
-                ?: return BinaryOutcome.Stopped(paused = handle.stopReason == TransferStopReason.PAUSED)
+                ?: return BinaryFileOutcome.Stopped(paused = handle.stopReason == TransferStopReason.PAUSED)
             resp.use { r ->
-                if (handle.stopReason == TransferStopReason.PAUSED) return BinaryOutcome.Stopped(paused = true)
-                if (handle.stopReason == TransferStopReason.CANCELLED) return BinaryOutcome.Stopped(paused = false)
+                if (handle.stopReason == TransferStopReason.PAUSED) return BinaryFileOutcome.Stopped(paused = true)
+                if (handle.stopReason == TransferStopReason.CANCELLED) return BinaryFileOutcome.Stopped(paused = false)
                 if (isChallengeOrHtmlResponse(r)) {
-                    return BinaryOutcome.Unsupported("HLS segment/map returned challenge/HTML payload (HTTP ${r.code})")
+                    return BinaryFileOutcome.Unsupported("HLS segment/map returned challenge/HTML payload (HTTP ${r.code})")
                 }
                 if (r.code in setOf(401, 403, 404, 410)) {
-                    return BinaryOutcome.Expired(r.code, "HLS resource ${DiagnosticStore.sanitizeUrl(url)} returned HTTP ${r.code}")
+                    return BinaryFileOutcome.Expired(r.code, "HLS resource ${DiagnosticStore.sanitizeUrl(url)} returned HTTP ${r.code}")
                 }
                 if (byteRange != null && r.code == 206) {
                     val cr = MultiConnectionHttpDownloader.parseContentRange(r.header("Content-Range").orEmpty())
                     if (cr == null || cr.start != byteRange.start || cr.end != byteRange.end) {
-                        return BinaryOutcome.Unsupported("HLS BYTERANGE Content-Range mismatch")
+                        return BinaryFileOutcome.Unsupported("HLS BYTERANGE Content-Range mismatch")
                     }
                 } else if (byteRange != null && r.code == 200) {
-                    return BinaryOutcome.Unsupported("Server ignored BYTERANGE request and returned HTTP 200")
+                    return BinaryFileOutcome.Unsupported("Server ignored BYTERANGE request and returned HTTP 200")
                 } else if (!r.isSuccessful) {
                     throw IOException("HLS segment failed with HTTP ${r.code}")
                 }
-                val bytes = r.body.bytes()
-                if (byteRange != null && bytes.size.toLong() != byteRange.length) {
-                    return BinaryOutcome.Unsupported("HLS BYTERANGE length mismatch (${bytes.size} != ${byteRange.length})")
+
+                val declaredLen = maxOf(
+                    r.header("Content-Length")?.toLongOrNull() ?: -1L,
+                    r.body.contentLength(),
+                )
+                if (declaredLen > maxBytes) {
+                    throw OversizedPayloadException("HLS resource Content-Length ($declaredLen) exceeds $maxBytes bytes")
                 }
-                BinaryOutcome.Success(bytes)
+
+                runCatching { if (destinationTmp.exists()) destinationTmp.delete() }
+                var totalWritten = 0L
+                val buf = ByteArray(16 * 1024)
+                val input = r.body.byteStream()
+                var success = false
+                try {
+                    PathGuards.openPrivateFileExclusive(stagingDirectory, destinationTmp).use { out ->
+                        while (true) {
+                            if (handle.stopReason != TransferStopReason.NONE) {
+                                return BinaryFileOutcome.Stopped(paused = handle.stopReason == TransferStopReason.PAUSED)
+                            }
+                            val n = input.read(buf)
+                            if (n == -1) break
+                            totalWritten += n
+                            if (totalWritten > maxBytes) {
+                                throw OversizedPayloadException("HLS resource stream exceeded $maxBytes bytes")
+                            }
+                            out.write(buf, 0, n)
+                        }
+                        out.flush()
+                    }
+                    success = true
+                } finally {
+                    if (!success) {
+                        runCatching { destinationTmp.delete() }
+                    }
+                }
+                if (byteRange != null && totalWritten != byteRange.length) {
+                    runCatching { destinationTmp.delete() }
+                    return BinaryFileOutcome.Unsupported("HLS BYTERANGE length mismatch ($totalWritten != ${byteRange.length})")
+                }
+                BinaryFileOutcome.Success(totalWritten)
             }
         } catch (t: Throwable) {
+            runCatching { destinationTmp.delete() }
             if (t is CancellationException) throw t
-            if (handle.stopReason == TransferStopReason.PAUSED) return BinaryOutcome.Stopped(paused = true)
-            if (handle.stopReason == TransferStopReason.CANCELLED) return BinaryOutcome.Stopped(paused = false)
-            BinaryOutcome.Failure(t, t.message ?: "HLS segment download failed")
+            if (handle.stopReason == TransferStopReason.PAUSED) return BinaryFileOutcome.Stopped(paused = true)
+            if (handle.stopReason == TransferStopReason.CANCELLED) return BinaryFileOutcome.Stopped(paused = false)
+            BinaryFileOutcome.Failure(t, t.message ?: "HLS segment download failed")
         }
     }
 
@@ -574,6 +704,7 @@ internal class HlsDashResumableDownloader(
         var currentMap: HlsInitMapSpec? = null
         var pendingRange: HlsByteRange? = null
         val lastRangeEndByUri = mutableMapOf<String, Long>()
+        var totalDurationSec = 0.0
 
         for (line in lines) {
             if (line.startsWith("#EXT-X-KEY:")) {
@@ -596,6 +727,9 @@ internal class HlsDashResumableDownloader(
                 } else {
                     null
                 }
+                if (mapRange != null && mapRange.length > maxInitMapBytes) {
+                    throw OversizedPayloadException("HLS init map byte-range (${mapRange.length}) exceeds limit of $maxInitMapBytes bytes")
+                }
                 currentMap = HlsInitMapSpec(url = resolvedMapUrl, byteRange = mapRange)
                 signatureParts += "MAP:${currentMap.cacheKey}"
                 continue
@@ -604,6 +738,9 @@ internal class HlsDashResumableDownloader(
                 val attr = line.removePrefix("#EXT-X-BYTERANGE:").trim()
                 val rawLen = attr.substringBefore('@').toLongOrNull() ?: return null
                 if (rawLen <= 0L) return null
+                if (rawLen > maxSegmentBytes) {
+                    throw OversizedPayloadException("HLS segment byte-range ($rawLen) exceeds limit of $maxSegmentBytes bytes")
+                }
                 val explicitOffset = if ('@' in attr) attr.substringAfter('@').toLongOrNull() else null
                 // Defer exact offset resolution if omitted until the segment URI is read; store placeholder start=-1
                 pendingRange = HlsByteRange(
@@ -613,11 +750,21 @@ internal class HlsDashResumableDownloader(
                 continue
             }
             if (line.startsWith("#EXTINF:")) {
-                signatureParts += line.removePrefix("#EXTINF:").substringBefore(',').trim()
+                val durStr = line.removePrefix("#EXTINF:").substringBefore(',').trim()
+                val durVal = durStr.toDoubleOrNull() ?: 0.0
+                if (durVal < 0.0) return null
+                totalDurationSec += durVal
+                if (totalDurationSec > maxTotalDurationSeconds) {
+                    throw OversizedPayloadException("HLS playlist total duration ($totalDurationSec s) exceeds limit of $maxTotalDurationSeconds s")
+                }
+                signatureParts += durStr
                 continue
             }
             if (line.startsWith("#")) continue
 
+            if (specs.size >= maxTotalSegments) {
+                throw OversizedPayloadException("HLS playlist segment count exceeds maximum of $maxTotalSegments")
+            }
             val resolved = resolveHttpPlaylistRef(baseUri, line) ?: return null
             val resolvedRange = pendingRange?.let { raw ->
                 if (raw.start >= 0L) {
@@ -708,6 +855,13 @@ internal class HlsDashResumableDownloader(
     }
 
     companion object {
+        const val DEFAULT_MAX_PLAYLIST_BYTES = 5L * 1024L * 1024L
+        const val DEFAULT_MAX_INIT_MAP_BYTES = 32L * 1024L * 1024L
+        const val DEFAULT_MAX_SEGMENT_BYTES = 64L * 1024L * 1024L
+        const val DEFAULT_MAX_TOTAL_SEGMENTS = 10_000
+        const val DEFAULT_MAX_TOTAL_DURATION_SECONDS = 12.0 * 3600.0
+        const val DEFAULT_MAX_TOTAL_MEDIA_BYTES = 4L * 1024L * 1024L * 1024L
+
         private const val CHECKPOINT_FILE = "hls_checkpoint.json"
         private const val CHECKPOINT_INTERVAL_MS = 2_000L
         private const val MAX_REDIRECTS = 5

@@ -579,4 +579,8 @@
     <string name="diag_reason_rate_limited">触发速率限制 (HTTP 429)</string>
     <string name="diag_reason_verification_required">需要站点验证</string>
     <string name="diag_reason_withheld_headers">凭据请求头无法安全限定范围</string>
+    <string name="fallback_private_host_prompt">警告：是否允许本次下载访问私有或本地网络主机 %1$s？</string>
+    <string name="fallback_cross_origin_cred_prompt">是否向跨源主机 %1$s 发送已捕获的会话凭据？</string>
+    <string name="fallback_allow_once">允许一次</string>
+    <string name="fallback_block_destination">阻止</string>
 </resources>

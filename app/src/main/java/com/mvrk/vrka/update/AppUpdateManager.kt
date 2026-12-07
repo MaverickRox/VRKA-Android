@@ -507,7 +507,7 @@ class AppUpdateManager(
                     currentInstalledVersionCode = currentCode,
                     currentStoredRevision = storedRevision,
                     expectedReleaseTag = parsedRelease.tagName,
-                    allowOlderVersionCode = true,
+                    allowOlderVersionCode = false,
                     currentInstalledVersionName = currentVersionName,
                 )
 

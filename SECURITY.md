@@ -4,7 +4,8 @@
 
 | Version | Supported | Notes |
 | :--- | :--- | :--- |
-| 5.2.0 | :white_check_mark: | Current official release (`versionCode` 50200) |
+| 5.3.0 | :white_check_mark: | Current official release (`versionCode` 50300) |
+| 5.2.0 | :white_check_mark: | Prior stable release |
 | 5.1.5 | :white_check_mark: | Prior stable release |
 | 5.1.4 | :white_check_mark: | Prior stable release |
 | 5.1.3 | :white_check_mark: | Prior stable release |
@@ -19,8 +20,11 @@ Report vulnerabilities through the [GitHub security page](https://github.com/Mav
 
 ## Release Integrity
 
-The official production release APKs (`v5.2.0`, `v5.1.5`, `v5.1.4`, `v5.1.3`, `v5.1.2`, `v5.1.1`, and `v5.1.0`) are signed with the VRKA RSA 4096-bit Android signing key (`9BEFDBF4FB00ACEDB72F866CE4016944C95EA99448E205768383B310CA11E1FA`). Verify signatures and SHA-256 against [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md) or published [SHA256SUMS](SHA256SUMS) before installation. Release provenance records for official builds are documented in [docs/RELEASE_PROVENANCE.md](docs/RELEASE_PROVENANCE.md).
+The official production release APKs (`v5.3.0`, `v5.2.0`, `v5.1.5`, `v5.1.4`, `v5.1.3`, `v5.1.2`, `v5.1.1`, and `v5.1.0`) are signed with the VRKA RSA 4096-bit Android signing key (`9BEFDBF4FB00ACEDB72F866CE4016944C95EA99448E205768383B310CA11E1FA`). Verify signatures and SHA-256 against [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md) or published [SHA256SUMS](SHA256SUMS) before installation. Release provenance records for official builds are documented in [docs/RELEASE_PROVENANCE.md](docs/RELEASE_PROVENANCE.md).
 
+- **v5.3.0 Release APK:** `VRKA-Android-v5.3.0.apk`
+- **v5.3.0 SHA-256:** `14baecfef10722b20a2b1b3fe61d6f372c878f7f9baa12cc270ce514144c73ed`
+- **v5.3.0 updater manifest SHA-256:** `3344b45d5b80f4577949fb82fa9ec01f41d1dacb54d14038e1dc13bea792a84e`
 - **v5.2.0 Release APK:** `VRKA-Android-v5.2.0.apk`
 - **v5.2.0 SHA-256:** `b8580b0852bc5e130a4e160271ce7f07f5dec9c503addbeff447f2836809accf`
 - **v5.2.0 updater manifest SHA-256:** `3392073a933371f385672f6d6caaea4a49d51f359168c6f4cabc059555010b4c`

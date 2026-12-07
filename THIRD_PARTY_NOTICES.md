@@ -10,13 +10,13 @@ VRKA Android (distributed under GNU General Public License v3.0, see `LICENSE`) 
 - **Source**: https://hg.mozilla.org/mozilla-central/
 
 ### 2. uBlock Origin
-- **Component**: uBlock Origin (`uBlock0@raymondhill.net` v1.74.0, bundled at `app/src/main/assets/extensions/ublock.xpi`)
+- **Component**: uBlock Origin (`uBlock0@raymondhill.net` v1.77.4, bundled at `app/src/main/assets/extensions/ublock.xpi`)
 - **Author**: Raymond Hill (gorhill)
 - **License**: GNU General Public License v3.0 (GPL-3.0); bundled web assets inside the XPI carry their respective upstream permissive licenses (e.g., Inter OFL-1.1, Metropolis Unlicense, CodeMirror MIT)
 - **Source**: https://github.com/gorhill/uBlock
 
 ### 3. yt-dlp (Python zipapp)
-- **Component**: Stock `yt-dlp` (`2026.08.19`, bundled at `app/src/main/res/raw/ytdlp`)
+- **Component**: Stock `yt-dlp` (`2026.12.06`, bundled at `app/src/main/res/raw/ytdlp`)
 - **License**: The Unlicense
 - **Source**: https://github.com/yt-dlp/yt-dlp
 
@@ -26,12 +26,21 @@ VRKA Android (distributed under GNU General Public License v3.0, see `LICENSE`) 
 - **Bundled Native Payloads (`library-0.18.1.aar`)**: CPython (`libpython.so`, `libpython.zip.so`, PSF-2.0) and QuickJS (`libqjs.so`, MIT)
 - **Source**: https://github.com/yausername/youtubedl-android
 
-### 5. FFmpeg (`youtubedl-android:ffmpeg`)
+### 5. FFmpeg (`youtubedl-android:ffmpeg`) & 16 KB WebP Rebuild (`libwebp 1.6.0`)
 - **Maven Artifact**: `io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1` (`ffmpeg-0.18.1.aar`, 139,371,444 bytes, SHA-256: `0a87ffa6cf912b0fe76c1a99b9107f543ee2f247935fae2c71f0822eb7bc5f49`)
-- **Bundled Native Binaries (`app-release.apk` under `lib/arm64-v8a/`)**:
+- **Bundled Native Binaries (`APK` under `lib/arm64-v8a/` & `AAB` under `base/lib/arm64-v8a/`)**:
   - `libffmpeg.so`: 317,120 bytes, SHA-256: `1b8d5c371ea79e6e7a1930b31f2ad6a2731e48d75ceddc9c36dffda6e0092401` (ELF PIE executable front-end for `ffmpeg`, linking against `libav*.so`)
   - `libffprobe.so`: 233,664 bytes, SHA-256: `a4d4a6d1562aa87934e99ee1a43f8090ec1040659cedb667d6edf3aa08408c5e` (ELF PIE executable front-end for `ffprobe`, linking against `libav*.so`)
-  - `libffmpeg.zip.so`: 35,624,931 bytes, SHA-256: `4664a895283f9f31786be39b0c484c1f96631f02c7c7f9c70a4a4a2da324a092` (ZIP archive holding Termux root filesystem `usr/lib/` containing 178 binary objects extracted at runtime by `com.yausername.ffmpeg.FFmpeg.init(Context)`)
+  - `libffmpeg.zip.so`: 35,584,414 bytes, SHA-256: `9ac18341845e9d5d106bd715509604993bbd9c0620b8bda0479d664a0ee3f517` (deterministically repacked by `tools/repack_ffmpeg_16kb.py` during `merge*NativeLibs` from the upstream 35,624,931-byte archive: 179 unchanged entries including 55 Unix symlinks preserved bit-for-bit, with the 5 bundled WebP shared libraries replaced by 16 KB page-aligned rebuilds so all 112/112 ELF objects inside `libffmpeg.zip.so` satisfy `PT_LOAD` `p_align >= 0x4000`; extracted at runtime by `com.yausername.ffmpeg.FFmpeg.init(Context)`, whose byte-length key triggers automatic re-extraction on upgrade)
+- **Rebuilt `libwebp 1.6.0` Shared Libraries (`BSD-3-Clause`, checked in under `app/third-party/libwebp-1.6.0-16kb/arm64-v8a/`)**:
+  - **Upstream Source**: `https://github.com/webmproject/libwebp/archive/refs/tags/v1.6.0.tar.gz` (tag `v1.6.0`, archive SHA-256: `93a852c2b3efafee3723efd4636de855b46f9fe1efddd607e1f42f60fc8f2136`), matching the exact `0x010600` (`SharpYuv 0.4.2`) API/ABI version shipped inside `ffmpeg-0.18.1.aar`.
+  - **Build Recipe**: Built with `tools/build_16kb_webp.py` using Android NDK `27.0.12077973` (`ANDROID_ABI=arm64-v8a`, `ANDROID_PLATFORM=android-24`), CMake `3.22.1`, Ninja, `-DCMAKE_SHARED_LINKER_FLAGS="-Wl,-z,max-page-size=16384 -Wl,--build-id=sha1"`, unversioned `SONAME`s, and `llvm-strip`.
+  - **Artifacts (`app/third-party/libwebp-1.6.0-16kb/arm64-v8a/`)**:
+    - `libsharpyuv.so` (20,624 B, SHA-256: `6df74f22ba955c067c00174ed1d38fb988732d36accf4a2e3251e01310ec3223`)
+    - `libwebp.so` (453,456 B, SHA-256: `ed7868028915de2ba1ef3c4ff59b7e26823fe8d70dffde8f4d23561621ee3d4b`)
+    - `libwebpdecoder.so` (233,712 B, SHA-256: `a81cc69f44c83afe9d878673341aa4ed161b381a218d831ab8655b7d1582eb45`)
+    - `libwebpdemux.so` (14,280 B, SHA-256: `23190dcfa0b5c66fa952bade48c3148252307f972c0efd92314b2457e99d3611`)
+    - `libwebpmux.so` (40,408 B, SHA-256: `f98b57e249049b5785b7aec64c536dbdf3b49bffa019da7bf1f96670a33b1702`)
 - **FFmpeg Version & Build Configuration**:
   - **Version**: **FFmpeg 7.1.1** (confirmed via binary string in `usr/lib/libavutil.so.59.39.100`: `version 7.1.1`, upstream release date March 3, 2025).
   - **Toolchain**: Android NDK r28c (`pkg-config=/home/builder/.termux-build/_cache/android-r28c-api-24-v1/bin/pkg-config`), Android API 24 target (`aarch64-linux-android-clang`), LLVM toolchain.
@@ -51,8 +60,8 @@ VRKA Android (distributed under GNU General Public License v3.0, see `LICENSE`) 
   - **FFmpeg 7.1.1 Upstream Source**: Official release tarball available at https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz and Git repository at https://git.ffmpeg.org/ffmpeg.git (tag `n7.1.1`, commit `93e0b731d77cbcf8b1a82f3ef8421d604e38e55c`).
   - **Packaging & Build Recipes**: The cross-compilation harness, build scripts, configure flags, patches, and Docker environment used to produce these exact binaries are maintained by `termux-packages` at https://github.com/termux/termux-packages (package recipe `packages/ffmpeg/build.sh`) and documented by `youtubedl-android` at https://github.com/yausername/youtubedl-android (`BUILD_FFMPEG.md`) and fork https://github.com/junkfood02/youtubedl-android (release tag `v0.18.1`).
 - **Written Offer for Corresponding Source (GNU GPL-3.0 Section 6)**:
-  - In accordance with Section 6(b) and Section 6(d) of the GNU General Public License v3.0, the VRKA Android maintainers offer to provide to any recipient of the VRKA Android v5.2.0 binary distribution (`VRKA-Android-v5.2.0.apk`, as well as prior `v5.1.x` releases) the complete machine-readable Corresponding Source code for all software covered by the GNU General Public License v3.0 (including the bundled FFmpeg 7.1.1, youtubedl-android wrapper, and all associated GPL/LGPL third-party libraries, patchsets, configure scripts, and build harness instructions). Note: host-side desktop `ffmpeg` / `ffprobe` fixture verification during v5.2.0 development is never packaged into the Android APK.
-  - **Offer Validity**: This offer is valid for at least **three (3) years** from the release date of VRKA Android v5.2.0 (December 1, 2026), and for as long as customer support or release distributions are offered for this version.
+  - In accordance with Section 6(b) and Section 6(d) of the GNU General Public License v3.0, the VRKA Android maintainers offer to provide to any recipient of the VRKA Android binary distribution (including `v5.1.x`, `v5.2.0`, and `v5.3.0`) the complete machine-readable Corresponding Source code for all software covered by the GNU General Public License v3.0 (including the bundled FFmpeg 7.1.1, youtubedl-android wrapper, rebuilt BSD-3-Clause `libwebp` 1.6.0 libraries and build scripts, and all associated GPL/LGPL third-party libraries, patchsets, configure scripts, and build harness instructions). Note: host-side desktop `ffmpeg` / `ffprobe` fixture verification is never packaged into the Android APK.
+  - **Offer Validity**: This offer is valid for at least **three (3) years** from each release distribution date (including December 2026 onward), and for as long as customer support or release distributions are offered for that version.
   - **Online Access**: Machine-readable Corresponding Source code and build scripts are publicly available free of charge at the designated network servers:
     - VRKA Android Repository: https://github.com/MaverickRox/VRKA-Android
     - youtubedl-android Repository: https://github.com/yausername/youtubedl-android and https://github.com/junkfood02/youtubedl-android

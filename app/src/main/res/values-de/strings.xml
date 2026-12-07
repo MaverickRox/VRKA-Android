@@ -580,4 +580,8 @@ Möchten Sie parallele Downloads wirklich aktivieren?</string>
     <string name="diag_reason_rate_limited">Anfragen limitiert (HTTP 429)</string>
     <string name="diag_reason_verification_required">Website-Verifizierung erforderlich</string>
     <string name="diag_reason_withheld_headers">Anmeldeheader konnten nicht bereichsbezogen gesendet werden</string>
+    <string name="fallback_private_host_prompt">Warnung: Privaten oder lokalen Netzwerkhost %1$s für diesen Download zulassen?</string>
+    <string name="fallback_cross_origin_cred_prompt">Erfasste Sitzungsdaten an den ursprungsfremden Host %1$s senden?</string>
+    <string name="fallback_allow_once">Einmal zulassen</string>
+    <string name="fallback_block_destination">Blockieren</string>
 </resources>

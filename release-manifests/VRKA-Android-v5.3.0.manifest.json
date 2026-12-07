@@ -1,0 +1,29 @@
+{
+  "schema": "https://vrka.org/schema/release-manifest/v1.json",
+  "schema_version": 1,
+  "metadata_revision": 10,
+  "channel": "stable",
+  "repository": {
+    "owner": "MaverickRox",
+    "name": "VRKA-Android"
+  },
+  "release_tag": "v5.3.0",
+  "application_id": "com.mvrk.vrka",
+  "version_name": "5.3.0",
+  "version_code": 50300,
+  "source_commit": "486276ad26816d1c4cf6b2304b34ff50ea5bbf2f",
+  "issued_at": "2026-12-07T18:03:48Z",
+  "expires_at": "2027-12-07T18:03:48Z",
+  "min_updater_version": "5.1.0",
+  "apk": {
+    "filename": "VRKA-Android-v5.3.0.apk",
+    "size_bytes": 158683260,
+    "sha256": "14baecfef10722b20a2b1b3fe61d6f372c878f7f9baa12cc270ce514144c73ed",
+    "certificate_sha256": "9BEFDBF4FB00ACEDB72F866CE4016944C95EA99448E205768383B310CA11E1FA",
+    "min_sdk": 26,
+    "target_sdk": 36,
+    "supported_abis": [
+      "arm64-v8a"
+    ]
+  }
+}

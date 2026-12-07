@@ -39,14 +39,14 @@ class InstalledComponentVersionReaderTest {
     fun bundledYtDlpZipAppContainsTheExpectedVersionSource() {
         val bundledZipApp = File("src/main/res/raw/ytdlp")
         assertEquals("Bundled yt-dlp version source must remain readable", true, bundledZipApp.isFile)
-        assertEquals("2026.08.19", InstalledComponentVersionReader.readYtDlpVersion(bundledZipApp))
+        assertEquals("2026.12.06", InstalledComponentVersionReader.readYtDlpVersion(bundledZipApp))
     }
 
     @Test
     fun readsVersionFromInputStream() {
         val bundledZipApp = File("src/main/res/raw/ytdlp")
         bundledZipApp.inputStream().use { stream ->
-            assertEquals("2026.08.19", InstalledComponentVersionReader.readYtDlpVersion(stream))
+            assertEquals("2026.12.06", InstalledComponentVersionReader.readYtDlpVersion(stream))
         }
     }
 
@@ -124,7 +124,7 @@ class InstalledComponentVersionReaderTest {
             InstalledComponentVersionReader.readExtensionVersion(stream)
         }
         assertNotNull("Bundled uBlock manifest must declare a version", version)
-        assertEquals("1.74.0", version)
+        assertEquals("1.77.4", version)
     }
 }
 

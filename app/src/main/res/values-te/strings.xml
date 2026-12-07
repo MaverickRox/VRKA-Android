@@ -580,4 +580,8 @@
     <string name="diag_reason_rate_limited">రేటు పరిమితమైంది (HTTP 429)</string>
     <string name="diag_reason_verification_required">సైట్ ధృవీకరణ అవసరం</string>
     <string name="diag_reason_withheld_headers">ఆధార హెడర్‌లను పరిమితం చేయలేకపోయింది</string>
+    <string name="fallback_private_host_prompt">హెచ్చరిక: ఈ డౌన్‌లోడ్ కోసం ప్రైవేట్ లేదా లోకల్ నెట్‌వర్క్ హోస్ట్ %1$s ని అనుమతించాలా?</string>
+    <string name="fallback_cross_origin_cred_prompt">సేకరించిన సెషన్ ఆధారాలను క్రాస్-ఆరిజిన్ హోస్ట్ %1$s కు పంపాలా?</string>
+    <string name="fallback_allow_once">ఒకసారి అనుమతించు</string>
+    <string name="fallback_block_destination">నిరోధించు</string>
 </resources>

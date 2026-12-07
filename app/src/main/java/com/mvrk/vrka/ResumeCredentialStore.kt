@@ -26,6 +26,7 @@ internal data class ResumeCredentialBundle(
     val overlapSha256: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
     val fromBrowserFallback: Boolean = false,
+    val pageTitle: String = "",
 ) {
     fun isExpired(nowMillis: Long = System.currentTimeMillis()): Boolean {
         if ((nowMillis - createdAt) > ResumeCredentialStore.DEFAULT_TTL_MILLIS) return true
@@ -182,6 +183,7 @@ internal class ResumeCredentialStore(
         bundle.overlapSha256?.let { put("overlapSha256", it) }
         put("createdAt", bundle.createdAt)
         put("fromBrowserFallback", bundle.fromBrowserFallback)
+        if (bundle.pageTitle.isNotBlank()) put("pageTitle", bundle.pageTitle)
     }.toString()
 
     private fun decodeJson(raw: String): ResumeCredentialBundle {
@@ -200,6 +202,10 @@ internal class ResumeCredentialStore(
             overlapSha256 = obj.optString("overlapSha256").takeIf { it.isNotBlank() },
             createdAt = obj.optLong("createdAt", System.currentTimeMillis()),
             fromBrowserFallback = obj.optBoolean("fromBrowserFallback", false),
+            pageTitle = GeckoMediaBridge.sanitizeTextField(
+                obj.optString("pageTitle"),
+                GeckoMediaBridge.MAX_TITLE_CHARS,
+            ),
         )
     }
 

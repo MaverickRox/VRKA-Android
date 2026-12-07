@@ -601,8 +601,9 @@ internal object DownloadNotifications {
             if (statusWord.isNotBlank()) add(statusWord)
             when (job.state) {
                 JobState.PAUSED -> {
-                    if (job.progress > 0f && job.progress.isFinite()) {
-                        add("${job.progress.toInt().coerceIn(0, 100)}%")
+                    val pct = pausedProgressPercent(job)
+                    if (pct > 0) {
+                        add("${pct}%")
                     }
                     downloadSizeLabel(context, job)?.takeIf(String::isNotBlank)?.let(::add)
                 }
@@ -632,8 +633,9 @@ internal object DownloadNotifications {
                 ?: context.getString(R.string.live_alert_short_prep)
         }
         job.state == JobState.PAUSED -> {
-            if (job.progress > 0f && job.progress.isFinite()) {
-                "${job.progress.toInt().coerceIn(0, 100)}%"
+            val pct = pausedProgressPercent(job)
+            if (pct > 0) {
+                "${pct}%"
             } else {
                 context.getString(R.string.live_alert_short_paused)
             }
@@ -684,9 +686,10 @@ internal object DownloadNotifications {
             return context.getString(R.string.status_refreshing_link)
         }
         if (job.state == JobState.PAUSED) {
+            val pct = pausedProgressPercent(job)
             val pausedParts = buildList {
-                if (job.progress > 0f && job.progress.isFinite()) {
-                    add("${job.progress.toInt().coerceIn(0, 100)}%")
+                if (pct > 0) {
+                    add("${pct}%")
                 }
                 downloadSizeLabel(context, job)?.takeIf(String::isNotBlank)?.let(::add)
             }
@@ -933,10 +936,10 @@ internal object DownloadNotifications {
 
         if (job != null) {
             val percent = determinateProgressPercent(job)
-            if (percent != null) {
-                builder.setProgress(100, percent, false)
-            } else {
-                builder.setProgress(100, 0, true)
+            when {
+                percent != null -> builder.setProgress(100, percent, false)
+                job.state == JobState.PAUSED -> builder.setProgress(100, 0, false)
+                else -> builder.setProgress(100, 0, true)
             }
             addCompatActions(context, builder, job)
         }
@@ -983,15 +986,38 @@ internal object DownloadNotifications {
         return buildLegacyProgressNotification(context, job, title, status, summary, openIntent)
     }
 
+    /**
+     * Reconciles paused notifications after process restart when neither [DownloadService] nor
+     * [DownloadTransferJobService] is active. Always uses [notificationIdFor] (never an isolated
+     * parallel ID/tag) and cancels any legacy [PAUSED_NOTIFICATION_ID] records so paused jobs
+     * keep a single notification record.
+     */
+    internal fun reconcileIdlePausedNotifications(rawContext: Context, jobs: List<DownloadJob>) {
+        val context = LocaleHelper.localizedContext(rawContext)
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        jobs.forEach { cancelPaused(context, it.id) }
+        if (DownloadService.isRunning || DownloadTransferRuntime.isTransferJobRunning) return
+        if (jobs.any { it.state.isForegroundWork }) return
+        val paused = jobs.filter { it.state == JobState.PAUSED }
+        if (paused.isEmpty() || !canPostNotifications(context)) return
+        ensureChannel(context)
+        paused.forEach { job ->
+            runCatching {
+                manager.notify(notificationIdFor(job.id), buildPaused(context, job))
+            }
+        }
+    }
+
     fun notifyPaused(rawContext: Context, job: DownloadJob) {
         val context = LocaleHelper.localizedContext(rawContext)
+        cancelPaused(context, job.id)
         if (job.state != JobState.PAUSED || !canPostNotifications(context)) return
+        if (DownloadService.isRunning || DownloadTransferRuntime.isTransferJobRunning) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         ensureChannel(context)
         runCatching {
             manager.notify(
-                pausedTagFor(job.id),
-                PAUSED_NOTIFICATION_ID,
+                notificationIdFor(job.id),
                 buildPaused(context, job),
             )
         }

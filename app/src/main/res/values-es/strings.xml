@@ -581,4 +581,8 @@
     <string name="diag_reason_rate_limited">Límite de solicitudes (HTTP 429)</string>
     <string name="diag_reason_verification_required">Se requiere verificación del sitio</string>
     <string name="diag_reason_withheld_headers">No se pudieron limitar los encabezados de credenciales</string>
+    <string name="fallback_private_host_prompt">Advertencia: ¿Permitir el host de red privada o local %1$s para esta descarga?</string>
+    <string name="fallback_cross_origin_cred_prompt">¿Enviar las credenciales de sesión capturadas al host de origen externo %1$s?</string>
+    <string name="fallback_allow_once">Permitir una vez</string>
+    <string name="fallback_block_destination">Bloquear</string>
 </resources>

@@ -581,4 +581,8 @@ Tem a certeza de que pretende ativar transferências simultâneas?</string>
     <string name="diag_reason_rate_limited">Limite de pedidos (HTTP 429)</string>
     <string name="diag_reason_verification_required">Verificação do site necessária</string>
     <string name="diag_reason_withheld_headers">Não foi possível limitar o âmbito dos cabeçalhos</string>
+    <string name="fallback_private_host_prompt">Aviso: permitir o anfitrião de rede privada ou local %1$s para esta transferência?</string>
+    <string name="fallback_cross_origin_cred_prompt">Enviar credenciais de sessão capturadas para o anfitrião externo %1$s?</string>
+    <string name="fallback_allow_once">Permitir uma vez</string>
+    <string name="fallback_block_destination">Bloquear</string>
 </resources>

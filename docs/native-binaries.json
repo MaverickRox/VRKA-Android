@@ -1,6 +1,6 @@
 {
   "schema": "vrka-native-inventory/v1",
-  "generatedFor": "5.2.0",
+  "generatedFor": "5.3.0",
   "note": "Native binaries are delivered through prebuilt Android AARs, bundled browser assets, and the bundled stock yt-dlp zipapp/public key resources. SHA-256 values for Maven artifacts come from gradle/verification-metadata.xml; SHA-256 values for checked-in files are LF canonical file digests. These establish artifact integrity against pinned inputs, not a reproducible from-source native build.",
   "components": [
     {
@@ -66,20 +66,51 @@
       "artifact": "ffmpeg-0.18.1.aar",
       "sha256": "0a87ffa6cf912b0fe76c1a99b9107f543ee2f247935fae2c71f0822eb7bc5f49",
       "ffmpegVersion": "7.1.1",
-      "limitation16Kb": "On devices that use 16 KB memory pages, FFmpeg (merging, thumbnail embedding, conversions) may not start because five bundled WebP libraries are 4 KB aligned. This does not affect the usual 4 KB devices. Planned for v5.3.",
       "nativeLibraries": [
         "libffmpeg.so",
         "libffmpeg.zip.so",
         "libffprobe.so"
       ],
-      "pageAlignment16Kb": "2/2 top-level ELFs (libffmpeg.so, libffprobe.so) and 107/112 ELFs in libffmpeg.zip.so verified 0x4000 aligned; 5 WebP ELFs (libsharpyuv.so, libwebp.so, libwebpdecoder.so, libwebpdemux.so, libwebpmux.so) remain 0x1000 (4 KB) aligned (slated for v5.3 rebuild)",
+      "repackedArchive": {
+        "name": "libffmpeg.zip.so",
+        "bytes": 35584414,
+        "sha256": "9ac18341845e9d5d106bd715509604993bbd9c0620b8bda0479d664a0ee3f517",
+        "repackScript": "tools/repack_ffmpeg_16kb.py"
+      },
+      "pageAlignment16Kb": "2/2 top-level ELFs (libffmpeg.so, libffprobe.so) and 112/112 ELFs inside repacked libffmpeg.zip.so verified 0x4000 aligned (5 bundled WebP ELFs rebuilt from upstream libwebp v1.6.0 with NDK 27.0.12077973 -Wl,-z,max-page-size=16384)",
       "upstream": "https://ffmpeg.org/releases/ffmpeg-7.1.1.tar.xz",
       "sourceUrl": "https://github.com/yausername/youtubedl-android",
       "recipeUrl": "https://github.com/termux/termux-packages/tree/master/packages/ffmpeg",
       "license": "GPL-3.0-or-later (compiled with --enable-gpl --enable-version3; includes LGPL and GPL codecs)",
       "origin": "Maven Central",
-      "update": "pinned; no automatic native binary replacement",
+      "update": "pinned; Gradle merge*NativeLibs invokes tools/repack_ffmpeg_16kb.py to replace the 5 WebP .so entries with verified 16 KB builds",
       "vulnerabilityMonitoring": "GitHub Dependabot vulnerability alerts and FFmpeg security advisories"
+    },
+    {
+      "name": "libwebp (16 KB ARM64 rebuild)",
+      "kind": "source-built native libraries",
+      "version": "1.6.0",
+      "sourceTarball": "https://github.com/webmproject/libwebp/archive/refs/tags/v1.6.0.tar.gz",
+      "sourceTarballSha256": "93a852c2b3efafee3723efd4636de855b46f9fe1efddd607e1f42f60fc8f2136",
+      "buildScript": "tools/build_16kb_webp.py",
+      "toolchain": "Android NDK 27.0.12077973 + CMake 3.22.1 (-Wl,-z,max-page-size=16384)",
+      "assets": [
+        "app/third-party/libwebp-1.6.0-16kb/arm64-v8a/libsharpyuv.so",
+        "app/third-party/libwebp-1.6.0-16kb/arm64-v8a/libwebp.so",
+        "app/third-party/libwebp-1.6.0-16kb/arm64-v8a/libwebpdecoder.so",
+        "app/third-party/libwebp-1.6.0-16kb/arm64-v8a/libwebpdemux.so",
+        "app/third-party/libwebp-1.6.0-16kb/arm64-v8a/libwebpmux.so"
+      ],
+      "sha256": {
+        "libsharpyuv.so": "6df74f22ba955c067c00174ed1d38fb988732d36accf4a2e3251e01310ec3223",
+        "libwebp.so": "ed7868028915de2ba1ef3c4ff59b7e26823fe8d70dffde8f4d23561621ee3d4b",
+        "libwebpdecoder.so": "a81cc69f44c83afe9d878673341aa4ed161b381a218d831ab8655b7d1582eb45",
+        "libwebpdemux.so": "23190dcfa0b5c66fa952bade48c3148252307f972c0efd92314b2457e99d3611",
+        "libwebpmux.so": "f98b57e249049b5785b7aec64c536dbdf3b49bffa019da7bf1f96670a33b1702"
+      },
+      "license": "BSD-3-Clause",
+      "origin": "Built from verified upstream libwebp v1.6.0 source archive",
+      "pageAlignment16Kb": "5/5 ELFs verified 0x4000 aligned with identical unversioned SONAMEs and exported dynamic symbols"
     },
     {
       "name": "AndroidX Graphics Path",
@@ -118,8 +149,9 @@
     {
       "name": "Stock yt-dlp zipapp binary",
       "kind": "bundled Python zipapp resource",
+      "version": "2026.12.06",
       "asset": "app/src/main/res/raw/ytdlp",
-      "sha256": "1fa6733c37ea6fb51c99ad8fe785e7b7e5f3246c9b980230329d4fb72ed8d4d6",
+      "sha256": "72dc239eb5d7706361f166198753981d5353ef2d44672d0a5034a57ce595b26d",
       "upstream": "https://github.com/yt-dlp/yt-dlp",
       "sourceUrl": "https://github.com/yt-dlp/yt-dlp",
       "license": "Unlicense",
@@ -142,14 +174,14 @@
     {
       "name": "uBlock Origin Firefox extension",
       "kind": "bundled browser extension",
-      "version": "1.74.0",
+      "version": "1.77.4",
       "asset": "app/src/main/assets/extensions/ublock.xpi",
-      "sha256": "175756d74468c9ba45863f7fc333d3be670f82d5b066314e915814dd547d1652",
+      "sha256": "5ffd52b863d5a02a639423e90252f7a7f8866c5599e360970f4d1f69dfc4b74a",
       "upstream": "https://github.com/gorhill/uBlock",
       "sourceUrl": "https://github.com/gorhill/uBlock",
       "license": "GPL-3.0",
       "origin": "signed upstream Firefox XPI",
-      "update": "component updater enforces monotonic floor (>= 1.74.0), XPI structure validation, Mozilla AMO PKCS#7/CMS signature and pinned CA SPKI verification, and expected SHA-256 (verified through 1.77.4 via AMO)",
+      "update": "component updater enforces monotonic floor (>= 1.77.4), XPI structure validation, Mozilla AMO PKCS#7/CMS signature and pinned CA SPKI verification, and expected SHA-256",
       "vulnerabilityMonitoring": "GitHub Dependabot alerts do not track this bundled XPI; monitor upstream releases manually"
     },
     {
@@ -162,7 +194,7 @@
       ],
       "sha256": {
         "manifest.json": "319df67ea278e8871fda80ff206159283570d038f81a32e24fb58eab6575ea7a",
-        "background.js": "8204ffd965439a1b2d1e4940974fc6b0cd407660bf5b3212dd04940c421ac3e4",
+        "background.js": "ba130d5f4a1f49bec79b2a9ccb7e30dbb9b7fa627f26ccbc0cd258e386be665e",
         "content.js": "f91959c16d57ba5727129b04e1c6889ee108ec9aa23a2da282d336f280d66d7f"
       },
       "upstream": "VRKA Android repository",

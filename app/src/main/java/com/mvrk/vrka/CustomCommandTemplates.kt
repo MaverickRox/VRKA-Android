@@ -2,6 +2,7 @@ package com.mvrk.vrka
 
 import java.io.File
 import java.net.URI
+import java.nio.file.Files
 import java.util.Locale
 import java.util.UUID
 
@@ -231,6 +232,8 @@ internal object CustomCommandPolicy {
         "--cache-dir" to OptionSpec(OptionArity.SINGLE_VALUE),
         "--write-info-json" to OptionSpec(OptionArity.FLAG),
         "--load-info-json" to OptionSpec(OptionArity.SINGLE_VALUE),
+        "--cookies" to OptionSpec(OptionArity.SINGLE_VALUE),
+        "--proxy" to OptionSpec(OptionArity.SINGLE_VALUE),
     )
 
     private val explicitPlaylistOptionNames = setOf(
@@ -395,6 +398,8 @@ internal object CustomCommandPolicy {
         requireNoPlaylist: Boolean = false,
         requireOutputLast: Boolean = false,
         trustedSessionHeaders: Set<String> = emptySet(),
+        expectedCookieJarDirectory: File? = null,
+        allowedProxyUrl: String? = null,
     ): String? {
         if (expectedUrls.isEmpty() || !expectedUrls.all(::isHttpUrl)) {
             return "Download command is missing a valid http or https target URL."
@@ -442,7 +447,22 @@ internal object CustomCommandPolicy {
                 if (optValue.isEmpty() || optValue.startsWith('-') || hasControlChars(optValue)) {
                     return "Invalid inline option value for $optName."
                 }
-                if (optName in templateAllowedOptions &&
+                if (isHeaderOption(optName)) {
+                    val headerName = optValue.substringBefore(':').trim()
+                    if (HeaderValidation.isSensitiveHeader(headerName)) {
+                        return "Credential headers cannot be passed globally via $optName."
+                    }
+                }
+                if (optName == "--cookies") {
+                    val cookieRoot = expectedCookieJarDirectory ?: expectedStagingDirectory
+                    if (cookieRoot == null || !PathGuards.isInsideDirectory(cookieRoot, File(optValue))) {
+                        return "Cookie jar path escapes confined directory."
+                    }
+                } else if (optName == "--proxy") {
+                    if (allowedProxyUrl == null || optValue != allowedProxyUrl) {
+                        return "Proxy option does not match VRKA's local egress proxy."
+                    }
+                } else if (optName in templateAllowedOptions &&
                     !(isHeaderOption(optName) && optValue in trustedSessionHeaders)
                 ) {
                     spec.validator?.invoke(optValue)?.let { return it }
@@ -456,16 +476,31 @@ internal object CustomCommandPolicy {
                 if (value.isEmpty() || value.startsWith('-') || hasControlChars(value)) {
                     return "Invalid option value for $optName in assembled command."
                 }
+                if (isHeaderOption(optName)) {
+                    val headerName = value.substringBefore(':').trim()
+                    if (HeaderValidation.isSensitiveHeader(headerName)) {
+                        return "Credential headers cannot be passed globally via $optName."
+                    }
+                }
                 if (optName == "-o") {
                     seenOutputCount++
                     lastOutputValue = value
                 } else if (optName == "--load-info-json") {
-                    val infoPath = runCatching { File(value).canonicalFile.toPath() }.getOrNull()
-                        ?: return "Internal info JSON path is invalid."
-                    if (expectedStagingDirectory != null &&
-                        !infoPath.startsWith(expectedStagingDirectory.canonicalFile.toPath())
+                    val infoFile = File(value)
+                    if (Files.isSymbolicLink(infoFile.toPath()) ||
+                        (expectedStagingDirectory != null &&
+                            !PathGuards.isInsideDirectory(expectedStagingDirectory, infoFile))
                     ) {
                         return "Internal info JSON path escapes staging directory."
+                    }
+                } else if (optName == "--cookies") {
+                    val cookieRoot = expectedCookieJarDirectory ?: expectedStagingDirectory
+                    if (cookieRoot == null || !PathGuards.isInsideDirectory(cookieRoot, File(value))) {
+                        return "Cookie jar path escapes confined directory."
+                    }
+                } else if (optName == "--proxy") {
+                    if (allowedProxyUrl == null || value != allowedProxyUrl) {
+                        return "Proxy option does not match VRKA's local egress proxy."
                     }
                 } else if (optName in templateAllowedOptions &&
                     !(isHeaderOption(optName) && value in trustedSessionHeaders)
@@ -489,13 +524,11 @@ internal object CustomCommandPolicy {
             if (seenOutputCount != 1 || lastOutputValue == null) {
                 return "Assembled yt-dlp command must specify exactly one VRKA staging -o template."
             }
-            val expectedStagingRoot = expectedStagingDirectory.canonicalFile.toPath()
             val outFile = File(lastOutputValue)
             val parentDir = outFile.parentFile
                 ?: return "Staging output template escapes staging directory."
-            val parentPath = parentDir.canonicalFile.toPath()
             val leafName = outFile.name
-            if (!parentPath.startsWith(expectedStagingRoot) ||
+            if (!PathGuards.isInsideOrEqualDirectory(expectedStagingDirectory, parentDir) ||
                 leafName.isEmpty() ||
                 leafName == "." ||
                 leafName == ".." ||

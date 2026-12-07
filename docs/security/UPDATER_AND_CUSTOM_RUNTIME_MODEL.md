@@ -1,6 +1,6 @@
 # Updater, Command Policy, and Custom Runtime Security Model
 
-This document summarizes the three application-level security boundaries enforced by VRKA Android (`v5.2.0`):
+This document summarizes the three application-level security boundaries enforced by VRKA Android (`v5.3.0`):
 
 ## 1. Cryptographically Authenticated App Self-Updater
 

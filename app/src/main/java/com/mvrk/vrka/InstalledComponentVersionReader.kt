@@ -34,6 +34,46 @@ internal object InstalledComponentVersionReader {
         }
     }.getOrNull()
 
+    /**
+     * Ensures an existing app upgrade replaces an older extracted stock `yt-dlp` zipapp with the
+     * newer version bundled inside the APK (`R.raw.ytdlp`), because `youtubedl-android`'s
+     * `init_ytdlp` skips extraction whenever `yt-dlp` already exists on disk. Never downgrades a
+     * newer in-app updated stock binary.
+     */
+    fun refreshBundledYtDlpIfNewer(context: Context): Boolean = runCatching {
+        val bundledVer = readBundledYtDlpVersion(context) ?: return@runCatching false
+        val ytDir = PathGuards.requireInside(
+            context.noBackupFilesDir,
+            SecureComponentUpdater.getYoutubeDLDir(context),
+            createDirectory = true,
+        )
+        val target = PathGuards.requireInside(ytDir, File(ytDir, SecureComponentUpdater.ASSET_BINARY))
+        if (!target.exists() || target.length() == 0L) return@runCatching false
+        val diskVer = readYtDlpVersion(target)
+        val shouldRefresh = diskVer == null || ComponentUpdateManager.isNewerVersion(bundledVer, diskVer)
+        if (!shouldRefresh) return@runCatching false
+
+        val tmp = PathGuards.requireInside(ytDir, File(ytDir, "${SecureComponentUpdater.ASSET_BINARY}.bundled.tmp"))
+        if (tmp.exists()) tmp.delete()
+        try {
+            context.resources.openRawResource(R.raw.ytdlp).use { input ->
+                PathGuards.openPrivateFileExclusive(ytDir, tmp).use { out ->
+                    input.copyTo(out)
+                    out.flush()
+                }
+            }
+            val stagedVer = readYtDlpVersion(tmp)
+            if (stagedVer != bundledVer) {
+                throw SecurityException("Bundled yt-dlp version mismatch during refresh: $stagedVer != $bundledVer")
+            }
+            PathGuards.replaceFileAtomic(ytDir, tmp, target)
+            runCatching { target.setExecutable(true, false) }
+            true
+        } finally {
+            if (tmp.exists()) tmp.delete()
+        }
+    }.getOrDefault(false)
+
     fun parseYtDlpVersion(versionSource: String): String? =
         versionAssignment.find(versionSource)?.groupValues?.getOrNull(1)?.takeIf(String::isNotBlank)
 

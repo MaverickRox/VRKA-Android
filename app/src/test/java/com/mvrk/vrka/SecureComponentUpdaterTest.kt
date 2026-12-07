@@ -109,7 +109,7 @@ class SecureComponentUpdaterTest {
     private fun signData(
         data: ByteArray,
         secKey: org.bouncycastle.openpgp.PGPSecretKey,
-        setValidIssuerFp: Boolean = false,
+        setValidIssuerFp: Boolean = true,
         forgedIssuerFp: ByteArray? = null,
     ): ByteArray {
         val privKey = secKey.extractPrivateKey(
@@ -123,14 +123,14 @@ class SecureComponentUpdaterTest {
         )
         sigGen.init(org.bouncycastle.openpgp.PGPSignature.BINARY_DOCUMENT, privKey)
 
-        if (setValidIssuerFp) {
-            val subGen = org.bouncycastle.openpgp.PGPSignatureSubpacketGenerator()
-            subGen.setIssuerFingerprint(false, secKey.publicKey)
-            sigGen.setHashedSubpackets(subGen.generate())
-        } else if (forgedIssuerFp != null) {
+        if (forgedIssuerFp != null) {
             val subGen = org.bouncycastle.openpgp.PGPSignatureSubpacketGenerator()
             val ifp = org.bouncycastle.bcpg.sig.IssuerFingerprint(false, 4, forgedIssuerFp)
             subGen.addCustomSubpacket(ifp)
+            sigGen.setHashedSubpackets(subGen.generate())
+        } else if (setValidIssuerFp) {
+            val subGen = org.bouncycastle.openpgp.PGPSignatureSubpacketGenerator()
+            subGen.setIssuerFingerprint(false, secKey.publicKey)
             sigGen.setHashedSubpackets(subGen.generate())
         }
 
@@ -1014,8 +1014,8 @@ class SecureComponentUpdaterTest {
         val updateRes = updater.updateExtension(
             componentId = ComponentUpdateManager.ID_UBLOCK,
             candidateVersion = SecureComponentUpdater.BUNDLED_UBLOCK_VERSION,
-            installedVersion = "1.73.0",
-            downloadUrl = "https://github.com/gorhill/uBlock/releases/download/1.74.0/uBlock0_1.74.0.firefox.signed.xpi",
+            installedVersion = "1.77.3",
+            downloadUrl = "https://github.com/gorhill/uBlock/releases/download/1.77.4/uBlock0_1.77.4.firefox.signed.xpi",
             expectedSha256 = SecureComponentUpdater.BUNDLED_UBLOCK_SHA256,
             transport = object : SecureComponentUpdater.HttpTransport {
                 override fun fetchBytes(url: String, maxRedirects: Int): ByteArray = error("unused")
@@ -1058,9 +1058,9 @@ class SecureComponentUpdaterTest {
         // 2. Missing checksum rejected before download
         val missingSha = prodUpdater.updateExtension(
             componentId = ComponentUpdateManager.ID_UBLOCK,
-            candidateVersion = "1.74.0",
-            installedVersion = "1.73.0",
-            downloadUrl = "https://github.com/gorhill/uBlock/releases/download/1.74.0/uBlock0_1.74.0.firefox.signed.xpi",
+            candidateVersion = "1.77.4",
+            installedVersion = "1.77.3",
+            downloadUrl = "https://github.com/gorhill/uBlock/releases/download/1.77.4/uBlock0_1.77.4.firefox.signed.xpi",
             expectedSha256 = null,
             transport = trapTransport,
         )
@@ -1071,9 +1071,9 @@ class SecureComponentUpdaterTest {
         // 3. Incorrect expected checksum against pinned version rejected before download
         val wrongSuppliedSha = prodUpdater.updateExtension(
             componentId = ComponentUpdateManager.ID_UBLOCK,
-            candidateVersion = "1.74.0",
-            installedVersion = "1.73.0",
-            downloadUrl = "https://github.com/gorhill/uBlock/releases/download/1.74.0/uBlock0_1.74.0.firefox.signed.xpi",
+            candidateVersion = "1.77.4",
+            installedVersion = "1.77.3",
+            downloadUrl = "https://github.com/gorhill/uBlock/releases/download/1.77.4/uBlock0_1.77.4.firefox.signed.xpi",
             expectedSha256 = "f".repeat(64),
             transport = trapTransport,
         )
@@ -1263,15 +1263,15 @@ class SecureComponentUpdaterTest {
         val interruptUpdater = SecureComponentUpdater(
             customTargetDir = activeDir,
             approvedExtensionVersions = mapOf(
-                ComponentUpdateManager.ID_UBLOCK to mapOf("1.75.0" to "c".repeat(64)),
+                ComponentUpdateManager.ID_UBLOCK to mapOf("1.78.0" to "c".repeat(64)),
             ),
             trustedExtensionCaSpkiSha256 = setOf(testAuthority.caSpkiSha256),
         )
         val interrupted = interruptUpdater.updateExtension(
             componentId = ComponentUpdateManager.ID_UBLOCK,
-            candidateVersion = "1.75.0",
-            installedVersion = "1.74.0",
-            downloadUrl = "https://github.com/gorhill/uBlock/releases/download/1.75.0/uBlock0_1.75.0.firefox.signed.xpi",
+            candidateVersion = "1.78.0",
+            installedVersion = "1.77.4",
+            downloadUrl = "https://github.com/gorhill/uBlock/releases/download/1.78.0/uBlock0_1.78.0.firefox.signed.xpi",
             expectedSha256 = "c".repeat(64),
             transport = object : SecureComponentUpdater.HttpTransport {
                 override fun fetchBytes(url: String, maxRedirects: Int): ByteArray = error("unused")

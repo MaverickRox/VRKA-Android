@@ -54,12 +54,25 @@ class SupplyChainPolicyTest {
         val metadata = File(root(), "gradle/verification-metadata.xml")
         assertTrue("Dependency verification metadata must be committed", metadata.isFile)
         val metadataText = metadata.readText(Charsets.UTF_8)
-        assertTrue(metadataText.contains("<verify-metadata>false</verify-metadata>"))
+        assertTrue(metadataText.contains("<verify-metadata>true</verify-metadata>"))
         assertTrue(metadataText.contains("<sha256 value="))
         assertFalse("Verification metadata must not bypass keys", metadataText.contains("<ignored-keys"))
         assertFalse("Verification metadata must not bypass via trusted-key wildcards", metadataText.contains("<trusted-key"))
+        assertFalse("Verification metadata must not bypass artifacts broadly", metadataText.contains("<trusted-artifacts"))
+        assertTrue(
+            "DEPENDENCY_MANAGEMENT.md must document verification metadata signature posture",
+            text("docs/DEPENDENCY_MANAGEMENT.md").contains("<verify-signatures>"),
+        )
         assertFalse("Verification metadata must not reference mavenLocal", metadataText.lowercase().contains("mavenlocal"))
         assertFalse("Lockfile must not reference mavenLocal", lockText.lowercase().contains("mavenlocal"))
+
+        val codeowners = File(root(), ".github/CODEOWNERS")
+        assertTrue("Supply-chain files must be protected by CODEOWNERS", codeowners.isFile)
+        val codeownersText = codeowners.readText(Charsets.UTF_8)
+        assertTrue(codeownersText.contains("/gradle/verification-metadata.xml"))
+        assertTrue(codeownersText.contains("/app/gradle.lockfile"))
+        assertTrue(codeownersText.contains("/gradle/wrapper/"))
+        assertTrue(codeownersText.contains("/.github/workflows/"))
     }
 
     @Test
@@ -87,6 +100,9 @@ class SupplyChainPolicyTest {
         assertTrue(workflow.contains("gradle/actions/wrapper-validation@"))
         assertTrue(workflow.contains("app/build/outputs/mapping/devRelease/mapping.txt"))
         assertTrue(workflow.contains("app/build/outputs/mapping/devRelease/mapping.sha256"))
+        assertTrue(workflow.contains("<verify-metadata>true</verify-metadata>"))
+        assertTrue(workflow.contains(".github/CODEOWNERS"))
+        assertTrue(File(root(), "tools/generate_sbom.py").isFile)
         val wrapperProps = text("gradle/wrapper/gradle-wrapper.properties")
         assertTrue(
             "Gradle wrapper must pin distributionSha256Sum",
@@ -105,14 +121,15 @@ class SupplyChainPolicyTest {
         val security = text("SECURITY.md")
         val version = text("app/build.gradle.kts")
 
-        assertTrue(version.contains("versionCode = 50200"))
-        assertTrue(version.contains("versionName = \"5.2.0\""))
+        assertTrue(version.contains("versionCode = 50300"))
+        assertTrue(version.contains("versionName = \"5.3.0\""))
         assertTrue(readme.contains("releases/latest"))
         assertTrue(readme.contains("CHANGELOG.md"))
         assertTrue(readme.contains("docs/user-guide/GETTING_STARTED.md"))
         assertFalse(readme.contains("Download APK (v5.1.3)"))
-        assertTrue(text("CHANGELOG.md").contains("## [5.2.0]"))
-        assertTrue(security.contains("| 5.2.0 | :white_check_mark: |"))
+        assertTrue(text("CHANGELOG.md").contains("## [5.3.0]"))
+        assertTrue(security.contains("| 5.3.0 | :white_check_mark: |"))
+        assertTrue(security.contains("| 5.2.0 | :white_check_mark: | Prior stable release |"))
         assertTrue(security.contains("| 5.1.5 | :white_check_mark: | Prior stable release |"))
         assertTrue(security.contains("| 5.1.4 | :white_check_mark: |"))
         assertFalse(security.contains("| 5.1.3 | :white_check_mark: | Current official stable release |"))
@@ -262,7 +279,7 @@ class SupplyChainPolicyTest {
 
     @Test
     fun archivedReleaseManifestsAndSignaturesAreComplete() {
-        val versions = listOf("5.1.0", "5.1.1", "5.1.2", "5.1.3", "5.1.4", "5.1.5", "5.2.0")
+        val versions = listOf("5.1.0", "5.1.1", "5.1.2", "5.1.3", "5.1.4", "5.1.5", "5.2.0", "5.3.0")
         for (version in versions) {
             val manifest = File(root(), "release-manifests/VRKA-Android-v$version.manifest.json")
             val signature = File(root(), "release-manifests/VRKA-Android-v$version.manifest.json.asc")
@@ -431,5 +448,25 @@ class SupplyChainPolicyTest {
             "Unapproved external endpoints found in docs/tests: ${unexpected.joinToString("; ")}",
             unexpected.isEmpty(),
         )
+    }
+
+    @Test
+    fun webp16KbRebuildAssetsAndRepackHooksArePresent() {
+        val webpDir = File(root(), "app/third-party/libwebp-1.6.0-16kb/arm64-v8a")
+        val libs = listOf("libsharpyuv.so", "libwebp.so", "libwebpdecoder.so", "libwebpdemux.so", "libwebpmux.so")
+        libs.forEach { name ->
+            val file = File(webpDir, name)
+            assertTrue("Missing 16 KB WebP library: ${file.path}", file.isFile && file.length() > 0L)
+        }
+        val repackScript = text("tools/repack_ffmpeg_16kb.py")
+        assertTrue(repackScript.contains("UPSTREAM_UNMODIFIED_ZIP_SIZE = 35624931"))
+        assertTrue(File(root(), "tools/verify_16kb_alignment.py").isFile)
+        assertTrue(File(root(), "tools/build_16kb_webp.py").isFile)
+
+        val build = text("app/build.gradle.kts")
+        assertTrue(build.contains("tools/repack_ffmpeg_16kb.py"))
+        assertTrue(build.contains("third-party/libwebp-1.6.0-16kb/arm64-v8a"))
+        assertTrue(build.contains("it.name.startsWith(\"merge\") && it.name.endsWith(\"NativeLibs\")"))
+        assertTrue(text(".github/workflows/ci.yml").contains("tools/verify_16kb_alignment.py"))
     }
 }

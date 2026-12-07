@@ -1,0 +1,7 @@
+VRKA Android 5.3.0:
+- Improved Browser Fallback media handling, page-title filenames for generic playlist URLs, and origin-scoped credentials
+- Single notification per download across Live Alerts and Classic mode with stable paused progress
+- Adaptive concurrency control for eligible direct HTTP downloads
+- Full 16 KB ELF page-size alignment for bundled WebP native libraries inside FFmpeg
+- Updated bundled yt-dlp (2026.12.06) and uBlock Origin (1.77.4) with stronger update validation
+- Security hardening and DiagnosticStore initialization/persistence fixes

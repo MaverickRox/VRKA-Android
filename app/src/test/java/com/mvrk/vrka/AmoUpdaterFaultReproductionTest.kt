@@ -50,10 +50,10 @@ class AmoUpdaterFaultReproductionTest {
         val xpiBytes = TestXpiSigner.buildSignedXpi(
             authority = authority,
             id = SecureComponentUpdater.UBLOCK_EXTENSION_ID,
-            version = "1.75.0",
+            version = "1.78.0",
             minGecko = "128.0",
         )
-        val xpiFile = tempFolder.newFile("uBlock0_1.75.0.firefox.signed.xpi").apply {
+        val xpiFile = tempFolder.newFile("uBlock0_1.78.0.firefox.signed.xpi").apply {
             writeBytes(xpiBytes)
         }
         val expectedSha = XpiSignatureVerifier.sha256Hex(xpiFile)
@@ -66,9 +66,9 @@ class AmoUpdaterFaultReproductionTest {
 
         val result = updater.updateExtension(
             componentId = ComponentUpdateManager.ID_UBLOCK,
-            candidateVersion = "1.75.0",
-            installedVersion = "1.74.0",
-            downloadUrl = "https://addons.mozilla.org/firefox/downloads/file/9999999/ublock_origin-1.75.0.xpi",
+            candidateVersion = "1.78.0",
+            installedVersion = "1.77.4",
+            downloadUrl = "https://addons.mozilla.org/firefox/downloads/file/9999999/ublock_origin-1.78.0.xpi",
             expectedSha256 = expectedSha,
             transport = object : SecureComponentUpdater.HttpTransport {
                 override fun fetchBytes(url: String, maxRedirects: Int): ByteArray = error("unused")
@@ -77,11 +77,11 @@ class AmoUpdaterFaultReproductionTest {
                     return expectedSha
                 }
             },
-            customExtensionValidator = { _ -> "1.75.0" },
+            customExtensionValidator = { _ -> "1.78.0" },
         )
 
         assertTrue(
-            "Valid signed AMO release > 1.74.0 must not fail static allowlist check, got: ${result.exceptionOrNull()?.message}",
+            "Valid signed AMO release > 1.77.4 must not fail static allowlist check, got: ${result.exceptionOrNull()?.message}",
             result.isSuccess,
         )
     }
@@ -229,7 +229,7 @@ class AmoUpdaterFaultReproductionTest {
         )
         assertTrue(res.isFailure)
         assertTrue(res.exceptionOrNull() is SecurityException)
-        assertTrue(res.exceptionOrNull()!!.message!!.contains("below bundled floor v1.74.0"))
+        assertTrue(res.exceptionOrNull()!!.message!!.contains("below bundled floor v1.77.4"))
     }
 
     @Test
@@ -245,14 +245,14 @@ class AmoUpdaterFaultReproductionTest {
         )
 
         // Auth 1 (primary in pair) -> Success
-        val xpi1 = TestXpiSigner.buildSignedXpi(authority1, SecureComponentUpdater.UBLOCK_EXTENSION_ID, "1.75.0", "128.0")
-        val xpiFile1 = tempFolder.newFile("ublock_1.75.0.xpi").apply { writeBytes(xpi1) }
+        val xpi1 = TestXpiSigner.buildSignedXpi(authority1, SecureComponentUpdater.UBLOCK_EXTENSION_ID, "1.78.0", "128.0")
+        val xpiFile1 = tempFolder.newFile("ublock_1.78.0.xpi").apply { writeBytes(xpi1) }
         val sha1 = XpiSignatureVerifier.sha256Hex(xpiFile1)
         val res1 = updater.updateExtension(
             componentId = ComponentUpdateManager.ID_UBLOCK,
-            candidateVersion = "1.75.0",
-            installedVersion = "1.74.0",
-            downloadUrl = "https://addons.mozilla.org/firefox/downloads/file/1/ublock_origin-1.75.0.xpi",
+            candidateVersion = "1.78.0",
+            installedVersion = "1.77.4",
+            downloadUrl = "https://addons.mozilla.org/firefox/downloads/file/1/ublock_origin-1.78.0.xpi",
             expectedSha256 = sha1,
             transport = object : SecureComponentUpdater.HttpTransport {
                 override fun fetchBytes(url: String, maxRedirects: Int): ByteArray = error("unused")
@@ -261,19 +261,19 @@ class AmoUpdaterFaultReproductionTest {
                     return sha1
                 }
             },
-            customExtensionValidator = { "1.75.0" },
+            customExtensionValidator = { "1.78.0" },
         )
         assertTrue("XPI signed by primary CA in pair must succeed: ${res1.exceptionOrNull()}", res1.isSuccess)
 
         // Auth 2 (rollover in pair) -> Success
-        val xpi2 = TestXpiSigner.buildSignedXpi(authority2, SecureComponentUpdater.UBLOCK_EXTENSION_ID, "1.76.0", "128.0")
-        val xpiFile2 = tempFolder.newFile("ublock_1.76.0.xpi").apply { writeBytes(xpi2) }
+        val xpi2 = TestXpiSigner.buildSignedXpi(authority2, SecureComponentUpdater.UBLOCK_EXTENSION_ID, "1.79.0", "128.0")
+        val xpiFile2 = tempFolder.newFile("ublock_1.79.0.xpi").apply { writeBytes(xpi2) }
         val sha2 = XpiSignatureVerifier.sha256Hex(xpiFile2)
         val res2 = updater.updateExtension(
             componentId = ComponentUpdateManager.ID_UBLOCK,
-            candidateVersion = "1.76.0",
-            installedVersion = "1.75.0",
-            downloadUrl = "https://addons.mozilla.org/firefox/downloads/file/2/ublock_origin-1.76.0.xpi",
+            candidateVersion = "1.79.0",
+            installedVersion = "1.78.0",
+            downloadUrl = "https://addons.mozilla.org/firefox/downloads/file/2/ublock_origin-1.79.0.xpi",
             expectedSha256 = sha2,
             transport = object : SecureComponentUpdater.HttpTransport {
                 override fun fetchBytes(url: String, maxRedirects: Int): ByteArray = error("unused")
@@ -282,19 +282,19 @@ class AmoUpdaterFaultReproductionTest {
                     return sha2
                 }
             },
-            customExtensionValidator = { "1.76.0" },
+            customExtensionValidator = { "1.79.0" },
         )
         assertTrue("XPI signed by rollover CA in pair must succeed: ${res2.exceptionOrNull()}", res2.isSuccess)
 
         // Rogue Authority (not in pair) -> SecurityException (fail-closed)
-        val xpiRogue = TestXpiSigner.buildSignedXpi(rogueAuthority, SecureComponentUpdater.UBLOCK_EXTENSION_ID, "1.77.0", "128.0")
-        val xpiFileRogue = tempFolder.newFile("ublock_1.77.0.xpi").apply { writeBytes(xpiRogue) }
+        val xpiRogue = TestXpiSigner.buildSignedXpi(rogueAuthority, SecureComponentUpdater.UBLOCK_EXTENSION_ID, "1.80.0", "128.0")
+        val xpiFileRogue = tempFolder.newFile("ublock_1.80.0.xpi").apply { writeBytes(xpiRogue) }
         val shaRogue = XpiSignatureVerifier.sha256Hex(xpiFileRogue)
         val resRogue = updater.updateExtension(
             componentId = ComponentUpdateManager.ID_UBLOCK,
-            candidateVersion = "1.77.0",
-            installedVersion = "1.76.0",
-            downloadUrl = "https://addons.mozilla.org/firefox/downloads/file/3/ublock_origin-1.77.0.xpi",
+            candidateVersion = "1.80.0",
+            installedVersion = "1.79.0",
+            downloadUrl = "https://addons.mozilla.org/firefox/downloads/file/3/ublock_origin-1.80.0.xpi",
             expectedSha256 = shaRogue,
             transport = object : SecureComponentUpdater.HttpTransport {
                 override fun fetchBytes(url: String, maxRedirects: Int): ByteArray = error("unused")
@@ -303,7 +303,7 @@ class AmoUpdaterFaultReproductionTest {
                     return shaRogue
                 }
             },
-            customExtensionValidator = { "1.77.0" },
+            customExtensionValidator = { "1.80.0" },
         )
         assertTrue(resRogue.isFailure)
         assertTrue(resRogue.exceptionOrNull() is SecurityException)
@@ -323,7 +323,7 @@ class AmoUpdaterFaultReproductionTest {
         val xpiIncompat = TestXpiSigner.buildSignedXpi(
             authority = authority,
             id = SecureComponentUpdater.UBLOCK_EXTENSION_ID,
-            version = "1.75.0",
+            version = "1.78.0",
             minGecko = "162.0",
         )
         val incompatFile = tempFolder.newFile("ublock_incompat.xpi").apply { writeBytes(xpiIncompat) }
@@ -331,9 +331,9 @@ class AmoUpdaterFaultReproductionTest {
 
         val resIncompat = updater.updateExtension(
             componentId = ComponentUpdateManager.ID_UBLOCK,
-            candidateVersion = "1.75.0",
-            installedVersion = "1.74.0",
-            downloadUrl = "https://addons.mozilla.org/firefox/downloads/file/1/ublock_origin-1.75.0.xpi",
+            candidateVersion = "1.78.0",
+            installedVersion = "1.77.4",
+            downloadUrl = "https://addons.mozilla.org/firefox/downloads/file/1/ublock_origin-1.78.0.xpi",
             expectedSha256 = incompatSha,
             transport = object : SecureComponentUpdater.HttpTransport {
                 override fun fetchBytes(url: String, maxRedirects: Int): ByteArray = error("unused")
@@ -342,7 +342,7 @@ class AmoUpdaterFaultReproductionTest {
                     return incompatSha
                 }
             },
-            customExtensionValidator = { "1.75.0" },
+            customExtensionValidator = { "1.78.0" },
         )
         assertTrue(resIncompat.isFailure)
         assertTrue(resIncompat.exceptionOrNull() is IllegalStateException)
@@ -352,7 +352,7 @@ class AmoUpdaterFaultReproductionTest {
         val xpiCompat = TestXpiSigner.buildSignedXpi(
             authority = authority,
             id = SecureComponentUpdater.UBLOCK_EXTENSION_ID,
-            version = "1.75.0",
+            version = "1.78.0",
             minGecko = "161.0",
         )
         val compatFile = tempFolder.newFile("ublock_compat.xpi").apply { writeBytes(xpiCompat) }
@@ -360,9 +360,9 @@ class AmoUpdaterFaultReproductionTest {
 
         val resCompat = updater.updateExtension(
             componentId = ComponentUpdateManager.ID_UBLOCK,
-            candidateVersion = "1.75.0",
-            installedVersion = "1.74.0",
-            downloadUrl = "https://addons.mozilla.org/firefox/downloads/file/1/ublock_origin-1.75.0.xpi",
+            candidateVersion = "1.78.0",
+            installedVersion = "1.77.4",
+            downloadUrl = "https://addons.mozilla.org/firefox/downloads/file/1/ublock_origin-1.78.0.xpi",
             expectedSha256 = compatSha,
             transport = object : SecureComponentUpdater.HttpTransport {
                 override fun fetchBytes(url: String, maxRedirects: Int): ByteArray = error("unused")
@@ -371,7 +371,7 @@ class AmoUpdaterFaultReproductionTest {
                     return compatSha
                 }
             },
-            customExtensionValidator = { "1.75.0" },
+            customExtensionValidator = { "1.78.0" },
         )
         assertTrue("Min version 161.0 on GeckoView 161.0 must succeed: ${resCompat.exceptionOrNull()}", resCompat.isSuccess)
     }
@@ -385,21 +385,21 @@ class AmoUpdaterFaultReproductionTest {
             trustedExtensionCaSpkiSha256 = setOf(authority.caSpkiSha256),
         )
 
-        // Seed original active XPI (1.74.0)
-        val origBytes = TestXpiSigner.buildSignedXpi(authority, SecureComponentUpdater.UBLOCK_EXTENSION_ID, "1.74.0", "128.0")
+        // Seed original active XPI (1.77.4)
+        val origBytes = TestXpiSigner.buildSignedXpi(authority, SecureComponentUpdater.UBLOCK_EXTENSION_ID, "1.77.4", "128.0")
         val targetXpi = File(targetDir, "ublock.xpi").apply { writeBytes(origBytes) }
         val origSha = XpiSignatureVerifier.sha256Hex(targetXpi)
 
-        // Attempt update to 1.75.0 with GeckoView install rejection
-        val newBytes = TestXpiSigner.buildSignedXpi(authority, SecureComponentUpdater.UBLOCK_EXTENSION_ID, "1.75.0", "128.0")
+        // Attempt update to 1.78.0 with GeckoView install rejection
+        val newBytes = TestXpiSigner.buildSignedXpi(authority, SecureComponentUpdater.UBLOCK_EXTENSION_ID, "1.78.0", "128.0")
         val newFile = tempFolder.newFile("new_ublock.xpi").apply { writeBytes(newBytes) }
         val newSha = XpiSignatureVerifier.sha256Hex(newFile)
 
         val res = updater.updateExtension(
             componentId = ComponentUpdateManager.ID_UBLOCK,
-            candidateVersion = "1.75.0",
-            installedVersion = "1.74.0",
-            downloadUrl = "https://addons.mozilla.org/firefox/downloads/file/1/ublock_origin-1.75.0.xpi",
+            candidateVersion = "1.78.0",
+            installedVersion = "1.77.4",
+            downloadUrl = "https://addons.mozilla.org/firefox/downloads/file/1/ublock_origin-1.78.0.xpi",
             expectedSha256 = newSha,
             transport = object : SecureComponentUpdater.HttpTransport {
                 override fun fetchBytes(url: String, maxRedirects: Int): ByteArray = error("unused")

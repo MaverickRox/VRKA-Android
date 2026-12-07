@@ -20,14 +20,15 @@ import java.io.IOException
 class MediaEngineRouter(
     private val context: Context,
     private val geckoRuntime: GeckoRuntime? = null,
-    private val customEngines: List<MediaDownloadEngine>? = null
+    private val customEngines: List<MediaDownloadEngine>? = null,
+    private val allowLoopbackForTest: Boolean = false,
 ) {
     companion object {
         private const val TAG = "VRKA-MediaRouter"
     }
 
     private val ffmpegEngine = FfmpegMediaEngine(context)
-    private val media3Engine = Media3MediaEngine(context)
+    private val media3Engine = Media3MediaEngine(context, OkHttpMediaTransport(allowLoopbackForTest = allowLoopbackForTest))
     private val nm3u8dlreAdapter = Nm3u8dlreEngineAdapter(context)
 
     /**
@@ -148,7 +149,7 @@ class MediaEngineRouter(
                 pageUrl = handoffContext.originalPageUrl,
                 baseHeaders = handoffContext.headers
             )
-            val transport = OkHttpMediaTransport()
+            val transport = OkHttpMediaTransport(allowLoopbackForTest = allowLoopbackForTest)
             val text = transport.fetchTextBounded(
                 url = handoffContext.url,
                 headers = reqContext.resolveHeaders(handoffContext.url),

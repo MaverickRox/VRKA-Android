@@ -310,7 +310,8 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
                                     MEDIA_DETECTOR_ID
                                 ).awaitResult()
                             }.getOrNull() ?: throw IllegalStateException("Media Detector returned null")
-                            val metaCheck = ExtensionPermissionPolicy.verifyInstalledMetaDataDetailed(detector.id, detector.metaData)
+                            val resolvedMeta = resolveMetaDataWithRetry(controller, detector)
+                            val metaCheck = ExtensionPermissionPolicy.verifyInstalledMetaDataDetailed(detector.id, resolvedMeta)
                             if (!metaCheck.allowed) {
                                 throw SecurityException("Media Detector rejected: ${metaCheck.reason}")
                             }
@@ -331,7 +332,8 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
                             ExtensionPermissionPolicy.clearApprovedGrantsForVerifiedInstall(UBLOCK_ID)
                             val ublock = installExtensionInternal(controller, "file://${ublockXpi.absolutePath}", UBLOCK_ID)
                                 ?: throw IllegalStateException("uBlock Origin returned null")
-                            val metaCheck = ExtensionPermissionPolicy.verifyInstalledMetaDataDetailed(ublock.id, ublock.metaData)
+                            val resolvedMeta = resolveMetaDataWithRetry(controller, ublock)
+                            val metaCheck = ExtensionPermissionPolicy.verifyInstalledMetaDataDetailed(ublock.id, resolvedMeta)
                             if (!metaCheck.allowed) {
                                 throw SecurityException("uBlock Origin rejected: ${metaCheck.reason}")
                             }
@@ -349,6 +351,17 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
                 }
             }
         }
+    }
+
+    private suspend fun resolveMetaDataWithRetry(
+        controller: WebExtensionController,
+        extension: WebExtension,
+    ): WebExtension.MetaData? {
+        val initial = extension.metaData
+        if (initial != null) return initial
+        val relisted = runCatching { controller.list().awaitResult() }.getOrNull()
+            ?.firstOrNull { it.id == extension.id }
+        return relisted?.metaData
     }
 
     private suspend fun removeRetiredExtension(controller: WebExtensionController) {
@@ -434,14 +447,15 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
                 ?: throw IllegalStateException("GeckoView WebExtensionController returned null for $expectedId")
 
             val confirmedExt = ensureAllowedInPrivateBrowsing(controller, extension, expectedId)
-            val metaCheck = ExtensionPermissionPolicy.verifyInstalledMetaDataDetailed(confirmedExt.id, confirmedExt.metaData)
+            val resolvedMeta = resolveMetaDataWithRetry(controller, confirmedExt)
+            val metaCheck = ExtensionPermissionPolicy.verifyInstalledMetaDataDetailed(confirmedExt.id, resolvedMeta)
             if (!metaCheck.allowed) {
                 throw SecurityException("Installed extension metadata rejected for $expectedId: ${metaCheck.reason}")
             }
 
             val actualId = confirmedExt.id
-            val actualVersion = confirmedExt.metaData.version.trim()
-            val isEnabled = confirmedExt.metaData.enabled
+            val actualVersion = resolvedMeta?.version?.trim().orEmpty()
+            val isEnabled = resolvedMeta?.enabled == true
 
             if (actualId != expectedId) {
                 throw SecurityException("Runtime verification failed: expected extension ID '$expectedId', got '$actualId'")
@@ -571,20 +585,23 @@ class GeckoRuntimeManager private constructor(private val context: Context) {
             targetXpi.delete()
         }
 
-        val tmpXpi = java.io.File(xpiDir, "$assetName.seed.tmp")
+        val tmpXpi = PathGuards.requireInside(xpiDir, java.io.File(xpiDir, "$assetName.seed.tmp"))
         runCatching {
+            if (java.nio.file.Files.isSymbolicLink(tmpXpi.toPath())) {
+                throw SecurityException("Symbolic-link seed temp target rejected: ${tmpXpi.name}")
+            }
             if (tmpXpi.exists()) tmpXpi.delete()
             context.assets.open("extensions/$assetName").use { input ->
-                tmpXpi.outputStream().use { output -> input.copyTo(output) }
+                PathGuards.openPrivateFileExclusive(xpiDir, tmpXpi).use { output -> input.copyTo(output) }
             }
             verifyApprovedUblockXpi(tmpXpi)
-            if (targetXpi.exists()) targetXpi.delete()
-            if (!tmpXpi.renameTo(targetXpi)) {
-                tmpXpi.copyTo(targetXpi, overwrite = true)
-                tmpXpi.delete()
-            }
+            PathGuards.replaceFileAtomic(xpiDir, tmpXpi, targetXpi)
         }.onFailure { err ->
-            if (tmpXpi.exists()) tmpXpi.delete()
+            runCatching {
+                if (PathGuards.isInsideDirectory(xpiDir, tmpXpi) && tmpXpi.exists()) {
+                    tmpXpi.delete()
+                }
+            }
             Log.e(TAG, "Failed to verify/seed bundled $assetName: ${err.message}", err)
         }
     }
@@ -728,6 +745,7 @@ internal object ExtensionPermissionPolicy {
                 "dns",
                 "menus",
                 "privacy",
+                "publicSuffix",
                 "storage",
                 "tabs",
                 "unlimitedStorage",
@@ -770,10 +788,14 @@ internal object ExtensionPermissionPolicy {
             }
         }
         runCatching {
-            val temp = File.createTempFile("vrka-bundled-ublock-", ".xpi", context.cacheDir)
+            val cacheRoot = context.cacheDir
+            val temp = PathGuards.requireInside(
+                cacheRoot,
+                File(cacheRoot, "vrka-bundled-ublock-${java.util.UUID.randomUUID()}.xpi"),
+            )
             try {
                 context.assets.open("extensions/ublock.xpi").use { input ->
-                    temp.outputStream().use { output -> input.copyTo(output) }
+                    PathGuards.openPrivateFileExclusive(cacheRoot, temp).use { output -> input.copyTo(output) }
                 }
                 val json = readManifestFromXpi(temp)
                 registerVerifiedManifestJson(GeckoRuntimeManager.UBLOCK_ID, json)
@@ -961,7 +983,8 @@ internal object ExtensionPermissionPolicy {
     ): MetaDataEvaluation {
         val spec = currentSpec(extensionId)
             ?: return MetaDataEvaluation(false, "unknown extension '$extensionId'")
-        if (metaData == null) return MetaDataEvaluation(true, "no metadata returned")
+        // Fail closed when GeckoView reports no extension metadata (SEC-06).
+        if (metaData == null) return MetaDataEvaluation(false, "extension metadata unavailable")
         val requiredPermissions = metaData.requiredPermissions.orEmpty()
         val requiredOrigins = metaData.requiredOrigins.orEmpty()
         val requiredDataCollection = metaData.requiredDataCollectionPermissions.orEmpty()
@@ -977,6 +1000,15 @@ internal object ExtensionPermissionPolicy {
             ),
         )
         return MetaDataEvaluation(true, "allowlisted")
+    }
+
+    internal suspend fun verifyExtensionMetaDataWithSingleRetry(
+        extensionId: String,
+        initialMetaData: WebExtension.MetaData?,
+        requeryMetaData: suspend () -> WebExtension.MetaData?,
+    ): MetaDataEvaluation {
+        val effectiveMeta = initialMetaData ?: requeryMetaData()
+        return verifyInstalledMetaDataDetailed(extensionId, effectiveMeta)
     }
 
     internal fun isZeroDataCollection(dataCollectionPermissions: Array<out String>): Boolean =
