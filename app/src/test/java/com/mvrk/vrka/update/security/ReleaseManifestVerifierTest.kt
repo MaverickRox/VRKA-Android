@@ -611,6 +611,39 @@ class ReleaseManifestVerifierTest {
     }
 
     @Test
+    fun publishedV530ManifestDetachedSignatureVerifiesWithPinnedPublicKey() {
+        val manifestFile = archivedManifestFile("VRKA-Android-v5.3.0.manifest.json")
+        assertNotNull("The v5.3.0 manifest must be present in the repository", manifestFile)
+        val signatureFile = File(manifestFile!!.path + ".asc")
+        assertTrue("The detached signature must be present", signatureFile.exists())
+
+        val manifestBytes = manifestFile.readBytes()
+        val manifestObj = ReleaseManifest.fromJson(String(manifestBytes))
+        val issuedEpoch = ReleaseManifestVerifier.parseIso8601(manifestObj.issuedAt)
+            ?: error("The v5.3.0 manifest has an invalid issued_at")
+
+        val parsed = pinnedVerifier.verifyAndParseManifest(
+            manifestBytes = manifestBytes,
+            signatureBytes = signatureFile.readBytes(),
+            currentInstalledPackage = "com.mvrk.vrka",
+            currentInstalledVersionCode = 50200L,
+            currentStoredRevision = 9L,
+            expectedReleaseTag = "v5.3.0",
+            currentTimeMillis = issuedEpoch + 1_000L,
+            publicKey = pinnedPublicKey,
+            currentInstalledVersionName = "5.2.0",
+        )
+
+        assertEquals("5.3.0", parsed.versionName)
+        assertEquals(50300L, parsed.versionCode)
+        assertEquals(10L, parsed.metadataRevision)
+        assertEquals("5.1.0", parsed.minUpdaterVersion)
+        assertEquals("486276ad26816d1c4cf6b2304b34ff50ea5bbf2f", parsed.sourceCommit)
+        assertEquals(158_683_260L, parsed.apk.sizeBytes)
+        assertEquals("14baecfef10722b20a2b1b3fe61d6f372c878f7f9baa12cc270ce514144c73ed", parsed.apk.sha256)
+    }
+
+    @Test
     fun testValidV511ToV512UpgradeAcceptedByManifestVerifier() {
         val manifestFile = archivedManifestFile("VRKA-Android-v5.1.2.manifest.json")
         assertNotNull("The published v5.1.2 manifest must be present in the repository", manifestFile)

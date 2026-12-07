@@ -279,7 +279,7 @@ class SupplyChainPolicyTest {
 
     @Test
     fun archivedReleaseManifestsAndSignaturesAreComplete() {
-        val versions = listOf("5.1.0", "5.1.1", "5.1.2", "5.1.3", "5.1.4", "5.1.5", "5.2.0")
+        val versions = listOf("5.1.0", "5.1.1", "5.1.2", "5.1.3", "5.1.4", "5.1.5", "5.2.0", "5.3.0")
         for (version in versions) {
             val manifest = File(root(), "release-manifests/VRKA-Android-v$version.manifest.json")
             val signature = File(root(), "release-manifests/VRKA-Android-v$version.manifest.json.asc")

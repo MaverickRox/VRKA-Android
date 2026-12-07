@@ -1,5 +1,19 @@
 # Device Validation & Subsystem Verification Record — VRKA Android
 
+## v5.3.0 physical-device & emulator status
+
+Validation date: 2026-12-07. Scope: `work/v5.3.0-complete-remediation` (`versionCode = 50300`, `versionName = "5.3.0"`, package `com.mvrk.vrka`). Historical `v5.2.0`..`v5.1.1` records below are preserved unchanged.
+
+- **Maintainer-Reported Physical Device Acceptance (`OnePlus 11`, Android 16, `arm64-v8a`):**
+  - **Browser Fallback page-title filename:** Manually tested on the OnePlus 11 and confirmed working as expected when extracted stream URLs have generic playlist names.
+  - **Single notification & pause stability:** Started a normal YouTube download and paused it; confirmed only one notification remained visible and paused progress stayed static.
+  - **Bundled component versions:** Checked on the OnePlus 11 (`yt-dlp 2026.12.06`, `uBlock Origin 1.77.4`).
+- **Emulator In-Place Upgrade Verification (Host API 36 `16 KB` `x86_64`+`arm64-v8a`):**
+  - Installed official production `VRKA-Android-v5.2.0.apk` (`50200`), cold-launched cleanly, upgraded in-place via `adb install -r VRKA-Android-v5.3.0.apk` (`50300`, `firstInstallTime` preserved), and cold-launched on `PAGESIZE=16384` with `0` fatal runtime crashes.
+- **Maintainer & Hardware Validation Limitations:**
+  - A suitable direct-download HTTP URL has **not yet been manually tested** on the physical OnePlus 11 device; automated tests verify `AdaptiveConcurrencyController`, cooldown coordination, and validator/range bounds, while real-world direct-download acceptance on hardware remains unverified.
+  - Native `arm64-v8a` **16 KB page-size hardware** execution (`FFmpeg` CLI subprocess under `16 KB` native ARM64 Linux kernel) remains unverified locally because only `x86_64` host emulators (using ARM64 translation) are available on the workstation and no physical device was connected over ADB during release packaging.
+
 ## v5.2.0 physical-device & hardware status
 
 Validation date: 2026-12-01. Scope: `release/5.2.0` (`versionCode = 50200`, `versionName = "5.2.0"`, package `com.mvrk.vrka`). Historical `v5.1.5`..`v5.1.1` records below are preserved unchanged.

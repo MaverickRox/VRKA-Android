@@ -2,6 +2,7 @@
 
 This directory archives the signed release manifests (`VRKA-Android-vX.Y.Z.manifest.json`) and detached OpenPGP signatures (`VRKA-Android-vX.Y.Z.manifest.json.asc`) for published VRKA Android releases.
 
+- **v5.3.0:** `VRKA-Android-v5.3.0.manifest.json` + `.asc`
 - **v5.2.0:** `VRKA-Android-v5.2.0.manifest.json` + `.asc`
 - **v5.1.5:** `VRKA-Android-v5.1.5.manifest.json` + `.asc`
 - **v5.1.4:** `VRKA-Android-v5.1.4.manifest.json` + `.asc`

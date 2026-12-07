@@ -1,4 +1,27 @@
-# v5.2.0 Release Provenance
+# VRKA Release Provenance
+
+## Canonical v5.3.0 objects
+
+| Field | Value |
+|---|---|
+| Repository | `https://github.com/MaverickRox/VRKA-Android` |
+| Development branch | `work/v5.3.0-complete-remediation` (base `main` `60b473d5311605db642a81e322fe268bd5fb05ca`) |
+| Release tag | `v5.3.0` |
+| Tag object SHA (`git rev-parse v5.3.0`) | `9dd616b32c97d747c2fc76a7be2e7619bd3248a6` |
+| Source build commit (`C1`, `v5.3.0^{commit}`) | `486276ad26816d1c4cf6b2304b34ff50ea5bbf2f` |
+| Release evidence commit (`C2`) | Direct child of `486276ad26816d1c4cf6b2304b34ff50ea5bbf2f` on `work/v5.3.0-complete-remediation`; records signed manifest, detached signature, checksums, and verification evidence after `C1` APK build and signing |
+| Tag message | `VRKA Android v5.3.0` |
+| Version | `5.3.0` / `50300` |
+| APK | `VRKA-Android-v5.3.0.apk` |
+| APK size | `158,683,260` bytes |
+| APK SHA-256 | `14baecfef10722b20a2b1b3fe61d6f372c878f7f9baa12cc270ce514144c73ed` |
+| Manifest | `VRKA-Android-v5.3.0.manifest.json` (`metadata_revision` `10`) |
+| Manifest SHA-256 | `3344b45d5b80f4577949fb82fa9ec01f41d1dacb54d14038e1dc13bea792a84e` |
+| Signature | `VRKA-Android-v5.3.0.manifest.json.asc` |
+| Signature SHA-256 | `edbbd3f4227ddbfe87ee0c6ce6857b50bdbed595afe3ed349c88af62e01fbae9` |
+| Android signing certificate SHA-256 | `9befdbf4fb00acedb72f866ce4016944c95ea99448e205768383b310ca11e1fa` |
+| OpenPGP signer fingerprint | `71165A658B3A8612AC2568C6D519380BEBA1B9F7` |
+| R8 mapping backup (private off-repo) | `C:\Users\Shukla\.vrka\mappings\VRKA-Android-v5.3.0-mapping.txt` (`93,947,249` B, SHA-256 `256e582ed59a691b6fe1e6da0fb0da413b2b2e86ba6087c307daffca786c3c99`) |
 
 ## Canonical v5.2.0 objects
 
