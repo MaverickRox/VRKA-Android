@@ -39,7 +39,7 @@ object MediaAssembly {
         val pb = ProcessBuilder(ffmpegBin.absolutePath, "-version").redirectErrorStream(true)
         configureFfmpegEnvironment(pb, context)
         val process = pb.start()
-        val out = readProcessOutput(process, timeoutMs = 2_000L, maxChars = 1_024) ?: return@runCatching null
+        val out = readProcessOutput(process, timeoutMs = 5_000L, maxChars = 1_024) ?: return@runCatching null
         val exitCode = runCatching { process.exitValue() }.getOrDefault(-1)
         parseFfmpegVersionOutput(exitCode, out)
     }.getOrNull()
@@ -355,20 +355,24 @@ object MediaAssembly {
         }.getOrDefault(false)
     }
 
-    private fun configureFfmpegEnvironment(
-        processBuilder: ProcessBuilder,
-        context: android.content.Context,
-    ) {
+    internal fun buildNativeLdLibraryPath(context: android.content.Context): String {
         val nativeDir = context.applicationInfo.nativeLibraryDir
         val ffmpegUsrLib = java.io.File(context.noBackupFilesDir, "youtubedl-android/packages/ffmpeg/usr/lib")
         val pythonUsrLib = java.io.File(context.noBackupFilesDir, "youtubedl-android/packages/python/usr/lib")
         fixUsrLibSymlinks(ffmpegUsrLib)
         fixUsrLibSymlinks(pythonUsrLib)
-        processBuilder.environment()["LD_LIBRARY_PATH"] = buildList {
+        return buildList {
             if (ffmpegUsrLib.exists()) add(ffmpegUsrLib.absolutePath)
             if (pythonUsrLib.exists()) add(pythonUsrLib.absolutePath)
-            add(nativeDir)
+            if (!nativeDir.isNullOrBlank()) add(nativeDir)
         }.joinToString(":")
+    }
+
+    private fun configureFfmpegEnvironment(
+        processBuilder: ProcessBuilder,
+        context: android.content.Context,
+    ) {
+        processBuilder.environment()["LD_LIBRARY_PATH"] = buildNativeLdLibraryPath(context)
     }
 
     /**

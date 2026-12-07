@@ -204,11 +204,6 @@ internal object MediaProbeParser {
         val nativeDir = context.applicationInfo.nativeLibraryDir ?: return@runCatching null
         val probeBin = File(nativeDir, "libffprobe.so")
         if (!probeBin.exists() || !probeBin.canExecute()) return@runCatching null
-        val ffmpegUsrLib = File(context.noBackupFilesDir, "youtubedl-android/packages/ffmpeg/usr/lib")
-        val pythonUsrLib = File(context.noBackupFilesDir, "youtubedl-android/packages/python/usr/lib")
-        MediaAssembly.fixUsrLibSymlinks(ffmpegUsrLib)
-        MediaAssembly.fixUsrLibSymlinks(pythonUsrLib)
-
         val pb = ProcessBuilder(
             probeBin.absolutePath,
             "-v", "error",
@@ -216,11 +211,7 @@ internal object MediaProbeParser {
             "-show_format",
             file.absolutePath,
         )
-        pb.environment()["LD_LIBRARY_PATH"] = buildList {
-            if (ffmpegUsrLib.exists()) add(ffmpegUsrLib.absolutePath)
-            if (pythonUsrLib.exists()) add(pythonUsrLib.absolutePath)
-            add(nativeDir)
-        }.joinToString(":")
+        pb.environment()["LD_LIBRARY_PATH"] = MediaAssembly.buildNativeLdLibraryPath(context)
         pb.redirectErrorStream(true)
 
         val process = pb.start()
