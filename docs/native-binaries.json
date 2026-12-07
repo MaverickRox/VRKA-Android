@@ -149,8 +149,9 @@
     {
       "name": "Stock yt-dlp zipapp binary",
       "kind": "bundled Python zipapp resource",
+      "version": "2026.12.06",
       "asset": "app/src/main/res/raw/ytdlp",
-      "sha256": "1fa6733c37ea6fb51c99ad8fe785e7b7e5f3246c9b980230329d4fb72ed8d4d6",
+      "sha256": "72dc239eb5d7706361f166198753981d5353ef2d44672d0a5034a57ce595b26d",
       "upstream": "https://github.com/yt-dlp/yt-dlp",
       "sourceUrl": "https://github.com/yt-dlp/yt-dlp",
       "license": "Unlicense",

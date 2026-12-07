@@ -16,7 +16,7 @@ VRKA Android (distributed under GNU General Public License v3.0, see `LICENSE`) 
 - **Source**: https://github.com/gorhill/uBlock
 
 ### 3. yt-dlp (Python zipapp)
-- **Component**: Stock `yt-dlp` (`2026.08.19`, bundled at `app/src/main/res/raw/ytdlp`)
+- **Component**: Stock `yt-dlp` (`2026.12.06`, bundled at `app/src/main/res/raw/ytdlp`)
 - **License**: The Unlicense
 - **Source**: https://github.com/yt-dlp/yt-dlp
 

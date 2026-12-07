@@ -3867,6 +3867,7 @@ class VrkaDownloadManager internal constructor(
                 refreshRuntimeStatus()
                 return
             }
+            InstalledComponentVersionReader.refreshBundledYtDlpIfNewer(context)
             YoutubeDL.getInstance().init(context)
             FFmpeg.getInstance().init(context)
             DownloadRequestFactory.initNativeLibraryDir(context.applicationInfo.nativeLibraryDir)

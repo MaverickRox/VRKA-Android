@@ -491,6 +491,7 @@ class ComponentUpdateManager private constructor(
 
     private fun ensureYtdlpInitialized(): Boolean {
         return runCatching {
+            InstalledComponentVersionReader.refreshBundledYtDlpIfNewer(context)
             YoutubeDL.getInstance().init(context)
             true
         }.getOrElse {
