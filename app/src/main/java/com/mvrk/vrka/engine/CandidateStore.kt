@@ -73,6 +73,7 @@ class CandidateStore(
         requiredHeaders: Map<String, String> = emptyMap(),
         withheldHeaderCount: Int = 0,
         hintKind: CandidateKind? = null,
+        pageTitle: String = "",
     ): MediaCandidate? {
         val now = timestamp ?: (System.nanoTime() / 1_000_000_000.0)
         if (!url.startsWith("http://") && !url.startsWith("https://")) return null
@@ -141,6 +142,13 @@ class CandidateStore(
         )
         if (cleanHeaders.isNotEmpty()) {
             candidate.requiredHeaders.putAll(cleanHeaders)
+        }
+        val cleanPageTitle = com.mvrk.vrka.GeckoMediaBridge.sanitizeTextField(
+            pageTitle,
+            com.mvrk.vrka.GeckoMediaBridge.MAX_TITLE_CHARS,
+        )
+        if (cleanPageTitle.isNotBlank()) {
+            candidate.pageTitle = cleanPageTitle
         }
         candidate.playerId = playerId.ifEmpty { candidate.playerId }
         candidate.frameId = frameId.ifEmpty { candidate.frameId }

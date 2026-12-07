@@ -217,6 +217,10 @@ class FallbackEngine(
 
     private val ingestedBridgeCandidateIds = HashSet<String>()
     private var session: GeckoSession? = null
+    @Volatile
+    private var activePageTitle: String = ""
+    @Volatile
+    private var lastNavigationUrl: String = ""
 
     /** Cancel the fallback operation. Thread-safe. */
     fun cancel() {
@@ -702,6 +706,15 @@ class FallbackEngine(
             putAll(cleanObserved)
         }
 
+        val resolvedPageTitle = activePageTitle
+            .ifBlank { candidate.pageTitle }
+            .let {
+                com.mvrk.vrka.GeckoMediaBridge.sanitizeTextField(
+                    it,
+                    com.mvrk.vrka.GeckoMediaBridge.MAX_TITLE_CHARS,
+                )
+            }
+
         return HandoffBundle(
             taskId = taskId,
             candidateId = candidate.candidateId,
@@ -718,6 +731,7 @@ class FallbackEngine(
             expectedDurationSeconds = candidate.durationSeconds ?: 0.0,
             withheldHeaderCount = withheldHeaderCount,
             scopedTransferHeaders = scopedTransferHeaders,
+            pageTitle = resolvedPageTitle,
         )
     }
 
@@ -777,8 +791,32 @@ class FallbackEngine(
             geckoSession.webExtensionController.setMessageDelegate(detector, runtimeManager.mediaBridge, "browser")
         }
 
+        geckoSession.contentDelegate = object : GeckoSession.ContentDelegate {
+            override fun onTitleChange(session: GeckoSession, title: String?) {
+                if (session === geckoSession) {
+                    activePageTitle = com.mvrk.vrka.GeckoMediaBridge.sanitizeTextField(
+                        title.orEmpty(),
+                        com.mvrk.vrka.GeckoMediaBridge.MAX_TITLE_CHARS,
+                    )
+                }
+            }
+        }
+
         // Set up navigation/progress delegates for observation
         geckoSession.navigationDelegate = object : GeckoSession.NavigationDelegate {
+            override fun onLocationChange(
+                session: GeckoSession,
+                url: String?,
+                perms: MutableList<GeckoSession.PermissionDelegate.ContentPermission>,
+                hasUserGesture: Boolean,
+            ) {
+                val nextUrl = url.orEmpty()
+                if (nextUrl.isNotBlank() && nextUrl != lastNavigationUrl) {
+                    lastNavigationUrl = nextUrl
+                    activePageTitle = ""
+                }
+            }
+
             override fun onNewSession(
                 session: GeckoSession,
                 uri: String
@@ -859,6 +897,7 @@ class FallbackEngine(
                 requiredHeaders = bridgeCandidate.headers,
                 withheldHeaderCount = bridgeCandidate.withheldHeaderCount,
                 hintKind = hintKind,
+                pageTitle = bridgeCandidate.title,
             )
             if (candidate != null) {
                 candidate.requestCount = maxOf(candidate.requestCount, 2)

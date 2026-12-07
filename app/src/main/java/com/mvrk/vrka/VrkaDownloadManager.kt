@@ -303,6 +303,8 @@ class VrkaDownloadManager internal constructor(
                     resolvedHeaders = winner.request.resolvedHeaders.ifEmpty { liveJob.request.resolvedHeaders },
                     resolvedHeadersOrigin = winner.request.resolvedHeadersOrigin.ifBlank { liveJob.request.resolvedHeadersOrigin },
                     fromBrowserFallback = winner.request.fromBrowserFallback || liveJob.request.fromBrowserFallback,
+                    browserTabTitle = winner.request.browserTabTitle.ifBlank { liveJob.request.browserTabTitle },
+                    explicitFilename = winner.request.explicitFilename.ifBlank { liveJob.request.explicitFilename },
                 ),
                 stateGeneration = mergedGen,
             )
@@ -1338,6 +1340,7 @@ class VrkaDownloadManager internal constructor(
                                 resolvedHeaders = restoredHeaders,
                                 resolvedHeadersOrigin = HeaderValidation.originOf(creds.mediaUrl).orEmpty(),
                                 fromBrowserFallback = job.request.fromBrowserFallback || creds.fromBrowserFallback,
+                                browserTabTitle = job.request.browserTabTitle.ifBlank { creds.pageTitle },
                             )
                         } else if (creds != null && creds.fromBrowserFallback && !job.request.fromBrowserFallback) {
                             job.request.copy(fromBrowserFallback = true)
@@ -1641,6 +1644,7 @@ class VrkaDownloadManager internal constructor(
                     ""
                 },
                 fromBrowserFallback = previous.request.fromBrowserFallback || (creds?.fromBrowserFallback == true),
+                browserTabTitle = previous.request.browserTabTitle.ifBlank { creds?.pageTitle.orEmpty() },
             )
         } else {
             previous.request.copy(
@@ -3121,8 +3125,9 @@ class VrkaDownloadManager internal constructor(
 
                 if (!isCommandLineEcho && line.contains("__VRKA_TITLE__", ignoreCase = true)) {
                     val parsedTitle = line.substringAfter("__VRKA_TITLE__").substringAfter("__vrka_title__").trim()
-                    if (parsedTitle.isNotBlank()) {
-                        update(job.id, title = parsedTitle, expectedAttempt = job.attempt)
+                    val currentJob = current(job.id) ?: job
+                    if (FallbackOutputNaming.shouldAcceptExtractorTitle(currentJob, parsedTitle)) {
+                        update(job.id, title = parsedTitle, expectedAttempt = job.attempt, expectedTransferEpoch = transferEpoch)
                     }
                 }
 
@@ -3847,18 +3852,8 @@ class VrkaDownloadManager internal constructor(
         }
     }
 
-    private fun preferredOutputName(job: DownloadJob, file: File, index: Int, total: Int): String {
-        val title = job.title
-            .trim()
-            .takeIf { it.isNotBlank() && it != "Browser verification" }
-        val host = runCatching { Uri.parse(job.request.url).host.orEmpty().removePrefix("www.") }
-            .getOrDefault("")
-            .takeIf(String::isNotBlank)
-        val stem = title ?: host ?: "VRKA-${job.id.take(8)}"
-        val suffix = if (total > 1) " ${index + 1}" else ""
-        val extension = file.extension
-        return if (extension.isBlank()) stem + suffix else "$stem$suffix.$extension"
-    }
+    private fun preferredOutputName(job: DownloadJob, file: File, index: Int, total: Int): String =
+        FallbackOutputNaming.resolveOutputName(job = job, stagingFile = file, index = index, total = total)
 
     private fun ensureInitialized() {
         if (initialized.get()) return
@@ -4320,6 +4315,7 @@ class VrkaDownloadManager internal constructor(
                     scopedTransferHeaders = bundle.scopedTransferHeaders,
                     expiryEpochSeconds = UrlExpirationPolicy.extractExpiryEpochSeconds(bundle.mediaUrl),
                     fromBrowserFallback = true,
+                    pageTitle = bundle.pageTitle,
                 )
             )
         }
@@ -4339,6 +4335,7 @@ class VrkaDownloadManager internal constructor(
                 resolvedHeaders = sanitizedHeaders,
                 resolvedHeadersOrigin = HeaderValidation.originOf(creds.mediaUrl).orEmpty(),
                 fromBrowserFallback = job.request.fromBrowserFallback || creds.fromBrowserFallback,
+                browserTabTitle = job.request.browserTabTitle.ifBlank { creds.pageTitle },
             )
         )
         replace(updated, persist = false)
@@ -4603,11 +4600,18 @@ class VrkaDownloadManager internal constructor(
                         live
                     } else {
                         candidateApplied = true
+                        val nextTabTitle = candidateBundle.pageTitle.ifBlank { live.request.browserTabTitle }
+                        val shouldUseTabTitle = nextTabTitle.isNotBlank() &&
+                            (live.title.isBlank() ||
+                                live.title == "Browser verification" ||
+                                FallbackOutputNaming.isGenericMediaName(live.title))
                         live.copy(
+                            title = if (shouldUseTabTitle) nextTabTitle else live.title,
                             request = DownloadRequestFactory.browserFallbackRequest(
                                 request = baseJob.request.copy(resolvedMediaUrl = null, resolvedHeaders = emptyMap(), resolvedHeadersOrigin = ""),
                                 mediaUrl = candidateBundle.mediaUrl,
                                 headers = candidateHeaders,
+                                pageTitle = nextTabTitle,
                             ),
                             state = if (isTier2Refresh) JobState.DOWNLOADING else JobState.PREPARING,
                             detail = when {
