@@ -394,7 +394,7 @@ internal object SettingsRegistry {
             category = SettingsCategoryId.ABOUT,
             titleRes = R.string.pref_about_vrka,
             summaryRes = R.string.summary_about_vrka,
-            keywords = listOf("version", "5.2.0", "github", "license", "gpl", "mvrk", "about", "release"),
+            keywords = listOf("version", "5.3.0", "github", "license", "gpl", "mvrk", "about", "release"),
         ),
     )
 

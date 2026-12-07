@@ -4,7 +4,8 @@
 
 | Version | Supported | Notes |
 | :--- | :--- | :--- |
-| 5.2.0 | :white_check_mark: | Current official release (`versionCode` 50200) |
+| 5.3.0 | :white_check_mark: | Current official release (`versionCode` 50300) |
+| 5.2.0 | :white_check_mark: | Prior stable release |
 | 5.1.5 | :white_check_mark: | Prior stable release |
 | 5.1.4 | :white_check_mark: | Prior stable release |
 | 5.1.3 | :white_check_mark: | Prior stable release |

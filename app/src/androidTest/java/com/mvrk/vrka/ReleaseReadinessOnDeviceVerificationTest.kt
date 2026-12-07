@@ -43,20 +43,20 @@ class ReleaseReadinessOnDeviceVerificationTest {
             }
         }
 
-        // On v5.2.0 (versionCode 50200), remote repository holding v5.1.4 (50104) must resolve to UpToDate
-        // It must NOT fail with "Version code downgrade rejected: 50104 < installed 50200"
+        // On v5.3.0 (versionCode 50300), remote repository holding v5.2.0 (50200) or older must resolve to UpToDate
+        // It must NOT fail with a version-code downgrade error
         if (finalState is AppUpdateCheckState.Error) {
             assertFalse(
                 "In-app update check must not fail with downgrade error: ${finalState.message}",
-                finalState.message.contains("downgrade rejected") || finalState.message.contains("50104 < installed 50200"),
+                finalState.message.contains("downgrade rejected") || finalState.message.contains("< installed 50300"),
             )
         }
         assertTrue(
-            "Expected UpToDate state for current installed release v5.2.0, got: $finalState",
+            "Expected UpToDate state for current installed release v5.3.0, got: $finalState",
             finalState is AppUpdateCheckState.UpToDate,
         )
         val upToDate = finalState as AppUpdateCheckState.UpToDate
-        assertEquals("5.2.0", upToDate.currentVersion)
+        assertEquals("5.3.0", upToDate.currentVersion)
     }
 
     @Test

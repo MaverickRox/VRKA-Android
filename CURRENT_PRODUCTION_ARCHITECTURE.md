@@ -1,9 +1,9 @@
-# VRKA Android 5.2.0 — Current Architecture
+# VRKA Android 5.3.0 — Current Architecture
 
-This document defines the architecture of **VRKA Android v5.2.0** (`versionCode 50200`, local release preparation building on `v5.1.5`). Release-specific build, cryptographic, and test evidence is recorded in [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md). Subsystem verification and device validation evidence are recorded in [DEVICE_VALIDATION.md](DEVICE_VALIDATION.md).
+This document defines the architecture of **VRKA Android v5.3.0** (`versionCode 50300`, building on `v5.2.0`). Release-specific build, cryptographic, and test evidence is recorded in [RELEASE_EVIDENCE.md](RELEASE_EVIDENCE.md). Subsystem verification and device validation evidence are recorded in [DEVICE_VALIDATION.md](DEVICE_VALIDATION.md).
 
 > [!NOTE]
-> **v5.1.3 introduced and v5.2.0 retains (with v5.1.5 Issue #23 remediation and v5.2.0 pause/resume durability) the Room/SQLite storage authority.** The v5.1.2 APK used JSON `JobStore`,
+> **v5.1.3 introduced and v5.3.0 retains (with v5.1.5 Issue #23 remediation, v5.2.0 pause/resume durability, and v5.3.0 atomic `DiagnosticStore` initialization) the Room/SQLite storage authority.** The v5.1.2 APK used JSON `JobStore`,
 > `PublicationJournal`, and `StagingCleanupStore` files. v5.1.3+ imports their data through a
 > crash-safe legacy importer and uses Room for current jobs, publication state, and cleanup
 > obligations. The migration is documented separately in
@@ -17,7 +17,7 @@ This document defines the architecture of **VRKA Android v5.2.0** (`versionCode 
 
 VRKA Android is a native Android media downloader and passive web stream discovery application built with **Jetpack Compose** and **Kotlin Coroutines**. It has no application analytics, advertising, or telemetry SDK and does not upload History, diagnostics, or queue data to an application backend. Documented update checks and user-requested media/browser traffic are described in [docs/PRIVACY_NETWORK.md](docs/PRIVACY_NETWORK.md).
 
-The 5.1.0 and 5.1.1 releases established the following core architectural pillars, retained and hardened through 5.2.0:
+The 5.1.0 and 5.1.1 releases established the following core architectural pillars, retained and hardened through 5.3.0:
 - **Primary Transfer Engine**: `yt-dlp` is the primary extraction and transfer engine for extractor downloads, playlists, subtitles on the `yt-dlp` path, and Browser Fallback transfers (`fromBrowserFallback = true` routes `DIRECT`, `HLS`, and `DASH` candidates through `yt-dlp`). An opt-in multi-connection OkHttp byte-range engine (`1`–`16` connections, default `8`) handles eligible direct user-submitted non-extractor HTTP(S) links and eligible non-Browser-Fallback resumes with GET-first range/validator checks and safe sequential fallback to `yt-dlp`.
 - **Browser Fallback Engine**: Mozilla `GeckoView` operates in a task-scoped private session to load protected pages, observe media streams, and surface interactive challenge prompts without bypassing anti-bot controls.
 - **Media Candidate Discovery**: An internal first-party `VRKA Media Detector` WebExtension passively intercepts media requests and DOM elements, passing candidates to native Kotlin via `GeckoMediaBridge`.
@@ -31,7 +31,7 @@ The 5.1.0 and 5.1.1 releases established the following core architectural pillar
 
 ## 2. Interface Localization & Multilingual Architecture
 
-VRKA Android 5.2.0 retains complete interface localization across **14 distinct languages** plus **System Default**:
+VRKA Android 5.3.0 retains complete interface localization across **14 distinct languages** plus **System Default**:
 
 | Locale Tag | Language | Native Name | Layout Direction | Resource Directory |
 |---|---|---|---|---|
