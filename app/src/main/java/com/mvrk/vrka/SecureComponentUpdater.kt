@@ -108,10 +108,41 @@ class SecureComponentUpdater(
     interface HttpTransport {
         fun fetchBytes(url: String, maxRedirects: Int = MAX_REDIRECTS): ByteArray
         fun downloadToFile(url: String, destination: File, maxRedirects: Int = MAX_REDIRECTS): String
+
+        fun fetchBytesBounded(
+            url: String,
+            maxBytes: Long,
+            maxRedirects: Int = MAX_REDIRECTS,
+        ): ByteArray {
+            val bytes = fetchBytes(url, maxRedirects)
+            if (bytes.size.toLong() > maxBytes) {
+                throw SecurityException("Response payload (${bytes.size} bytes) exceeded maximum limit of $maxBytes bytes")
+            }
+            return bytes
+        }
+
+        fun downloadToFileBounded(
+            url: String,
+            destination: File,
+            maxBytes: Long,
+            maxRedirects: Int = MAX_REDIRECTS,
+        ): String {
+            val hash = try {
+                downloadToFile(url, destination, maxRedirects)
+            } catch (t: Throwable) {
+                runCatching { destination.delete() }
+                throw t
+            }
+            if (destination.exists() && destination.length() > maxBytes) {
+                runCatching { destination.delete() }
+                throw SecurityException("Downloaded file (${destination.length()} bytes) exceeded maximum limit of $maxBytes bytes")
+            }
+            return hash
+        }
     }
 
     /**
-     * Default Android HttpURLConnection transport with strict redirect policy.
+     * Default Android HttpURLConnection transport with strict redirect policy and streaming byte caps (`SEC-03`).
      */
     open class DefaultHttpTransport : HttpTransport {
 
@@ -119,37 +150,102 @@ class SecureComponentUpdater(
             return url.openConnection() as HttpURLConnection
         }
 
-        override fun fetchBytes(url: String, maxRedirects: Int): ByteArray {
-            val stream = openConnectionWithRedirects(url, maxRedirects)
-            return stream.use { input ->
-                val buffer = ByteArrayOutputStream()
-                val data = ByteArray(8192)
-                var nRead: Int
-                while (input.read(data, 0, data.size).also { nRead = it } != -1) {
-                    buffer.write(data, 0, nRead)
+        override fun fetchBytes(url: String, maxRedirects: Int): ByteArray =
+            fetchBytesBounded(url, MAX_MANIFEST_BYTES, maxRedirects)
+
+        override fun downloadToFile(url: String, destination: File, maxRedirects: Int): String =
+            downloadToFileBounded(url, destination, MAX_YTDLP_BINARY_BYTES, maxRedirects)
+
+        override fun fetchBytesBounded(url: String, maxBytes: Long, maxRedirects: Int): ByteArray {
+            val conn = openConnectedUrlWithRedirects(url, maxRedirects)
+            try {
+                val declaredLength = parseDeclaredContentLength(conn)
+                if (declaredLength > maxBytes) {
+                    throw SecurityException(
+                        "Declared Content-Length ($declaredLength bytes) exceeds maximum limit of $maxBytes bytes",
+                    )
                 }
-                buffer.toByteArray()
+                return conn.inputStream.use { input ->
+                    val buffer = ByteArrayOutputStream()
+                    val data = ByteArray(8192)
+                    var totalRead = 0L
+                    while (true) {
+                        val nRead = input.read(data, 0, data.size)
+                        if (nRead == -1) break
+                        if (totalRead + nRead > maxBytes) {
+                            throw SecurityException("Streaming response exceeded maximum limit of $maxBytes bytes")
+                        }
+                        buffer.write(data, 0, nRead)
+                        totalRead += nRead
+                    }
+                    buffer.toByteArray()
+                }
+            } finally {
+                runCatching { conn.disconnect() }
             }
         }
 
-        override fun downloadToFile(url: String, destination: File, maxRedirects: Int): String {
+        override fun downloadToFileBounded(
+            url: String,
+            destination: File,
+            maxBytes: Long,
+            maxRedirects: Int,
+        ): String {
             val digest = MessageDigest.getInstance("SHA-256")
-            val stream = openConnectionWithRedirects(url, maxRedirects)
-            stream.use { input ->
-                FileOutputStream(destination).use { output ->
-                    val data = ByteArray(8192)
-                    var nRead: Int
-                    while (input.read(data, 0, data.size).also { nRead = it } != -1) {
-                        digest.update(data, 0, nRead)
-                        output.write(data, 0, nRead)
-                    }
-                    output.flush()
+            val conn = openConnectedUrlWithRedirects(url, maxRedirects)
+            try {
+                val declaredLength = parseDeclaredContentLength(conn)
+                if (declaredLength > maxBytes) {
+                    throw SecurityException(
+                        "Declared Content-Length ($declaredLength bytes) exceeds maximum limit of $maxBytes bytes",
+                    )
                 }
+                val parentRoot = destination.parentFile
+                    ?: throw IOException("Destination file has no parent directory: ${destination.path}")
+                runCatching { if (destination.exists()) destination.delete() }
+                var completed = false
+                try {
+                    conn.inputStream.use { input ->
+                        PathGuards.openPrivateFileExclusive(parentRoot, destination).use { output ->
+                            val data = ByteArray(8192)
+                            var totalRead = 0L
+                            while (true) {
+                                val nRead = input.read(data, 0, data.size)
+                                if (nRead == -1) break
+                                if (totalRead + nRead > maxBytes) {
+                                    throw SecurityException("Downloaded stream exceeded maximum limit of $maxBytes bytes")
+                                }
+                                digest.update(data, 0, nRead)
+                                output.write(data, 0, nRead)
+                                totalRead += nRead
+                            }
+                            output.flush()
+                        }
+                    }
+                    completed = true
+                } finally {
+                    if (!completed) {
+                        runCatching { destination.delete() }
+                    }
+                }
+                return Hex.toHexString(digest.digest()).lowercase()
+            } finally {
+                runCatching { conn.disconnect() }
             }
-            return Hex.toHexString(digest.digest()).lowercase()
+        }
+
+        private fun parseDeclaredContentLength(conn: HttpURLConnection): Long {
+            val headerVal = runCatching { conn.getHeaderField("Content-Length")?.trim()?.toLongOrNull() }.getOrNull()
+            if (headerVal != null && headerVal >= 0L) return headerVal
+            return conn.contentLengthLong
         }
 
         internal fun openConnectionWithRedirects(initialUrl: String, maxRedirects: Int): InputStream {
+            val conn = openConnectedUrlWithRedirects(initialUrl, maxRedirects)
+            return conn.inputStream
+        }
+
+        internal fun openConnectedUrlWithRedirects(initialUrl: String, maxRedirects: Int): HttpURLConnection {
             var currentUrl = initialUrl
             var redirectsRemaining = maxRedirects
 
@@ -173,7 +269,10 @@ class SecureComponentUpdater(
                 val status = conn.responseCode
                 if (status in 300..399) {
                     val location = conn.getHeaderField("Location")
-                        ?: throw IOException("HTTP redirect without Location header")
+                        ?: run {
+                            conn.disconnect()
+                            throw IOException("HTTP redirect without Location header")
+                        }
                     conn.disconnect()
 
                     val nextUrl = if (location.startsWith("http://") || location.startsWith("https://")) {
@@ -195,7 +294,7 @@ class SecureComponentUpdater(
                     currentUrl = nextUrl
                     redirectsRemaining--
                 } else if (status in 200..299) {
-                    return conn.inputStream
+                    return conn
                 } else {
                     conn.disconnect()
                     throw IOException("HTTP error $status from $currentUrl")
@@ -217,7 +316,7 @@ class SecureComponentUpdater(
             UpdatePreference.STABLE -> REPO_STABLE
         }
         val apiUrl = "https://api.github.com/repos/$repo/releases/latest"
-        val jsonBytes = transport.fetchBytes(apiUrl)
+        val jsonBytes = transport.fetchBytesBounded(apiUrl, MAX_MANIFEST_BYTES)
         val jsonStr = jsonBytes.toString(Charsets.UTF_8)
         val tag = Regex(""""tag_name"\s*:\s*"v?([^"]+)"""").find(jsonStr)?.groupValues?.get(1)?.trim()
             ?: runCatching {
@@ -252,12 +351,12 @@ class SecureComponentUpdater(
             val binaryUrl = "$baseUrl/$ASSET_BINARY"
 
             logI(TAG, "Fetching and verifying manifest for $repo@$cleanTag...")
-            val manifestBytes = transport.fetchBytes(manifestUrl)
-            val signatureBytes = transport.fetchBytes(signatureUrl)
+            val manifestBytes = transport.fetchBytesBounded(manifestUrl, MAX_MANIFEST_BYTES)
+            val signatureBytes = transport.fetchBytesBounded(signatureUrl, MAX_SIGNATURE_BYTES)
 
             // Step 1: OpenPGP detached signature verification
             val trustedKey = loadPinnedPublicKey()
-            val sigValid = verifyManifestSignature(manifestBytes, signatureBytes, trustedKey)
+            val sigValid = verifyManifestSignature(manifestBytes, signatureBytes, trustedKey, clock())
             if (!sigValid) {
                 throw SecurityException("OpenPGP signature verification failed for $ASSET_MANIFEST")
             }
@@ -286,7 +385,7 @@ class SecureComponentUpdater(
 
             try {
                 logI(TAG, "Downloading $ASSET_BINARY...")
-                val actualHash = transport.downloadToFile(binaryUrl, downloadTmp)
+                val actualHash = transport.downloadToFileBounded(binaryUrl, downloadTmp, MAX_YTDLP_BINARY_BYTES)
                 if (!actualHash.equals(expectedHash, ignoreCase = true)) {
                     fileOperations.delete(downloadTmp)
                     throw SecurityException("SHA-256 mismatch for $ASSET_BINARY: expected $expectedHash, got $actualHash")
@@ -324,29 +423,24 @@ class SecureComponentUpdater(
                 fileOperations.sync(targetFile)
                 runCatching { targetFile.setExecutable(true, false) }
 
-                // Step 5: Post-update execution verification
+                // Step 5: Post-update execution verification (fail-closed per SEC-04: never substitute cleanTag!)
                 logI(TAG, "Executing post-update verification...")
-                val postVersion = if (customValidator != null) {
+                val rawExecutedVersion = if (customValidator != null) {
                     customValidator.invoke()
                 } else {
-                    val executedVer = runCatching {
+                    runCatching {
                         val req = com.yausername.youtubedl_android.YoutubeDLRequest(emptyList())
                         req.addOption("--version")
                         val resp = YoutubeDL.getInstance().execute(req)
-                        resp.out.trim().lines().firstOrNull()?.removePrefix("yt-dlp ")?.trim()
+                        if (resp.exitCode != 0) null else parseExecutedVersionOutput(resp.out)
                     }.getOrNull()
-
-                    if (!executedVer.isNullOrBlank()) {
-                        executedVer
-                    } else if (fileOperations.exists(targetFile) && fileOperations.length(targetFile) > 0) {
-                        cleanTag
-                    } else {
-                        null
-                    }
                 }
+                val postVersion = rawExecutedVersion
+                    ?.trim()
+                    ?.takeIf { VALID_TAG_REGEX.matches(it) && it == cleanTag }
 
                 if (postVersion.isNullOrBlank()) {
-                    logE(TAG, "Post-update verification returned null/empty version; rolling back...")
+                    logE(TAG, "Post-update verification failed or version mismatch (got '$rawExecutedVersion', expected '$cleanTag'); rolling back...")
                     if (fileOperations.exists(backupTmp)) {
                         fileOperations.moveReplace(backupTmp, targetFile)
                         fileOperations.sync(targetFile)
@@ -520,7 +614,7 @@ class SecureComponentUpdater(
             var replacedActiveXpi = false
             try {
                 logI(TAG, "Downloading extension update for $componentId v$cleanCandidate from $downloadUrl...")
-                val actualHash = transport.downloadToFile(downloadUrl, downloadTmp)
+                val actualHash = transport.downloadToFileBounded(downloadUrl, downloadTmp, MAX_XPI_BYTES)
 
                 val targetSha = approvedSha256 ?: normalizedExpectedSha
                 if (!actualHash.equals(targetSha, ignoreCase = true)) {
@@ -697,10 +791,24 @@ class SecureComponentUpdater(
 
         val VALID_TAG_REGEX = Regex("""^[0-9]{4}\.[0-9]{2}\.[0-9]{2}(\.[0-9]+)?$""")
 
+        const val MAX_SIGNATURE_BYTES = 64L * 1024L
+        const val MAX_MANIFEST_BYTES = 1024L * 1024L
+        const val MAX_YTDLP_BINARY_BYTES = 64L * 1024L * 1024L
+        const val MAX_XPI_BYTES = 32L * 1024L * 1024L
+
         private const val CONNECT_TIMEOUT_MS = 10_000
         private const val READ_TIMEOUT_MS = 20_000
         private const val MAX_REDIRECTS = 5
         private const val TAG = "VRKA-SecureUpdater"
+
+        internal fun parseExecutedVersionOutput(stdout: String?): String? {
+            val firstLine = stdout
+                ?.lineSequence()
+                ?.map { it.trim() }
+                ?.firstOrNull { it.isNotEmpty() }
+                ?: return null
+            return firstLine.removePrefix("yt-dlp ").trim().takeIf { VALID_TAG_REGEX.matches(it) }
+        }
 
         private fun logI(tag: String, msg: String) {
             runCatching { Log.i(tag, msg) }
@@ -768,53 +876,14 @@ class SecureComponentUpdater(
             dataBytes: ByteArray,
             signatureBytes: ByteArray,
             publicKey: PGPPublicKey,
-        ): Boolean {
-            val provider = ensureBouncyCastleProvider()
-            val pgpFact = PGPObjectFactory(
-                PGPUtil.getDecoderStream(signatureBytes.inputStream()),
-                JcaKeyFingerprintCalculator().setProvider(provider),
-            )
-
-            val obj = pgpFact.nextObject() ?: throw IllegalArgumentException("Empty OpenPGP signature packet")
-            val sigList = when (obj) {
-                is PGPSignatureList -> obj
-                is PGPCompressedData -> {
-                    val compFact = PGPObjectFactory(obj.dataStream, JcaKeyFingerprintCalculator().setProvider(provider))
-                    compFact.nextObject() as? PGPSignatureList
-                        ?: throw IllegalArgumentException("Compressed packet does not contain signature list")
-                }
-                else -> throw IllegalArgumentException("Unsupported OpenPGP object: ${obj.javaClass.name}")
-            }
-
-            if (sigList.isEmpty) {
-                throw IllegalArgumentException("Empty signature list in OpenPGP packet")
-            }
-
-            val signature = sigList.get(0)
-            if (signature.keyID != publicKey.keyID) {
-                throw SecurityException(
-                    "Signature key ID 0x${java.lang.Long.toHexString(signature.keyID)} does not match trusted key ID 0x${java.lang.Long.toHexString(publicKey.keyID)}"
-                )
-            }
-
-            // Verify Issuer Fingerprint subpacket if present (RFC 4880bis / RFC 9580)
-            val issuerFpSubpacket = signature.hashedSubPackets?.issuerFingerprint
-                ?: signature.unhashedSubPackets?.issuerFingerprint
-            if (issuerFpSubpacket != null) {
-                val subpacketFp = Hex.toHexString(issuerFpSubpacket.fingerprint).uppercase()
-                val trustedFp = Hex.toHexString(publicKey.fingerprint).uppercase()
-                if (subpacketFp != trustedFp) {
-                    throw SecurityException(
-                        "Signature issuer fingerprint ($subpacketFp) does not match trusted key fingerprint ($trustedFp)"
-                    )
-                }
-            }
-
-            val verifierProvider = JcaPGPContentVerifierBuilderProvider().setProvider(provider)
-            signature.init(verifierProvider, publicKey)
-            signature.update(dataBytes)
-            return signature.verify()
-        }
+            currentTimeMillis: Long = System.currentTimeMillis(),
+        ): Boolean = com.mvrk.vrka.update.security.OpenPgpDetachedVerifier.verify(
+            dataBytes = dataBytes,
+            signatureBytes = signatureBytes,
+            publicKey = publicKey,
+            currentTimeMillis = currentTimeMillis,
+            throwOnVerificationMismatch = false,
+        )
 
         /**
          * Extracts the SHA-256 hash for [targetAsset] from a standard GNU coreutils checksum manifest.

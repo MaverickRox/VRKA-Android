@@ -130,41 +130,46 @@ internal object PathGuards {
         if (Files.isSymbolicLink(targetFile.toPath())) {
             throw SecurityException("Symbolic-link target rejected: ${targetFile.name}")
         }
-        try {
-            val osClass = Class.forName("android.system.Os")
-            val constantsClass = Class.forName("android.system.OsConstants")
-            val oWronly = constantsClass.getField("O_WRONLY").getInt(null)
-            val oCreat = constantsClass.getField("O_CREAT").getInt(null)
-            val oExcl = constantsClass.getField("O_EXCL").getInt(null)
-            val oNofollow = constantsClass.getField("O_NOFOLLOW").getInt(null)
-            val openMethod = osClass.getMethod(
-                "open",
-                String::class.java,
-                Int::class.javaPrimitiveType,
-                Int::class.javaPrimitiveType,
-            )
-            val fdObj = openMethod.invoke(
-                null,
-                targetFile.absolutePath,
-                oWronly or oCreat or oExcl or oNofollow,
-                0b110_000_000, // 0600 owner read/write only
-            ) as java.io.FileDescriptor
-            return FileOutputStream(fdObj)
-        } catch (t: Throwable) {
-            val unwrapped = (t as? java.lang.reflect.InvocationTargetException)?.targetException ?: t
-            if (unwrapped is java.io.IOException || unwrapped is SecurityException) {
-                throw SecurityException("Exclusive no-follow file creation failed for ${targetFile.name}", unwrapped)
+        val useAndroidOs = !android.os.Build.FINGERPRINT.equals("robolectric", ignoreCase = true)
+        if (useAndroidOs) {
+            try {
+                val osClass = Class.forName("android.system.Os")
+                val constantsClass = Class.forName("android.system.OsConstants")
+                val oWronly = constantsClass.getField("O_WRONLY").getInt(null)
+                val oCreat = constantsClass.getField("O_CREAT").getInt(null)
+                val oExcl = constantsClass.getField("O_EXCL").getInt(null)
+                val oNofollow = constantsClass.getField("O_NOFOLLOW").getInt(null)
+                val openMethod = osClass.getMethod(
+                    "open",
+                    String::class.java,
+                    Int::class.javaPrimitiveType,
+                    Int::class.javaPrimitiveType,
+                )
+                val fdObj = openMethod.invoke(
+                    null,
+                    targetFile.absolutePath,
+                    oWronly or oCreat or oExcl or oNofollow,
+                    0b110_000_000, // 0600 owner read/write only
+                ) as? java.io.FileDescriptor
+                if (fdObj != null && fdObj.valid()) {
+                    return FileOutputStream(fdObj)
+                }
+            } catch (t: Throwable) {
+                val unwrapped = (t as? java.lang.reflect.InvocationTargetException)?.targetException ?: t
+                if (unwrapped is java.io.IOException || unwrapped is SecurityException) {
+                    throw SecurityException("Exclusive no-follow file creation failed for ${targetFile.name}", unwrapped)
+                }
+                if (unwrapped.javaClass.name == "android.system.ErrnoException") {
+                    throw SecurityException("Exclusive no-follow file creation failed for ${targetFile.name}", unwrapped)
+                }
             }
-            if (unwrapped.javaClass.name == "android.system.ErrnoException") {
-                throw SecurityException("Exclusive no-follow file creation failed for ${targetFile.name}", unwrapped)
-            }
-            // JVM fallback (unit tests where android.system.Os is not active)
-            return Files.newOutputStream(
-                targetFile.toPath(),
-                StandardOpenOption.CREATE_NEW,
-                StandardOpenOption.WRITE,
-                LinkOption.NOFOLLOW_LINKS,
-            )
         }
+        // Fallback / JVM path (API 26+ java.nio atomic CREATE_NEW + NOFOLLOW_LINKS)
+        return Files.newOutputStream(
+            targetFile.toPath(),
+            StandardOpenOption.CREATE_NEW,
+            StandardOpenOption.WRITE,
+            LinkOption.NOFOLLOW_LINKS,
+        )
     }
 }

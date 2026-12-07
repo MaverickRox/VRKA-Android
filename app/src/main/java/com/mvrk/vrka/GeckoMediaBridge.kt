@@ -92,11 +92,12 @@ class GeckoMediaBridge : WebExtension.MessageDelegate, WebExtension.PortDelegate
             val type = json.optString("type")
             if (type == "CHALLENGE_DETECTED") {
                 val challengeObj = json.optJSONObject("challenge") ?: json
-                val challengeUrl = challengeObj.optString("url").trim()
+                val challengeUrl = sanitizeUrlField(challengeObj.optString("url"))
                 val tabId = challengeObj.optInt("tabId", -1)
                 val statusCode = challengeObj.optInt("statusCode", 0)
-                val reason = challengeObj.optString("reason", "challenge_detected")
-                if (challengeUrl.isNotEmpty() && !CustomCommandPolicy.isHttpUrl(challengeUrl)) return
+                val reason = sanitizeTextField(challengeObj.optString("reason", "challenge_detected"), MAX_REASON_CHARS)
+                    .ifBlank { "challenge_detected" }
+                if (challengeObj.optString("url").isNotBlank() && challengeUrl.isEmpty()) return
                 _challengeSignal.value = ChallengeSignal(
                     url = challengeUrl,
                     tabId = tabId,
@@ -108,14 +109,14 @@ class GeckoMediaBridge : WebExtension.MessageDelegate, WebExtension.PortDelegate
             if (type == "MEDIA_DETECTED") {
                 val candidateObj = json.optJSONObject("candidate") ?: return
                 val url = candidateObj.optString("url").trim()
-                if (!CustomCommandPolicy.isHttpUrl(url)) return
+                if (url.length > MAX_URL_LENGTH || !CustomCommandPolicy.isHttpUrl(url)) return
 
-                val pageUrl = candidateObj.optString("pageUrl")
-                val title = candidateObj.optString("title")
-                val kind = candidateObj.optString("kind", "Video")
-                val resolution = candidateObj.optString("resolution")
-                val mimeType = candidateObj.optString("mimeType")
-                val source = candidateObj.optString("source", "network")
+                val pageUrl = sanitizeUrlField(candidateObj.optString("pageUrl"))
+                val title = sanitizeTextField(candidateObj.optString("title"), MAX_TITLE_CHARS)
+                val kind = sanitizeTextField(candidateObj.optString("kind", "Video"), MAX_KIND_CHARS).ifBlank { "Video" }
+                val resolution = sanitizeTextField(candidateObj.optString("resolution"), MAX_RESOLUTION_CHARS)
+                val mimeType = sanitizeTextField(candidateObj.optString("mimeType"), MAX_MIME_CHARS)
+                val source = sanitizeTextField(candidateObj.optString("source", "network"), MAX_SOURCE_CHARS).ifBlank { "network" }
                 val nuisanceScore = candidateObj.optInt("nuisanceScore", 0)
                 val isNuisance = nuisanceScore > 0
                 val userStarted = if (candidateObj.has("userStarted")) {
@@ -194,12 +195,31 @@ class GeckoMediaBridge : WebExtension.MessageDelegate, WebExtension.PortDelegate
                 Log.i(TAG, "Discovered media candidate: ${candidate.kind} (userStarted=$userStarted, primary=$primaryPlayer, host=$host)")
 
                 synchronized(seenUrls) {
+                    val isNewUrl = seenUrls.add(url)
+                    if (seenUrls.size > MAX_SEEN_URLS) {
+                        seenUrls.iterator().let { if (it.hasNext()) { it.next(); it.remove() } }
+                    }
                     val currentList = _candidates.value
                     val existingIndex = currentList.indexOfFirst { it.url == url }
+                    if (!isNewUrl && existingIndex >= 0) {
+                        val existing = currentList[existingIndex]
+                        if (existing.title == candidate.title &&
+                            existing.mimeType == candidate.mimeType &&
+                            existing.resolution == candidate.resolution &&
+                            existing.userStarted == (candidate.userStarted || existing.userStarted) &&
+                            existing.headers == (existing.headers + candidate.headers)
+                        ) {
+                            return
+                        }
+                    }
                     val updatedCandidate = if (existingIndex >= 0) {
                         val existing = currentList[existingIndex]
                         candidate.copy(
                             id = UUID.randomUUID().toString(),
+                            pageUrl = pageUrl.ifBlank { existing.pageUrl },
+                            title = title.ifBlank { existing.title },
+                            mimeType = mimeType.ifBlank { existing.mimeType },
+                            resolution = resolution.ifBlank { existing.resolution },
                             userStarted = userStarted || existing.userStarted,
                             primaryPlayer = primaryPlayer || existing.primaryPlayer,
                             playing = playing ?: existing.playing,
@@ -207,7 +227,7 @@ class GeckoMediaBridge : WebExtension.MessageDelegate, WebExtension.PortDelegate
                             height = height ?: existing.height,
                             durationSeconds = durationSeconds ?: existing.durationSeconds,
                             nuisanceScore = maxOf(nuisanceScore, existing.nuisanceScore),
-                            headers = existing.headers + headersMap,
+                            headers = HeaderValidation.sanitizeHeaders(existing.headers + headersMap),
                             withheldHeaderCount = maxOf(withheldHeaderCount, existing.withheldHeaderCount),
                         )
                     } else {
@@ -241,6 +261,35 @@ class GeckoMediaBridge : WebExtension.MessageDelegate, WebExtension.PortDelegate
     companion object {
         private const val TAG = "VRKA-MediaBridge"
         internal const val EXPECTED_NATIVE_APP = "browser"
+        const val MAX_URL_LENGTH = 8 * 1024
+        const val MAX_TITLE_CHARS = 512
+        const val MAX_KIND_CHARS = 32
+        const val MAX_RESOLUTION_CHARS = 32
+        const val MAX_MIME_CHARS = 128
+        const val MAX_SOURCE_CHARS = 32
+        private const val MAX_REASON_CHARS = 128
+        private const val MAX_SEEN_URLS = 500
+
+        internal fun sanitizeTextField(raw: String, maxChars: Int): String {
+            if (raw.isEmpty() || maxChars <= 0) return ""
+            val sb = StringBuilder(minOf(raw.length, maxChars))
+            for (ch in raw) {
+                if (sb.length >= maxChars) break
+                val code = ch.code
+                val isLineBreak = ch == '\r' || ch == '\n' || ch == '\t'
+                val isProhibitedControl = (code in 0x00..0x1F && !isLineBreak) || code == 0x7F || code in 0x80..0x9F
+                if (isProhibitedControl) continue
+                sb.append(if (isLineBreak) ' ' else ch)
+            }
+            return sb.toString().trim().take(maxChars)
+        }
+
+        internal fun sanitizeUrlField(raw: String): String {
+            if (raw.length > MAX_URL_LENGTH) return ""
+            val cleaned = sanitizeTextField(raw, MAX_URL_LENGTH)
+            if (cleaned.isEmpty() || cleaned.length > MAX_URL_LENGTH) return ""
+            return if (CustomCommandPolicy.isHttpUrl(cleaned)) cleaned else ""
+        }
     }
 }
 

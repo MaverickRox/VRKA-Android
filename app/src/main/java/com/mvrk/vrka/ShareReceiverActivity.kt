@@ -81,22 +81,13 @@ class ShareReceiverActivity : ComponentActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
-        if (intent == null) return
-        val sharedText = intent.getStringExtra(Intent.EXTRA_TEXT)
-        val rawText = when (intent.action) {
-            Intent.ACTION_SEND -> sharedText
-            Intent.ACTION_VIEW -> intent.dataString
-            else -> null
-        }
-        val extracted = ShareLinkValidator.extract(rawText)
-        if (extracted == null || !ShareLinkValidator.isValid(extracted)) {
-            return
-        }
-        val fingerprint = ShareIntentTracker.fingerprint(intent.action, intent.dataString, sharedText)
+        val extracted = extractValidatedUrl(intent) ?: return
+        val sharedText = intent?.getStringExtra(Intent.EXTRA_TEXT)
+        val fingerprint = ShareIntentTracker.fingerprint(intent?.action, intent?.dataString, sharedText)
         if (!shareTracker.accept(fingerprint, System.currentTimeMillis())) return
 
         sharedLink = SharedLinkRequest(url = extracted, id = UUID.randomUUID().toString())
-        intent.removeExtra(Intent.EXTRA_TEXT)
+        intent?.removeExtra(Intent.EXTRA_TEXT)
     }
 
     private fun restorePendingShare(savedInstanceState: Bundle?) {
@@ -266,5 +257,22 @@ class ShareReceiverActivity : ComponentActivity() {
 
         // Process-wide so two quick deliveries from the sharesheet stay one logical request.
         private val shareTracker = ShareIntentTracker()
+
+        internal fun extractValidatedUrl(intent: Intent?): String? {
+            if (intent == null) return null
+            val rawText = when (intent.action) {
+                Intent.ACTION_SEND -> {
+                    val mime = intent.type
+                    if (mime != null && !mime.startsWith("text/plain", ignoreCase = true)) return null
+                    intent.getStringExtra(Intent.EXTRA_TEXT)
+                }
+                Intent.ACTION_VIEW -> intent.dataString
+                else -> null
+            }
+            val extracted = ShareLinkValidator.extract(rawText) ?: return null
+            if (!ShareLinkValidator.isValid(extracted)) return null
+            if (runCatching { NetworkTargetPolicy.validateUrlSyntax(extracted) }.isFailure) return null
+            return extracted
+        }
     }
 }

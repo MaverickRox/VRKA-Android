@@ -124,8 +124,11 @@ class AppUpdateDownloadWorker(
                 try {
                     when (val responseCode = connection.responseCode) {
                         HttpURLConnection.HTTP_OK -> {
+                            runCatching { if (tempFile.exists()) tempFile.delete() }
+                            val tempParent = tempFile.parentFile
+                                ?: throw IOException("Temporary APK directory missing")
                             connection.inputStream.use { input ->
-                                FileOutputStream(tempFile, false).use { output ->
+                                com.mvrk.vrka.PathGuards.openPrivateFileExclusive(tempParent, tempFile).use { output ->
                                     val buffer = ByteArray(BUFFER_SIZE)
                                     var downloadedBytes = 0L
                                     while (true) {
@@ -177,7 +180,8 @@ class AppUpdateDownloadWorker(
                                             }
                                         }
                                     }
-                                    output.fd.sync()
+                                    output.flush()
+                                    (output as? FileOutputStream)?.fd?.sync()
                                 }
                             }
 

@@ -109,7 +109,7 @@ class SecureComponentUpdaterTest {
     private fun signData(
         data: ByteArray,
         secKey: org.bouncycastle.openpgp.PGPSecretKey,
-        setValidIssuerFp: Boolean = false,
+        setValidIssuerFp: Boolean = true,
         forgedIssuerFp: ByteArray? = null,
     ): ByteArray {
         val privKey = secKey.extractPrivateKey(
@@ -123,14 +123,14 @@ class SecureComponentUpdaterTest {
         )
         sigGen.init(org.bouncycastle.openpgp.PGPSignature.BINARY_DOCUMENT, privKey)
 
-        if (setValidIssuerFp) {
-            val subGen = org.bouncycastle.openpgp.PGPSignatureSubpacketGenerator()
-            subGen.setIssuerFingerprint(false, secKey.publicKey)
-            sigGen.setHashedSubpackets(subGen.generate())
-        } else if (forgedIssuerFp != null) {
+        if (forgedIssuerFp != null) {
             val subGen = org.bouncycastle.openpgp.PGPSignatureSubpacketGenerator()
             val ifp = org.bouncycastle.bcpg.sig.IssuerFingerprint(false, 4, forgedIssuerFp)
             subGen.addCustomSubpacket(ifp)
+            sigGen.setHashedSubpackets(subGen.generate())
+        } else if (setValidIssuerFp) {
+            val subGen = org.bouncycastle.openpgp.PGPSignatureSubpacketGenerator()
+            subGen.setIssuerFingerprint(false, secKey.publicKey)
             sigGen.setHashedSubpackets(subGen.generate())
         }
 
