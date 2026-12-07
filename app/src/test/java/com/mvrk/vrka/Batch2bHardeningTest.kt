@@ -308,6 +308,60 @@ class Batch2bHardeningTest {
         assertNull(ShareReceiverActivity.extractValidatedUrl(loopbackIntent))
     }
 
+    @Test
+    fun sec15_1_geckoMediaBridgeDeduplicatesEvictsBoundsAndResetsConcurrently() {
+        val bridge = GeckoMediaBridge()
+        val sender = fakeTrustedSender()
+
+        // 1) Duplicate arrival with richer title updates existing entry without growing list.
+        bridge.onMessage(
+            "browser",
+            JSONObject().put("type", "MEDIA_DETECTED").put(
+                "candidate",
+                JSONObject().put("url", "https://cdn.example.test/enrich.mp4").put("title", ""),
+            ),
+            sender,
+        )
+        bridge.onMessage(
+            "browser",
+            JSONObject().put("type", "MEDIA_DETECTED").put(
+                "candidate",
+                JSONObject().put("url", "https://cdn.example.test/enrich.mp4").put("title", "Enriched Title"),
+            ),
+            sender,
+        )
+        assertEquals(1, bridge.candidates.value.size)
+        assertEquals("Enriched Title", bridge.candidates.value.single().title)
+
+        // 2) Session reset clears both candidates and seenUrls.
+        bridge.clear()
+        assertTrue(bridge.candidates.value.isEmpty())
+
+        // 3) Parallel callbacks stay bounded at MAX_SEEN_URLS (500) and _candidates takeLast(50).
+        val workers = (0 until 8).map { worker ->
+            Thread {
+                for (i in 0 until 80) {
+                    val idx = worker * 80 + i
+                    bridge.onMessage(
+                        "browser",
+                        JSONObject().put("type", "MEDIA_DETECTED").put(
+                            "candidate",
+                            JSONObject().put("url", "https://cdn.example.test/seg_$idx.mp4").put("title", "Seg $idx"),
+                        ),
+                        sender,
+                    )
+                }
+            }
+        }
+        workers.forEach { it.start() }
+        workers.forEach { it.join() }
+
+        val seenUrlsField = GeckoMediaBridge::class.java.getDeclaredField("seenUrls").apply { isAccessible = true }
+        val seenSize = (seenUrlsField.get(bridge) as Set<*>).size
+        assertEquals(500, seenSize)
+        assertEquals(50, bridge.candidates.value.size)
+    }
+
     private fun allocateMetaData(
         requiredPermissions: Array<String>,
         requiredOrigins: Array<String>,

@@ -58,6 +58,11 @@ class SupplyChainPolicyTest {
         assertTrue(metadataText.contains("<sha256 value="))
         assertFalse("Verification metadata must not bypass keys", metadataText.contains("<ignored-keys"))
         assertFalse("Verification metadata must not bypass via trusted-key wildcards", metadataText.contains("<trusted-key"))
+        assertFalse("Verification metadata must not bypass artifacts broadly", metadataText.contains("<trusted-artifacts"))
+        assertTrue(
+            "DEPENDENCY_MANAGEMENT.md must document verification metadata signature posture",
+            text("docs/DEPENDENCY_MANAGEMENT.md").contains("<verify-signatures>"),
+        )
         assertFalse("Verification metadata must not reference mavenLocal", metadataText.lowercase().contains("mavenlocal"))
         assertFalse("Lockfile must not reference mavenLocal", lockText.lowercase().contains("mavenlocal"))
 

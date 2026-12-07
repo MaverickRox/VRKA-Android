@@ -249,8 +249,8 @@ class GeckoMediaBridge : WebExtension.MessageDelegate, WebExtension.PortDelegate
     fun clear() {
         synchronized(seenUrls) {
             seenUrls.clear()
+            _candidates.value = emptyList()
         }
-        _candidates.value = emptyList()
         _challengeSignal.value = null
     }
 
