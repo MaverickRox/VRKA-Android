@@ -444,4 +444,53 @@ class DiagnosticStoreTest {
         assertFalse("Startup load must delete legacy resume_events.json.tmp", legacyTmp.exists())
         assertTrue(store.entries.value.isEmpty())
     }
+
+    @Test
+    fun recordsInMissingDirectorySurviveSequentialWritesAndReload() = runBlocking {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        val nonExistentDir = File(tempFolder.root, "nested-missing-diag-dir")
+        assertFalse(nonExistentDir.exists())
+
+        val store = DiagnosticStore(nonExistentDir, scope)
+        store.record(
+            DiagnosticEntry(
+                id = "first-entry",
+                timestamp = 1000L,
+                jobId = "job-1",
+                title = "Job 1",
+                stage = "Browser Fallback",
+                failureCategory = "CLOUDFLARE",
+                summary = "Cloudflare verification",
+                detail = "challenge",
+                url = "https://example.com/watch?v=1",
+                quality = "1080p",
+                acquisitionMethod = DiagnosticStore.BROWSER_FALLBACK_METHOD,
+            ),
+        )
+        store.record(
+            DiagnosticEntry(
+                id = "second-entry",
+                timestamp = 2000L,
+                jobId = "preflight-job-1",
+                title = "Preflight",
+                stage = "Size preflight",
+                failureCategory = "SIZE_UNAVAILABLE",
+                summary = "Size unavailable",
+                detail = "",
+                url = "https://example.com/watch?v=1",
+                quality = "1080p",
+                acquisitionMethod = "Native yt-dlp",
+            ),
+        )
+
+        assertTrue("saveToDisk must create missing directory", nonExistentDir.exists())
+        assertEquals(listOf("second-entry", "first-entry"), store.entries.value.map { it.id })
+
+        val reloaded = DiagnosticStore(nonExistentDir, scope)
+        val deadline = System.currentTimeMillis() + 3_000L
+        while (reloaded.entries.value.size < 2 && System.currentTimeMillis() < deadline) {
+            kotlinx.coroutines.delay(25)
+        }
+        assertEquals(setOf("first-entry", "second-entry"), reloaded.entries.value.map { it.id }.toSet())
+    }
 }
