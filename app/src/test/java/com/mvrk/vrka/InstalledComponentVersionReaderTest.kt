@@ -124,7 +124,7 @@ class InstalledComponentVersionReaderTest {
             InstalledComponentVersionReader.readExtensionVersion(stream)
         }
         assertNotNull("Bundled uBlock manifest must declare a version", version)
-        assertEquals("1.74.0", version)
+        assertEquals("1.77.4", version)
     }
 }
 

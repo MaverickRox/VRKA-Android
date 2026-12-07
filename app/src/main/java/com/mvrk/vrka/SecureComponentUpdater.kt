@@ -564,7 +564,7 @@ class SecureComponentUpdater(
                 throw IllegalArgumentException("Empty candidate version for $componentId")
             }
 
-            // Monotonic floor: candidate version must be >= BUNDLED_UBLOCK_VERSION ("1.74.0")
+            // Monotonic floor: candidate version must be >= BUNDLED_UBLOCK_VERSION ("1.77.4")
             if (componentId == ComponentUpdateManager.ID_UBLOCK) {
                 if (ComponentUpdateManager.isNewerVersion(BUNDLED_UBLOCK_VERSION, cleanCandidate)) {
                     throw SecurityException(
@@ -712,8 +712,8 @@ class SecureComponentUpdater(
         const val PINNED_PRIMARY_KEY_FINGERPRINT = "AC0CBBE6848D6A873464AF4E57CF65933B5A7581"
 
         const val UBLOCK_EXTENSION_ID = "uBlock0@raymondhill.net"
-        const val BUNDLED_UBLOCK_VERSION = "1.74.0"
-        const val BUNDLED_UBLOCK_SHA256 = "175756d74468c9ba45863f7fc333d3be670f82d5b066314e915814dd547d1652"
+        const val BUNDLED_UBLOCK_VERSION = "1.77.4"
+        const val BUNDLED_UBLOCK_SHA256 = "5ffd52b863d5a02a639423e90252f7a7f8866c5599e360970f4d1f69dfc4b74a"
         const val AMO_SIGNING_CA1_CERT_SHA256 = "16761bc97f84d14efb888f36fc923a971865ae001c9288fc4fa47212955bf4a2"
         const val AMO_SIGNING_CA1_SPKI_SHA256 = "3d1feedd4396c58f0a063bb6900877dd5a68835fb8fa291bd8accb52a4f80d04"
         const val AMO_SIGNING_CA2_SPKI_SHA256 = "2b2586df6de3d0382ceb8fbe7d5bbca23f069e29547d2f3426e7cfda7cf8b9b4"

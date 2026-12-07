@@ -416,7 +416,10 @@ class ComponentUpdateManager private constructor(
         // at "Installed: Unavailable".
         val xpiDir = java.io.File(context.filesDir, "extensions/xpis")
         val ublockXpi = java.io.File(xpiDir, "ublock.xpi")
-        val installedFile = ComponentVersionPriority.sanitize(readXpiManifestVersion(ublockXpi))
+        val rawInstalledFile = ComponentVersionPriority.sanitize(readXpiManifestVersion(ublockXpi))
+        val installedFile = rawInstalledFile?.takeUnless {
+            isNewerVersion(SecureComponentUpdater.BUNDLED_UBLOCK_VERSION, it)
+        }
         val bundled = if (installedFile == null) {
             ComponentVersionPriority.sanitize(
                 runCatching {
@@ -426,8 +429,10 @@ class ComponentUpdateManager private constructor(
         } else {
             null
         }
-        // Seed the working copy so later extension loads and updates use the same file.
-        if ((installedFile ?: bundled) != null && (!ublockXpi.exists() || ublockXpi.length() == 0L)) {
+        // Seed or refresh the working copy if absent or older than the APK-bundled version.
+        if ((installedFile ?: bundled) != null &&
+            (!ublockXpi.exists() || ublockXpi.length() == 0L || installedFile == null)
+        ) {
             runCatching { GeckoRuntimeManager.getInstance(context) }.getOrNull()
                 ?.seedBundledExtensionsIfMissing()
         }

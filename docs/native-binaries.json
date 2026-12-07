@@ -174,14 +174,14 @@
     {
       "name": "uBlock Origin Firefox extension",
       "kind": "bundled browser extension",
-      "version": "1.74.0",
+      "version": "1.77.4",
       "asset": "app/src/main/assets/extensions/ublock.xpi",
-      "sha256": "175756d74468c9ba45863f7fc333d3be670f82d5b066314e915814dd547d1652",
+      "sha256": "5ffd52b863d5a02a639423e90252f7a7f8866c5599e360970f4d1f69dfc4b74a",
       "upstream": "https://github.com/gorhill/uBlock",
       "sourceUrl": "https://github.com/gorhill/uBlock",
       "license": "GPL-3.0",
       "origin": "signed upstream Firefox XPI",
-      "update": "component updater enforces monotonic floor (>= 1.74.0), XPI structure validation, Mozilla AMO PKCS#7/CMS signature and pinned CA SPKI verification, and expected SHA-256 (verified through 1.77.4 via AMO)",
+      "update": "component updater enforces monotonic floor (>= 1.77.4), XPI structure validation, Mozilla AMO PKCS#7/CMS signature and pinned CA SPKI verification, and expected SHA-256",
       "vulnerabilityMonitoring": "GitHub Dependabot alerts do not track this bundled XPI; monitor upstream releases manually"
     },
     {

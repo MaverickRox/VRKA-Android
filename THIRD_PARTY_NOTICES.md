@@ -10,7 +10,7 @@ VRKA Android (distributed under GNU General Public License v3.0, see `LICENSE`) 
 - **Source**: https://hg.mozilla.org/mozilla-central/
 
 ### 2. uBlock Origin
-- **Component**: uBlock Origin (`uBlock0@raymondhill.net` v1.74.0, bundled at `app/src/main/assets/extensions/ublock.xpi`)
+- **Component**: uBlock Origin (`uBlock0@raymondhill.net` v1.77.4, bundled at `app/src/main/assets/extensions/ublock.xpi`)
 - **Author**: Raymond Hill (gorhill)
 - **License**: GNU General Public License v3.0 (GPL-3.0); bundled web assets inside the XPI carry their respective upstream permissive licenses (e.g., Inter OFL-1.1, Metropolis Unlicense, CodeMirror MIT)
 - **Source**: https://github.com/gorhill/uBlock

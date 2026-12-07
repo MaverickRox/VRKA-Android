@@ -745,6 +745,7 @@ internal object ExtensionPermissionPolicy {
                 "dns",
                 "menus",
                 "privacy",
+                "publicSuffix",
                 "storage",
                 "tabs",
                 "unlimitedStorage",
