@@ -101,7 +101,7 @@ class HttpHeaderArgumentContractTest {
     @Test
     fun requestFactoryEmitsHeaderArgumentsForEveryEffectiveHeader() {
         val request = DownloadRequest(
-            url = "http://127.0.0.1:$serverPort/manifest.m3u8",
+            url = "https://cdn.example.com:$serverPort/manifest.m3u8",
             referer = "https://publisher.example.com/stream",
             origin = "https://publisher.example.com",
             customHeaders = mapOf(
@@ -113,8 +113,8 @@ class HttpHeaderArgumentContractTest {
                 "Cookie" to "auth_token=super_secret_session_token",
                 "Authorization" to "Bearer access_token_xyz",
             ),
-            resolvedMediaUrl = "http://127.0.0.1:$serverPort/manifest.m3u8",
-            resolvedHeadersOrigin = "http://127.0.0.1:$serverPort/manifest.m3u8",
+            resolvedMediaUrl = "https://cdn.example.com:$serverPort/manifest.m3u8",
+            resolvedHeadersOrigin = "https://cdn.example.com:$serverPort/manifest.m3u8",
         )
 
         val job = DownloadJob(
@@ -123,41 +123,41 @@ class HttpHeaderArgumentContractTest {
             state = JobState.DOWNLOADING,
         )
 
-        val stagingDir = File(System.getProperty("java.io.tmpdir"), "vrka_header_test")
-        val ytdlRequest = DownloadRequestFactory.download(job, stagingDir)
+        val stagingDir = File(System.getProperty("java.io.tmpdir"), "vrka_header_test").apply { mkdirs() }
+        val cookieRoot = File(stagingDir, "cookies").apply { mkdirs() }
+        val cookieFile = File(cookieRoot, "job.txt").apply { writeText("# Netscape HTTP Cookie File\n") }
+        val ytdlRequest = DownloadRequestFactory.download(
+            job = job,
+            stagingDirectory = stagingDir,
+            cookieJarFile = cookieFile,
+            cookieJarRoot = cookieRoot,
+        )
 
         val commandArgs = ytdlRequest.buildCommand().toList()
 
-        // Verify each header is passed as --add-header "Key:Value"
-        val expectedHeaders = listOf(
-            "Referer:https://publisher.example.com/stream",
-            "Origin:https://publisher.example.com",
-            "X-Forwarded-For:203.0.113.195",
-            "X-Device-Id:test-device-client-01",
-            "User-Agent:CustomVRKA/4.5.1",
-            "Cookie:auth_token=super_secret_session_token",
-        )
+        // Sensitive credentials MUST NEVER appear in global --add-header arguments (SEC-01)
+        assertFalse(commandArgs.any { it.contains("Cookie:", ignoreCase = true) })
+        assertFalse(commandArgs.any { it.contains("Authorization:", ignoreCase = true) })
+        assertTrue(commandArgs.contains("--cookies"))
+        assertEquals(cookieFile.absolutePath, ytdlRequest.getOption("--cookies"))
 
-        for (expected in expectedHeaders) {
-            val key = expected.substringBefore(":")
+        // Allowed non-credential headers are emitted as --add-header
+        for (key in listOf("Referer", "Origin", "X-Forwarded-For", "X-Device-Id", "User-Agent")) {
             val hasHeaderOption = commandArgs.indices.any { i ->
                 commandArgs[i] == "--add-header" && commandArgs.getOrNull(i + 1)?.startsWith("$key:", ignoreCase = true) == true
             }
-            assertTrue("Expected yt-dlp arguments to contain --add-header for '$expected'. Args: $commandArgs", hasHeaderOption)
+            assertTrue("Expected yt-dlp arguments to contain --add-header for '$key'. Args: $commandArgs", hasHeaderOption)
         }
 
         // Also check info request
-        val infoRequest = DownloadRequestFactory.info(request)
+        val infoRequest = DownloadRequestFactory.info(request, cookieJarFile = cookieFile, cookieJarRoot = cookieRoot)
         val infoArgs = infoRequest.buildCommand().toList()
-        for (expected in expectedHeaders) {
-            val key = expected.substringBefore(":")
-            val hasHeaderOption = infoArgs.indices.any { i ->
-                infoArgs[i] == "--add-header" && infoArgs.getOrNull(i + 1)?.startsWith("$key:", ignoreCase = true) == true
-            }
-            assertTrue("Expected info args to contain --add-header for '$expected'. Args: $infoArgs", hasHeaderOption)
-        }
-        assertFalse(commandArgs.any { it.contains("Authorization:", ignoreCase = true) })
+        assertFalse(infoArgs.any { it.contains("Cookie:", ignoreCase = true) })
         assertFalse(infoArgs.any { it.contains("Authorization:", ignoreCase = true) })
+        assertTrue(infoArgs.contains("--cookies"))
+        assertTrue(infoArgs.indices.any { i ->
+            infoArgs[i] == "--add-header" && infoArgs.getOrNull(i + 1) == "Referer:https://publisher.example.com/stream"
+        })
     }
 
 
@@ -201,12 +201,10 @@ class HttpHeaderArgumentContractTest {
     fun effectiveHeaderMapIsAppliedToManifestAndSegmentHttpContractRequests() {
         val request = DownloadRequest(
             url = "http://127.0.0.1:$serverPort/manifest.m3u8",
-            referer = "https://ref.example.org",
-            origin = "https://origin.example.org",
+            referer = "http://ref.example.org",
+            origin = "http://origin.example.org",
             customHeaders = mapOf(
                 "X-Custom-Client" to "VRKA-Android-4.5.1",
-            ),
-            resolvedHeaders = mapOf(
                 "Cookie" to "session_id=12345",
             ),
             resolvedMediaUrl = "http://127.0.0.1:$serverPort/manifest.m3u8",
@@ -214,6 +212,8 @@ class HttpHeaderArgumentContractTest {
         )
 
         val effectiveHeaders = HeaderValidation.resolveEffectiveHeaders(request)
+        // Cleartext HTTP MUST NEVER receive Cookie in global effective headers (SEC-14 / SEC-01)
+        assertFalse(effectiveHeaders.containsKey("Cookie"))
 
         // 1. Fetch HLS manifest using effective headers
         val (manifestCode, manifestRaw) = sendHttpRequest("http://127.0.0.1:$serverPort/manifest.m3u8", effectiveHeaders)
@@ -221,7 +221,7 @@ class HttpHeaderArgumentContractTest {
         assertEquals(200, manifestCode)
         assertTrue(manifestBody.contains("segment_0.ts"))
 
-        // 2. Fetch HLS segment using the same effective header set (as yt-dlp/ffmpeg does)
+        // 2. Fetch HLS segment using the same effective header set
         val (segmentCode, segmentBytes) = sendHttpRequest("http://127.0.0.1:$serverPort/segment_0.ts", effectiveHeaders)
         assertEquals(200, segmentCode)
         assertEquals(188, segmentBytes.size)
@@ -232,26 +232,26 @@ class HttpHeaderArgumentContractTest {
         assertEquals(200, audioCode)
         assertEquals(256, audioBytes.size)
 
-        // 4. Verify on test server that every single endpoint received all headers
+        // 4. Verify on test server that safe headers arrived and cleartext Cookie did not
         val manifestReq = recordedRequests.firstOrNull { it.path == "/manifest.m3u8" }
         assertNotNull("Manifest request must be recorded", manifestReq)
-        assertEquals("https://ref.example.org", manifestReq!!.getHeader("Referer"))
-        assertEquals("https://origin.example.org", manifestReq.getHeader("Origin"))
+        assertEquals("http://ref.example.org", manifestReq!!.getHeader("Referer"))
+        assertEquals("http://origin.example.org", manifestReq.getHeader("Origin"))
         assertEquals("VRKA-Android-4.5.1", manifestReq.getHeader("X-Custom-Client"))
-        assertEquals("session_id=12345", manifestReq.getHeader("Cookie"))
+        assertEquals(null, manifestReq.getHeader("Cookie"))
 
         val segmentReq = recordedRequests.firstOrNull { it.path == "/segment_0.ts" }
         assertNotNull("Segment request must be recorded", segmentReq)
-        assertEquals("https://ref.example.org", segmentReq!!.getHeader("Referer"))
-        assertEquals("https://origin.example.org", segmentReq.getHeader("Origin"))
+        assertEquals("http://ref.example.org", segmentReq!!.getHeader("Referer"))
+        assertEquals("http://origin.example.org", segmentReq.getHeader("Origin"))
         assertEquals("VRKA-Android-4.5.1", segmentReq.getHeader("X-Custom-Client"))
-        assertEquals("session_id=12345", segmentReq.getHeader("Cookie"))
+        assertEquals(null, segmentReq.getHeader("Cookie"))
 
         val audioReq = recordedRequests.firstOrNull { it.path == "/direct_audio.mp3" }
         assertNotNull("Audio request must be recorded", audioReq)
-        assertEquals("https://ref.example.org", audioReq!!.getHeader("Referer"))
-        assertEquals("https://origin.example.org", audioReq.getHeader("Origin"))
+        assertEquals("http://ref.example.org", audioReq!!.getHeader("Referer"))
+        assertEquals("http://origin.example.org", audioReq.getHeader("Origin"))
         assertEquals("VRKA-Android-4.5.1", audioReq.getHeader("X-Custom-Client"))
-        assertEquals("session_id=12345", audioReq.getHeader("Cookie"))
+        assertEquals(null, audioReq.getHeader("Cookie"))
     }
 }

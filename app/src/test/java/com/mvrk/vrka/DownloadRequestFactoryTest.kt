@@ -146,7 +146,7 @@ class DownloadRequestFactoryTest {
         assertEquals("mp4", request.getOption("--merge-output-format"))
         assertEquals("sponsor,selfpromo", request.getOption("--sponsorblock-remove"))
         val command = request.buildCommand()
-        assertTrue(command.any { it == "Cookie:session=private" })
+        assertFalse("Cookie must never appear in --add-header", command.any { it.startsWith("Cookie:", ignoreCase = true) })
         assertTrue(command.any { it == "Referer:https://example.test/watch" })
         assertFalse(command.any { "X-Forwarded-For" in it })
     }
@@ -552,6 +552,8 @@ class DownloadRequestFactoryTest {
 
     @Test
     fun diagnosticCommandRecordsTheRealFlagsAndRedactsHeaderValues() {
+        val cookieRoot = File(staging, "cookies").apply { mkdirs() }
+        val cookieFile = File(cookieRoot, "sample.txt").apply { writeText("# Netscape HTTP Cookie File\n") }
         val request = DownloadRequestFactory.sizeEstimate(
             DownloadRequest(
                 url = URL,
@@ -560,6 +562,9 @@ class DownloadRequestFactoryTest {
                     "Accept-Language" to "en-US",
                 ),
             ),
+            cookieJarFile = cookieFile,
+            cookieJarRoot = cookieRoot,
+            egressProxyUrl = "http://user:pass@127.0.0.1:43210",
         )
 
         val command = DownloadRequestFactory.diagnosticCommand(request)
@@ -569,10 +574,13 @@ class DownloadRequestFactoryTest {
         assertTrue(command.contains("--dump-single-json"))
         assertTrue(command.contains("--socket-timeout 10"))
         assertTrue(command.contains("--retries 2"))
-        assertTrue(command.contains("Cookie:<redacted>"))
+        assertFalse(command.contains("Cookie:", ignoreCase = true))
         assertTrue(command.contains("Accept-Language:<redacted>"))
         assertFalse(command.contains("super-secret-token"))
         assertFalse(command.contains("en-US"))
+        assertTrue(command.contains("--cookies <redacted>"))
+        assertTrue(command.contains("--proxy <redacted>"))
+        assertFalse(command.contains("user:pass"))
         assertTrue(command.contains(URL))
     }
 
@@ -657,7 +665,7 @@ class DownloadRequestFactoryTest {
         val cmd = built(fallbackReq).buildCommand()
         assertEquals("https://cdn.example.com/media/video.mp4?token=abc", cmd.last())
         assertTrue(cmd.contains("--no-playlist"))
-        assertTrue(cmd.any { it == "Cookie:sid=ok" })
+        assertFalse("Cookie must never appear in --add-header", cmd.any { it.startsWith("Cookie:", ignoreCase = true) })
         assertTrue(cmd.any { it == "User-Agent:FallbackAgent/1.0" })
         assertTrue(cmd.any { it == "Referer:https://page.example.com/watch/42" })
         assertFalse(cmd.any { it.contains("[REDACTED]") })

@@ -1,9 +1,12 @@
 package com.mvrk.vrka
 
 import java.io.File
+import java.io.FileOutputStream
+import java.io.OutputStream
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
+import java.nio.file.StandardOpenOption
 import java.util.UUID
 
 /**
@@ -101,5 +104,67 @@ internal object PathGuards {
             resolved = resolved.resolve(segment).normalize()
         }
         return resolved
+    }
+
+    /**
+     * Opens a new owner-only (`0600`) file exclusively inside [root] using `O_NOFOLLOW`
+     * where available on Android APIs, falling back cleanly to `NOFOLLOW_LINKS` + `CREATE_NEW`
+     * on standard JVM environments so temporary credentials, manifests, and staging files
+     * cannot follow a symlink during creation.
+     */
+    fun openPrivateFileExclusive(root: File, targetFile: File): OutputStream {
+        requireInside(root, root.parentFile?.let { targetFile } ?: targetFile, createDirectory = false)
+        if (!root.exists()) {
+            if (Files.isSymbolicLink(root.toPath())) {
+                throw SecurityException("Refusing symbolic-link root directory: ${root.name}")
+            }
+            root.mkdirs()
+        }
+        if (!isInsideDirectory(root, targetFile)) {
+            throw SecurityException("File path escapes confined root directory: ${targetFile.name}")
+        }
+        val parent = targetFile.parentFile
+        if (parent != null && parent != root) {
+            requireInside(root, parent, createDirectory = true)
+        }
+        if (Files.isSymbolicLink(targetFile.toPath())) {
+            throw SecurityException("Symbolic-link target rejected: ${targetFile.name}")
+        }
+        try {
+            val osClass = Class.forName("android.system.Os")
+            val constantsClass = Class.forName("android.system.OsConstants")
+            val oWronly = constantsClass.getField("O_WRONLY").getInt(null)
+            val oCreat = constantsClass.getField("O_CREAT").getInt(null)
+            val oExcl = constantsClass.getField("O_EXCL").getInt(null)
+            val oNofollow = constantsClass.getField("O_NOFOLLOW").getInt(null)
+            val openMethod = osClass.getMethod(
+                "open",
+                String::class.java,
+                Int::class.javaPrimitiveType,
+                Int::class.javaPrimitiveType,
+            )
+            val fdObj = openMethod.invoke(
+                null,
+                targetFile.absolutePath,
+                oWronly or oCreat or oExcl or oNofollow,
+                0b110_000_000, // 0600 owner read/write only
+            ) as java.io.FileDescriptor
+            return FileOutputStream(fdObj)
+        } catch (t: Throwable) {
+            val unwrapped = (t as? java.lang.reflect.InvocationTargetException)?.targetException ?: t
+            if (unwrapped is java.io.IOException || unwrapped is SecurityException) {
+                throw SecurityException("Exclusive no-follow file creation failed for ${targetFile.name}", unwrapped)
+            }
+            if (unwrapped.javaClass.name == "android.system.ErrnoException") {
+                throw SecurityException("Exclusive no-follow file creation failed for ${targetFile.name}", unwrapped)
+            }
+            // JVM fallback (unit tests where android.system.Os is not active)
+            return Files.newOutputStream(
+                targetFile.toPath(),
+                StandardOpenOption.CREATE_NEW,
+                StandardOpenOption.WRITE,
+                LinkOption.NOFOLLOW_LINKS,
+            )
+        }
     }
 }

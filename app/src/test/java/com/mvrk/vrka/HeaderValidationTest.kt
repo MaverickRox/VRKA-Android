@@ -119,7 +119,14 @@ class HeaderValidationTest {
         // Resolved headers win over everything else
         assertEquals("https://resolved-referer.example", effective["Referer"])
         assertEquals("ResolvedUA", effective["User-Agent"])
-        assertEquals("session=secret123", effective["Cookie"])
+        assertFalse("Cookie must never appear in global effective headers", effective.containsKey("Cookie"))
+
+        val scopedCookies = HeaderValidation.resolveScopedCookies(request)
+        assertEquals(1, scopedCookies.size)
+        assertEquals("session", scopedCookies[0].name)
+        assertEquals("secret123", scopedCookies[0].value)
+        assertEquals("example.com", scopedCookies[0].host)
+        assertEquals("session=secret123", HeaderValidation.resolveNativeHttpHeaders(request)["Cookie"])
 
         // Origin was not in resolved, so typed origin wins over customHeaders
         assertEquals("https://typed-origin.example", effective["Origin"])
@@ -143,7 +150,11 @@ class HeaderValidationTest {
         val resolved = HeaderValidation.resolveEffectiveHeaders(request)
         assertFalse(resolved.containsKey("Authorization"))
         assertFalse(resolved.containsKey("X-Custom-Session"))
-        assertEquals("sid=abc", resolved["Cookie"])
+        assertFalse("Cookie must use ScopedCookieJar instead of global effective headers", resolved.containsKey("Cookie"))
+        val resolvedCookies = HeaderValidation.resolveScopedCookies(request)
+        assertEquals(1, resolvedCookies.size)
+        assertEquals("sid", resolvedCookies[0].name)
+        assertEquals("abc", resolvedCookies[0].value)
 
         val mismatched = HeaderValidation.resolveEffectiveHeaders(
             request.copy(resolvedHeadersOrigin = "https://another.example/video"),
@@ -151,6 +162,7 @@ class HeaderValidationTest {
         assertFalse(mismatched.containsKey("Authorization"))
         assertFalse(mismatched.containsKey("X-Custom-Session"))
         assertFalse(mismatched.containsKey("Cookie"))
+        assertTrue(HeaderValidation.resolveScopedCookies(request.copy(resolvedHeadersOrigin = "https://another.example/video")).isEmpty())
     }
 
     @Test
@@ -207,7 +219,11 @@ class HeaderValidationTest {
         assertFalse(effective.containsKey("Origin"))
         assertEquals("https://cdn.example/watch", effective["Referer"])
         assertEquals("CleanAgent/1.0", effective["User-Agent"])
-        assertEquals("sid=custom_ok", effective["Cookie"])
+        assertFalse(effective.containsKey("Cookie"))
+        val sanitizedCookies = HeaderValidation.resolveScopedCookies(request)
+        assertEquals(1, sanitizedCookies.size)
+        assertEquals("sid", sanitizedCookies[0].name)
+        assertEquals("custom_ok", sanitizedCookies[0].value)
 
         val sanitized = HeaderValidation.sanitizeHeaders(
             headers = mapOf(

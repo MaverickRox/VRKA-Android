@@ -978,6 +978,25 @@ internal fun HomeScreen(
                             }
                             else -> {}
                         }
+                        if (HeaderValidation.isSensitiveHeader(k)) {
+                            if (k.trim().equals("Cookie", ignoreCase = true)) {
+                                if (!url.trim().startsWith("https://", ignoreCase = true)) {
+                                    headerError = context.resources.getString(
+                                        R.string.error_invalid_header_name,
+                                        k,
+                                        "Cookies require an HTTPS URL and cannot be sent over cleartext HTTP.",
+                                    )
+                                    break
+                                }
+                            } else {
+                                headerError = context.resources.getString(
+                                    R.string.error_invalid_header_name,
+                                    k,
+                                    "Credential headers cannot be safely scoped globally in yt-dlp; use Browser Fallback instead.",
+                                )
+                                break
+                            }
+                        }
                         when (val r = HeaderValidation.validateHeaderValue(v)) {
                             is HeaderValidationResult.Invalid -> {
                                 headerError = context.resources.getString(R.string.error_invalid_header_value, k, r.reason)
