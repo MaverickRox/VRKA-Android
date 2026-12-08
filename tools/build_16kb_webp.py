@@ -60,7 +60,10 @@ def ensure_source_tarball(cache_dir: Path, provided_tarball: Path | None) -> Pat
 
 
 def find_sdk_tools(ndk_dir: Path | None, cmake_bin: Path | None, ninja_bin: Path | None) -> tuple[Path, Path, Path, Path]:
-    sdk_root = Path(os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT") or r"F:\Android\Sdk")
+    sdk_env = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
+    if not sdk_env:
+        raise RuntimeError("Could not locate Android SDK; set ANDROID_HOME or ANDROID_SDK_ROOT")
+    sdk_root = Path(sdk_env)
     if ndk_dir is None:
         preferred_ndk = sdk_root / "ndk" / "27.0.12077973"
         if preferred_ndk.is_dir():

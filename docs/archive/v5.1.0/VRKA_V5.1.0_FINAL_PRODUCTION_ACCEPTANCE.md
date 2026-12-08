@@ -41,7 +41,7 @@ Through execution log inspection, build task tracking, and bitwise reproducible 
 - **Ancestry Relationship:** Commit `1794d38` is an ancestor of `2e5b822` and current HEAD (`047ea04`).
 - **Discrepancy:** The GitHub source archive (.zip/.tar.gz) for tag `v5.1.0` currently reflects `1794d38`, which predates the in-app updater repair. The published APK contains the updater repair.
 - **Approval Gate Status:** In strict accordance with Phase 2.5 and Phase 8.2, the published tag `v5.1.0` has **NOT** been force-moved. It remains anchored at `1794d38` pending explicit owner authorization.
-- **Offline Tag Backup:** Preserved and verified at `F:\Projects\VRKA-Android-v5.1.0-tag-backup.bundle` (`git bundle verify` PASS).
+- **Offline Tag Backup:** Preserved and verified outside the repository (`git bundle verify` PASS).
 
 ---
 
@@ -105,9 +105,8 @@ Independent verification was executed with standard **GnuPG 2.4.9** (`gpg`):
 - `gpg --list-packets`: Confirmed signature packet type (algo 1 RSA, digest algo 8 SHA-256, version 4, issuer fingerprint subpacket 33 matching `71165A658B3A8612AC2568C6D519380BEBA1B9F7`).
 
 ### 3. OpenPGP Private Key Safety
-- **Path:** `C:\Users\Shukla\.vrka\vrka_release_signing_key.sec`
-- **Location:** Completely external to repository workspace. Zero git tracking.
-- **Permissions:** Restricted Windows ACLs (System, Administrators, Shukla only).
+- **Location:** External private maintainer key directory (outside the repository workspace; zero git tracking).
+- **Permissions:** Restricted local user and Administrator ACLs only.
 - **Domain Identity Notice:** The user ID contains `security@vrka.org`. This identity is self-asserted in OpenPGP; trust is established via binary-pinned public key fingerprint, not DNS/domain certification.
 
 ---
@@ -200,7 +199,7 @@ All 5 release assets published to GitHub release `v5.1.0` (`https://github.com/M
 1. **Tag Retarget Gate (Awaiting User Decision):**
    - **Current Tag `v5.1.0`:** Points to commit `1794d38f4c2505d5cf07705b1f23cc10581f1341`.
    - **Proposed Tag `v5.1.0`:** Commit `2e5b82216bfba9d3ffb7888f7b7cb3b6c23063f6` (the exact commit containing the Kotlin updater and public key resource that compiled into the production APK).
-   - **Offline Recovery Bundle:** `F:\Projects\VRKA-Android-v5.1.0-tag-backup.bundle` (verified OK).
+   - **Offline Recovery Bundle:** External backup bundle (verified OK).
    - In accordance with Phase 2.5 and Phase 8.2, this tag will **NOT** be moved unless explicit user approval is granted. If approval is withheld, the tag remains at `1794d38`, and release assets on GitHub reflect the updated production build.
 2. **Physical Device Validation:**
    - OnePlus 11 hardware remains unavailable; testing relies on automated unit suites, lint, APK signature verification, and emulator instrumentation.

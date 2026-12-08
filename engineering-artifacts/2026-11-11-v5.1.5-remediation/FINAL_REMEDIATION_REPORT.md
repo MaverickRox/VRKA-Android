@@ -1,7 +1,7 @@
 # VRKA Android v5.1.5 — Comprehensive Engineering Remediation & Security Verification Report
 
 **Date:** 2026-11-11  
-**Workspace:** `F:\Projects\VRKA Android V5.1.5`  
+**Workspace:** local v5.1.5 remediation workspace  
 **Target Version:** `5.1.5` (`versionCode = 50105`) — Local Uncommitted Remediation Working Tree  
 **Base Commit (`HEAD` / `main`):** `61b0fe4f037448756e0f87cf09cd60095e2d60da`  
 **Latest Official Signed GitHub Release:** `v5.1.4` (tag `0588605f99cabde9f371239f4dd5b6993632044e` -> commit `6717da543df98fca33cdce78f8bc098edf6cef60`)  
@@ -30,7 +30,7 @@ Verification summary after final code and repository documentation edits:
 
 ## B. Workspace Starting Point & Release History Comparison
 
-Git tags and commit history in `F:\Projects\VRKA Android V5.1.5` were verified via `git show-ref --tags`, `git rev-parse`, and `git log`:
+Git tags and commit history in the local v5.1.5 remediation workspace were verified via `git show-ref --tags`, `git rev-parse`, and `git log`:
 
 | Reference | Annotated Tag SHA | Target Commit SHA | Change Volume vs Prior Tag | Summary of Architectural Changes |
 | --- | --- | --- | --- | --- |
@@ -221,7 +221,7 @@ Consequently, `connectedDebugAndroidTest` and live emulator / physical device va
 
 ### Section 15 Completion Criteria Verification
 
-1. **All changes exclusively in `F:\Projects\VRKA Android V5.1.5` & local-only**: Verified; zero commits/pushes/tags/PRs/GitHub edits.
+1. **All changes local-only in the remediation workspace**: Verified; zero commits/pushes/tags/PRs/GitHub edits.
 2. **Issue #23 root causes identified & fixed cleanly across storage/UI/queue**: Verified; `109 / 109` storage/migration/publication tests passing.
 3. **Security audits 6.1–6.4, 7.1–7.6 & Section 9 hardening addressed without hiding gaps**: Verified; `security@vrka.org` explicitly marked `Requires external maintainer action`.
 4. **ProGuard/R8 narrowed and verified at bytecode level**: Verified; single `classes.dex` (`43,707` defined methods), `-96.5%` BouncyCastle reduction, reflection/Room/Jackson/Commons Compress/JCA keeps intact.

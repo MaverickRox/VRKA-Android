@@ -77,15 +77,15 @@ to this project's gradle.properties.
 
 > Task :app:kspDevReleaseKotlin
 > Task :app:compileDevReleaseKotlin
-w: file:///F:/Projects/VRKA%20Android%20V5.1.5/app/src/main/java/com/mvrk/vrka/GeckoRuntimeManager.kt:335:50 Unnecessary safe call on a non-null receiver of type 'WebExtension.MetaData'.
-w: file:///F:/Projects/VRKA%20Android%20V5.1.5/app/src/main/java/com/mvrk/vrka/GeckoRuntimeManager.kt:336:46 Unnecessary safe call on a non-null receiver of type 'WebExtension.MetaData'.
-w: file:///F:/Projects/VRKA%20Android%20V5.1.5/app/src/main/java/com/mvrk/vrka/SettingsScreen.kt:1249:61 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
-w: file:///F:/Projects/VRKA%20Android%20V5.1.5/app/src/main/java/com/mvrk/vrka/Theme.kt:237:20 'var statusBarColor: Int' is deprecated. Deprecated in Java.
-w: file:///F:/Projects/VRKA%20Android%20V5.1.5/app/src/main/java/com/mvrk/vrka/Theme.kt:238:20 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
-w: file:///F:/Projects/VRKA%20Android%20V5.1.5/app/src/main/java/com/mvrk/vrka/ui/backdrop/internal/Paint.kt:18:10 'fun asFrameworkPaint(): Paint' is deprecated. Use platform-specific extension to get platform reference.
-w: file:///F:/Projects/VRKA%20Android%20V5.1.5/app/src/main/java/com/mvrk/vrka/ui/backdrop/internal/Paint.kt:24:10 'fun asFrameworkPaint(): Paint' is deprecated. Use platform-specific extension to get platform reference.
-w: file:///F:/Projects/VRKA%20Android%20V5.1.5/app/src/main/java/com/mvrk/vrka/update/security/ReleaseManifestSigner.kt:44:22 'constructor(p0: PGPContentSignerBuilder!): PGPSignatureGenerator' is deprecated. Deprecated in Java.
-w: file:///F:/Projects/VRKA%20Android%20V5.1.5/app/src/main/java/com/mvrk/vrka/update/security/ReleaseManifestVerifier.kt:151:96 'static field RSA_SIGN: Int' is deprecated. Deprecated in Java.
+w: app/src/main/java/com/mvrk/vrka/GeckoRuntimeManager.kt:335:50 Unnecessary safe call on a non-null receiver of type 'WebExtension.MetaData'.
+w: app/src/main/java/com/mvrk/vrka/GeckoRuntimeManager.kt:336:46 Unnecessary safe call on a non-null receiver of type 'WebExtension.MetaData'.
+w: app/src/main/java/com/mvrk/vrka/SettingsScreen.kt:1249:61 'val LocalClipboardManager: ProvidableCompositionLocal<ClipboardManager>' is deprecated. Use LocalClipboard instead which supports suspend functions.
+w: app/src/main/java/com/mvrk/vrka/Theme.kt:237:20 'var statusBarColor: Int' is deprecated. Deprecated in Java.
+w: app/src/main/java/com/mvrk/vrka/Theme.kt:238:20 'var navigationBarColor: Int' is deprecated. Deprecated in Java.
+w: app/src/main/java/com/mvrk/vrka/ui/backdrop/internal/Paint.kt:18:10 'fun asFrameworkPaint(): Paint' is deprecated. Use platform-specific extension to get platform reference.
+w: app/src/main/java/com/mvrk/vrka/ui/backdrop/internal/Paint.kt:24:10 'fun asFrameworkPaint(): Paint' is deprecated. Use platform-specific extension to get platform reference.
+w: app/src/main/java/com/mvrk/vrka/update/security/ReleaseManifestSigner.kt:44:22 'constructor(p0: PGPContentSignerBuilder!): PGPSignatureGenerator' is deprecated. Deprecated in Java.
+w: app/src/main/java/com/mvrk/vrka/update/security/ReleaseManifestVerifier.kt:151:96 'static field RSA_SIGN: Int' is deprecated. Deprecated in Java.
 
 > Task :app:processDevReleaseJavaRes
 > Task :app:compileDevReleaseJavaWithJavac

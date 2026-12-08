@@ -383,8 +383,8 @@ Every document in the repository was updated and audited for 100% consistency:
 - **Parent Commits:** `2e5b822` (`feat(updater): secure in-app updater with OpenPGP release manifest verification and staging fix`), `aa28e0d`, `34fcdaa`, `1794d38`
 - **Tag Status:** `v5.1.0` points to commit `1794d38f4c2505d5cf07705b1f23cc10581f1341` (Tag object `8c7240fe06836275b6e6d34e7acf92e5c81cd1a3`). Tag has not been moved without explicit approval.
 - **Offline Recovery Bundles:**
-  - `F:\Projects\VRKA-Android-main-before-v5.1.0-correction.bundle` (VERIFIED OK)
-  - `F:\Projects\VRKA-Android-v5.1.0-tag-backup.bundle` (VERIFIED OK)
+  - Pre-correction `main` backup bundle (VERIFIED OK)
+  - `v5.1.0` tag backup bundle (VERIFIED OK)
 
 ---
 
@@ -404,7 +404,7 @@ When releasing future versions:
 3. Build the release APK: `.\gradlew.bat assembleRelease`.
 4. Compute the SHA-256 and byte size of the built APK.
 5. Generate `VRKA-Android-v5.2.0.manifest.json` with the updated versionCode, size, SHA-256, and expiration timestamp (e.g. +1 year).
-6. Sign the manifest detached using the private key (`~/.vrka/vrka_release_signing_key.sec`) and `ReleaseManifestSigner` to produce `VRKA-Android-v5.2.0.manifest.json.asc`.
+6. Sign the manifest detached using the external OpenPGP release signing key and `ReleaseManifestSigner` to produce `VRKA-Android-v5.2.0.manifest.json.asc`.
 7. Generate `SHA256SUMS` covering the APK and manifest files.
 8. Create and publish GitHub release `v5.2.0` with the 4 assets (`.apk`, `.manifest.json`, `.manifest.json.asc`, `SHA256SUMS`).
 9. Devices running v5.1.0 will detect the manifest, verify the OpenPGP signature against the pinned key, download the APK, perform two-stage verification, and present the update prompt seamlessly.
@@ -426,9 +426,9 @@ When releasing future versions:
 
 ## 19. Offline Key Safety & Handling
 
-- **Private Key Path:** `C:\Users\Shukla\.vrka\vrka_release_signing_key.sec`
+- **Private Key Location:** Stored in private off-repository maintainer key storage
 - **Permissions:** Restricted to local user account.
-- **Git Repository Exclusion:** The `.vrka` key directory resides entirely outside the repository tree.
+- **Git Repository Exclusion:** The private key directory resides entirely outside the repository tree.
 - **Repository Audit:** Audited git log, tracked files, and diffs to ensure no keystores, private keys, or credentials exist in the repository.
 
 ---

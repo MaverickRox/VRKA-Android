@@ -111,13 +111,13 @@
 - Recoverable baseline APK: `release/VRKA-Android-1.0.0-arm64-v8a.apk`, SHA-256 `81E57DE0DA5B1EDF9DF35F9376A11AA8EE64572D19B00D8F1F5CA2113BE2E13A`.
 - Source state: the complete 43-entry buildable source tree represented by that archive plus matching `SHA256SUMS.txt`; no signing secrets, local SDK paths, or build outputs are included.
 - Architecture: native Kotlin/Jetpack Compose application; one coroutine/StateFlow download manager and persisted state machine; youtubedl-android/FFmpeg execution; foreground service; MediaStore/SAF publisher; temporary AndroidX WebKit fallback feeding the same queue job.
-- Toolchain: AGP 9.2.0, Gradle 9.4.1, Kotlin/Compose compiler plugin 2.3.21, Compose BOM 2026.06.00; Android SDK/compile 36.1, target 36, min 24; JDK `F:\Android\Android Studio\jbr`.
+- Toolchain: AGP 9.2.0, Gradle 9.4.1, Kotlin/Compose compiler plugin 2.3.21, Compose BOM 2026.06.00; Android SDK/compile 36.1, target 36, min 24; JDK 21 (Android Studio JBR).
 - Package/application ID: `com.mvrk.vrka`; version 1.0.0 (code 1); release ABI `arm64-v8a` only.
 - Media runtime: youtubedl-android 0.18.1, bundled native FFmpeg, stable yt-dlp runtime updated and validated at `2026.07.04`.
 - Proven working baseline: launch, ordinary video, MP3/WAV/FLAC, queue/progress/speed/ETA/cancel/retry/history, foreground/background transfer, Downloads/VRKA and SAF publishing, Open/Share/Delete, nested-media browser handoff, conservative popup/ad containment, Twitter/X, and user-accepted 1080p browser-fallback target.
 - Known stabilization bugs: Video/Best may select audio-only; quality choices must be upper bounds; WebView fallback may resume as a black surface; browser-candidate staging can derive an overlong signed-URL name; Android direct extraction behavior differs from Windows on some targets; optional theme/about P2 cleanup remains.
-- Read-only Windows VRKA build-007 reference: `C:\Users\Shukla\Documents\Codex\2026-07-23\v\work\vrka2007\VRKA-2.0.0-build007-source`. Never modify it.
-- Build command: set `JAVA_HOME=F:\Android\Android Studio\jbr`, set `VRKA_SIGNING_PROPERTIES=C:\Users\Shukla\.vrka-android-signing\signing.properties`, then run `.\gradlew.bat :app:testDebugUnitTest :app:assembleRelease`.
+- Read-only VRKA build-007 reference source remains outside the repository; never modify it.
+- Build command: configure `JAVA_HOME` (JDK 21) and `VRKA_SIGNING_PROPERTIES` (external signing properties file), then run `.\gradlew.bat :app:testDebugUnitTest :app:assembleRelease`.
 - Install command: `adb install -r release\VRKA-Android-1.0.0-arm64-v8a.apk`.
 - Physical test setup: connected OnePlus 11, Android 16/API 36, arm64-v8a, high-refresh 1440x3216 display.
 - Recovery rule: use the dated interrupted source archive and the pre-stabilization APK. Do not touch the Windows reference or signing secrets.
@@ -131,7 +131,7 @@
 - Package/version: `com.mvrk.vrka`, version `1.0.0` (`versionCode 1`).
 - SDK/ABI: min SDK 24, target SDK 36, compile SDK 36.1; APK contains only `arm64-v8a` native libraries.
 - Signing: APK Signature Scheme v2, one RSA-4096 signer; certificate SHA-256 `9befdbf4fb00acedb72f866ce4016944c95ea99448e205768383b310ca11e1fa`.
-- Protected signing material remains outside the source tree at `C:\Users\Shukla\.vrka-android-signing`; do not copy it into source archives or disclose its passwords.
+- Protected signing material remains outside the source tree; do not copy it into source archives or disclose its passwords.
 - Final build/test command: `.\gradlew.bat :app:testDebugUnitTest :app:assembleRelease` with `VRKA_SIGNING_PROPERTIES` set.
 - Final Gradle result: BUILD SUCCESSFUL; unit tests, lint vital, R8, resource shrinking, signing validation, and release assembly passed.
 

@@ -2,7 +2,7 @@
 
 **Audit Date:** 2026-11-01  
 **Repository:** `https://github.com/MaverickRox/VRKA-Android`  
-**Workspace:** `F:\Projects\VRKA-Android-v5.1.0-release-base`  
+**Workspace:** local v5.1.0 release worktree  
 **Target Release:** `v5.1.0` (commit `2e5b8228b581af606a7a6c40758c2aaaef0914c9`)  
 **Production APK:** `VRKA-Android-v5.1.0.apk` (`5051ecfd6319ca2cafdd4287904006fbc54b06faac5444d3a3c73df5cdc848aa`)  
 **Role:** QA Engineer and Documentation Maintainer  
@@ -130,7 +130,7 @@ The public repository landing page prominently highlights interface localization
 - **FFmpeg**: Documented for local stream muxing, audio extraction, validation, and optional H.264 transcoding.
 
 ### C.3 Mermaid Diagram Integrity
-The flowchart rendered in [README.md](file:///f:/Projects/VRKA-Android-v5.1.0-release-base/README.md) under `## Architecture` follows strict GitHub-Flavored Mermaid standards:
+The flowchart rendered in [README.md](../../../README.md) under `## Architecture` follows strict GitHub-Flavored Mermaid standards:
 - Structure: Top-to-bottom flowchart (`flowchart TD`).
 - Distinct visual subgraphs for UI, Core Pipeline, Normal Flow, Browser Fallback Flow (GeckoView + uBlock Origin + VRKA Media Detector), Post-Processing, Component Updater, and Application Self-Updater.
 - No orphaned nodes, syntax errors, or unescaped characters.

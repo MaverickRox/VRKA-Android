@@ -21,7 +21,6 @@
 | Signature SHA-256 | `edbbd3f4227ddbfe87ee0c6ce6857b50bdbed595afe3ed349c88af62e01fbae9` |
 | Android signing certificate SHA-256 | `9befdbf4fb00acedb72f866ce4016944c95ea99448e205768383b310ca11e1fa` |
 | OpenPGP signer fingerprint | `71165A658B3A8612AC2568C6D519380BEBA1B9F7` |
-| R8 mapping backup (private off-repo) | `C:\Users\Shukla\.vrka\mappings\VRKA-Android-v5.3.0-mapping.txt` (`93,947,249` B, SHA-256 `256e582ed59a691b6fe1e6da0fb0da413b2b2e86ba6087c307daffca786c3c99`) |
 
 ## Canonical v5.2.0 objects
 

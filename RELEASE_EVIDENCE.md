@@ -27,7 +27,6 @@
 - **Package / version:** `com.mvrk.vrka`, version name `5.3.0`, version code `50300`, `minSdkVersion 26`, `targetSdkVersion 36`, ABI `arm64-v8a`, non-debuggable
 - **APK signing certificate SHA-256:** `9befdbf4fb00acedb72f866ce4016944c95ea99448e205768383b310ca11e1fa` (v2 & v3 verified; v1 disabled for API 26+)
 - **APK signing certificate SHA-1:** `7758980f74a503684bf1a187994e447823d19d7c`
-- **R8 mapping backup (private off-repo):** archived at `C:\Users\Shukla\.vrka\mappings\VRKA-Android-v5.3.0-mapping.txt` (`93,947,249` bytes, SHA-256 `256e582ed59a691b6fe1e6da0fb0da413b2b2e86ba6087c307daffca786c3c99`)
 
 ## Signed updater metadata (`v5.3.0`)
 

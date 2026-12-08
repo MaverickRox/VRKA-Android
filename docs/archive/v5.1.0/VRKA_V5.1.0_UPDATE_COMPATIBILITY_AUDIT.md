@@ -247,9 +247,9 @@ Existing v5.0.2 users must perform a **one-time manual installation** of `VRKA-A
 ## 8. Documentation Audit & Reconciliation
 
 The following documentation files have been updated and synchronized with the actual implementation and release assets:
-- [docs/VRKA_V5.1.0_UPDATE_COMPATIBILITY_AUDIT.md](file:///f:/Projects/VRKA-Android-v5.1.0-release-base/docs/VRKA_V5.1.0_UPDATE_COMPATIBILITY_AUDIT.md): This report.
-- [KNOWN_LIMITATIONS.md](file:///f:/Projects/VRKA-Android-v5.1.0-release-base/KNOWN_LIMITATIONS.md): Documents the v5.0.2 in-app updater validation failure and the manual installation requirement.
-- [README.md](file:///f:/Projects/VRKA-Android-v5.1.0-release-base/README.md): Documents the manual upgrade note under the Installation section.
-- [CHANGELOG.md](file:///f:/Projects/VRKA-Android-v5.1.0-release-base/CHANGELOG.md): Documents the v5.0.2 upgrade requirement under Known Limitations.
-- [RELEASE_NOTES.md](file:///f:/Projects/VRKA-Android-v5.1.0-release-base/RELEASE_NOTES.md): Preserves the exact verified v5.1.0 checksums and signing certificate.
-- [SHA256SUMS](file:///f:/Projects/VRKA-Android-v5.1.0-release-base/SHA256SUMS): Matches the published GitHub asset byte-for-byte.
+- [docs/archive/v5.1.0/VRKA_V5.1.0_UPDATE_COMPATIBILITY_AUDIT.md](VRKA_V5.1.0_UPDATE_COMPATIBILITY_AUDIT.md): This report.
+- `KNOWN_LIMITATIONS.md` (v5.1.0): Documents the v5.0.2 in-app updater validation failure and the manual installation requirement.
+- [README.md](../../../README.md): Documents the manual upgrade note under the Installation section.
+- [CHANGELOG.md](../../../CHANGELOG.md): Documents the v5.0.2 upgrade requirement under Known Limitations.
+- [RELEASE_NOTES.md](../../../RELEASE_NOTES.md): Preserves the exact verified v5.1.0 checksums and signing certificate.
+- [SHA256SUMS](../../../SHA256SUMS): Matches the published GitHub asset byte-for-byte.

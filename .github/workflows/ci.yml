@@ -78,9 +78,20 @@ jobs:
 
       - name: Verify 16 KB ELF page alignment and zipalign
         run: |
+          DEVRELEASE_APK=$(python3 -c '
+          import json
+          from pathlib import Path
+          meta = json.loads(Path("app/build/outputs/apk/devRelease/output-metadata.json").read_text(encoding="utf-8"))
+          elements = meta.get("elements") or []
+          assert len(elements) == 1 and elements[0].get("outputFile"), f"Unexpected devRelease output-metadata.json: {meta}"
+          apk = Path("app/build/outputs/apk/devRelease") / elements[0]["outputFile"]
+          assert apk.is_file(), f"Missing devRelease APK: {apk}"
+          print(apk.as_posix())
+          ')
+          echo "Verifying app/build/outputs/apk/debug/app-debug.apk and ${DEVRELEASE_APK}"
           python3 tools/verify_16kb_alignment.py \
             app/build/outputs/apk/debug/app-debug.apk \
-            app/build/outputs/apk/devRelease/VRKA-v5.2.0-dev.apk
+            "${DEVRELEASE_APK}"
 
       - name: Upload devRelease R8 mapping artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

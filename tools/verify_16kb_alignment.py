@@ -43,7 +43,6 @@ def _find_tool(explicit: str | None, pattern_parts: list[str], exe_name: str) ->
         os.environ.get("ANDROID_NDK_HOME"),
         os.environ.get("ANDROID_SDK_ROOT"),
         os.environ.get("ANDROID_HOME"),
-        r"F:\Android\Sdk",
     ]
     for root in roots:
         if not root:

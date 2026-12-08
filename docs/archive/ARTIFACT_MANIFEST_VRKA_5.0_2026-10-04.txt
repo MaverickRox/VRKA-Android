@@ -2,7 +2,7 @@ VRKA Android 5.0 — OFFICIAL RELEASE MANIFEST
 Generated: 2026-10-04
 Publication: OFFICIAL RELEASE v5.0
 
-APK: F:\Projects\VRKA-Android\app\build\outputs\apk\release\app-release.apk
+APK: app/build/outputs/apk/release/app-release.apk
 Build variant: release (production-signed; not devRelease or debug-signed)
 Build result: BUILD SUCCESSFUL from clean, offline Gradle task run
 APK size bytes: 155334093

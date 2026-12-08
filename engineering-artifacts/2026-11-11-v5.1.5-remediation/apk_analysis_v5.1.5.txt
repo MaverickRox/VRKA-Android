@@ -3,10 +3,10 @@ app\build\reports\lint-results-debug.xml => total=305 errors_or_fatal=0 warnings
 app\build\reports\lint-results-release.xml => total=304 errors_or_fatal=0 warnings=300 info_or_hint=4
 
 === OUTPUT ARTIFACTS ===
-F:\Projects\VRKA Android V5.1.5\app\build\outputs\apk\devRelease\VRKA-v5.1.5-dev.apk | size=155258401 bytes | sha256=ad1c643f044b9a39ea2289ba452b0e97616b7a4a1e747f6937f863d0ecad69bf
-F:\Projects\VRKA Android V5.1.5\app\build\outputs\apk\debug\app-debug.apk | size=181188244 bytes | sha256=354dbb03bf26dec1a91530cd68d3d01a4ea7dee53f52ca97d2dd4c28a6a53ee9
-F:\Projects\VRKA Android V5.1.5\app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk | size=1270435 bytes | sha256=001bff7e19810b15df57e2c724ddc8d360912f276b5507106d760006a43eb100
-F:\Projects\VRKA Android V5.1.5\app\build\outputs\mapping\devRelease\mapping.txt | size=82566768 bytes | sha256=f44408b18ca49d0eb9f537ca559092eef26668439e60ce8929d7e0cdc3a97b03
+app\build\outputs\apk\devRelease\VRKA-v5.1.5-dev.apk | size=155258401 bytes | sha256=ad1c643f044b9a39ea2289ba452b0e97616b7a4a1e747f6937f863d0ecad69bf
+app\build\outputs\apk\debug\app-debug.apk | size=181188244 bytes | sha256=354dbb03bf26dec1a91530cd68d3d01a4ea7dee53f52ca97d2dd4c28a6a53ee9
+app\build\outputs\apk\androidTest\debug\app-debug-androidTest.apk | size=1270435 bytes | sha256=001bff7e19810b15df57e2c724ddc8d360912f276b5507106d760006a43eb100
+app\build\outputs\mapping\devRelease\mapping.txt | size=82566768 bytes | sha256=f44408b18ca49d0eb9f537ca559092eef26668439e60ce8929d7e0cdc3a97b03
 
 === DEX ENTRIES ===
 classes.dex: size=8401420 compressed=4144212

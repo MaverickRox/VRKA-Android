@@ -39,7 +39,7 @@ Puemos has no active production role. Normal downloads use yt-dlp. Browser Fallb
 
 ## G.–K. Final production APK
 
-- **Path:** `F:\Projects\VRKA-Android\app\build\outputs\apk\release\app-release.apk`
+- **Path:** `app/build/outputs/apk/release/app-release.apk`
 - **Size:** 155,334,093 bytes
 - **SHA-256:** `D821B65BE0D054F3232E7A3BB051408BC0150EB2A66CDF5E7D3FC9170D8DA487`
 - **Signing certificate SHA-256:** `9BEFDBF4FB00ACEDB72F866CE4016944C95EA99448E205768383B310CA11E1FA`; matches the historical production-release certificate and configured local key.

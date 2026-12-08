@@ -36,7 +36,7 @@ This audit was conducted to investigate reported in-app update issues for device
   - `25f7cb4db5cc93a531e9ae8787d7b32e56ee26f2` (Excluded; NOT in `main` history)
   Both commits are absent from `main` ancestry (`git merge-base --is-ancestor` returns false).
 - **Offline Recovery Bundle**:
-  - Bundle Path: `F:\Projects\VRKA-Android-main-before-v5.1.0-correction.bundle`
+  - Bundle: external pre-correction backup bundle
   - Size: 31,316,078 bytes (29.8 MB)
   - Verification: `git bundle verify` passed successfully with HEAD pointing to `8ca0309`.
 - **Release Tags**:
